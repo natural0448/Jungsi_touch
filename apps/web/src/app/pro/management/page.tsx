@@ -6,7 +6,8 @@ import { AccessDenied, ConnectionError, getCaller } from "@/lib/api";
 import { proSource } from "@/lib/api/pro-source";
 import type { ProMemberPageDto, ProOrganization, ProStudentDto } from "@/lib/pro-dto";
 import { proAccess } from "@/lib/pro-access";
-import { ArchiveForm, AssignForm } from "./admin-forms";
+import { ArchiveForm, AssignForm, QuotaForm } from "./admin-forms";
+import { listQuotas } from "@/lib/pro-quota";
 import "../pro.css";
 
 export const metadata: Metadata = { title: "기관 관리 · 정시터치 전문가용" };
@@ -41,6 +42,7 @@ export default async function Page({ searchParams }: PageProps<"/pro/management"
     if (e instanceof ConnectionError) return <>{head}<ConnectionNotice e={e} /></>;
     if (!(e instanceof AccessDenied)) throw e;
   }
+  const quotas = svc?.role === "org_admin" ? await listQuotas(org.org_id) : null;
   if (!svc || svc.role !== "org_admin")
     return <>{head}<div className="wrap pg-body"><section className="gate flat"><h2>기관 관리자만 쓸 수 있는 화면입니다</h2><div className="acts">{back}</div></section></div></>;
   const ROLE = { teacher: "교사", viewer: "열람 전용", org_admin: "기관 관리자" } as const;
@@ -66,8 +68,45 @@ export default async function Page({ searchParams }: PageProps<"/pro/management"
               </tbody>
             </table>
           </div>
-          <p className="pro-note">구성원 초대·해제·역할 변경과 교사별 학생 수 나눠 주기는 에듀터치 마이페이지 &lsquo;소속 기관 &gt; 구성원 관리&rsquo;에서 합니다.</p>
+          <p className="pro-note">구성원 초대·해제·역할 변경은 에듀터치 마이페이지 &lsquo;소속 기관 &gt; 구성원 관리&rsquo;에서 합니다.</p>
         </section>
+        {/* 교사별 학생 수(2026-11-29 대표님 요청: 이 화면에서 인원 배분). 본체 함수로 읽고 쓴다(lib/pro-quota) */}
+        {quotas && quotas.length > 0 && (() => {
+          const seats = quotas[0].seats;
+          const given = quotas.reduce((n, q) => n + (q.quota ?? 0), 0);
+          const added = quotas.reduce((n, q) => n + q.used, 0);
+          const nameOf = (id: number) => members?.items.find((m) => m.member_id === String(id));
+          return (
+            <section className="pro-sec" aria-labelledby="quota-h" id="quota">
+              <h2 id="quota-h">교사별 학생 수</h2>
+              {seats != null && <p className="pro-quota-sum">계약 <b className="num">{seats}</b>명 · 나눠 준 합 <b className="num">{given}</b>명 · 아직 안 나눔 <b className="num">{Math.max(0, seats - given)}</b>명 · 추가한 학생 <b className="num">{added}</b>명</p>}
+              <div className="tblwrap">
+                <table className="tb pro-quota">
+                  <thead><tr><th scope="col">구성원</th><th scope="col">역할</th><th scope="col">추가한 학생</th><th scope="col">받은 학생 수</th></tr></thead>
+                  <tbody>
+                    {quotas.map((q) => {
+                      const m = nameOf(q.member_id);
+                      const name = m?.display_name || `이름 준비 중 · ${q.member_id}번`;
+                      return (
+                        <tr key={q.member_id}>
+                          <th scope="row">{name}</th>
+                          <td>{m ? ROLE[m.role] : ""}</td>
+                          <td className="num">{q.used}명</td>
+                          <td><QuotaForm memberId={q.member_id} quota={q.quota ?? 0} used={q.used} seats={seats} label={name} /></td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <p className="pro-note">
+                계약 학생 수를 선생님마다 나눠 주세요. 선생님은 받은 수만큼만 학생을 추가할 수 있습니다.
+                {quotas[0].quota_mode ? " 지금 이 기관은 나눠 주기 방식이라, 받은 수가 0인 선생님은 학생을 추가하지 못합니다." : " 아직 아무에게도 나눠 주지 않아, 지금은 계약 수 안에서 누구나 추가합니다. 한 명에게라도 정하면 그때부터 나눠 주기 방식이 됩니다."}
+                {" "}담당을 바꿔도 학생 수는 처음 추가한 선생님 몫으로 셉니다. 이미 추가한 수보다 적게 줄일 수 없고, 저장은 2단계 인증(OTP) 세션에서만 됩니다.
+              </p>
+            </section>
+          );
+        })()}
         <section className="pro-sec" aria-labelledby="asg-h">
           <h2 id="asg-h">학생 담당 <span className="num">{students.length}</span></h2>
           <div className="tblwrap">

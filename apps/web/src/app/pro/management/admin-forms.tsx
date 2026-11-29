@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import type { ProMemberPageDto } from "@/lib/pro-dto";
 import { archiveStudentAction, assignStudentAction, type ProActionState } from "../actions";
+import { setQuotaAction, type QuotaState } from "./quota-actions";
 
 const ROLE = { teacher: "교사", viewer: "열람 전용", org_admin: "기관 관리자" } as const;
 
@@ -39,6 +40,21 @@ export function ArchiveForm({ orgId, studentId, version, idem }: { orgId: string
       <input type="hidden" name="idem" value={idem} />
       <label><input type="checkbox" name="confirm" /> 보관 확인</label>
       <button className="btn" type="submit" disabled={pending}>{pending ? "보관 중…" : "보관"}</button>
+      {state?.error && <span className="err" role="alert">{state.error}</span>}
+    </form>
+  );
+}
+
+/** 교사별 학생 수 저장(2026-11-29). 숫자를 넣고 저장하면 바로 옆에 결과가 나온다 */
+export function QuotaForm({ memberId, quota, used, seats, label }: { memberId: number; quota: number; used: number; seats: number | null; label: string }) {
+  const [state, action, pending] = useActionState<QuotaState, FormData>(setQuotaAction, null);
+  return (
+    <form action={action} className="pro-assign">
+      <input type="hidden" name="member_id" value={memberId} />
+      <input name="quota" type="number" inputMode="numeric" min={used} max={seats ?? undefined} defaultValue={quota} aria-label={`${label} 받은 학생 수`} className="pro-quota-in" />
+      <span>명</span>
+      <button className="btn" type="submit" disabled={pending}>{pending ? "저장 중…" : "저장"}</button>
+      {state?.ok && <span className="ok" role="status">{state.ok}</span>}
       {state?.error && <span className="err" role="alert">{state.error}</span>}
     </form>
   );
