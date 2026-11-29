@@ -303,8 +303,11 @@ export function ProvisionalForm({ examLabel, idem, defaults = {}, update, submit
           </button>
         </div>
       </div>
+      {/* 2026-11-29: 미리보기 계정(입력 횟수를 세지 않음)에서는 '입력 1회 사용' 안내를 보이지 않는다(담당자 회신 31 표시 불일치) */}
       <p className="sf-note">
-        가채점은 이 단계의 입력 1회를 사용합니다(9월 모의평가·실채점과 따로 셉니다). 잘못 넣었으면 성적표 배부 전날까지 정정을 1회 요청할 수 있고, 가채점 원점수 정정은 사진 없이 바로 승인됩니다.
+        {exempt
+          ? "미리보기 계정이라 입력 횟수를 세지 않습니다. 일반 회원은 가채점 단계의 입력 1회를 사용합니다(9월 모의평가·실채점과 따로 셉니다)."
+          : "가채점은 이 단계의 입력 1회를 사용합니다(9월 모의평가·실채점과 따로 셉니다). 잘못 넣었으면 성적표 배부 전날까지 정정을 1회 요청할 수 있고, 가채점 원점수 정정은 사진 없이 바로 승인됩니다."}
       </p>
 
       <dialog ref={dialogRef} className="sf-dialog" aria-labelledby="pf-dialog-h" onClose={() => setReview(null)}>
