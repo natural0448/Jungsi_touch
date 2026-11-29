@@ -6,7 +6,10 @@ import { AccessDenied, ConnectionError, getCaller } from "@/lib/api";
 import { proSource } from "@/lib/api/pro-source";
 import type { ProMemberPageDto, ProOrganization, ProStudentDto } from "@/lib/pro-dto";
 import { proAccess } from "@/lib/pro-access";
-import { ArchiveForm, AssignForm, QuotaForm } from "./admin-forms";
+import { ArchiveForm, QuotaForm } from "./admin-forms";
+import { EXAM, finalOpen } from "@/lib/exam";
+import { seoulDate } from "@/lib/format";
+import { inBatches } from "@/lib/pro-stage";
 import { listQuotas } from "@/lib/pro-quota";
 import "../pro.css";
 
@@ -14,12 +17,12 @@ export const metadata: Metadata = { title: "기관 관리 · 정시터치 전문
 export const dynamic = "force-dynamic";
 
 /*
-  전문가용 기관 관리(계약 pro.members). 기관 관리자만: 구성원 목록, 학생 담당 변경, 학생 보관.
+  전문가용 기관 관리(계약 pro.members). 기관 관리자만: 구성원 목록, 교사별 학생 수, 학생 목록(추가한 날·성적 입력 상태)·보관. 담당 변경 칸은 2026-11-29 대표님 결정으로 뺐다.
   담당 변경·보관은 서버가 2단계 인증(aal2)을 다시 확인한다. 성적 정정 기능은 여기에 없다(고객센터 전용).
   구성원은 이름(기관 관리자에게만, 2026-11-13)·역할로 보인다. 이메일은 보이지 않고, 서버가 이름을 주지 않으면 구성원 번호로 보인다.
 */
 export default async function Page({ searchParams }: PageProps<"/pro/management">) {
-  const head = <PageHead kicker="전문가용" title="기관 관리" desc="구성원과 학생 담당을 관리합니다. 담당 변경·보관은 2단계 인증(OTP) 세션에서만 됩니다." />;
+  const head = <PageHead kicker="전문가용" title="기관 관리" desc="구성원, 교사별 학생 수, 학생을 관리합니다. 학생 수 저장·보관은 2단계 인증(OTP) 세션에서만 됩니다." />;
   const sp = await searchParams;
   const orgParam = typeof sp.org === "string" ? sp.org : "";
   const orgs = await proAccess();
@@ -32,11 +35,19 @@ export default async function Page({ searchParams }: PageProps<"/pro/management"
   let svc: ProOrganization | undefined;
   let members: ProMemberPageDto | null = null;
   let students: ProStudentDto[] = [];
+  const entered = new Map<string, { provisional: boolean | null; final: boolean | null }>();
   try {
     svc = (await src.session(caller)).organizations.find((o) => o.org_id === String(org.org_id));
     if (svc?.role === "org_admin") {
       members = await src.listMembers(caller, svc.org_id);
       students = (await src.listStudents(caller, svc.org_id, { limit: 100 })).items;
+      // 2026-11-29 대표님: 담당 변경 칸 대신 추가한 날·성적 입력 상태. 학생 목록(전문가용 홈)과 같은 방식(2명씩, 실채점은 열린 뒤)
+      const s = svc;
+      const used = (id: string, stage: "provisional" | "final") =>
+        src.scoreStatus(caller, s.org_id, id, EXAM.exam_id, EXAM.pack_version, stage).then((r) => (r ? r.initial_used > 0 : null), () => null);
+      const finalReady = finalOpen();
+      const done = await inBatches(students, 2, async (x) => ({ provisional: await used(x.student_id, "provisional"), final: finalReady ? await used(x.student_id, "final") : null }));
+      students.forEach((x, i) => entered.set(x.student_id, done[i]));
     }
   } catch (e) {
     if (e instanceof ConnectionError) return <>{head}<ConnectionNotice e={e} /></>;
@@ -108,16 +119,18 @@ export default async function Page({ searchParams }: PageProps<"/pro/management"
           );
         })()}
         <section className="pro-sec" aria-labelledby="asg-h">
-          <h2 id="asg-h">학생 담당 <span className="num">{students.length}</span></h2>
+          <h2 id="asg-h">학생 <span className="num">{students.length}</span></h2>
           <div className="tblwrap">
             <table className="tb pro-students">
-              <thead><tr><th scope="col">학생</th><th scope="col">지금 담당</th><th scope="col">담당 변경</th><th scope="col">보관</th></tr></thead>
+              <thead><tr><th scope="col">학생</th><th scope="col">담당</th><th scope="col">추가한 날</th><th scope="col">수능 가채점</th><th scope="col">수능 실채점</th><th scope="col">보관</th></tr></thead>
               <tbody>
                 {students.map((s) => (
                   <tr key={s.student_id}>
                     <th scope="row">{s.display_name}<small>{[s.class_label, s.class_number ? `${s.class_number}번` : null].filter(Boolean).join(" ")}</small></th>
                     <td>{s.assigned_teacher_ids.length ? s.assigned_teacher_ids.map(label).join(", ") : "없음"}</td>
-                    <td><AssignForm orgId={svc!.org_id} studentId={s.student_id} version={s.version} assigned={s.assigned_teacher_ids} members={members?.items ?? []} idem={crypto.randomUUID()} /></td>
+                    <td className="num">{seoulDate(s.created_at_utc)}</td>
+                    <td><Entered v={entered.get(s.student_id)?.provisional} /></td>
+                    <td><Entered v={entered.get(s.student_id)?.final} /></td>
                     <td><ArchiveForm orgId={svc!.org_id} studentId={s.student_id} version={s.version} idem={crypto.randomUUID()} /></td>
                   </tr>
                 ))}
@@ -129,4 +142,9 @@ export default async function Page({ searchParams }: PageProps<"/pro/management"
       </div>
     </>
   );
+}
+
+/** 한 단계의 입력 여부: 입력 완료 / 입력 전 / 확인 못 함('─'). 전문가용 홈과 같은 표시 */
+function Entered({ v }: { v: boolean | null | undefined }) {
+  return v === true ? <span className="pro-done">입력 완료</span> : v === false ? <span className="pro-todo">입력 전</span> : <>─</>;
 }

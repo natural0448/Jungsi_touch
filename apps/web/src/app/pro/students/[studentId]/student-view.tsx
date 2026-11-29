@@ -324,7 +324,7 @@ function NotFound({ back }: { back: ReactNode }) {
     <div className="wrap pg-body">
       <section className="gate flat">
         <h2>학생을 찾을 수 없습니다</h2>
-        <p>담당이 아니거나 다른 기관의 학생이면 열리지 않습니다. 담당 변경은 기관 관리자에게 요청해 주세요.</p>
+        <p>담당이 아니거나 다른 기관의 학생이면 열리지 않습니다.</p>
         <div className="acts">{back}</div>
       </section>
     </div>
