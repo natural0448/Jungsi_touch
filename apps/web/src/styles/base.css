@@ -28,7 +28,7 @@
 .et table.tb th,.et table.tb td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 .et table.tb th{background:var(--sub);font-size:12px;color:var(--ink-2);font-weight:700}
 .et table.tb td.r,.et table.tb th.r{text-align:right}
-.et .tblwrap{border:1px solid var(--line);border-radius:var(--r-card);overflow:auto;background:var(--bg)}
+.et .tblwrap{position:relative;border:1px solid var(--line);border-radius:var(--r-card);overflow:auto;background:var(--bg)}
 .et .pg-body{padding:18px 0 60px}
 .et .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
 .et .kpis div{background:var(--sub);border-radius:var(--r-card);padding:12px 14px}

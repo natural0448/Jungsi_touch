@@ -14,6 +14,7 @@ const SHORT: Record<string, string> = {
   "성적 입력": "성적 입력",
   "전체 대학·학과 가능성 보기": "가능성 보기",
   "유리한 대학 찾기": "유리한 대학",
+  "이용 안내": "안내",
 };
 
 /**
@@ -53,7 +54,8 @@ export function Tabs({ items: personal }: { items: { href: string; label: string
         const why = t.lock === "login" ? "로그인 필요" : t.lock === "paid" ? "이용권 필요" : null;
         const body = (
           <>
-            <span className="tab-full">{t.label}</span>
+            {/* 2026-11-29: 짧은 이름이 없는 탭(리포트·전문가용 탭 등)은 휴대폰에서도 긴 이름을 그대로 보인다(전에는 빈 칸으로 사라졌다) */}
+            <span className={SHORT[t.label] ? "tab-full" : "tab-full keep"}>{t.label}</span>
             {SHORT[t.label] && <span className="tab-short" aria-hidden="true">{SHORT[t.label]}</span>}
             {t.lock && <LockIcon />}
           </>

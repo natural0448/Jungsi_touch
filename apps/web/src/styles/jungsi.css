@@ -182,3 +182,15 @@ body{background:#fff;color:#15192a;font-family:var(--font-kr);font-size:14px;lin
 .et .fav-lead-steps b{font-weight:800}
 .et .fav-lead-steps .star{color:#F5A623}
 @media (max-width:640px){.et .fav-lead-main{font-size:15px}.et .fav-lead-steps>span{border-radius:10px}}
+/* 2026-11-29 화면 점검: 세 단계 안내가 inline-flex 라 글자 조각(글·굵은 글·글)이 따로 칸이 되어 휴대폰에서 세 칸으로 쪼개졌다. 글이 한 흐름으로 줄바꿈되게 */
+.et .fav-lead-steps>span{display:inline-block;line-height:1.55}
+.et .fav-lead-steps em{vertical-align:middle;margin:-2px 8px 0 0}
+/* 2026-11-29 화면 점검: 짧은 이름이 없는 탭은 긴 이름을 그대로. 여섯 탭이 한 줄을 넘으면 옆으로 밀어 본다 */
+@media (max-width:520px){
+  .et .jt-tabs .tab-full.keep{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+  .et .jt-tabs ul{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+  .et .jt-tabs ul::-webkit-scrollbar{display:none}
+  .et .jt-tabs li{flex:none}
+  .et .jt-tabs a{padding:0 8px;white-space:nowrap}
+}
+@media (max-width:420px){ .et .jt-tabs a{padding:0 6px;font-size:13.5px} }

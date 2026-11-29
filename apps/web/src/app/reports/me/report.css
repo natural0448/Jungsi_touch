@@ -456,3 +456,5 @@
   .et .rp-cp td .score { align-items: flex-start; }
   .et .rp-cp td .adv { justify-content: flex-start; }
 }
+/* 2026-11-29 화면 점검: 휴대폰 폭에서 위치 그래프 눈금 '상위 0%'와 다음 눈금이 겹쳤다. 좁은 폭에서는 눈금을 하나 건너 보인다 */
+@media (max-width:560px){ .et .pc-axis .axis span:nth-child(2), .et .pc-axis .axis span:nth-child(4){display:none} }
