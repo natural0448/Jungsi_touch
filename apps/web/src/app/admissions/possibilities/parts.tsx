@@ -17,6 +17,7 @@ import { yearCutoffLines } from "@/lib/year-cutoffs";
 import { boundaryNote } from "@/lib/boundary-note";
 import { FREE_LOCK_NOTE } from "@/lib/free-provisional";
 import { POSITION_LINE_DESC, POSITION_NONE_DESC, positionNoneLabel, positionNoteOf } from "@/lib/position-note";
+import { ckuOfficialHistory } from "@/lib/cku-official-history";
 import { REFERENCE_PERCENTILE_NOTE, REFERENCE_PERCENTILE_TITLE, referencePercentText } from "@/lib/reference-percentile";
 import { page } from "@/lib/routes";
 import { SchoolReflectedLine } from "@/components/school-reflected";
@@ -303,6 +304,23 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
           <p className="rb-foot">{final ? "성적표 성적을 이 대학 방식으로 계산해 예상 합격권과 견준 판정입니다." : "가채점 원점수로 추정한 성적을 이 대학 방식으로 계산해 예상 합격권과 견준 판정입니다."} 합격 확률이 아닙니다.</p>
         </section>
       )}
+      {(() => {
+        // 2026-11-30 담당자 회신(관동대 8PK): 2026 최종등록자 공식 입결을 원문 쪽과 함께(판정 보류여도 보인다)
+        const h = ckuOfficialHistory(o.offering_id);
+        if (!h) return null;
+        return (
+          <p className="cku-hist">
+            <b>2026학년도 최종등록자 대학 수능 환산 70%컷</b>
+            {h.score ? (
+              <>
+                <span className="num">{h.score}</span>점 · 대학 발표 입시결과{h.url && <> (<a href={h.url} target="_blank" rel="noopener noreferrer">원문 {h.page}쪽</a>)</>}. 지난해 최종등록자 중 위에서 70% 위치의 점수이며 2027 합격선이 아닙니다.
+              </>
+            ) : (
+              <>{h.reason}</>
+            )}
+          </p>
+        );
+      })()}
       {acts && (
         <div className="acts">
           <PickButton id={o.offering_id} on={picked} variant="wide" />
