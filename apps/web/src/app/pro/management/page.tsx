@@ -46,7 +46,7 @@ export default async function Page({ searchParams }: PageProps<"/pro/management"
   const ROLE = { teacher: "교사", viewer: "열람 전용", org_admin: "기관 관리자" } as const;
   const label = (id: string) => {
     const m = members?.items.find((x) => x.subject_id === id);
-    return m ? (m.display_name || `구성원 ${m.member_id}`) : "확인 안 된 구성원";
+    return m ? (m.display_name || `이름 준비 중 · ${m.member_id}번`) : "확인 안 된 구성원";
   };
 
   return (
@@ -61,7 +61,7 @@ export default async function Page({ searchParams }: PageProps<"/pro/management"
               <thead><tr><th scope="col">구성원</th><th scope="col">역할</th><th scope="col">상태</th></tr></thead>
               <tbody>
                 {(members?.items ?? []).map((m) => (
-                  <tr key={m.subject_id}><th scope="row">{m.display_name || `구성원 ${m.member_id}`}</th><td>{ROLE[m.role]}</td><td>{m.status === "active" ? "이용 중" : "해제됨"}</td></tr>
+                  <tr key={m.subject_id}><th scope="row">{m.display_name || `이름 준비 중 · ${m.member_id}번`}</th><td>{ROLE[m.role]}</td><td>{m.status === "active" ? "이용 중" : "해제됨"}</td></tr>
                 ))}
               </tbody>
             </table>

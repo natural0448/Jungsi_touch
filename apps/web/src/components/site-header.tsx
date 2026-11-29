@@ -47,7 +47,7 @@ export function SiteHeader({ session, down = false }: { session: Session | null;
             ) : freeUntil ? (
               // 가채점 무료 공개 기간(2026-11-26 대표님 결정): 일반 회원도 가채점 판정을 쓴다
               <>
-                <span className="pass free">가채점 무료<span className="pass-until"> {untilDate(freeUntil.toISOString())}까지</span></span>
+                <span className="pass free"><span className="pass-lead">가채점 </span>무료<span className="pass-until"> {untilDate(freeUntil.toISOString())}까지</span><span className="pass-sm"> ~{untilDate(freeUntil.toISOString()).slice(5)}</span></span>
                 <a className="btn t" href={PASS_HREF}>이용권 보기</a>
               </>
             ) : (

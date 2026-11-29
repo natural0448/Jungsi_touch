@@ -202,3 +202,12 @@ body{background:#fff;color:#15192a;font-family:var(--font-kr);font-size:14px;lin
   .et .jt-user{gap:6px;min-width:0}
   .et .jt-user .btn{height:28px;padding:0 8px;font-size:12px}
 }
+/* 2026-11-29 대표님 휴대폰 확인(본체 세션 전달): ① 맨 위 이용 메뉴 줄이 넘치면 flex-end 때문에 이름이 왼쪽 밖으로 잘렸다 → 오른쪽 정렬은 ul 의 auto 여백으로(넘치면 0 이 되어 이름부터 보인다, 본체 #676 과 같음)
+   ② 휴대폰 머리글 무료 표시는 '무료 ~12.13'으로 짧게(날짜는 남긴다) */
+.et .jt-top .wrap{justify-content:flex-start}
+.et .jt-top ul{margin-left:auto}
+.et .jt-user .pass-sm{display:none}
+@media (max-width:520px){
+  .et .jt-user .pass.free .pass-lead{display:none}
+  .et .jt-user .pass.free .pass-sm{display:inline}
+}
