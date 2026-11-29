@@ -30,7 +30,8 @@ test("with wildcard_selection the server order is used as is: 3 featured + the 4
   assert.deepEqual(ids(l.rest), ["w"]);
   assert.equal(l.reasonCode, null);
   assert.equal(l.pendingIds.size, 0);
-  assert.deepEqual(l.groupLabels, ["간호", "보건", "교육", "계약학과", "해양", "철도"]);
+  // 2026-11-29 8분류(담당자 W1) 표시 순서
+  assert.deepEqual(l.groupLabels, ["교육", "보건", "의료·수의", "간호", "약학", "계약학과", "해양", "철도"]);
 });
 
 test("the screen never shows more than 4 selected cards, even if more arrive", () => {

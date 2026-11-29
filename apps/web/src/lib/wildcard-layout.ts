@@ -12,9 +12,12 @@ export const MAX_SELECTED = 4;
 
 /** 계열 이름. 옛 방식은 간호·보건·교육 3개, 서버 선택은 6개 */
 export const WILDCARD_GROUP_LABEL: Record<WildcardGroup, string> = {
-  nursing: "간호",
-  health: "보건",
+  // 2026-11-29 8분류(담당자 W1 753행: 교육 316·보건 151·의료·수의 120·간호 106·약학 39·계약 8·해사 7·철도 6). 표시 순서
   education: "교육",
+  health: "보건",
+  medical: "의료·수의",
+  nursing: "간호",
+  pharmacy: "약학",
   contract: "계약학과",
   maritime: "해양",
   railway: "철도",

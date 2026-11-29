@@ -362019,6 +362019,14 @@
         "PAGE-04"
       ],
       "summary": "대표님 요청(11-29): 교사도 자기가 추가할 수 있는 학생 수를 본다. 전문가용 홈 기관 띠에 내가 추가할 수 있는 학생(쓴 수와 받은 수, 남은 수, 나눠 주기 전이면 기관 공용 남은 수)을 본체 org_my_quota(109)로 보이고, 받은 수를 다 쓰면 학생 추가 대신 안내를 보인다."
+    },
+    {
+      "date": "2026-11-29",
+      "requirements": [
+        "PAGE-03",
+        "PAGE-04"
+      ],
+      "summary": "대표님 요청(11-29): 와일드카드를 담당자 W1 8분류(교육·보건·의료·수의·간호·약학·계약학과·해양·철도)로. WildcardGroup 에 medical·pharmacy 를 더하고 계열 이름·카드 표시를 맞춘다. 서버는 jungsi-api dep_r67·jungsi-pro-api dep_pro_r56 에서 두 분류를 받는다."
     }
   ],
   "p1_recruitment_score_review_verification": {

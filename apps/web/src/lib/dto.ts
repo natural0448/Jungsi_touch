@@ -567,7 +567,8 @@ export interface CandidateItemDto {
 }
 
 /** 와일드카드 계열. contract·maritime·railway 는 서버 선택(wildcard_selection) 운영 연결 뒤에 나온다 */
-export type WildcardGroup = "nursing" | "health" | "education" | "contract" | "maritime" | "railway";
+/** 2026-11-29: 담당자 W1 8분류(교육·보건·의료·수의·간호·약학·계약·해사·철도). medical=의료·수의, pharmacy=약학 추가 */
+export type WildcardGroup = "nursing" | "health" | "education" | "medical" | "pharmacy" | "contract" | "maritime" | "railway";
 
 /** candidates.wildcard_selection — 서버가 고른 와일드카드(최대 4장)의 순서 확정 상태. 없거나 null 이면 옛 방식 */
 export interface WildcardSelectionDto {

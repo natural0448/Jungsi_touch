@@ -18,6 +18,8 @@ import { FEATURED, MAX_SELECTED, nonCsatConditionTexts, wildcardLayout, wildcard
 
 const SUIT: Record<WildcardGroup, { label: string; mark: string }> = {
   nursing: { label: "간호", mark: "N" },
+  medical: { label: "의료·수의", mark: "D" },
+  pharmacy: { label: "약학", mark: "P" },
   health: { label: "보건", mark: "H" },
   education: { label: "교육", mark: "E" },
   contract: { label: "계약", mark: "C" },
