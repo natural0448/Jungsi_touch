@@ -66,7 +66,7 @@ export default async function Page({ searchParams }: PageProps<"/pro/management"
               </tbody>
             </table>
           </div>
-          <p className="pro-note">구성원 초대·해제·역할 변경은 에듀터치 마이페이지 &lsquo;소속 기관 &gt; 구성원 관리&rsquo;에서 합니다.</p>
+          <p className="pro-note">구성원 초대·해제·역할 변경과 교사별 학생 수 나눠 주기는 에듀터치 마이페이지 &lsquo;소속 기관 &gt; 구성원 관리&rsquo;에서 합니다.</p>
         </section>
         <section className="pro-sec" aria-labelledby="asg-h">
           <h2 id="asg-h">학생 담당 <span className="num">{students.length}</span></h2>

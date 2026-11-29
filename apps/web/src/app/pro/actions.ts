@@ -17,6 +17,8 @@ import type { ScoreDefaults } from "../reports/me/score-form";
 export type StudentFormState = { error: string; values: Record<string, string> } | null;
 
 const MESSAGE: Record<string, string> = {
+  // 교사별 학생 수(2026-11-29, 본체 마이그레이션 108·pro-api r55): 기관 관리자가 나눠 준 몫을 다 쓰면
+  member_seat_quota_reached: "선생님이 받은 학생 수를 모두 사용했습니다(받은 수가 없으면 추가할 수 없습니다). 기관 관리자에게 학생 수를 더 나눠 달라고 요청해 주세요. 기관 관리자는 에듀터치 마이페이지 > 소속 기관 > 구성원 관리에서 나눠 줍니다.",
   student_seat_limit_reached: "계약한 학생 수를 모두 사용했습니다. 학생을 더 추가하려면 기관 관리자에게 계약 학생 수 조정을 요청해 주세요.",
   expected_version_changed: "다른 화면에서 먼저 바뀌었습니다. 화면을 새로 고친 뒤 다시 저장해 주세요.",
   contract_expired: "기관 계약 기간이 끝나 학생을 추가·수정할 수 없습니다.",
