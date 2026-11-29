@@ -43,6 +43,9 @@ const FEATURES = ["수능(모의평가) 성적을 넣으면 전체 응시자 중
 // 2026-11-23 0시 수능 가채점 전환 뒤 문구(lib/exam csatOpen). 전환 전에는 위 문구 그대로다
 const CSAT_FEATURES = ["수능 가채점 원점수를 넣으면 전체 응시자 중 내 예상 위치(범위)", "과목마다 예상 표준점수 · 백분위 · 등급 범위", "저장한 9월 모의평가 리포트는 지난 기록으로 그대로"];
 const DESC = "수능(모의평가) 성적을 넣으면 전체 응시자 중 내 위치를 보여 드립니다. 이용권이 있으면 담아 둔 학교의 분석까지 한 장으로 정리합니다.";
+// 2026-11-30 실채점 리허설: 실채점 전환 뒤(finalOpen) 문구
+const FINAL_FEATURES = ["성적표 표준점수를 넣으면 과목별 백분위 · 등급과 전체 응시자 중 내 위치", "담아 둔 학교마다 성적표 성적으로 계산한 내 환산점수", "저장한 가채점·9월 모의평가 리포트는 지난 기록으로 그대로"];
+const FINAL_DESC = "수능 성적표의 표준점수를 넣으면 과목별 백분위·등급과 학교별 내 환산점수를 보여 드립니다. 저장한 가채점·9월 모의평가 리포트는 지난 기록에서 볼 수 있습니다.";
 const CSAT_DESC = "수능 가채점 원점수를 넣으면 예상 표준점수 합과 가채점 모형 기준 추정 상위누백을 보여 드립니다. 저장한 9월 모의평가 리포트는 지난 기록에서 볼 수 있습니다.";
 export const metadata: Metadata = { title: route.label };
 
@@ -66,14 +69,14 @@ export default async function Page({ searchParams }: PageProps<"/reports/me">) {
     <PageHead
       kicker={`PAGE ${route.number}`}
       title={route.label}
-      desc={csat ? CSAT_DESC : DESC}
+      desc={finalOpen() ? FINAL_DESC : csat ? CSAT_DESC : DESC}
     />
   );
   if (down) return <>{head}<ConnectionNotice e={down} /></>;
   if (lockFor(session, route)) return <>{head}<LoginGate /></>;
   // 가채점 무료 공개 기간에는 일반 회원도 가채점 성적 입력·리포트를 쓴다(실채점은 서버가 막는다)
   const paid = session?.member_tier === "paid" || isFreeProvisional(session);
-  if (!paid) return <>{head}<PaidGate kind="paid" route={route} features={csat ? CSAT_FEATURES : FEATURES} /></>;
+  if (!paid) return <>{head}<PaidGate kind="paid" route={route} features={finalOpen() ? FINAL_FEATURES : csat ? CSAT_FEATURES : FEATURES} /></>;
 
   const sp = await searchParams;
   // 지난 기록(전환 뒤): 저장한 9월 모의평가 리포트를 읽기 전용으로 본다(대표님 결정: 9월 기록은 남긴다)

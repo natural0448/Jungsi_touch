@@ -11,9 +11,9 @@ import type { Caller, JungsiSource } from "@/lib/api";
 import type { OfferingDto, ReportDto } from "@/lib/dto";
 // 펼친 상세·지원 조건·칸 값은 브라우저 화면(전문가용 인쇄)도 쓰므로 서버 전용 모듈 없는 mine-detail.tsx 에 둔다(2026-11-22 ship54 빌드 실패)
 export { cellOf, MineConds, MineDetail } from "./mine-detail";
-import { csatJudged, pickedIds } from "@/lib/report-pure";
+import { csatFinalOnly, csatJudged, pickedIds } from "@/lib/report-pure";
 import { cellOf } from "./mine-detail";
-import { POSITION_NONE_DESC, POSITION_NONE_LABEL } from "@/lib/position-note";
+import { POSITION_NONE_DESC, positionNoneLabel } from "@/lib/position-note";
 import { CsatAdvantage, CsatBadge, CsatScore, csatGainView } from "@/components/csat-badge";
 import { csatExceptionView } from "@/lib/csat-exceptions";
 import { exceptionCls } from "@/lib/csat-exceptions";
@@ -39,10 +39,10 @@ export function MineLegend({ report }: { report: ReportDto | null }) {
 }
 
 /** 수능 가채점 리포트에서 판정이 없는 모집단위(9월과 같은 '판정 근거 부족', 2026-11-23) */
-const PROV = <span className="st check" title={POSITION_NONE_DESC}>{POSITION_NONE_LABEL}</span>;
+const prov = (final: boolean) => <span className="st check" title={POSITION_NONE_DESC}>{positionNoneLabel(final)}</span>;
 const DASH = <span className="need" aria-label="해당 없음">─</span>;
 /** 판정 없음 사유(담당자 D1 11-23): 지원 조건 미충족 / 비교 기준 확인 필요 */
-const noJudgmentBadge = (v: NoJudgmentView | null) => (v ? <span className={`st ${v.cls}`} title={v.desc}>{v.label}</span> : PROV);
+const noJudgmentBadge = (v: NoJudgmentView | null, final = false) => (v ? <span className={`st ${v.cls}`} title={v.desc}>{v.label}</span> : prov(final));
 
 // '이 범위 다시 확인' 띠·버튼은 두지 않는다(2026-11-21 대표님 지적: 자료판이 바뀔 때마다 모든 고객에게 떴다).
 // 첫 분석·옛 자료판 재확인은 화면을 그리기 전에 서버가 조용히 끝낸다(report-ops settleAnalyses)
@@ -71,7 +71,7 @@ export function MineCells({ report, id, single = false }: { report: ReportDto | 
     const c1Base = band ? null : csatC1Score(id, report.overall);
     const c1 = single ? personalCsatScore(c1Base) : c1Base;
     if (ex) return <><span className="c-score r">{c1 ? <span className="score" title={c1.label}><b className="num">{c1.central ?? `${c1.low}~${c1.high}`}</b>{c1.central !== null && c1.low !== c1.high && <small>{c1.low}~{c1.high}</small>}</span> : DASH}</span><span className="c-st"><span className={`st ${exceptionCls(ex)}`} title={ex.desc}>{ex.label}</span></span><span className="c-adv r">{DASH}</span><span className="c-pick"><PickButton id={id} on={pickedIds(report).has(id)} /></span></>;
-    return <><span className="c-score r">{band?.school_score ? <CsatScore band={band} /> : c1 ? <span className="score" title={c1.label}><b className="num">{c1.central ?? `${c1.low}~${c1.high}`}</b>{c1.central !== null && c1.low !== c1.high && <small>{c1.low}~{c1.high}</small>}</span> : DASH}</span><span className="c-st">{ineligible ? noJudgmentBadge(INELIGIBLE_CANDIDATE_NOTICE) : band ? <CsatBadge band={band} id={id} /> : noJudgmentBadge(csatNoJudgmentView(id, report.overall, report.provisional_min?.[id]))}</span><span className="c-adv r">{csatGainView(band) ? <CsatAdvantage band={band} /> : DASH}</span><span className="c-pick"><PickButton id={id} on={pickedIds(report).has(id)} /></span>{comboLine(band)}</>;
+    return <><span className="c-score r">{band?.school_score ? <CsatScore band={band} /> : c1 ? <span className="score" title={c1.label}><b className="num">{c1.central ?? `${c1.low}~${c1.high}`}</b>{c1.central !== null && c1.low !== c1.high && <small>{c1.low}~{c1.high}</small>}</span> : DASH}</span><span className="c-st">{ineligible ? noJudgmentBadge(INELIGIBLE_CANDIDATE_NOTICE) : band ? <CsatBadge band={band} id={id} /> : noJudgmentBadge(csatNoJudgmentView(id, report.overall, report.provisional_min?.[id]), csatFinalOnly(report))}</span><span className="c-adv r">{csatGainView(band) ? <CsatAdvantage band={band} /> : DASH}</span><span className="c-pick"><PickButton id={id} on={pickedIds(report).has(id)} /></span>{comboLine(band)}</>;
   }
   if (a === null) {
     return <><span className="c-score r">{NO_DATA}</span><span className="c-st">{NO_DATA}</span><span className="c-adv r">{NO_DATA}</span><span className="c-pick">{report && <PickButton id={id} on={pickedIds(report).has(id)} />}</span></>;

@@ -8,7 +8,7 @@ const src = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), "utf8")
 test("4페이지: 판정 준비 중인 학과는 접고, 판정 있는 학교가 먼저", () => {
   const c = src("app/admissions/possibilities/catalog-browse.tsx");
   assert.match(c, /<details className="pending-rows"/);
-  assert.match(c, /가채점 판정 준비 중인 학과/);
+  assert.match(c, /\{csatFinalOnly\(report\) \? "실채점" : "가채점"\} 판정 준비 중인 학과/);
   assert.match(c, /const split = provisionalShown && report && !cur\.st;/);
   assert.match(c, /groups\.sort\(\(x, y\) => Number\(hasReady\(y\)\) - Number\(hasReady\(x\)\)\)/);
 });
@@ -16,6 +16,12 @@ test("'판정 근거 부족' 문구는 '가채점 판정 준비 중'으로", () 
   assert.match(src("lib/position-note.ts"), /POSITION_NONE_LABEL = "가채점 판정 준비 중"/);
   assert.match(src("lib/status-filter.ts"), /none: "가채점 판정 준비 중"/);
   assert.ok(!src("app/admissions/favorable/wildcard.tsx").includes(">판정 근거 부족<"));
+});
+test("실채점 리포트에서는 '실채점 판정 준비 중'(2026-11-30 리허설)", () => {
+  assert.match(src("lib/position-note.ts"), /final \? "실채점 판정 준비 중" : POSITION_NONE_LABEL/);
+  assert.match(src("lib/status-filter.ts"), /k === "none" && final \? "실채점 판정 준비 중"/);
+  assert.match(src("components/provisional-pending.tsx"), /FINAL_PENDING_TITLE = "실채점 판정 준비 중"/);
+  assert.match(src("app/admissions/favorable/page.tsx"), /final=\{csatFinalOnly\(report\)\}/);
 });
 
 // 2026-11-28 대표님 요청: 유리한 대학 찾기 설명을 더 잘 보이게(요약 + 두 단계)

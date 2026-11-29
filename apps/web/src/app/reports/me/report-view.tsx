@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AdvantageCell, decisionBasis, ScoreCell, StatusCell } from "@/components/offering-parts";
-import type { OverallAnalysisDto, OverallResultDto, ReportDto } from "@/lib/dto";
+import { isCsatFinalOverall, type OverallAnalysisDto, type OverallResultDto, type ReportDto } from "@/lib/dto";
 import { MineConds, MineDetail } from "@/app/admissions/possibilities/mine-detail";
 import { PickedRow } from "./picked-row";
 import { groupPicked, PICK_GROUP_LIMIT } from "@/lib/picked-view";
@@ -14,6 +14,8 @@ import type { PickedItem } from "@/lib/shortlist";
 
 /* 2페이지 리포트의 전체 성적 부분 — 일반·유료 모두 보는 범위(REQ-02). 인쇄 화면도 같은 부품을 쓴다 */
 
+/** 2026-11-30 실채점 리허설: 실채점 리포트의 전체 위치(국·수·탐2 합)는 성적표 공식 자료로 만든 분포가 필요하다 */
+const FINAL_TOTAL_PENDING = "실채점 전체 응시자 중 위치(국·수·탐2 표준점수 합)는 성적표 공식 자료로 분포를 만들고 있습니다. 같은 성적을 다시 저장할 필요는 없습니다.";
 const PENDING: Record<string, string> = {
   total_model_missing: "이 리포트를 저장할 때는 전체 누백 분포 자료가 서비스에 연결되어 있지 않았습니다. 계산이 진행 중인 것이 아닙니다. 같은 성적을 다시 저장할 필요는 없으며, 고객센터에 알려 주시면 확인해 드립니다.",
   total_model_not_approved: "전체 누적 곡선을 검수하고 있습니다.",
@@ -87,7 +89,7 @@ export function OverallCard({ a, fold = true }: { a: OverallAnalysisDto; fold?: 
         ) : (
           <>
             <b className="wait">{overallWaitLabel(o.reason_code)}</b>
-            <p className="tie">{(o.reason_code && PENDING[o.reason_code]) ?? "전체 위치를 계산할 자료가 아직 준비되지 않았습니다."} 총점과 과목 결과는 그대로 보입니다.</p>
+            <p className="tie">{(isCsatFinalOverall(a) && o.reason_code === "total_model_missing" ? FINAL_TOTAL_PENDING : o.reason_code && PENDING[o.reason_code]) ?? "전체 위치를 계산할 자료가 아직 준비되지 않았습니다."} 총점과 과목 결과는 그대로 보입니다.</p>
           </>
         )}
       </div>

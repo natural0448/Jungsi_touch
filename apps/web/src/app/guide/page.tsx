@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/link";
 import { BAND } from "@/lib/decision-labels";
 import { GUIDE_TAB, REPORT_TAB, page } from "@/lib/routes";
+import { finalOpen } from "@/lib/exam";
 import { MarkGuideSeen } from "./seen";
 import { WildcardPromo } from "./wildcard-promo";
 import "./guide.css";
@@ -45,7 +46,7 @@ export default function GuidePage() {
   const results = page("PAGE-01"), input = page("PAGE-02"), favorable = page("PAGE-04"), all = page("PAGE-03");
   const steps = [
     { n: results.number, href: results.path, title: results.label, what: "대학이 발표한 2024~2026학년도 정시 입시결과(모집인원·경쟁률·충원·합격 성적)를 대학별로 봅니다.", todo: "성적을 넣지 않아도 볼 수 있습니다." },
-    { n: input.number, href: input.path, title: input.label, what: "수능 가채점 원점수를 넣으면 과목별 예상 표준점수·백분위·등급과 전국 내 예상 위치가 나옵니다.", todo: "저장하기 전에 확인 창에서 선택과목과 점수를 한 번 더 봐 주세요. 저장한 성적은 직접 고칠 수 없습니다." },
+    { n: input.number, href: input.path, title: input.label, what: finalOpen() ? "수능 성적표의 표준점수를 넣으면 과목별 백분위·등급과 학교별 내 환산점수가 나옵니다." : "수능 가채점 원점수를 넣으면 과목별 예상 표준점수·백분위·등급과 전국 내 예상 위치가 나옵니다.", todo: "저장하기 전에 확인 창에서 선택과목과 점수를 한 번 더 봐 주세요. 저장한 성적은 직접 고칠 수 없습니다." },
     { n: favorable.number, href: favorable.path, title: favorable.label, what: "내 성적을 대학마다 그 대학 방식으로 계산해, 지원해 볼 만한 대학을 도전·핵심·여유로 나눠 보여 줍니다.", todo: "관심 있는 대학에 ★를 눌러 두면 다음 화면에서 모아 볼 수 있습니다." },
     { n: all.number, href: all.path, title: all.label, what: "대학·학과 이름, 지역, 모집군으로 찾아 학과마다 환산점수·지원가능성·대학 안 위치·환산 유불리를 봅니다.", todo: "지원을 검토할 학과는 '담기'를 눌러 두세요." },
     { n: REPORT_TAB.number, href: REPORT_TAB.path, title: REPORT_TAB.label, what: "담은 학과와 내 성적을 한 장으로 정리합니다. 상담할 때 출력해서 쓰면 됩니다.", todo: "가·나·다군별로 담은 학과를 견줘 보세요." },

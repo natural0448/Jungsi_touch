@@ -13,7 +13,7 @@ import { MemberMark } from "@/components/member-mark";
 import { PaidGate } from "@/components/paid-gate";
 import { AccessDenied, ConnectionError, type Caller, type JungsiSource } from "@/lib/api";
 import type { CatalogSearchDto, OfferingDto, OverallAnalysisDto, ReferenceBandDto, ReportDto } from "@/lib/dto";
-import { SCAN_EMPTY_HOPS, SCAN_PAGES, STATUS_KEYS, STATUS_LABEL, statusKeyOf, toggleStatus, type StatusKey } from "@/lib/status-filter";
+import { SCAN_EMPTY_HOPS, SCAN_PAGES, STATUS_KEYS, statusKeyOf, statusLabel, toggleStatus, type StatusKey } from "@/lib/status-filter";
 import { Suspense } from "react";
 import { asOfDate } from "@/lib/format";
 import { REGIONS } from "@/lib/regions";
@@ -23,6 +23,7 @@ import type { CsatMinimum } from "@/lib/dto";
 import { ProvisionalPendingNote } from "@/components/provisional-pending";
 import { InaccurateNotice } from "@/components/inaccurate-notice";
 import { inaccurateSeen } from "@/lib/report-ref";
+import { csatFinalOnly } from "@/lib/report-pure";
 import { memberName } from "@/lib/member-name";
 import { viewPath } from "@/lib/content-view";
 import { page, type PageRoute } from "@/lib/routes";
@@ -470,7 +471,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
           </Form>
           <ChipRow label="지역" cur={cur} destination={destination} k="region" items={REGIONS.map((r) => ({ v: r, label: r }))} />
           <ChipRow label="모집군" cur={cur} destination={destination} k="group" items={GROUPS.map((g) => ({ v: g, label: `${g}군` }))} />
-          {report && <StatusChips cur={cur} destination={destination} />}
+          {report && <StatusChips cur={cur} destination={destination} final={csatFinalOnly(report)} />}
           {favs && (
             <div className="cfilter">
               <span className="lab">즐겨찾기</span>
@@ -504,9 +505,9 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
                 {/* 날짜만(YYYY-MM-DD)이든 시각까지(ISO)든 'YYYY.MM.DD'로 보인다(10-24 QA: 'T14:51:47Z'가 그대로 보였다) */}
                 {asOfDate(res.as_of) && <small> · {asOfDate(res.as_of)} 기준</small>}
                 {cur.st && scanned !== null && (scanDone ? (
-                  <small className="st-scan"> · 지원가능성 {cur.st.map((k) => STATUS_LABEL[k]).join("·")}: 전국{cur.region ? `(${cur.region})` : ""} 모집단위에서 찾았습니다{cur.st.every((k) => !["none", "ineligible"].includes(k)) && <> — 모두 <b className="num">{scanned}</b>개</>}</small>
+                  <small className="st-scan"> · 지원가능성 {cur.st.map((k) => statusLabel(k, csatFinalOnly(report))).join("·")}: 전국{cur.region ? `(${cur.region})` : ""} 모집단위에서 찾았습니다{cur.st.every((k) => !["none", "ineligible"].includes(k)) && <> — 모두 <b className="num">{scanned}</b>개</>}</small>
                 ) : (
-                  <small className="st-scan"> · 지원가능성 {cur.st.map((k) => STATUS_LABEL[k]).join("·")}: 모집단위 <b className="num">{scanned}</b>개를 확인해 <b className="num">{shown.length}</b>개</small>
+                  <small className="st-scan"> · 지원가능성 {cur.st.map((k) => statusLabel(k, csatFinalOnly(report))).join("·")}: 모집단위 <b className="num">{scanned}</b>개를 확인해 <b className="num">{shown.length}</b>개</small>
                 ))}
               </span>
               <MineLegend report={report} />
@@ -606,7 +607,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
                           {ready.length > 0 && <ul>{ready.map(row)}</ul>}
                           {waiting.length > 0 && (
                             <details className="pending-rows" open={waiting.some((o) => o.offering_id === cur.open) ? true : undefined}>
-                              <summary>가채점 판정 준비 중인 학과 <b className="num">{waiting.length}</b>개 <span className="upd">판정 근거 계속 업데이트 중</span></summary>
+                              <summary>{csatFinalOnly(report) ? "실채점" : "가채점"} 판정 준비 중인 학과 <b className="num">{waiting.length}</b>개 <span className="upd">판정 근거 계속 업데이트 중</span></summary>
                               {/* 2026-11-28 대표님 요청: 준비 중 학과는 계속 업데이트 중이라는 표시 */}
                               <p className="pending-note">이 학과들은 대학 발표 자료와 환산 기준을 확인해 <b>판정 근거를 계속 추가하고 있습니다.</b> 근거가 추가되면 이 화면에서 바로 판정이 나옵니다.</p>
                               <ul>{waiting.map(row)}</ul>
@@ -674,7 +675,7 @@ async function collectByStatus(src: JungsiSource, caller: Caller, cur: Query, fi
 }
 
 /** 지원가능성 필터 칩. 여러 개 고를 수 있다. 성적이 있을 때만 보인다 */
-function StatusChips({ cur, destination }: { cur: Query; destination: CatalogDestination }) {
+function StatusChips({ cur, destination, final = false }: { cur: Query; destination: CatalogDestination; final?: boolean }) {
   const on = new Set(cur.st ?? []);
   const link = (patch: Partial<Query>) => hrefWith(cur, patch, destination);
   return (
@@ -687,7 +688,7 @@ function StatusChips({ cur, destination }: { cur: Query; destination: CatalogDes
         {/* '합격선 대비 위치'·'그 밖'은 필터로 쓰지 않는다(2026-11-24 대표님) */}
         {STATUS_KEYS.filter((k) => k !== "line" && k !== "other").map((k) => (
           <Link key={k} href={link({ st: toggleStatus(cur.st, k), open: undefined })} className={on.has(k) ? "on" : undefined} aria-pressed={on.has(k)} scroll={false}>
-            {STATUS_LABEL[k]}
+            {statusLabel(k, final)}
           </Link>
         ))}
       </div>

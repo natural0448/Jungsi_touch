@@ -152,7 +152,7 @@ async function Body({ src, caller, sp }: { src: JungsiSource; caller: Caller; sp
         <div className="wrap pg-body fv">
           <ScoreBasis single overall={report.overall} emptyText="" />
           <PastEntrySlot src={src} caller={caller} />
-          <ProvisionalPendingGate catalogHref={`${route.path}?view=catalog`} />
+          <ProvisionalPendingGate catalogHref={`${route.path}?view=catalog`} final={csatFinalOnly(report)} />
         </div>
       );
     }

@@ -26,6 +26,8 @@ export type PositionNote =
 
 // 2026-11-28 대표님 결정(A안): '판정 근거 부족' → '가채점 판정 준비 중'(실채점 전환 때 문구 다시 볼 것)
 export const POSITION_NONE_LABEL = "가채점 판정 준비 중";
+/** 2026-11-30: 실채점 리포트에서는 '실채점 판정 준비 중'(지난 기록 가채점 리포트는 그대로) */
+export const positionNoneLabel = (final: boolean): string => (final ? "실채점 판정 준비 중" : POSITION_NONE_LABEL);
 export const POSITION_NONE_DESC =
   "지난해 합격선을 내 위치와 같은 기준(전체 응시자 누적 백분위)으로 옮긴 자료가 없어 지원 판정을 만들지 않았습니다. 대학이 합격선을 발표하지 않았거나, 발표한 값(대학 자체 점수·백분위 평균 등)을 이 기준으로 옮길 수 없는 모집단위입니다. 위의 내 위치와 아래 연도별 근거의 대학 발표 입시결과를 함께 보고 판단하세요. 판정 근거는 계속 업데이트하고 있어 근거가 추가되면 바로 판정이 나옵니다.";
 export const POSITION_LINE_DESC =

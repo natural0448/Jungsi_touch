@@ -12,6 +12,8 @@ import { positionNoteOf } from "./position-note";
 export const STATUS_KEYS = ["stable", "downward", "target", "aspirational", "upward", "challenge", "outside", "line", "none", "ineligible", "other"] as const;
 export type StatusKey = (typeof STATUS_KEYS)[number];
 
+/** 칩 이름(실채점 리포트면 none 만 '실채점 판정 준비 중', 2026-11-30) */
+export const statusLabel = (k: StatusKey, final = false): string => (k === "none" && final ? "실채점 판정 준비 중" : STATUS_LABEL[k]);
 /** 칩 이름(배지 BAND 이름과 같다: 안정 → 하향 → 적정 → …) */
 export const STATUS_LABEL: Record<StatusKey, string> = {
   stable: "안정",

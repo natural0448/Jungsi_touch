@@ -11,15 +11,29 @@ export const PROVISIONAL_PENDING_TITLE = "가채점 판정 준비 중";
 export const PROVISIONAL_PENDING_TEXT =
   "가채점 성적은 표준점수가 확정되기 전이라 학교별 환산점수와 지원가능성 판정(안정·하향·적정·소신·상향·도전·불가)을 아직 하지 않습니다. 내 예상 위치는 내 성적 리포트에서 범위로 볼 수 있고, 대학·학과 검색과 모집 정보는 지금도 볼 수 있습니다.";
 
-/** 4페이지(유리한 대학 찾기) 본문 자리 */
-export function ProvisionalPendingGate({ catalogHref }: { overall?: OverallAnalysisDto | null; catalogHref: string }) {
+/** 2026-11-30 실채점 리허설: 실채점 리포트인데 학교별 실채점 판정 경계가 아직 없을 때(환산점수는 4페이지에서 보인다) */
+export const FINAL_PENDING_TITLE = "실채점 판정 준비 중";
+export const FINAL_PENDING_TEXT =
+  "성적표 성적으로 학교별 환산점수는 계산했습니다. 실채점 기준 지원가능성 판정(안정·하향·적정·소신·상향·도전·불가)과 추천 목록은 대학별 비교 자료가 준비되는 대로 이 화면에 나옵니다. 학교별 내 환산점수는 전국 대학·학과 보기에서 볼 수 있습니다.";
+
+/** 4페이지(유리한 대학 찾기) 본문 자리. final: 실채점 리포트 */
+export function ProvisionalPendingGate({ catalogHref, final = false }: { overall?: OverallAnalysisDto | null; catalogHref: string; final?: boolean }) {
   return (
     <section className="gate flat" aria-labelledby="prov-pend-h">
-      <h2 id="prov-pend-h">{PROVISIONAL_PENDING_TITLE}</h2>
-      <p>{PROVISIONAL_PENDING_TEXT}</p>
+      <h2 id="prov-pend-h">{final ? FINAL_PENDING_TITLE : PROVISIONAL_PENDING_TITLE}</h2>
+      <p>{final ? FINAL_PENDING_TEXT : PROVISIONAL_PENDING_TEXT}</p>
       <div className="acts">
-        <Link className="btn p" href={page("PAGE-02").path}>{page("PAGE-02").label}</Link>
-        <Link className="btn" href={catalogHref}>전국 대학·학과 보기</Link>
+        {final ? (
+          <>
+            <Link className="btn p" href={catalogHref}>전국 대학·학과 보기</Link>
+            <Link className="btn" href={page("PAGE-02").path}>{page("PAGE-02").label}</Link>
+          </>
+        ) : (
+          <>
+            <Link className="btn p" href={page("PAGE-02").path}>{page("PAGE-02").label}</Link>
+            <Link className="btn" href={catalogHref}>전국 대학·학과 보기</Link>
+          </>
+        )}
       </div>
     </section>
   );
