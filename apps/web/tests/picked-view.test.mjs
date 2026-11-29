@@ -118,7 +118,7 @@ test("2페이지 핵심 지원 학교 표: 줄을 펼치면 4페이지 상세 �
   const parts = src("../src/app/admissions/possibilities/parts.tsx");
   assert.match(parts, /<ConversionCard a=\{a\} \/>[\s\S]*<PercentileCard a=\{a\} \/>[\s\S]*<DecisionCard[\s\S]*<AdvantageCard/);
   assert.match(parts, /이 학과의 판단 이유/);
-  assert.match(parts, /<caption>연도별 근거<\/caption>/);
+  assert.match(parts, /<caption>연도별 근거 · 과거 입결<\/caption>/);
   assert.match(parts, /\{acts && \(\s*<div className="acts">/);
   assert.match(src("../src/app/admissions/possibilities/mine-detail.tsx"), /acts=\{acts\} \/>;/);
   // 지금 화면·지난 기록 모두 리포트를 넘긴다(가채점 pending 표는 넘기지 않는다)
