@@ -265,3 +265,6 @@
 /* 2026-11-28 학교폭력 감점 안내 */
 .et .sv-note{margin:0 0 10px;padding:10px 14px;border-radius:var(--r-sm, 8px);background:#FFF4E5;border:1px solid #F5C27A;font-size:13px;line-height:1.6;color:var(--ink)}
 .et .sv-note b{margin-right:6px;color:#B45309}
+/* 2026-11-29 지역의사 지원 자격 안내 */
+.et .rc-regional{margin:0 0 6px;padding:8px 10px;border-radius:6px;background:var(--warn-soft,#FFF4E5);color:var(--ink-2);font-size:13px;line-height:1.55}
+.et .rc-regional b{color:var(--warn,#B45309);margin-right:6px}

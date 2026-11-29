@@ -45,5 +45,5 @@ function MineDetailBody({ report, o, acts = true, single = false }: { report: Re
 
 /** 펼친 상세 맨 위 줄 안의 지원 조건 묶음(2026-11-22) */
 export function MineConds({ report, o }: { report: ReportDto | null; o: OfferingDto }) {
-  return <ConditionsBlock a={cellOf(report, o.offering_id)} subjects={report?.overall?.subjects} />;
+  return <ConditionsBlock a={cellOf(report, o.offering_id)} subjects={report?.overall?.subjects} regional={/지역의사/.test(o.track ?? "")} />;
 }

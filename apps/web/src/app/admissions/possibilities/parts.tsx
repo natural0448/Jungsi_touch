@@ -430,12 +430,14 @@ const DECISION_CONDITIONS =
  * 전에는 지원가능성 카드 안에 있어 카드가 세로로 길었다. 필수 응시·수학·탐구 줄과 '내 입력과 맞음/다름', 모집요강 확인 안내를 함께 둔다.
  * 좁은 화면에서는 CSS 로 그 줄 아래로 내려간다(possibilities.css .rc-conds)
  */
-export function ConditionsBlock({ a, subjects }: { a: Cell; subjects?: SubjectResultDto[] }) {
-  if (!a || a === "need") return null;
-  const show = a.eligibility_status === "needs_confirmation" || a.reason_code === "designated_subject_not_taken";
+export function ConditionsBlock({ a, subjects, regional = false }: { a: Cell; subjects?: SubjectResultDto[]; regional?: boolean }) {
+  // 2026-11-29 담당자 회신38 제안(금지어 '참고'는 뺌): 지역의사 전형은 지역 자격을 화면이 확인할 수 없어 늘 안내한다
+  if ((!a || a === "need") && !regional) return null;
+  const show = !!a && a !== "need" && (a.eligibility_status === "needs_confirmation" || a.reason_code === "designated_subject_not_taken");
   return (
     <div className="rc-conds" aria-label="지원 조건">
-      {show && <Conditions a={a} subjects={subjects} />}
+      {regional && <p className="rc-regional"><b>지역의사 지원 자격 확인 필요</b> 출신 고교·거주 지역 등 모집요강의 지역 요건을 충족해야 지원할 수 있습니다. 판정은 수능 점수 기준입니다.</p>}
+      {show && <Conditions a={a as AssessmentDto} subjects={subjects} />}
       <p className="rc-note">지원 자격(필수 응시 영역·지정 과목·졸업 연도 등)은 모집요강에서 확인하세요.</p>
     </div>
   );
