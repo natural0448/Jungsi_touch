@@ -3,6 +3,7 @@ import Link from "@/components/link";
 import { BAND } from "@/lib/decision-labels";
 import { GUIDE_TAB, REPORT_TAB, page } from "@/lib/routes";
 import { MarkGuideSeen } from "./seen";
+import { WildcardPromo } from "./wildcard-promo";
 import "./guide.css";
 
 export const metadata: Metadata = { title: GUIDE_TAB.label };
@@ -63,6 +64,8 @@ export default function GuidePage() {
               <Link className="g-btn p" href={input.path}>내 성적 넣고 시작하기</Link>
               <Link className="g-btn ghost" href={favorable.path}>{favorable.label}</Link>
             </div>
+            {/* 2026-11-29 대표님: 실채점 와일드카드 홍보 — 아래 구역으로 잇는 띠 */}
+            <a className="g-wild" href="#wildcard"><b>12.14 실채점</b><span>와일드카드 &lsquo;비장의 한 수&rsquo;가 열립니다</span><i aria-hidden="true">↓</i></a>
           </div>
           <figure className="g-hero-shot">
             <img src={`${IMG}/find-pc.webp`} width={1400} height={695} alt="유리한 대학 찾기 화면: 가채점 성적으로 대학과 계열·학과별 판정을 보여 줌(예시 성적)" />
@@ -77,6 +80,8 @@ export default function GuidePage() {
           </ul>
         </div>
       </section>
+
+      <WildcardPromo favorableHref={favorable.path} favorableLabel={favorable.label} />
 
       <div className="wrap">
         <section className="g-sec g-show" aria-labelledby="g-show">
@@ -107,6 +112,7 @@ export default function GuidePage() {
                 <tr><th scope="row">기간</th><td><b>11월 27일 ~ 12월 13일</b></td><td><b>12월 14일부터</b></td></tr>
                 <tr><th scope="row">이용</th><td>회원가입만 하면 이용권 없이 씁니다</td><td>이용권이 있어야 씁니다</td></tr>
                 <tr><th scope="row">넣는 성적</th><td>시험지에 적어 온 원점수</td><td>12월 11일 받는 성적표의 표준점수·백분위·등급</td></tr>
+                <tr><th scope="row">와일드카드</th><td>보이지 않습니다</td><td><a href="#wildcard"><b>&lsquo;비장의 한 수&rsquo;</b></a> 최대 4장이 열립니다</td></tr>
                 <tr><th scope="row">결과</th><td>점수가 추정이라 낮게~높게 <b>범위</b>로 나옵니다. 유리한 대학은 묶음마다 10곳까지 보여 드립니다.</td><td>확정 성적이라 <b>한 값</b>으로 나옵니다. 대학 안 정확한 위치, 유불리 수치, 경계까지의 점수 차이, 지난 입시결과와의 비교까지 봅니다.</td></tr>
               </tbody>
             </table>

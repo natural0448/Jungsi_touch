@@ -25,5 +25,11 @@ test("정시터치 루트는 늘 이용 안내로", () => {
 test("안내 문구에 금지어가 없다", () => {
   const page = src("app/guide/page.tsx");
   assert.ok(!page.includes("참고"), "'참고' 금지");
-  assert.ok(!/와일드카드/.test(page), "와일드카드는 실채점 뒤 공개");
+  // 2026-11-29 대표님: 와일드카드를 이용 안내에서 홍보한다. 다만 가채점에서는 안 보이고 12월 14일 실채점과 함께 열린다고 꼭 적는다
+  const promo = src("app/guide/wildcard-promo.tsx");
+  assert.ok(!promo.includes("참고"), "'참고' 금지");
+  assert.match(page, /12\.14 실채점/);
+  assert.match(promo, /가채점 기간에는 보이지 않습니다/);
+  assert.match(promo, /12월 14일/);
+  assert.ok(!/합격 확률|보장|예측/.test(promo), "확률·보장·예측 표현 금지");
 });
