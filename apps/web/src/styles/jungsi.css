@@ -194,3 +194,11 @@ body{background:#fff;color:#15192a;font-family:var(--font-kr);font-size:14px;lin
   .et .jt-tabs a{padding:0 8px;white-space:nowrap}
 }
 @media (max-width:420px){ .et .jt-tabs a{padding:0 6px;font-size:13.5px} }
+/* 2026-11-29 운영 휴대폰 점검: 무료 기간 회원 머리글 '가채점 무료 2026.12.13까지 · 이용권 보기'가 폭 390에서 84px 넘쳤다.
+   휴대폰에서는 날짜를 빼고(아래 무료 안내 띠에 날짜가 있다) 간격·버튼을 줄인다 */
+@media (max-width:520px){
+  .et .jt-user .pass.free .pass-until{display:none}
+  .et .jt-util .wrap{gap:10px}
+  .et .jt-user{gap:6px;min-width:0}
+  .et .jt-user .btn{height:28px;padding:0 8px;font-size:12px}
+}
