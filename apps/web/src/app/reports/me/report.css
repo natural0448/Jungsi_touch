@@ -434,3 +434,25 @@
 .et .rp-once h2{margin:0;font-size:20px;color:var(--risk)}
 .et .rp-once ul{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px;line-height:1.6}
 .et .rp-once-act{display:flex;flex-wrap:wrap;gap:10px}
+
+/* 2026-11-29 담은 학교 표: 지원가능성 칩('불가 · 수능 기준 · 확인 중' 등)이 좁은 칸을 넘어 옆 환산점수와 겹쳤다.
+   칩 칸을 넓히고 칩이 칸 안에서 줄바꿈되게 한다. 휴대폰 폭(760px 이하 화면)에서는 표를 학과마다 한 덩어리로 바꿔 오른쪽 열이 잘리지 않게 한다 */
+.et .rp-cp thead th:nth-child(1) { width: 28%; }
+.et .rp-cp thead th:nth-child(2) { width: 22%; }
+.et .rp-cp thead th:nth-child(3) { width: 14%; }
+.et .rp-cp thead th:nth-child(4) { width: 18%; }
+.et .rp-cp thead th:nth-child(5) { width: 18%; }
+.et .rp-cp tbody td:nth-child(2) .st { display: inline-block; max-width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1.4; }
+.et .rp-cp tbody td { overflow-wrap: anywhere; }
+@media screen and (max-width: 760px) {
+  .et .rp-cp-scroll { overflow-x: visible; }
+  .et .rp-cp table, .et .rp-cp tbody { display: block; width: 100%; min-width: 0; table-layout: auto; }
+  .et .rp-cp thead { display: none; }
+  .et .rp-cp tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; padding: 12px 2px; border-bottom: 1px solid var(--line); }
+  .et .rp-cp tbody th, .et .rp-cp tbody td, .et .rp-cp tbody td.r { display: block; padding: 0; border: 0; text-align: left; white-space: normal; min-width: 0; }
+  .et .rp-cp tbody th { grid-column: 1 / -1; font-size: 15px; }
+  .et .rp-cp tbody td::before { content: attr(data-l); display: block; margin-bottom: 2px; font-size: 12px; font-weight: 700; color: var(--ink-2); }
+  .et .rp-cp tbody td[data-l="지원가능성"] { grid-column: 1 / -1; }
+  .et .rp-cp td .score { align-items: flex-start; }
+  .et .rp-cp td .adv { justify-content: flex-start; }
+}

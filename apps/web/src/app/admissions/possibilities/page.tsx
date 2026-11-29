@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: route.label };
 export default async function Page({ searchParams }: PageProps<"/admissions/possibilities">) {
   const head = (
     <PageHead
-      kicker={`PAGE ${route.number} · 유료`}
+      kicker={`PAGE ${route.number}`}
       title={route.label}
       desc={
         // 2026-11-28 대표님 요청: 담기 설명을 잘 보이게 — 한 줄 요약 + 세 단계

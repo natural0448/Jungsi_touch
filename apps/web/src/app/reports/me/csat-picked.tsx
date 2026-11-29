@@ -67,12 +67,12 @@ export function CsatPickedTable({ items, bands, a, print = false, min = {}, sing
                           <b>{o.university_name}</b> {o.department}
                           {o.track && <small> · {o.track}</small>}
                         </th>
-                        <td>
+                        <td data-l="지원가능성">
                           {band && !ineligible ? <CsatBadge band={band} id={it.offering_id} /> : ex ? <span className={`st ${exceptionCls(ex)}`} title={ex.desc}>{ex.label}</span> : <span className={`st ${nj?.cls ?? "check"}`} title={nj?.desc ?? POSITION_NONE_DESC}>{nj?.label ?? POSITION_NONE_LABEL}</span>}
                         </td>
-                        <td className="r">{band?.school_score ? <CsatScore band={band} /> : c1 ? <span className="score" title={c1.label}><b className="num">{c1.central ?? `${c1.low}~${c1.high}`}</b></span> : "—"}</td>
-                        <td className="r num">{rank ?? "—"}</td>
-                        <td className="r">{csatGainView(band) ? <CsatAdvantage band={band} /> : "—"}</td>
+                        <td className="r" data-l="내 환산점수">{band?.school_score ? <CsatScore band={band} /> : c1 ? <span className="score" title={c1.label}><b className="num">{c1.central ?? `${c1.low}~${c1.high}`}</b></span> : "—"}</td>
+                        <td className="r num" data-l="대학 안 내 위치">{rank ?? "—"}</td>
+                        <td className="r" data-l="환산 유불리">{csatGainView(band) ? <CsatAdvantage band={band} /> : "—"}</td>
                       </tr>
                     );
                   })}

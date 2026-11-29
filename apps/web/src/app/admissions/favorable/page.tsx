@@ -50,7 +50,7 @@ export default async function Page({ searchParams }: PageProps<"/admissions/favo
   const catalogView = sp.view === "catalog";
   const head = (
     <PageHead
-      kicker={`PAGE ${route.number} · 유료`}
+      kicker={`PAGE ${route.number}`}
       title={route.label}
       desc={catalogView ? "전국 대학과 학과를 검색하고 모집단위별 지원 정보를 확인하세요." : (
         // 2026-11-28 대표님 요청: 설명을 더 잘 보이게 — 한 줄 요약 + 두 단계 사용법
