@@ -12,6 +12,7 @@ import { KIND_LABEL, ROLE_LABEL, daysUntil, proAccess, type ProOrg } from "@/lib
 import { plainDate } from "@/lib/format";
 import { EXAM, finalOpen } from "@/lib/exam";
 import { inBatches } from "@/lib/pro-stage";
+import { myQuota, type MyQuota } from "@/lib/pro-quota";
 import { ProfileView } from "./profile-view";
 import { StudentForm } from "./student-form";
 import "./pro.css";
@@ -75,6 +76,9 @@ export default async function Page({ searchParams }: PageProps<"/pro">) {
       else if (!(e instanceof AccessDenied)) throw e;
     }
   }
+  // 교사별 학생 수(2026-11-29 대표님: 교사도 자기가 몇 명을 추가할 수 있는지 본다, 본체 109)
+  const mine: MyQuota | null = org && svc && svc.role !== "viewer" ? await myQuota(org.org_id) : null;
+  const mineFull = !!mine && mine.quota_mode && mine.used >= mine.quota;
   const orgQ = org ? `org=${org.org_id}` : "";
 
   return (
@@ -96,7 +100,7 @@ export default async function Page({ searchParams }: PageProps<"/pro">) {
           </section>
         ) : (
           <>
-            <OrgBand o={org} svc={svc} />
+            <OrgBand o={org} svc={svc} mine={mine} />
             {down ? (
               <ConnectionNotice e={down} />
             ) : !svc ? (
@@ -123,6 +127,8 @@ export default async function Page({ searchParams }: PageProps<"/pro">) {
                 {adding && svc.role !== "viewer" && (
                   svc.contract_version === undefined ? (
                     <p className="pro-empty">학생 추가는 서버가 계약 판 정보를 알려 준 뒤 열립니다(연결 준비 중).</p>
+                  ) : mineFull ? (
+                    <p className="pro-empty">{mine!.quota > 0 ? `선생님이 받은 학생 수(${mine!.quota}명)를 모두 사용했습니다.` : "아직 학생 수를 받지 않아 학생을 추가할 수 없습니다."} 기관 관리자에게 학생 수를 나눠 달라고 요청해 주세요.</p>
                   ) : svc.remaining_student_count > 0 ? (
                     <StudentForm orgId={svc.org_id} idem={crypto.randomUUID()} contractVersion={svc.contract_version} onDone={`/pro?${orgQ}`} />
                   ) : (
@@ -180,7 +186,7 @@ function Entered({ v }: { v: boolean | null | undefined }) {
 }
 
 /** 기관·역할·계약 기간·학생 수·파기일 띠. 학생 수는 서비스의 사용/남은 수, 파기일이 2주 안이면 강조 */
-function OrgBand({ o, svc }: { o: ProOrg; svc: ProOrganization | null }) {
+function OrgBand({ o, svc, mine }: { o: ProOrg; svc: ProOrganization | null; mine?: MyQuota | null }) {
   const left = daysUntil(o.purge_on);
   return (
     <section className="pro-band" aria-label="소속 기관">
@@ -195,6 +201,12 @@ function OrgBand({ o, svc }: { o: ProOrg; svc: ProOrganization | null }) {
           <dt>학생 수</dt>
           <dd className="num">{svc ? `${svc.used_student_count} / ${svc.contracted_student_count}명 (남은 ${svc.remaining_student_count}명)` : `${o.seats}명`}</dd>
         </div>
+        {mine && (
+          <div className={mine.quota_mode && mine.used >= mine.quota ? "warn" : undefined}>
+            <dt>내가 추가할 수 있는 학생</dt>
+            <dd className="num">{mine.quota_mode ? `${mine.used} / ${mine.quota}명 (남은 ${Math.max(0, mine.quota - mine.used)}명)` : `기관 공용 · 남은 ${svc?.remaining_student_count ?? "─"}명`}</dd>
+          </div>
+        )}
         <div className={left <= 14 ? "warn" : undefined}>
           <dt>학생 기록 파기</dt>
           <dd className="num">{plainDate(o.purge_on)}{left >= 0 && ` (D-${left})`}</dd>

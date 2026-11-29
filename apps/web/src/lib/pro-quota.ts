@@ -35,3 +35,19 @@ export async function listQuotas(orgId: number): Promise<QuotaRow[] | null> {
     return null;
   }
 }
+
+/** 본인 몫(본체 org_my_quota, 마이그레이션 109). 교사·기관 관리자 본인 것만. null = 읽지 못함(표시를 뺀다) */
+export type MyQuota = { quota: number; used: number; quota_mode: boolean; seats: number | null };
+export async function myQuota(orgId: number): Promise<MyQuota | null> {
+  if (apiMode() === "synthetic") return { quota: 3, used: 2, quota_mode: true, seats: 30 };
+  try {
+    const supabase = await supabaseServer();
+    if (!supabase) return null;
+    const { data, error } = await supabase.rpc("org_my_quota", { p_org: orgId });
+    const r = Array.isArray(data) ? (data[0] as Record<string, unknown> | undefined) : undefined;
+    if (error || !r || !Number.isSafeInteger(r.quota) || !Number.isSafeInteger(r.used) || typeof r.quota_mode !== "boolean") return null;
+    return { quota: r.quota as number, used: r.used as number, quota_mode: r.quota_mode, seats: Number.isSafeInteger(r.seats) ? (r.seats as number) : null };
+  } catch {
+    return null;
+  }
+}
