@@ -97,7 +97,8 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
   if (!svc || !student) return <>{head}<NotFound back={back} /></>;
   const self = `/pro/students/${encodeURIComponent(student.student_id)}?org=${encodeURIComponent(svc.org_id)}`;
   const stageOpen = stageSt?.stage_state === "open";
-  const canInput = svc.role === "teacher" && !student.archived && status !== null && status.initial_remaining > 0 && stageOpen;
+  // 2026-11-30: 기관 관리자도 담당 학생은 교사처럼 입력(서버가 담당 여부를 다시 확인)
+  const canInput = (svc.role === "teacher" || svc.role === "org_admin") && !student.archived && status !== null && status.initial_remaining > 0 && stageOpen;
   const title = stage ? examTitle(stage, stageSt?.academic_year ?? 2027) : EXAM.label;
   const a = shown?.published_result.overall ?? null;
   const provisional = isProvisionalOverall(a);
@@ -278,14 +279,14 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
         {tab === "report" && shown && provisional && (
           <section className="pro-sec" aria-labelledby="picked-h">
             <h2 id="picked-h">담은 학교 <small className="pro-note">줄 아래 &lsquo;상담 팁&rsquo;을 펼치면 학교별 안내가 보입니다</small></h2>
-            <CounselPicked schools={counsel} missing={pickedList.filter((id) => !known.has(id))} fields={svc.role === "teacher" && !student.archived ? { org_id: svc.org_id, student_id: student.student_id, report_id: shown.report_id } : null} />
+            <CounselPicked schools={counsel} missing={pickedList.filter((id) => !known.has(id))} fields={(svc.role === "teacher" || svc.role === "org_admin") && !student.archived ? { org_id: svc.org_id, student_id: student.student_id, report_id: shown.report_id } : null} />
           </section>
         )}
 
         {tab === "report" && shown && !provisional && (
           <section className="pro-sec" aria-labelledby="picked-h">
             <h2 id="picked-h">담은 학교</h2>
-            <PickedList shortlist={shown.published_result.shortlist ?? {}} analyses={shown.published_result.analyses ?? {}} names={names} reasons={shown.counseling_reasons ?? []} fields={svc.role === "teacher" && !student.archived ? { org_id: svc.org_id, student_id: student.student_id, report_id: shown.report_id } : null} />
+            <PickedList shortlist={shown.published_result.shortlist ?? {}} analyses={shown.published_result.analyses ?? {}} names={names} reasons={shown.counseling_reasons ?? []} fields={(svc.role === "teacher" || svc.role === "org_admin") && !student.archived ? { org_id: svc.org_id, student_id: student.student_id, report_id: shown.report_id } : null} />
           </section>
         )}
 

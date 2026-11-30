@@ -57,7 +57,7 @@ export async function loadProStudent(caller: Caller, orgParam: string, studentId
     const want = reportParam && validId(reportParam) ? reportParam : (status?.current_report_id ?? reports[0]?.report_id);
     const shown = want ? ((await src.readReport(caller, svc.org_id, studentId, want)) ?? reports.find((r) => r.report_id === want) ?? null) : null;
     const report = shown ? reportOf(shown) : null;
-    return { kind: "ok", view: { org, svc, student, stage, status, reports, shown, report, canEdit: svc.role === "teacher" && !student.archived } };
+    return { kind: "ok", view: { org, svc, student, stage, status, reports, shown, report, canEdit: (svc.role === "teacher" || svc.role === "org_admin") && !student.archived } };
   } catch (e) {
     if (e instanceof ConnectionError) return { kind: "connection", error: e };
     if (e instanceof AccessDenied) return { kind: "not_found" };
@@ -80,7 +80,7 @@ export async function loadProForAction(caller: Caller, orgParam: string, student
     if (!svc || !student) return { kind: "not_found" };
     const shown = await src.readReport(caller, svc.org_id, studentId, reportId);
     const report = shown ? reportOf(shown) : null;
-    return { kind: "ok", view: { org, svc, student, stage: null, status: null, reports: shown ? [shown] : [], shown, report, canEdit: svc.role === "teacher" && !student.archived } };
+    return { kind: "ok", view: { org, svc, student, stage: null, status: null, reports: shown ? [shown] : [], shown, report, canEdit: (svc.role === "teacher" || svc.role === "org_admin") && !student.archived } };
   } catch (e) {
     if (e instanceof ConnectionError) return { kind: "connection", error: e };
     if (e instanceof AccessDenied) return { kind: "not_found" };

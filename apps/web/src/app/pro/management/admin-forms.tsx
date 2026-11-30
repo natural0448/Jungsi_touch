@@ -8,10 +8,10 @@ import { setQuotaAction, type QuotaState } from "./quota-actions";
 const ROLE = { teacher: "교사", viewer: "열람 전용", org_admin: "기관 관리자" } as const;
 
 /** 담당 지정: 이 기관의 교사·열람 전용을 체크해 저장(체크한 사람 전체가 새 담당).
- * 2026-11-30 대표님 결정: 열람 전용도 지정된 학생만 보므로 후보에 넣는다(11-13 결정 대체). 열람 전용은 성적 입력·분석은 못 하고 보기만 한다 */
+ * 2026-11-30 대표님 결정: 열람 전용도 지정된 학생만 보므로 후보에 넣는다(11-13 결정 대체). 열람 전용은 성적 입력·분석은 못 하고 보기만 한다. 기관 관리자도 담당이 되면 교사처럼 입력한다(11-30) */
 export function AssignForm({ orgId, studentId, version, assigned, members, idem }: { orgId: string; studentId: string; version: number; assigned: string[]; members: ProMemberPageDto["items"]; idem: string }) {
   const [state, action, pending] = useActionState<ProActionState, FormData>(assignStudentAction, null);
-  const pickable = members.filter((m) => m.status === "active" && (m.role === "teacher" || m.role === "viewer"));
+  const pickable = members.filter((m) => m.status === "active" && (m.role === "teacher" || m.role === "org_admin" || m.role === "viewer"));
   return (
     <form action={action} className="pro-assign">
       <input type="hidden" name="org_id" value={orgId} />
