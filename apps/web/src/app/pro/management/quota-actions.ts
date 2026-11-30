@@ -6,7 +6,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 
 export type QuotaState = { ok?: string; error?: string } | null;
 
-/** 교사별 학생 수 저장(본체 org_set_member_quota). 권한·합계·이미 쓴 수·2단계 인증은 DB 함수가 본다 */
+/** 교사별 학생 수 저장(본체 org_set_member_quota). 권한·합계·이미 쓴 수·본인인증은 DB 함수가 본다 */
 export async function setQuotaAction(_prev: QuotaState, fd: FormData): Promise<QuotaState> {
   const member = Number(fd.get("member_id"));
   const raw = String(fd.get("quota") ?? "").trim();

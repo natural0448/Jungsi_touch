@@ -6,10 +6,8 @@ import { AccessDenied, ConnectionError, getCaller } from "@/lib/api";
 import { proSource } from "@/lib/api/pro-source";
 import type { ProMemberPageDto, ProOrganization, ProStudentDto } from "@/lib/pro-dto";
 import { proAccess } from "@/lib/pro-access";
-import { ArchiveForm, QuotaForm } from "./admin-forms";
-import { EXAM, finalOpen } from "@/lib/exam";
+import { ArchiveForm, AssignForm, QuotaForm } from "./admin-forms";
 import { seoulDate } from "@/lib/format";
-import { inBatches } from "@/lib/pro-stage";
 import { listQuotas } from "@/lib/pro-quota";
 import "../pro.css";
 
@@ -18,11 +16,11 @@ export const dynamic = "force-dynamic";
 
 /*
   전문가용 기관 관리(계약 pro.members). 기관 관리자만: 구성원 목록, 교사별 학생 수, 학생 목록(추가한 날·성적 입력 상태)·보관. 담당 변경 칸은 2026-11-29 대표님 결정으로 뺐다.
-  담당 변경·보관은 서버가 2단계 인증(aal2)을 다시 확인한다. 성적 정정 기능은 여기에 없다(고객센터 전용).
+  담당 변경·보관·학생 수 저장은 서버·DB가 본인인증을 마친 기관 관리자인지 다시 확인한다(2026-11-30 대표님 결정, OTP 요구 없앰). 성적 정정 기능은 여기에 없다(고객센터 전용).
   구성원은 이름(기관 관리자에게만, 2026-11-13)·역할로 보인다. 이메일은 보이지 않고, 서버가 이름을 주지 않으면 구성원 번호로 보인다.
 */
 export default async function Page({ searchParams }: PageProps<"/pro/management">) {
-  const head = <PageHead kicker="전문가용" title="기관 관리" desc="구성원, 교사별 학생 수, 학생을 관리합니다. 학생 수 저장·보관은 2단계 인증(OTP) 세션에서만 됩니다." />;
+  const head = <PageHead kicker="전문가용" title="기관 관리" desc="구성원, 교사별 학생 수, 학생을 관리합니다. 학생 수 저장·담당 변경·보관은 본인인증을 마친 기관 관리자 계정에서 됩니다." />;
   const sp = await searchParams;
   const orgParam = typeof sp.org === "string" ? sp.org : "";
   const orgs = await proAccess();
@@ -35,19 +33,12 @@ export default async function Page({ searchParams }: PageProps<"/pro/management"
   let svc: ProOrganization | undefined;
   let members: ProMemberPageDto | null = null;
   let students: ProStudentDto[] = [];
-  const entered = new Map<string, { provisional: boolean | null; final: boolean | null }>();
   try {
     svc = (await src.session(caller)).organizations.find((o) => o.org_id === String(org.org_id));
     if (svc?.role === "org_admin") {
       members = await src.listMembers(caller, svc.org_id);
       students = (await src.listStudents(caller, svc.org_id, { limit: 100 })).items;
-      // 2026-11-29 대표님: 담당 변경 칸 대신 추가한 날·성적 입력 상태. 학생 목록(전문가용 홈)과 같은 방식(2명씩, 실채점은 열린 뒤)
-      const s = svc;
-      const used = (id: string, stage: "provisional" | "final") =>
-        src.scoreStatus(caller, s.org_id, id, EXAM.exam_id, EXAM.pack_version, stage).then((r) => (r ? r.initial_used > 0 : null), () => null);
-      const finalReady = finalOpen();
-      const done = await inBatches(students, 2, async (x) => ({ provisional: await used(x.student_id, "provisional"), final: finalReady ? await used(x.student_id, "final") : null }));
-      students.forEach((x, i) => entered.set(x.student_id, done[i]));
+      // 2026-11-30 대표님 결정: 기관 관리자는 담당이 아닌 학생의 성적 상태를 보지 않는다 → 입력 상태 칸을 빼고 담당 지정(교사·열람 전용)을 둔다
     }
   } catch (e) {
     if (e instanceof ConnectionError) return <>{head}<ConnectionNotice e={e} /></>;
@@ -113,7 +104,7 @@ export default async function Page({ searchParams }: PageProps<"/pro/management"
               <p className="pro-note">
                 계약 학생 수를 선생님마다 나눠 주세요. 선생님은 받은 수만큼만 학생을 추가할 수 있습니다.
                 {quotas[0].quota_mode ? " 지금 이 기관은 나눠 주기 방식이라, 받은 수가 0인 선생님은 학생을 추가하지 못합니다." : " 아직 아무에게도 나눠 주지 않아, 지금은 계약 수 안에서 누구나 추가합니다. 한 명에게라도 정하면 그때부터 나눠 주기 방식이 됩니다."}
-                {" "}담당을 바꿔도 학생 수는 처음 추가한 선생님 몫으로 셉니다. 이미 추가한 수보다 적게 줄일 수 없고, 저장은 2단계 인증(OTP) 세션에서만 됩니다.
+                {" "}담당을 바꿔도 학생 수는 처음 추가한 선생님 몫으로 셉니다. 이미 추가한 수보다 적게 줄일 수 없습니다.
               </p>
             </section>
           );
@@ -122,29 +113,30 @@ export default async function Page({ searchParams }: PageProps<"/pro/management"
           <h2 id="asg-h">학생 <span className="num">{students.length}</span></h2>
           <div className="tblwrap">
             <table className="tb pro-students">
-              <thead><tr><th scope="col">학생</th><th scope="col">담당</th><th scope="col">추가한 날</th><th scope="col">수능 가채점</th><th scope="col">수능 실채점</th><th scope="col">보관</th></tr></thead>
+              <thead><tr><th scope="col">학생</th><th scope="col">담당·열람</th><th scope="col">추가한 날</th><th scope="col">보관</th></tr></thead>
               <tbody>
                 {students.map((s) => (
                   <tr key={s.student_id}>
                     <th scope="row">{s.display_name}<small>{[s.class_label, s.class_number ? `${s.class_number}번` : null].filter(Boolean).join(" ")}</small></th>
-                    <td>{s.assigned_teacher_ids.length ? s.assigned_teacher_ids.map(label).join(", ") : "없음"}</td>
+                    <td>
+                      {s.assigned_teacher_ids.length ? s.assigned_teacher_ids.map(label).join(", ") : "없음"}
+                      {members && (
+                        <details className="pro-assign-more">
+                          <summary>바꾸기</summary>
+                          <AssignForm orgId={svc!.org_id} studentId={s.student_id} version={s.version} assigned={s.assigned_teacher_ids} members={members.items} idem={crypto.randomUUID()} />
+                        </details>
+                      )}
+                    </td>
                     <td className="num">{seoulDate(s.created_at_utc)}</td>
-                    <td><Entered v={entered.get(s.student_id)?.provisional} /></td>
-                    <td><Entered v={entered.get(s.student_id)?.final} /></td>
                     <td><ArchiveForm orgId={svc!.org_id} studentId={s.student_id} version={s.version} idem={crypto.randomUUID()} /></td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="pro-note">교사가 바뀌거나 해제돼도 학생 기록은 기관에 남습니다. 보관한 학생은 목록에서 숨겨지고, 계약 학생 수는 돌아오지 않습니다.</p>
+          <p className="pro-note">학생 정보·성적·리포트는 담당으로 지정된 선생님과 열람 전용 구성원만 볼 수 있습니다. 기관 관리자도 담당이 아닌 학생의 성적은 볼 수 없습니다. 담당을 바꾸면 체크한 사람 전체가 새 담당이 됩니다. 교사가 바뀌거나 해제돼도 학생 기록은 기관에 남습니다. 보관한 학생은 목록에서 숨겨지고, 계약 학생 수는 돌아오지 않습니다.</p>
         </section>
       </div>
     </>
   );
-}
-
-/** 한 단계의 입력 여부: 입력 완료 / 입력 전 / 확인 못 함('─'). 전문가용 홈과 같은 표시 */
-function Entered({ v }: { v: boolean | null | undefined }) {
-  return v === true ? <span className="pro-done">입력 완료</span> : v === false ? <span className="pro-todo">입력 전</span> : <>─</>;
 }

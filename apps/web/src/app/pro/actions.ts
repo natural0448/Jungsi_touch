@@ -359,8 +359,8 @@ export async function exportStudentReport(_prev: PrintState, fd: FormData): Prom
 }
 
 const ADMIN_MESSAGE: Record<string, string> = {
-  management_mfa_required: "학생 보관은 2단계 인증(OTP)을 마친 세션에서만 할 수 있습니다. 에듀터치에서 OTP 인증 후 다시 시도해 주세요.",
-  professional_access_denied: "기관 관리자만 할 수 있습니다.",
+  management_mfa_required: "기관 관리자 확인이 필요합니다. 에듀터치에서 본인인증을 마친 뒤 다시 시도해 주세요.",
+  professional_access_denied: "본인인증을 마친 기관 관리자만 할 수 있습니다. 본인인증을 하지 않았다면 에듀터치에서 먼저 해 주세요.",
   expected_version_changed: "다른 화면에서 이 학생 정보가 먼저 바뀌었습니다. 화면을 새로 고쳐 주세요.",
   invalid_request: "고른 담당자가 이 기관의 교사·열람 전용 구성원이 아닙니다.",
 };

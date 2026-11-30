@@ -12,6 +12,7 @@ import { KIND_LABEL, ROLE_LABEL, daysUntil, proAccess, type ProOrg } from "@/lib
 import { plainDate } from "@/lib/format";
 import { EXAM, finalOpen } from "@/lib/exam";
 import { inBatches } from "@/lib/pro-stage";
+import { subjectOf } from "@/lib/pro-me";
 import { myQuota, type MyQuota } from "@/lib/pro-quota";
 import { ProfileView } from "./profile-view";
 import { StudentForm } from "./student-form";
@@ -62,6 +63,10 @@ export default async function Page({ searchParams }: PageProps<"/pro">) {
       svc = (await src.session(caller)).organizations.find((o) => o.org_id === String(org.org_id)) ?? null;
       if (svc) {
         page = await src.listStudents(caller, svc.org_id, { limit: 50, q });
+        // 2026-11-30 대표님 결정: 기관 관리자도 이 목록에는 본인이 담당인 학생만(기관 전체 명단은 '기관 관리'에서 이름·반·담당만).
+        // 서버도 담당이 아닌 학생의 정보·성적·리포트를 막는다. 열람 전용은 서버가 맡겨진 학생만 준다
+        const me = subjectOf(caller.accessToken);
+        if (svc.role === "org_admin" && me) page = { ...page, items: page.items.filter((x) => x.assigned_teacher_ids.includes(me)) };
         const s = svc;
         const used = (id: string, stage: "provisional" | "final") =>
           src.scoreStatus(caller, s.org_id, id, EXAM.exam_id, EXAM.pack_version, stage).then((r) => (r ? r.initial_used > 0 : null), () => null);
@@ -111,7 +116,7 @@ export default async function Page({ searchParams }: PageProps<"/pro">) {
               <section className="pro-sec" aria-labelledby="students-h">
                 <div className="pro-sechd">
                   <h2 id="students-h">
-                    {svc.role === "org_admin" ? "기관 학생" : "담당 학생"} <span className="num">{page?.items.length ?? 0}</span>
+                    {svc.role === "viewer" ? "맡겨진 학생" : "담당 학생"} <span className="num">{page?.items.length ?? 0}</span>
                   </h2>
                   <Form action="/pro" prefetch={false} className="pro-search" role="search">
                     <input type="hidden" name="org" value={String(org.org_id)} />
@@ -166,11 +171,11 @@ export default async function Page({ searchParams }: PageProps<"/pro">) {
                   </div>
                 ) : (
                   <div className="pro-empty">
-                    <p>{q ? `‘${q}’에 맞는 학생이 없습니다.` : "아직 추가한 학생이 없습니다. '학생 추가'로 담당 학생을 넣어 주세요."}</p>
+                    <p>{q ? `‘${q}’에 맞는 학생이 없습니다.` : svc.role === "viewer" ? "아직 맡겨진 학생이 없습니다. 기관 관리자에게 열람할 학생을 지정해 달라고 요청해 주세요." : svc.role === "org_admin" ? "담당으로 지정된 학생이 없습니다. 기관 전체 학생 명단과 담당 지정은 '기관 관리'에서 할 수 있습니다." : "아직 추가한 학생이 없습니다. '학생 추가'로 담당 학생을 넣어 주세요."}</p>
                   </div>
                 )}
                 {page?.has_more && <p className="pro-note">학생이 더 있습니다. 이름이나 반으로 검색해 주세요.</p>}
-                <p className="pro-note">학생 기록은 기관 소유로 저장되며, 담당 교사와 기관 관리자만 볼 수 있습니다. 학생에게는 상담 리포트를 PDF 또는 인쇄물로 전달해 주세요.</p>
+                <p className="pro-note">학생 기록은 기관 소유로 저장되며, 그 학생의 담당으로 지정된 선생님(열람 전용 포함)만 볼 수 있습니다. 기관 관리자도 담당이 아닌 학생의 성적·리포트는 볼 수 없습니다. 학생에게는 상담 리포트를 PDF 또는 인쇄물로 전달해 주세요.</p>
               </section>
             )}
           </>

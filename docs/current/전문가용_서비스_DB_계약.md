@@ -41,23 +41,23 @@ DB 적용: APPLIED_ADDITIVE_SCHEMA_READBACK / 별도 소스 등록: CODE_REGISTE
 | 별도 ID | method | 서비스 경로 | 권한 | 응답 | 효과 | 소스 상태 |
 | --- | --- | --- | --- | --- | --- | --- |
 | pro.session | GET | /api/v1/pro/session | verified_member | pro_session | read_only | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
-| pro.student.list | GET | /api/v1/pro/organizations/{org_id}/students | assigned_teacher_or_org_admin | student_page | read_only | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
+| pro.student.list | GET | /api/v1/pro/organizations/{org_id}/students | assigned_teacher_or_assigned_viewer_org_admin_roster_names_only | student_page | read_only | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
 | pro.student.create | POST | /api/v1/pro/organizations/{org_id}/students | teacher_or_org_admin_with_contract_seat | student | idempotent_seat_reservation_and_create | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
-| pro.student.read | GET | /api/v1/pro/organizations/{org_id}/students/{student_id} | assigned_teacher_or_org_admin | student | read_only | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
-| pro.student.update | PATCH | /api/v1/pro/organizations/{org_id}/students/{student_id} | assigned_teacher_or_org_admin | student | expected_version_metadata_update_not_score | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
-| pro.student.archive | POST | /api/v1/pro/organizations/{org_id}/students/{student_id}/archive | org_admin_aal2 | student | expected_version_archive_no_delete_or_seat_refund | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
-| pro.student.assign | PUT | /api/v1/pro/organizations/{org_id}/students/{student_id}/assignments | org_admin_aal2 | assignment | expected_version_assignment_change | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
+| pro.student.read | GET | /api/v1/pro/organizations/{org_id}/students/{student_id} | assigned_teacher_or_assigned_viewer_or_assigned_org_admin | student | read_only | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
+| pro.student.update | PATCH | /api/v1/pro/organizations/{org_id}/students/{student_id} | assigned_teacher_or_assigned_org_admin | student | expected_version_metadata_update_not_score | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
+| pro.student.archive | POST | /api/v1/pro/organizations/{org_id}/students/{student_id}/archive | org_admin_identity_verified | student | expected_version_archive_no_delete_or_seat_refund | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
+| pro.student.assign | PUT | /api/v1/pro/organizations/{org_id}/students/{student_id}/assignments | org_admin_identity_verified | assignment | expected_version_assignment_change | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
 | pro.member.list | GET | /api/v1/pro/organizations/{org_id}/members | org_admin | member_page | read_only | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
-| pro.score.status | GET | /api/v1/pro/organizations/{org_id}/students/{student_id}/score-input-status | assigned_teacher_or_org_admin | student_score_status | read_only | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
+| pro.score.status | GET | /api/v1/pro/organizations/{org_id}/students/{student_id}/score-input-status | assigned_teacher_or_assigned_viewer_or_assigned_org_admin | student_score_status | read_only | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
 | pro.score.create | POST | /api/v1/pro/organizations/{org_id}/students/{student_id}/score-profiles | assigned_teacher | student_profile | idempotent_student_stage_input_right | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
 | pro.overall.analyze | POST | /api/v1/pro/organizations/{org_id}/students/{student_id}/overall-analysis | assigned_teacher | student_overall | reuse_approved_engine_no_new_input_right | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
-| pro.report.list | GET | /api/v1/pro/organizations/{org_id}/students/{student_id}/reports | assigned_teacher_or_authorized_viewer_or_org_admin | student_report_page | read_only | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
-| pro.report.read | GET | /api/v1/pro/organizations/{org_id}/students/{student_id}/reports/{report_id} | assigned_teacher_or_authorized_viewer_or_org_admin | student_report | read_only | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
+| pro.report.list | GET | /api/v1/pro/organizations/{org_id}/students/{student_id}/reports | assigned_teacher_or_assigned_viewer_or_assigned_org_admin | student_report_page | read_only | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
+| pro.report.read | GET | /api/v1/pro/organizations/{org_id}/students/{student_id}/reports/{report_id} | assigned_teacher_or_assigned_viewer_or_assigned_org_admin | student_report | read_only | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
 | pro.university.analyze | POST | /api/v1/pro/organizations/{org_id}/students/{student_id}/university-analysis | assigned_teacher | student_university_result | reuse_approved_engine | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
 | pro.candidates | POST | /api/v1/pro/organizations/{org_id}/students/{student_id}/candidates | assigned_teacher | student_candidates | reuse_approved_engine | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
-| pro.bookmark.list | GET | /api/v1/pro/organizations/{org_id}/students/{student_id}/bookmarks | assigned_teacher_or_authorized_viewer_or_org_admin | student_bookmarks | read_only | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
+| pro.bookmark.list | GET | /api/v1/pro/organizations/{org_id}/students/{student_id}/bookmarks | assigned_teacher_or_assigned_viewer_or_assigned_org_admin | student_bookmarks | read_only | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
 | pro.bookmark.add | POST | /api/v1/pro/organizations/{org_id}/students/{student_id}/bookmarks | assigned_teacher | student_bookmarks | idempotent_bookmark | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
-| pro.report.export | POST | /api/v1/pro/organizations/{org_id}/students/{student_id}/reports/{report_id}/export | assigned_teacher_or_authorized_viewer_or_org_admin | student_print_projection | CSRF_protected_audited_private_output | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
+| pro.report.export | POST | /api/v1/pro/organizations/{org_id}/students/{student_id}/reports/{report_id}/export | assigned_teacher_or_assigned_viewer_or_assigned_org_admin | student_print_projection | CSRF_protected_audited_private_output | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
 | pro.correction.grant | POST | /api/v1/pro/organizations/{org_id}/students/{student_id}/management/score-input-corrections | customer_support_active_admin_aal2_exact_ticket_scope | student_score_status | ticket_expected_version_idempotent_single_correction_grant | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
 | pro.retention.preview | POST | /api/v1/pro/organizations/{org_id}/management/retention-preview | platform_retention_operator_aal2 | retention_manifest | dry_run_only_no_delete | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
 | pro.retention.notice-targets | GET | /api/v1/pro/organizations/{org_id}/management/retention-notice-targets | platform_retention_operator_aal2 | retention_notice_targets | read_only | CODE_REGISTERED_RUNTIME_NOT_ACTIVATED |
@@ -76,7 +76,7 @@ DB 적용: APPLIED_ADDITIVE_SCHEMA_READBACK / 별도 소스 등록: CODE_REGISTE
     "active_contract",
     "active_org_membership_and_role",
     "same_org_student",
-    "current_assignment_or_org_admin_read_scope",
+    "current_assignment_scope_org_admin_roster_management_only",
     "operation_rights"
   ],
   "cross_org_or_unassigned_student_response": "same_404_without_existence_disclosure",
@@ -465,7 +465,7 @@ DB 적용: APPLIED_ADDITIVE_SCHEMA_READBACK / 별도 소스 등록: CODE_REGISTE
     "id": "pro.student.list",
     "method": "GET",
     "path": "/api/v1/pro/organizations/{org_id}/students",
-    "access": "assigned_teacher_or_org_admin",
+    "access": "assigned_teacher_or_assigned_viewer_org_admin_roster_names_only",
     "response_schema": "student_page",
     "effect": "read_only",
     "runtime_registration": "CODE_REGISTERED_RUNTIME_NOT_ACTIVATED",
@@ -517,7 +517,7 @@ DB 적용: APPLIED_ADDITIVE_SCHEMA_READBACK / 별도 소스 등록: CODE_REGISTE
     "id": "pro.student.read",
     "method": "GET",
     "path": "/api/v1/pro/organizations/{org_id}/students/{student_id}",
-    "access": "assigned_teacher_or_org_admin",
+    "access": "assigned_teacher_or_assigned_viewer_or_assigned_org_admin",
     "response_schema": "student",
     "effect": "read_only",
     "runtime_registration": "CODE_REGISTERED_RUNTIME_NOT_ACTIVATED",
@@ -538,7 +538,7 @@ DB 적용: APPLIED_ADDITIVE_SCHEMA_READBACK / 별도 소스 등록: CODE_REGISTE
     "id": "pro.student.update",
     "method": "PATCH",
     "path": "/api/v1/pro/organizations/{org_id}/students/{student_id}",
-    "access": "assigned_teacher_or_org_admin",
+    "access": "assigned_teacher_or_assigned_org_admin",
     "response_schema": "student",
     "effect": "expected_version_metadata_update_not_score",
     "runtime_registration": "CODE_REGISTERED_RUNTIME_NOT_ACTIVATED",
@@ -566,7 +566,7 @@ DB 적용: APPLIED_ADDITIVE_SCHEMA_READBACK / 별도 소스 등록: CODE_REGISTE
     "id": "pro.student.archive",
     "method": "POST",
     "path": "/api/v1/pro/organizations/{org_id}/students/{student_id}/archive",
-    "access": "org_admin_aal2",
+    "access": "org_admin_identity_verified",
     "response_schema": "student",
     "effect": "expected_version_archive_no_delete_or_seat_refund",
     "runtime_registration": "CODE_REGISTERED_RUNTIME_NOT_ACTIVATED",
@@ -589,7 +589,7 @@ DB 적용: APPLIED_ADDITIVE_SCHEMA_READBACK / 별도 소스 등록: CODE_REGISTE
     "id": "pro.student.assign",
     "method": "PUT",
     "path": "/api/v1/pro/organizations/{org_id}/students/{student_id}/assignments",
-    "access": "org_admin_aal2",
+    "access": "org_admin_identity_verified",
     "response_schema": "assignment",
     "effect": "expected_version_assignment_change",
     "runtime_registration": "CODE_REGISTERED_RUNTIME_NOT_ACTIVATED",
@@ -636,7 +636,7 @@ DB 적용: APPLIED_ADDITIVE_SCHEMA_READBACK / 별도 소스 등록: CODE_REGISTE
     "id": "pro.score.status",
     "method": "GET",
     "path": "/api/v1/pro/organizations/{org_id}/students/{student_id}/score-input-status",
-    "access": "assigned_teacher_or_org_admin",
+    "access": "assigned_teacher_or_assigned_viewer_or_assigned_org_admin",
     "response_schema": "student_score_status",
     "effect": "read_only",
     "runtime_registration": "CODE_REGISTERED_RUNTIME_NOT_ACTIVATED",
@@ -713,7 +713,7 @@ DB 적용: APPLIED_ADDITIVE_SCHEMA_READBACK / 별도 소스 등록: CODE_REGISTE
     "id": "pro.report.list",
     "method": "GET",
     "path": "/api/v1/pro/organizations/{org_id}/students/{student_id}/reports",
-    "access": "assigned_teacher_or_authorized_viewer_or_org_admin",
+    "access": "assigned_teacher_or_assigned_viewer_or_assigned_org_admin",
     "response_schema": "student_report_page",
     "effect": "read_only",
     "runtime_registration": "CODE_REGISTERED_RUNTIME_NOT_ACTIVATED",
@@ -737,7 +737,7 @@ DB 적용: APPLIED_ADDITIVE_SCHEMA_READBACK / 별도 소스 등록: CODE_REGISTE
     "id": "pro.report.read",
     "method": "GET",
     "path": "/api/v1/pro/organizations/{org_id}/students/{student_id}/reports/{report_id}",
-    "access": "assigned_teacher_or_authorized_viewer_or_org_admin",
+    "access": "assigned_teacher_or_assigned_viewer_or_assigned_org_admin",
     "response_schema": "student_report",
     "effect": "read_only",
     "runtime_registration": "CODE_REGISTERED_RUNTIME_NOT_ACTIVATED",
@@ -809,7 +809,7 @@ DB 적용: APPLIED_ADDITIVE_SCHEMA_READBACK / 별도 소스 등록: CODE_REGISTE
     "id": "pro.bookmark.list",
     "method": "GET",
     "path": "/api/v1/pro/organizations/{org_id}/students/{student_id}/bookmarks",
-    "access": "assigned_teacher_or_authorized_viewer_or_org_admin",
+    "access": "assigned_teacher_or_assigned_viewer_or_assigned_org_admin",
     "response_schema": "student_bookmarks",
     "effect": "read_only",
     "runtime_registration": "CODE_REGISTERED_RUNTIME_NOT_ACTIVATED",
@@ -856,7 +856,7 @@ DB 적용: APPLIED_ADDITIVE_SCHEMA_READBACK / 별도 소스 등록: CODE_REGISTE
     "id": "pro.report.export",
     "method": "POST",
     "path": "/api/v1/pro/organizations/{org_id}/students/{student_id}/reports/{report_id}/export",
-    "access": "assigned_teacher_or_authorized_viewer_or_org_admin",
+    "access": "assigned_teacher_or_assigned_viewer_or_assigned_org_admin",
     "response_schema": "student_print_projection",
     "effect": "CSRF_protected_audited_private_output",
     "runtime_registration": "CODE_REGISTERED_RUNTIME_NOT_ACTIVATED",
@@ -1255,4 +1255,4 @@ DB 적용: APPLIED_ADDITIVE_SCHEMA_READBACK / 별도 소스 등록: CODE_REGISTE
 ]
 ```
 
-<!-- jungsi:generated spec_sha256=91b19444b052a6f275e6c0bc13ac55a2229319f6eaf0e87dbb0d92d2304d94f3 -->
+<!-- jungsi:generated spec_sha256=363df8a04639c1016858bd395b9edb27143c91b1908fee820113df0934abac28 -->

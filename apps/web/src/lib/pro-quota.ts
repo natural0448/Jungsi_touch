@@ -6,7 +6,7 @@ import { supabaseServer } from "@/lib/supabase/server";
   교사별 학생 수(2026-11-29 대표님 결정, 에듀터치 본체 마이그레이션 108). 기관 관리자가 계약 학생 수 안에서
   교사·기관 관리자마다 몫을 나눠 준다. 본체 함수를 로그인한 본인 토큰으로 부른다(jeongsi_pro_access 와 같은 방식, 서버 비밀 키 없음).
   - 읽기 org_member_quota_list(p_org): 같은 기관 활성 기관 관리자만 줄이 온다
-  - 쓰기 org_set_member_quota(p_member, p_quota): 기관 관리자 + 2단계 인증, 합계·이미 쓴 수는 DB 가 막는다
+  - 쓰기 org_set_member_quota(p_member, p_quota): 기관 관리자 + 본인인증(11-30부터, 전에는 2단계 인증), 합계·이미 쓴 수는 DB 가 막는다
   학생 추가 때 몫 확인은 전문가용 서버(pro-api r55)가 한다.
 */
 export type QuotaRow = { member_id: number; quota: number | null; used: number; seats: number | null; quota_mode: boolean };
