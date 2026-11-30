@@ -39,7 +39,7 @@ export default async function Page({ searchParams }: PageProps<"/admissions/resu
     <PageHead
       kicker={`PAGE ${route.number}`}
       title={route.label}
-      desc="성적 입력 없이, 대학이 발표한 3개 학년도 입시결과를 전국 대학 단위로 한 번에 확인하세요."
+      desc="성적을 넣지 않아도 대학이 발표한 3개 학년도 입시결과를 대학별로 볼 수 있습니다."
       side={<Link className="btn" href={page("PAGE-04").path}>내 성적으로 유리한 대학 찾기</Link>}
     />
   );
@@ -115,14 +115,14 @@ export default async function Page({ searchParams }: PageProps<"/admissions/resu
             </div>
             {snap.ready.r27_scope_coverage && (
               <p className="rs-idnote">
-                2027학년도 모집 정보는 지금 <b>일부 모집단위만</b> 반영되어 있습니다. 검토 중인 <b className="num">{snap.ready.r27_scope_coverage.review_pending_rows}</b>건은 확인이 끝나는 대로 더해집니다.
+                2027학년도 모집 정보는 지금 일부 모집단위만 반영되어 있습니다. 검토 중인 <b className="num">{snap.ready.r27_scope_coverage.review_pending_rows}</b>건은 확인이 끝나는 대로 더해집니다.
               </p>
             )}
 
             {res.schools.length === 0 ? (
               <section className="gate flat">
                 <h2>{words ? `‘${words}’에 맞는 발표 결과가 없습니다` : "조건에 맞는 발표 결과가 없습니다"}</h2>
-                <p>검색어를 줄이거나 다른 지역·모집군을 골라 보세요. 이번 정리본에 아직 들어오지 않은 대학일 수 있습니다 — 자료가 없다는 뜻이 아닙니다. 실기 반영 전형은 서비스 범위에서 빠져 있습니다.</p>
+                <p>검색어를 줄이거나 다른 지역·모집군을 골라 보세요. 결과가 없어도 자료가 없다는 뜻은 아닙니다. 이번 정리본에 아직 들어오지 않은 대학일 수 있습니다. 실기 반영 전형은 서비스 범위에서 빠져 있습니다.</p>
               </section>
             ) : (
               <div className="rs-list">

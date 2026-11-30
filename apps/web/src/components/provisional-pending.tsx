@@ -41,7 +41,7 @@ export function ProvisionalPendingGate({ catalogHref, final = false }: { overall
 
 /** 4페이지에 학교별 가채점 판정이 붙었을 때(서버 dep_r29, 2026-11-23) 목록 위 한 줄 */
 export const PROVISIONAL_JUDGED_TEXT =
-  "가채점 원점수로 추정한 표준점수·백분위를 학교마다 그 대학 방식으로 계산해 예상 합격권과 견준 판정입니다. 추정이 한 값으로 모이지 않으면 범위(예: 적정~소신)로 보입니다. 내 환산점수는 그 대학 방식으로 계산한 추정값(가운데 값과 범위)이고, 환산 유불리는 이 대학 계산 방식이 내게 득인지 손해인지입니다. 판정하지 않은 학과는 그 사유(지원 조건 미충족·비교 자료 없음 등)가 보입니다.";
+  "가채점 원점수로 추정한 표준점수·백분위를 학교마다 그 대학 방식으로 계산해 예상 합격권과 견준 판정입니다. 추정이 한 값으로 모이지 않으면 범위(예: 적정~소신)로 보입니다. 내 환산점수는 그 대학 방식으로 계산한 추정값으로, 가운데 값과 범위를 함께 보여 줍니다. 환산 유불리는 이 대학 계산 방식이 나에게 유리한지 불리한지를 뜻합니다. 판정하지 않은 학과에는 지원 조건 미충족, 비교 자료 없음 같은 사유가 적혀 있습니다.";
 
 /** 4페이지(가능성 보기) 목록 위 한 줄. judged: 이 화면에 학교별 가채점 판정이 하나라도 붙었는지 */
 export function ProvisionalPendingNote({ judged = false, scoped = false }: { judged?: boolean; scoped?: boolean }) {
@@ -50,14 +50,14 @@ export function ProvisionalPendingNote({ judged = false, scoped = false }: { jud
   if (!judged && scoped) {
     return (
       <p className="ps-prov" role="note">
-        <b>현재 검색 범위에서 판정 가능한 모집단위가 없습니다</b> — 이 범위의 모집단위는 학과마다 보이는 사유(지원 조건 미충족·비교 자료 없음·환산 범위 등)로 지원가능성을 판정하지 않았습니다. 다른 대학·학과는 판정이 나옵니다.
+        <b>현재 검색 범위에는 판정할 수 있는 모집단위가 없습니다.</b> 학과마다 적힌 사유(지원 조건 미충족, 비교 자료 없음, 환산 범위 등) 때문에 지원가능성을 판정하지 않았습니다. 다른 대학·학과는 판정이 나옵니다.
       </p>
     );
   }
   if (judged) {
     return (
       <p className="ps-prov" role="note">
-        <b>수능 가채점 판정</b> — {PROVISIONAL_JUDGED_TEXT}
+        <b>수능 가채점 판정</b> {PROVISIONAL_JUDGED_TEXT}
       </p>
     );
   }

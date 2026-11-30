@@ -42,4 +42,4 @@ export function csatComboConflict(code: unknown, upper: unknown, tone: CsatGainT
   return (tone === "down" && good) || (tone === "up" && bad);
 }
 /** 두 칸이 무엇을 재는지(목록 머리 안내) */
-export const CSAT_COMBO_HELP = "지원가능성은 이 대학 방식 점수가 예상 합격선에서 얼마나 떨어져 있는지, 환산 유불리는 이 대학 계산 방식이 내게 득인지 손해인지(국·수·탐 표준점수 합으로 줄 세울 때와 비교)입니다. 그래서 '하향인데 불리'처럼 함께 나올 수 있습니다.";
+export const CSAT_COMBO_HELP = "지원가능성은 이 대학 방식 점수가 예상 합격선에서 얼마나 떨어져 있는지를 봅니다. 환산 유불리는 국·수·탐 표준점수 합으로 줄 세울 때와 비교해 이 대학 계산 방식이 나에게 유리한지 불리한지를 봅니다. 그래서 '하향인데 불리'처럼 함께 나올 수 있습니다.";

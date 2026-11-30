@@ -13,7 +13,7 @@ import { CatalogBrowse } from "./catalog-browse";
 import { listKey } from "./query";
 
 const route = page("PAGE-03");
-const FEATURES = ["추천에 없는 대학·학과까지 직접 검색", "모집단위마다 내 환산점수 · 지원가능성 · 환산 유불리", "마음에 드는 곳을 핵심 지원 학교에 담아 리포트로 정리"];
+const FEATURES = ["추천에 없는 대학·학과까지 직접 검색", "모집단위별 내 환산점수와 지원가능성, 환산 유불리", "마음에 드는 곳을 핵심 지원 학교에 담아 리포트로 정리"];
 export const metadata: Metadata = { title: route.label };
 
 export default async function Page({ searchParams }: PageProps<"/admissions/possibilities">) {

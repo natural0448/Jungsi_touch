@@ -22,7 +22,7 @@ const BASE = "/jeongsi";
 type Notice = { title: string; desc?: string } | { kind: "favorable" | "possibilities" };
 // 각 화면 loading.tsx 와 같은 글. 바꿀 때 함께 바꾼다
 const NOTICES: [string, Notice][] = [
-  ["/admissions/results", { title: "대학 발표 입시결과를 불러오고 있습니다", desc: "대학이 발표한 지난 3개 학년도 결과를 한 번에 확인하는 중입니다." }],
+  ["/admissions/results", { title: "대학 발표 입시결과를 불러오고 있습니다", desc: "대학이 발표한 지난 3개 학년도 결과를 가져오는 중입니다." }],
   ["/admissions/possibilities", { kind: "possibilities" }],
   ["/admissions/favorable", { kind: "favorable" }],
   ["/reports/me/final", { title: "리포트를 불러오고 있습니다", desc: "담은 학교의 판정과 내 성적을 모으는 중입니다." }],

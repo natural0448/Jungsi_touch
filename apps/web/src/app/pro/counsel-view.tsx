@@ -21,7 +21,7 @@ const SECTIONS = [
 ] as const;
 
 /** 2단계(등록금·장학·학생 지원·전공 전망) 자리. 자료가 오면 채운다 */
-export const PHASE2_NOTE = "등록금·장학·학생 지원·전공 전망 — 공시 자료를 연결하면 채웁니다.";
+export const PHASE2_NOTE = "등록금, 장학금, 학생 지원, 전공 전망은 공시 자료를 연결한 뒤 채웁니다.";
 
 /** 학교 하나의 상담 팁. open=true 면 접지 않고 펼친다(인쇄) */
 export function CounselTips({ s, open = false, phase2 = false }: { s: CounselSchool; open?: boolean; phase2?: boolean }) {
@@ -162,7 +162,7 @@ export function CsatCandidates({ rows, shortlist, fields }: { rows: CsatRow[]; s
           </Fragment>
         );
       })}
-      <p className="pro-note">가채점 원점수로 추정한 표준점수·백분위를 학교마다 그 대학 방식으로 계산해 예상 합격권과 견준 판정입니다. 판정은 합격 확률이 아니며 실채점 성적이 나오면 달라질 수 있습니다. 목록은 군·단계마다 고르게 일부를 싣습니다.</p>
+      <p className="pro-note">가채점 원점수로 추정한 표준점수·백분위를 학교마다 그 대학 방식으로 계산해 예상 합격권과 견준 판정입니다. 판정은 합격 확률이 아니며 실채점 성적이 나오면 달라질 수 있습니다. 목록에는 군과 단계마다 일부만 고르게 싣습니다.</p>
     </div>
   );
 }

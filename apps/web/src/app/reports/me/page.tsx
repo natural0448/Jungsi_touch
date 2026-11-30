@@ -39,12 +39,12 @@ import { hasPastMock } from "./past-records";
 import "./report.css";
 
 const route = page("PAGE-02");
-const FEATURES = ["수능(모의평가) 성적을 넣으면 전체 응시자 중 내 위치", "담아 둔 학교마다 내 환산점수 · 지원가능성 · 환산 유불리를 한 장에", "상담용 리포트 인쇄"];
+const FEATURES = ["수능(모의평가) 성적을 넣으면 전체 응시자 중 내 위치", "담아 둔 학교마다 내 환산점수, 지원가능성, 환산 유불리를 한 장에", "상담용 리포트 인쇄"];
 // 2026-11-23 0시 수능 가채점 전환 뒤 문구(lib/exam csatOpen). 전환 전에는 위 문구 그대로다
-const CSAT_FEATURES = ["수능 가채점 원점수를 넣으면 전체 응시자 중 내 예상 위치(범위)", "과목마다 예상 표준점수 · 백분위 · 등급 범위", "저장한 9월 모의평가 리포트는 지난 기록으로 그대로"];
+const CSAT_FEATURES = ["수능 가채점 원점수를 넣으면 전체 응시자 중 내 예상 위치(범위)", "과목별 예상 표준점수, 백분위, 등급 범위", "저장한 9월 모의평가 리포트는 지난 기록으로 그대로"];
 const DESC = "수능(모의평가) 성적을 넣으면 전체 응시자 중 내 위치를 보여 드립니다. 이용권이 있으면 담아 둔 학교의 분석까지 한 장으로 정리합니다.";
 // 2026-11-30 실채점 리허설: 실채점 전환 뒤(finalOpen) 문구
-const FINAL_FEATURES = ["성적표 표준점수를 넣으면 과목별 백분위 · 등급과 전체 응시자 중 내 위치", "담아 둔 학교마다 성적표 성적으로 계산한 내 환산점수", "저장한 가채점·9월 모의평가 리포트는 지난 기록으로 그대로"];
+const FINAL_FEATURES = ["성적표 표준점수를 넣으면 과목별 백분위와 등급, 전체 응시자 중 내 위치", "담아 둔 학교마다 성적표 성적으로 계산한 내 환산점수", "저장한 가채점·9월 모의평가 리포트는 지난 기록으로 그대로"];
 const FINAL_DESC = "수능 성적표의 표준점수를 넣으면 과목별 백분위·등급과 학교별 내 환산점수를 보여 드립니다. 저장한 가채점·9월 모의평가 리포트는 지난 기록에서 볼 수 있습니다.";
 const CSAT_DESC = "수능 가채점 원점수를 넣으면 예상 표준점수 합과 가채점 모형 기준 추정 상위누백을 보여 드립니다. 저장한 9월 모의평가 리포트는 지난 기록에서 볼 수 있습니다.";
 export const metadata: Metadata = { title: route.label };
@@ -181,7 +181,7 @@ export default async function Page({ searchParams }: PageProps<"/reports/me">) {
             <section className="rp-once" aria-labelledby="once-h">
               <h2 id="once-h">가채점 성적 정정은 한 번만 할 수 있습니다</h2>
               <ul>
-                <li>가채점 원점수 정정 기회는 <b>이 단계에서 1회</b>뿐입니다.</li>
+                <li>가채점 원점수 정정은 이 단계에서 1회뿐입니다.</li>
                 <li><b>이번에 정정해서 저장하면, 그 뒤로는 더 이상 정정할 수 없습니다.</b></li>
                 <li>저장하기 전에 채점표와 과목·선택과목·점수를 한 칸씩 대조해 주세요.</li>
               </ul>
@@ -199,7 +199,7 @@ export default async function Page({ searchParams }: PageProps<"/reports/me">) {
         {head}
         <div className="wrap pg-body rp">
           <InputStatus st={status} />
-          <p className="rp-err" role="status">정정 입력 화면입니다. <b>이번 정정이 마지막 기회입니다.</b> 바른 원점수를 넣어 저장하면 더 이상 정정할 수 없습니다.</p>
+          <p className="rp-err" role="status">정정 입력 화면입니다. <b>이번 정정이 마지막 기회입니다.</b> 저장한 뒤에는 더 고칠 수 없습니다.</p>
           <ProvisionalForm
             examLabel={title}
             idem={idem}
@@ -238,8 +238,8 @@ export default async function Page({ searchParams }: PageProps<"/reports/me">) {
   const [pastMock, pastCsat] = await pastP;
   const pastLink = pastMock || pastCsat ? (
     <p className="rp-note">
-      {pastCsat && <><Link href={pastHref(undefined, "csat")}>지난 기록 · 수능 가채점 리포트 보기</Link> — 저장한 가채점 리포트를 읽기 전용으로 봅니다. </>}
-      {pastMock && <><Link href={pastHref()}>지난 기록 · {MOCK_EXAM.label} 리포트 보기</Link> — 저장한 9월 리포트를 읽기 전용으로 봅니다.</>}
+      {pastCsat && <><Link href={pastHref(undefined, "csat")}>지난 기록 · 수능 가채점 리포트 보기</Link>(읽기 전용) </>}
+      {pastMock && <><Link href={pastHref()}>지난 기록 · {MOCK_EXAM.label} 리포트 보기</Link>(읽기 전용)</>}
     </p>
   ) : null;
 
@@ -266,7 +266,7 @@ export default async function Page({ searchParams }: PageProps<"/reports/me">) {
         <div className="wrap pg-body rp">
           <StageSteps stage={stage} finalOpen={status.stage_state === "open"} />
           {status && <InputStatus st={status} />}
-          {!csat && <p className="rp-note"><Link href={`${route.path}?preview=csat`}>수능 가채점 원점수로 과목별 예상 성적 보기</Link> — 저장하지 않는 조회입니다.</p>}
+          {!csat && <p className="rp-note"><Link href={`${route.path}?preview=csat`}>수능 가채점 원점수로 과목별 예상 성적 보기</Link>(저장되지 않습니다)</p>}
           {inputOpen && stage === "provisional" ? (
             <>
               {report && (
@@ -367,7 +367,7 @@ export default async function Page({ searchParams }: PageProps<"/reports/me">) {
             </h2>
             <Link className="btn p" href={REPORT_TAB.path}>리포트에서 보기·출력</Link>
           </div>
-          <p className="rp-foot">담은 학교의 판정·환산점수·대학 안 위치·유불리와 상담용 리포트 출력은 <b>{REPORT_TAB.label}</b> 탭에 모았습니다.</p>
+          <p className="rp-foot">담은 학교 분석과 상담용 리포트 출력은 <b>{REPORT_TAB.label}</b> 탭에서 할 수 있습니다.</p>
         </section>
       </div>
     </>

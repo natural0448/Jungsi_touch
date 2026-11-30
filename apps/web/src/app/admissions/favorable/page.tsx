@@ -43,7 +43,7 @@ import "./favorable.css";
 
 const route = page("PAGE-04");
 export const metadata: Metadata = { title: route.label };
-const FEATURES = ["내 성적으로 지원 검토 범위(도전·핵심·여유)에 드는 학교 찾기", "학교를 펼쳐 학과 · 전형 · 모집군마다 지원가능성 확인", "간호 · 교육 · 계약학과 · 해양 · 철도 등 와일드카드 — 비장의 한 수", "마음에 드는 곳을 핵심 지원 학교에 담아 리포트로 정리"];
+const FEATURES = ["내 성적으로 지원 검토 범위(도전·핵심·여유)에 드는 학교 찾기", "학교를 펼쳐 학과와 전형, 모집군별 지원가능성 확인", "간호, 교육, 계약학과, 해양, 철도 등 와일드카드 ‘비장의 한 수’", "마음에 드는 곳을 핵심 지원 학교에 담아 리포트로 정리"];
 
 export default async function Page({ searchParams }: PageProps<"/admissions/favorable">) {
   const sp = await searchParams;
@@ -384,7 +384,7 @@ async function ReportBody({ src, caller, sp, cur, report, past }: { src: JungsiS
               <h2 id="basic-t">
                 기본 학교 목록 <span className="num">{count()}</span>
               </h2>
-              <span>이 대학의 점수 계산 방식이 내 과목 구성에 유리한 학교부터 보여 줍니다(환산 유불리 큰 순). 지원가능성 판단은 학과마다 따로 봅니다.</span>
+              <span>점수 계산 방식이 내 과목 구성에 유리한 학교, 곧 환산 유불리가 큰 학교부터 보여 줍니다. 지원가능성은 학과마다 따로 봅니다.</span>
             </div>
             <div className="chips" role="group" aria-label="학과 판단으로 거르기">
               <Link href={hrefWith(cur, { has: undefined, open: undefined })} className={cur.has ? undefined : "on"} aria-current={cur.has ? undefined : "true"} scroll={false}>
@@ -423,7 +423,7 @@ async function ReportBody({ src, caller, sp, cur, report, past }: { src: JungsiS
             )}
             {tail}
             <p className="fv-note">
-              환산 유불리는 전체 성적 기준과 견줘 그 대학 계산 방식에서 내 위치가 오르내리는 폭(%p)으로, 비슷한 수준의 학교 중 내 과목 구성에 잘 맞는 곳을 고르는 보조 지표입니다.
+              환산 유불리는 그 대학 계산 방식으로 볼 때 전체 성적 기준보다 내 위치가 얼마나 오르내리는지를 %p로 나타냅니다. 비슷한 수준의 학교 가운데 내 과목 구성에 잘 맞는 곳을 고를 때 보조로 씁니다.
               여유 후보도 합격을 보장하지 않습니다. 지원가능성은 합격 확률이 아니며, 올해 전형과 지원 조건을 함께 확인해야 합니다.
             </p>
           </section>

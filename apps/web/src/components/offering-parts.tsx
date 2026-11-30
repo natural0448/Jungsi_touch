@@ -28,7 +28,7 @@ const REASON: Record<string, string> = {
   analysis_release_not_approved: "이 모집단위의 지원 판단 기준을 검수하고 있습니다.",
   analysis_pack_mismatch: "입력한 시험과 판단 자료의 기준 시험이 달라 판단하지 않았습니다.",
   target_distribution_missing: "그해 비교 분포가 아직 없습니다.",
-  total_model_missing: "전체 위치를 계산할 자료가 아직 연결되지 않았습니다. 기다린다고 계산되는 것은 아니니, 같은 성적을 다시 저장하지 않으셔도 됩니다.",
+  total_model_missing: "전체 위치를 계산할 자료가 아직 연결되지 않았습니다. 같은 성적을 다시 저장할 필요는 없습니다.",
   year_bridge_required: "지난해 결과를 올해 성적과 비교할 자료가 아직 없습니다.",
   reference_conversion_not_production_approved: "이 대학의 수능 반영 방식(영역 비율·점수 종류)대로 계산한 내 점수입니다. 같은 대학 안의 다른 학과와 비교할 때 쓰세요.",
   reference_conversion_unavailable: "이 모집단위의 환산 자료를 확인하고 있습니다.",
@@ -90,7 +90,7 @@ export function CategoryBadge({ a, overall }: { a: AssessmentDto; overall?: Over
   const pn = positionNoteOf(a, overall);
   if (pn) {
     if (pn.kind === "none") return <span className="st check" title={POSITION_NONE_DESC}>{POSITION_NONE_LABEL}</span>;
-    return <span className={`st pos ${pn.margin.side}`} title={`${pn.margin.text} · 판정이 아닌 위치 비교입니다`}>{positionNoteShort(pn)}</span>;
+    return <span className={`st pos ${pn.margin.side}`} title={`${pn.margin.text}. 판정이 아닌 위치 비교입니다`}>{positionNoteShort(pn)}</span>;
   }
   if (a.status === "pending" && a.eligibility_status === "needs_confirmation") return <span className="st check" title="이 모집단위의 판정 자료가 아직 준비되지 않았습니다. 지원 자격은 모집요강에서 확인하세요">판정 준비 중</span>;
   const c = decisionOf(a);
@@ -198,10 +198,10 @@ const REASON_PLAIN: Record<string, string> = {
   below_acceptance_range: "내 점수가 올해 지원해 볼 만한 범위에 조금 못 미칩니다.",
   // 위치 이동 계열 코드의 기본 문구는 방향을 단정하지 않는다(1.9.16 FE-ANALYSIS-03).
   // 코드·advantage 상태·부호가 전부 맞을 때의 방향 문장은 enrichedReasonTexts 가 만든다
-  conversion_advantage: "이 대학 환산 방식에서의 위치 변화가 판단에 반영됐습니다(자세한 폭은 유불리 칸에서 확인).",
-  converted_score_position_gain: "이 대학 환산 방식에서의 위치 변화가 판단에 반영됐습니다(자세한 폭은 유불리 칸에서 확인).",
-  converted_score_position_loss: "이 대학 환산 방식에서의 위치 변화가 판단에 반영됐습니다(자세한 폭은 유불리 칸에서 확인).",
-  converted_score_position_equal: "이 대학 환산 방식에서의 위치 변화가 판단에 반영됐습니다(자세한 폭은 유불리 칸에서 확인).",
+  conversion_advantage: "이 대학 환산 방식에서 달라지는 내 위치를 판단에 반영했습니다. 얼마나 달라지는지는 유불리 칸에서 볼 수 있습니다.",
+  converted_score_position_gain: "이 대학 환산 방식에서 달라지는 내 위치를 판단에 반영했습니다. 얼마나 달라지는지는 유불리 칸에서 볼 수 있습니다.",
+  converted_score_position_loss: "이 대학 환산 방식에서 달라지는 내 위치를 판단에 반영했습니다. 얼마나 달라지는지는 유불리 칸에서 볼 수 있습니다.",
+  converted_score_position_equal: "이 대학 환산 방식에서 달라지는 내 위치를 판단에 반영했습니다. 얼마나 달라지는지는 유불리 칸에서 볼 수 있습니다.",
   counselor_adjustment: "입시 상담 경험을 반영해 판단을 한 단계 조정했습니다.",
   forecast_basis_trend: "최근 3년 대학 발표 결과의 흐름으로 올해 기준을 잡았습니다.",
   approved_forecast_70: "검수를 마친 올해 예상 기준으로 판단했습니다.",
@@ -233,7 +233,7 @@ export function enrichedReasonTexts(a: AssessmentDto, max?: number): string[] {
     // 등록 코드·advantage 준비 상태·부호가 전부 일치할 때만 방향·수치를 적는다.
     // 미등록 conversion_advantage 는 gain 별칭으로 확정하지 않고, 불일치·보류는 방향을 단정하지 않는다
     if (r.code === "converted_score_position_gain" && adv?.status === "favorable" && n !== null && Number.isFinite(n) && n > 0)
-      return `이 대학 반영식으로 계산하면 전체 성적 기준보다 내 위치가 +${adv.delta_pp}%p 올라갑니다 — 내 선택과목·점수 구성이 이 대학의 과목 반영 비율과 비교적 잘 맞는다는 뜻입니다.`;
+      return `이 대학 반영식으로 계산하면 전체 성적 기준보다 내 위치가 +${adv.delta_pp}%p 올라갑니다. 내 선택과목과 점수 구성이 이 대학의 과목 반영 비율과 비교적 잘 맞는다는 뜻입니다.`;
     if (r.code === "converted_score_position_loss" && adv?.status === "unfavorable" && n !== null && Number.isFinite(n) && n < 0)
       return `이 대학 반영식으로 계산하면 전체 성적 기준보다 내 위치가 ${adv.delta_pp}%p 내려갑니다.`;
     if (r.code === "converted_score_position_equal" && adv?.status === "neutral")

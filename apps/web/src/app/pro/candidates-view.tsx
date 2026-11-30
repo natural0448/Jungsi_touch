@@ -53,7 +53,7 @@ export function CandidatesView({ c, shortlist, fields, reasons }: { c: Candidate
   if (c.status === "pending" && c.basic_university_groups.length === 0 && c.wildcards.length === 0)
     return (
       <>
-        <p className="pro-note">대학 판단 자료가 아직 연결되지 않아 후보를 고르지 못했습니다(문의 번호 {c.reason_code ?? "pending"}). 숫자를 지어내지 않습니다.</p>
+        <p className="pro-note">대학 판단 자료가 아직 연결되지 않아 후보를 고르지 못했습니다. (문의 번호 {c.reason_code ?? "pending"})</p>
         {refs}
       </>
     );
@@ -81,7 +81,7 @@ export function CandidatesView({ c, shortlist, fields, reasons }: { c: Candidate
       ))}
       {c.wildcards.length > 0 && (
         <div className="tblwrap">
-          <h3>와일드카드 <small className="pro-note">{c.wildcard_selection ? "간호·보건·교육·계약학과·해양·철도 계열, 서버가 고른 최대 4곳(여유 → 핵심 → 도전 순)" : "간호·보건·교육 계열(해마다 지원 쏠림 변동이 큰 계열)"}{c.wildcard_selection && c.wildcard_selection.status !== "ready" ? ` · ${wildcardReasonText(c.wildcard_selection.reason_code)}` : ""}</small></h3>
+          <h3>와일드카드 <small className="pro-note">{c.wildcard_selection ? "간호, 보건, 교육, 계약학과, 해양, 철도 계열에서 여유, 핵심, 도전 순으로 최대 4곳" : "간호·보건·교육 계열. 해마다 지원자가 몰리는 정도가 크게 달라집니다"}{c.wildcard_selection && c.wildcard_selection.status !== "ready" ? ` · ${wildcardReasonText(c.wildcard_selection.reason_code)}` : ""}</small></h3>
           <table className="tb">
             {head}
             <tbody>{c.wildcards.map((it) => <Row key={it.offering.offering_id} it={it} picked={picked(it.offering.offering_id)} fields={fields} tips={tips.get(it.offering.offering_id)} />)}</tbody>
@@ -89,7 +89,7 @@ export function CandidatesView({ c, shortlist, fields, reasons }: { c: Candidate
         </div>
       )}
       {refs}
-      {c.pending_offerings.length > 0 && <p className="pro-note">판단 보류 {c.pending_offerings.length}곳 — 자료가 갖춰지면 다시 찾을 때 보입니다.</p>}
+      {c.pending_offerings.length > 0 && <p className="pro-note">판단 보류 {c.pending_offerings.length}곳은 자료가 갖춰진 뒤 다시 찾으면 보입니다.</p>}
       <p className="pro-note">환산점수는 대학마다 만점·반영 방식이 달라 대학끼리 크기를 비교하지 않습니다. 분류는 합격 확률이 아닙니다.</p>
     </div>
   );

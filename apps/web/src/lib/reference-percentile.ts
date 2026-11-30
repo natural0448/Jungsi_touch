@@ -7,7 +7,7 @@ import type { CandidatesDto, ReferenceBandDto, ReferencePercentileDto, Reference
  */
 export const REFERENCE_PERCENTILE_TITLE = "누적 백분위(추정)";
 export const REFERENCE_PERCENTILE_NOTE =
-  "이 대학 방식으로 계산한 내 점수가 응시자 중 상위 몇 %인지 추정한 값입니다. 환산점수와 달리 해마다 난이도가 달라도 같은 기준으로 비교할 수 있어, 지난해 합격자 누적 백분위와 견줘 지원 여부를 판단할 때 씁니다. 범위(예: 상위 12.3~14.8%)로 보이면 이 대학 방식으로 점수를 계산할 수 없는 응시자가 내 위·아래 어디에 있는지에 따라 달라지는 것이고, 실제 위치는 그 사이입니다.";
+  "이 대학 방식으로 계산한 내 점수가 응시자 중 상위 몇 %인지 추정한 값입니다. 환산점수와 달리 해마다 난이도가 달라도 같은 기준으로 비교할 수 있어, 지난해 합격자 누적 백분위와 견줘 지원 여부를 판단할 때 씁니다. 상위 12.3~14.8%처럼 범위로 보이면 실제 위치는 그 사이입니다. 이 대학 방식으로 점수를 계산할 수 없는 응시자가 내 위에 있는지 아래에 있는지에 따라 값이 달라지기 때문입니다.";
 export const REFERENCE_GROUPS_TITLE = "누적 백분위(추정)로 본 대학";
 
 const DECIMAL = /^\d+(\.\d+)?$/;

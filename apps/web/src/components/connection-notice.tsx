@@ -37,7 +37,7 @@ export async function ConnectionNotice({ e, reopenUnavailable = false }: { e: Co
     ? "이 화면의 자료를 연결하고 있습니다"
     : e.kind === "unconfigured" ? "정시터치 서버 연결 설정을 기다리고 있습니다" : e.kind === "rate_limited" ? "오늘 분석할 수 있는 한도를 모두 썼습니다" : "정시터치 서버에 잠시 연결할 수 없습니다";
   const body = proPending
-    ? "학생 성적 입력과 분석은 시범 운영을 시작할 때 열립니다. 시작 날짜는 에듀터치가 기관 관리자께 메일로 알려 드립니다. 위의 기관·계약 정보는 지금도 확인하실 수 있습니다."
+    ? "학생 성적 입력과 분석은 시범 운영을 시작할 때 열립니다. 시작 날짜는 에듀터치가 기관 관리자께 메일로 알려 드립니다. 위의 기관·계약 정보는 지금도 볼 수 있습니다."
     : transitionPending ? SCORE_INPUT_TRANSITION_NOTICE : pendingScope
     ? "대학 입시결과·모집단위 검색 자료가 아직 서비스에 연결되지 않았습니다. 연결이 끝나면 이 화면에서 바로 보여 드립니다. 이용권이 있어도 연결 전까지는 같은 안내가 나오며, 지원 가능 여부를 뜻하지 않습니다."
     : e.kind === "unconfigured"
@@ -47,7 +47,7 @@ export async function ConnectionNotice({ e, reopenUnavailable = false }: { e: Co
       : e.kind === "rate_limited"
         ? // 서버의 재시도 시각은 '최악의 경우 만료 시각'이라 실제 대기(보통 몇 초)보다 훨씬 늦다(담당자 DB 요약). 몇 초 뒤를 먼저 안내한다
           `같은 계정의 요청이 겹쳐 이번 요청을 잠시 제한했습니다. 보통 몇 초 뒤 다시 열면 그대로 이용할 수 있습니다.${e.retryAt ? ` (늦어도 ${seoulTime(e.retryAt.toISOString())} 이후)` : ""}`
-        : "로그인 확인이나 자료 서버가 응답하지 않습니다. 잠시 뒤 다시 열어 주세요. 정확하지 않은 결과를 보여 드리지 않으려고 잠시 멈춘 것입니다.";
+        : "로그인 확인이나 자료 서버가 응답하지 않습니다. 잠시 뒤 다시 열어 주세요. 정확하지 않은 결과가 나가지 않도록 잠시 멈췄습니다.";
   return (
     <div className="wrap pg-body">
       <section className="gate" aria-labelledby="conn-h">

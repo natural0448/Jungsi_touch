@@ -29,7 +29,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     <PageHead
       kicker="전문가용"
       title={route.label}
-      desc="보고 싶은 대학과 학과를 직접 검색하고, 모집단위마다 학생의 환산점수 · 지원가능성을 따로 확인하세요."
+      desc="보고 싶은 대학과 학과를 직접 검색해, 모집단위마다 학생의 환산점수와 지원가능성을 확인하세요."
       side={<Link prefetch={false} className="btn" href={proTabHref(orgParam, studentId, "favorable")}>유리한 대학 추천 다시 보기</Link>}
     />
   );

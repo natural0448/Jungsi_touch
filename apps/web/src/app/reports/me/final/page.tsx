@@ -44,7 +44,7 @@ export default async function Page() {
       </>
     );
   }
-  if (session.member_tier !== "paid" && !isFreeProvisional(session)) return <>{head}<PaidGate kind="paid" route={p2} features={["담은 학교의 판정·환산점수·대학 안 위치·유불리를 한 장으로", "상담용 리포트 출력"]} /></>;
+  if (session.member_tier !== "paid" && !isFreeProvisional(session)) return <>{head}<PaidGate kind="paid" route={p2} features={["담은 학교의 판정, 환산점수, 대학 안 위치, 유불리를 한 장으로", "상담용 리포트 출력"]} /></>;
 
   let report: ReportDto | null = null;
   try {
@@ -92,7 +92,7 @@ export default async function Page() {
           </div>
           {picked.length === 0 ? (
             <div className="rp-empty">
-              <p>아직 담은 학교가 없습니다. 아래 화면에서 모집단위를 담으면 여기에 모입니다. 가·나·다군마다 {PICK_GROUP_LIMIT}곳, 모두 {PICK_TOTAL_LIMIT}곳까지 담을 수 있습니다.</p>
+              <p>아직 담은 학교가 없습니다. 아래 화면에서 모집단위를 담으면 여기에 모입니다. 군별 {PICK_GROUP_LIMIT}곳, 최대 {PICK_TOTAL_LIMIT}곳까지 담을 수 있습니다.</p>
               <div className="acts">
                 <Link className="btn" href={page("PAGE-04").path}>{page("PAGE-04").label}</Link>
                 <Link className="btn" href={page("PAGE-03").path}>{page("PAGE-03").label}</Link>

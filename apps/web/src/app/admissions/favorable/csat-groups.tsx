@@ -20,7 +20,7 @@ export function CsatGroups({ universities, favs, outsideBand, p3Label, heading, 
         <h2 id={hid} className={compact ? "sr-only" : undefined}>
           {heading ?? "가채점으로 본 지원에 유리한 대학"} <span className="num">{universities.length}</span>
         </h2>
-        <span>{lead ?? "가채점 성적을 학교마다 그 대학 방식으로 계산해 안정~상향에 드는 학과를 보여 줍니다. 적정·소신에 드는 학교부터, 계열을 누르면 학과가 펼쳐집니다."}</span>
+        <span>{lead ?? "가채점 성적을 대학마다 그 대학 방식으로 계산해 안정~상향에 드는 학과를 보여 줍니다. 적정·소신에 드는 학교가 먼저 나오고, 계열을 누르면 학과가 펼쳐집니다."}</span>
       </div>
       <div className="fv-ref-list">
         {universities.map((u) => (
@@ -64,7 +64,7 @@ export function CsatGroups({ universities, favs, outsideBand, p3Label, heading, 
       </div>
       {note && <p className="fv-ref-note">
         {pointBased ? "내 성적의 대표 표준점수·백분위를 이 대학 환산식에 적용해 예상 합격권과 비교한 판정입니다." : "가채점 원점수로 추정한 표준점수·백분위를 학교마다 그 대학 방식으로 계산해 예상 합격권과 견준 판정입니다. 추정이 한 값으로 모이지 않으면 범위(예: 적정~소신)로 보입니다."}
-        실채점 성적이 나오면 달라질 수 있고, 합격 가능성 판정이 아니며 올해 모집인원·지원자에 따라 달라집니다.
+        합격 가능성 판정이 아니며, 실채점 성적과 올해 모집인원, 지원자에 따라 달라질 수 있습니다.
         {outsideBand > 0 && <> 판정이 도전·불가인 {outsideBand}곳은 넣지 않았습니다.</>} 목록에 없는 학과는 {p3Label}에서 검색할 수 있습니다.
       </p>}
     </section>

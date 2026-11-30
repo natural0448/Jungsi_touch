@@ -39,8 +39,8 @@ export function CsatCandidates({ c, favs, p3Label, final = false, pointBased = f
       <div className="fv-sec-hd">
         <h2 id="csat-cand-t">{EXAM} 후보</h2>
         <span>
-          {EXAM} 성적을 학교마다 그 대학 방식으로 계산한 판정으로 도전 <b className="num">{v.counts.challenge}</b> · 핵심 <b className="num">{v.counts.core}</b> · 여유{" "}
-          <b className="num">{v.counts.room}</b>개 학과를 골랐습니다.{final ? "" : " 성적표가 나오면 정식 후보로 다시 확인해 주세요."}
+          {EXAM} 성적을 대학마다 그 대학 방식으로 계산해 도전 <span className="num">{v.counts.challenge}</span>개, 핵심 <span className="num">{v.counts.core}</span>개, 여유{" "}
+          <span className="num">{v.counts.room}</span>개 학과를 골랐습니다.{final ? "" : " 성적표가 나오면 정식 후보로 다시 확인해 주세요."}
         </span>
       </div>
       {ORDER.map((g) =>

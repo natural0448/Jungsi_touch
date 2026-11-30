@@ -27,7 +27,7 @@ export const dynamic = "force-dynamic";
   화면: 기관·계약·파기일 띠 → 담당 학생 목록(이름·반 검색) → 학생 추가(좌석 1명 사용).
 */
 export default async function Page({ searchParams }: PageProps<"/pro">) {
-  const head = <PageHead kicker="전문가용" title="정시터치 전문가용" desc="담당 학생의 성적을 입력하고, 학생별 분석 기록을 언제든 다시 열어 상담에 쓰세요." />;
+  const head = <PageHead kicker="전문가용" title="정시터치 전문가용" desc="담당 학생의 성적을 입력하고, 저장한 분석 기록을 다시 열어 상담에 씁니다." />;
   const orgs = await proAccess();
   if (orgs === null)
     return (
@@ -131,7 +131,7 @@ export default async function Page({ searchParams }: PageProps<"/pro">) {
                 </div>
                 {adding && svc.role !== "viewer" && (
                   svc.contract_version === undefined ? (
-                    <p className="pro-empty">학생 추가는 서버가 계약 판 정보를 알려 준 뒤 열립니다(연결 준비 중).</p>
+                    <p className="pro-empty">계약 정보를 아직 받지 못해 학생을 추가할 수 없습니다. 잠시 뒤 다시 열어 주세요.</p>
                   ) : mineFull ? (
                     <p className="pro-empty">{mine!.quota > 0 ? `선생님이 받은 학생 수(${mine!.quota}명)를 모두 사용했습니다.` : "아직 학생 수를 받지 않아 학생을 추가할 수 없습니다."} 기관 관리자에게 학생 수를 나눠 달라고 요청해 주세요.</p>
                   ) : svc.remaining_student_count > 0 ? (
@@ -171,11 +171,11 @@ export default async function Page({ searchParams }: PageProps<"/pro">) {
                   </div>
                 ) : (
                   <div className="pro-empty">
-                    <p>{q ? `‘${q}’에 맞는 학생이 없습니다.` : svc.role === "viewer" ? "아직 맡겨진 학생이 없습니다. 기관 관리자에게 열람할 학생을 지정해 달라고 요청해 주세요." : svc.role === "org_admin" ? "담당으로 지정된 학생이 없습니다. 기관 전체 학생 명단과 담당 지정은 '기관 관리'에서 할 수 있습니다." : "아직 추가한 학생이 없습니다. '학생 추가'로 담당 학생을 넣어 주세요."}</p>
+                    <p>{q ? `‘${q}’에 맞는 학생이 없습니다.` : svc.role === "viewer" ? "아직 맡겨진 학생이 없습니다. 기관 관리자에게 열람할 학생을 지정해 달라고 요청해 주세요." : svc.role === "org_admin" ? "담당으로 지정된 학생이 없습니다. 전체 학생 명단과 담당 지정은 '기관 관리'에 있습니다." : "아직 추가한 학생이 없습니다. '학생 추가'로 담당 학생을 넣어 주세요."}</p>
                   </div>
                 )}
                 {page?.has_more && <p className="pro-note">학생이 더 있습니다. 이름이나 반으로 검색해 주세요.</p>}
-                <p className="pro-note">학생 기록은 기관 소유로 저장되며, 그 학생의 담당으로 지정된 선생님(열람 전용 포함)만 볼 수 있습니다. 기관 관리자도 담당이 아닌 학생의 성적·리포트는 볼 수 없습니다. 학생에게는 상담 리포트를 PDF 또는 인쇄물로 전달해 주세요.</p>
+                <p className="pro-note">학생 기록은 기관 소유이고, 그 학생의 담당으로 지정된 선생님(열람 전용 포함)만 볼 수 있습니다. 기관 관리자도 담당이 아닌 학생의 성적과 리포트는 볼 수 없습니다. 학생에게는 상담 리포트를 PDF나 인쇄물로 전해 주세요.</p>
               </section>
             )}
           </>

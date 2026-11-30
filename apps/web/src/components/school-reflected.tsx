@@ -8,7 +8,7 @@ export function SchoolReflectedLine({ a, compact = false }: { a: AssessmentDto |
   if (v.kind === "pending") {
     return compact ? null : (
       <p className="sr-line hold">
-        <b>{SCHOOL_REFLECTED_TITLE}</b> 계산 대기 — {v.reason}
+        <b>{SCHOOL_REFLECTED_TITLE}</b> 계산 대기. {v.reason}
       </p>
     );
   }

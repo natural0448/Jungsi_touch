@@ -35,9 +35,9 @@ export function BookLoading({ name, kind, text, sub = BOOK_SUB, compact = false 
     <div className={compact ? "jt-book-wait compact" : "wrap pg-body jt-book-wait"} role="status" aria-live="polite">
       <BookFlip />
       {kind === "favorable" ? (
-        <p className="jt-book-text">현재 {who}의 성적을 분석하여 {who}의 정시 지원에 유리한 대학을 찾고 있습니다.</p>
+        <p className="jt-book-text">현재 {who}의 성적을 분석해 정시 지원에 유리한 대학을 찾고 있습니다.</p>
       ) : kind === "possibilities" ? (
-        <p className="jt-book-text">현재 {who}의 성적을 분석하여 전국 대학에서 {who}의 정시 가·나·다군 지원에서의 유불리를 분석 중입니다.</p>
+        <p className="jt-book-text">현재 {who}의 성적을 분석해 전국 대학의 정시 가·나·다군 유불리를 살펴보고 있습니다.</p>
       ) : (
         <p className="jt-book-text">{text}</p>
       )}

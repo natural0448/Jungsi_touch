@@ -34,9 +34,9 @@ const REASON: Record<string, string> = {
   NO_FINAL_REGISTRANT_SAME_BASIS_CUT70: "선택한 점수 기준의 최종등록자 70%컷을 확인하지 못했습니다.",
   MULTIPLE_CURRENT_CANDIDATES_DEFINITION_EVENT_OR_VALUE_CONFLICT: "발표가 여러 건이고 정의·시점·값이 달라 확인 중",
   EXPLICIT75_ALTERNATE_NOT70_REPLACEMENT: "대학이 75%컷으로 발표(70%컷 대체 아님)",
-  UNCLASSIFIED_BASIS_NEEDS_SOURCE_DEFINITION_NO_TOTAL_CUT_PROMOTION: "점수 기준 분류 전 — 원문 정의 확인 중",
+  UNCLASSIFIED_BASIS_NEEDS_SOURCE_DEFINITION_NO_TOTAL_CUT_PROMOTION: "점수 기준 분류 전(원문 정의 확인 중)",
   OFFERING_MAPPING_PENDING_ORIGINAL_OBSERVATION_PRESERVED: "학과 연결 확인 중(원문 그대로)",
-  NONNUMERIC_LITERAL_REQUIRES_SOURCE_REVIEW: "숫자가 아닌 원문 값 — 확인 중",
+  NONNUMERIC_LITERAL_REQUIRES_SOURCE_REVIEW: "숫자가 아닌 원문 값(확인 중)",
 };
 export const reasonText = (code: string | null) => (code ? (REASON[code] ?? code) : null);
 

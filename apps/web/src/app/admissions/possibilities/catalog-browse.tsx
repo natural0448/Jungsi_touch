@@ -448,7 +448,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
         {/* 가채점 판정을 하나도 받지 못했을 때만 안내 한 줄(판정이 있으면 9월과 같은 화면, 2026-11-23) */}
         {provisional && !provisionalShown && <ProvisionalPendingNote scoped={groups.length > 0} />}
         {provisional && Object.values(minAll).includes("unloaded") && (
-          <p className="ps-prov" role="alert"><b>판정을 잠시 불러오지 못했습니다</b> — 서버 응답이 늦어 이 화면의 지원가능성 판정을 받지 못했습니다. 화면을 새로 고치면 다시 받아 옵니다.</p>
+          <p className="ps-prov" role="alert"><b>판정을 잠시 불러오지 못했습니다.</b> 서버 응답이 늦었습니다. 화면을 새로 고치면 다시 받아 옵니다.</p>
         )}
 
         <section className="filter" aria-label="검색 조건">
@@ -505,7 +505,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
                 {/* 날짜만(YYYY-MM-DD)이든 시각까지(ISO)든 'YYYY.MM.DD'로 보인다(10-24 QA: 'T14:51:47Z'가 그대로 보였다) */}
                 {asOfDate(res.as_of) && <small> · {asOfDate(res.as_of)} 기준</small>}
                 {cur.st && scanned !== null && (scanDone ? (
-                  <small className="st-scan"> · 지원가능성 {cur.st.map((k) => statusLabel(k, csatFinalOnly(report))).join("·")}: 전국{cur.region ? `(${cur.region})` : ""} 모집단위에서 찾았습니다{cur.st.every((k) => !["none", "ineligible"].includes(k)) && <> — 모두 <b className="num">{scanned}</b>개</>}</small>
+                  <small className="st-scan"> · 지원가능성 {cur.st.map((k) => statusLabel(k, csatFinalOnly(report))).join("·")}: 전국{cur.region ? `(${cur.region})` : ""} 모집단위에서 찾았습니다{cur.st.every((k) => !["none", "ineligible"].includes(k)) && <>(모두 <b className="num">{scanned}</b>개)</>}</small>
                 ) : (
                   <small className="st-scan"> · 지원가능성 {cur.st.map((k) => statusLabel(k, csatFinalOnly(report))).join("·")}: 모집단위 <b className="num">{scanned}</b>개를 확인해 <b className="num">{shown.length}</b>개</small>
                 ))}
@@ -609,7 +609,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
                             <details className="pending-rows" open={waiting.some((o) => o.offering_id === cur.open) ? true : undefined}>
                               <summary>{csatFinalOnly(report) ? "실채점" : "가채점"} 판정 준비 중인 학과 <b className="num">{waiting.length}</b>개 <span className="upd">판정 근거 계속 업데이트 중</span></summary>
                               {/* 2026-11-28 대표님 요청: 준비 중 학과는 계속 업데이트 중이라는 표시 */}
-                              <p className="pending-note">이 학과들은 대학 발표 자료와 환산 기준을 확인해 <b>판정 근거를 계속 추가하고 있습니다.</b> 근거가 추가되면 이 화면에서 바로 판정이 나옵니다.</p>
+                              <p className="pending-note">대학 발표 자료와 환산 기준을 확인하며 판정 근거를 계속 추가하고 있습니다. 근거가 들어오면 이 화면에 바로 판정이 나옵니다.</p>
                               <ul>{waiting.map(row)}</ul>
                             </details>
                           )}

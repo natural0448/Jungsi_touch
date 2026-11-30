@@ -68,7 +68,7 @@ export function SiteHeader({ session, down = false }: { session: Session | null;
       {freeUntil && (
         <div className="jt-free-strip" role="note">
           <div className="wrap">
-            <b>{untilDate(freeUntil.toISOString())}까지 수능 가채점 판정 무료 공개</b> — 대학별 판정·유리한 대학 추천을 이용권 없이 볼 수 있습니다. 정확한 위치·유불리 숫자·상담 리포트와 12월 14일부터의 실채점 판정은 이용권으로 이용합니다.
+            <b>{untilDate(freeUntil.toISOString())}까지 수능 가채점 판정을 무료로 공개합니다.</b> 대학별 판정과 유리한 대학 추천은 이용권 없이 볼 수 있습니다. 정확한 위치와 유불리 숫자, 상담 리포트, 12월 14일부터 나오는 실채점 판정은 이용권이 있어야 볼 수 있습니다.
           </div>
         </div>
       )}

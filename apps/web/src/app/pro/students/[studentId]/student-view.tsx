@@ -164,7 +164,7 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
             <div className="rp-rights">
               <b>이 학생의 입력</b>
               <span>
-                최초 입력 남음 <b className="num">{status.initial_remaining}</b>회 · 정정(고객센터) 승인 남음 <b className="num">{Math.max(0, status.correction_granted - status.correction_used)}</b>회
+                최초 입력 남음 <b className="num">{status.initial_remaining}</b>회 · 고객센터 정정 승인 남음 <b className="num">{Math.max(0, status.correction_granted - status.correction_used)}</b>회
               </span>
               {status.last_rejection_code && (
                 stage && stage !== "mock" ? (
@@ -176,12 +176,12 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
               )}
             </div>
           ) : (
-            <p className="pro-note">{stage ? "이 학생의 입력 상태를 지금 확인할 수 없습니다. 입력을 열지 않았습니다." : "지금 입력 단계(모의평가·가채점·실채점)를 확인할 수 없어 입력을 열지 않았습니다. 잠시 뒤 다시 열어 주세요."}</p>
+            <p className="pro-note">{stage ? "지금은 이 학생의 입력 상태를 확인할 수 없어 입력 칸을 열지 않았습니다." : "지금이 어느 입력 단계인지 확인할 수 없어 입력 칸을 열지 않았습니다. 잠시 뒤 다시 열어 주세요."}</p>
           )}
           {canInput && status && stage === "provisional" && !proCsat && (
             // 서버가 원점수 pro.score.create 를 알기 전에는 열지 않는다. 개인용 가채점 저장 동작(본인 계정)은 여기서 절대 쓰지 않는다
             // — 학생 성적이 교사 개인 계정에 저장되는 일을 막는다(2026-11-21)
-            <p className="pro-note">전문가용 학생 가채점 원점수 입력은 학생별 입력권과 함께 따로 엽니다. 저장한 학생 리포트와 담은 학교는 아래에서 그대로 볼 수 있습니다.</p>
+            <p className="pro-note">학생 가채점 원점수 입력은 학생별 입력권과 함께 따로 엽니다. 저장한 리포트와 담은 학교는 아래에서 볼 수 있습니다.</p>
           )}
           {canInput && status && stage === "provisional" && proCsat && (
             // 개인용과 같은 원점수 양식. 저장은 이 학생의 pro.score.create(stage provisional)로만 간다(submitStudentProvisional)
@@ -314,7 +314,7 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
           </section>
         )}
         {/* '추가한 날'은 뺀다(2026-11-13 최종관리자 결정). 학생 번호는 고객센터 문의용으로만 작게 남긴다 */}
-        <p className="pro-note pro-sid">학생 번호 {student.student_id} · 고객센터 문의 때 알려 주세요</p>
+        <p className="pro-note pro-sid">학생 번호 {student.student_id} (고객센터에 문의할 때 알려 주세요)</p>
       </div>
     </>
   );

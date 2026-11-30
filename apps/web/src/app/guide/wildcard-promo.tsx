@@ -29,8 +29,8 @@ export function WildcardPromo({ favorableHref, favorableLabel }: { favorableHref
           <p className="gw-badge"><b>12.14</b><span>실채점 분석과 함께 공개</span></p>
           <h2 id="gw-t">실채점에는<br /><em>&lsquo;비장의 한 수&rsquo;</em>가 열립니다</h2>
           <p className="gw-lead">
-            성적표가 나오면 정시터치가 <b>와일드카드</b>를 꺼내 드립니다. 점수 순서만 보고 대학을 고르면 지나치기 쉬운 계열에서,
-            내 성적으로 지원을 검토해 볼 만한 학과를 카드로 따로 모아 보여 드립니다.
+            성적표가 나오면 <b>와일드카드</b>가 열립니다. 점수 순서만 보고 대학을 고르면 지나치기 쉬운 계열에서,
+            내 성적으로 지원해 볼 만한 학과를 카드로 따로 모아 보여 드립니다.
           </p>
           <ol className="gw-points">
             {points.map((p, i) => (

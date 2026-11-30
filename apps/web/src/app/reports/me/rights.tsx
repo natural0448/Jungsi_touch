@@ -26,7 +26,7 @@ export function InputStatus({ st }: { st: ScoreInputStatusDto }) {
     <div className="rp-rights">
       <b>{st.academic_year}학년도 성적 입력</b>
       {st.input_limit_mode === "preview_exempt" ? (
-        <span>미리보기 계정 — 입력 횟수를 세지 않습니다</span>
+        <span>미리보기 계정이라 입력 횟수를 세지 않습니다</span>
       ) : (
         <span>
           최초 입력 남음 <b className="num">{st.initial_remaining}</b>회 · 정정 요청 가능 <b className="num">{st.correction_request_remaining}</b>회

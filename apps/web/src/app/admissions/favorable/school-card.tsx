@@ -143,7 +143,7 @@ export function SchoolCard({ g, cur, picked, favs, stats, statsKey, canPick = tr
             </details>
           ))}
           <p className="sc-note">
-            계열을 누르면 그 계열의 학과가 열립니다. 별표(☆)한 학과는 {page("PAGE-03").label}의 즐겨찾기에도 그대로 보입니다. 학과 이름을 누르면 {page("PAGE-03").label}에서 판단 이유의 체감 근거(과거 발표값과의 대조)와 모집 정보를 자세히 봅니다. 추천·담음 인원은 이 서비스 안의 집계이며 실제 지원자 수가 아닙니다.
+            계열을 누르면 그 계열의 학과가 열립니다. 별표(☆)한 학과는 {page("PAGE-03").label}의 즐겨찾기에도 그대로 보입니다. 학과 이름을 누르면 {page("PAGE-03").label}에서 판단 근거(지난 발표값과 견준 결과)와 모집 정보를 자세히 볼 수 있습니다. 추천·담음 인원은 이 서비스 안의 집계이며 실제 지원자 수가 아닙니다.
           </p>
         </div>
       )}

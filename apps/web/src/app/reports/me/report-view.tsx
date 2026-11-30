@@ -37,12 +37,12 @@ export function OverallCard({ a, fold = true }: { a: OverallAnalysisDto; fold?: 
   // 추정 분포의 동점 비중을 실제로 센 학생 수로 말하지 않는다
   const tieText = interval && (official ? (
     <>
-      나와 총점이 똑같은 학생도 있어서, 나보다 점수가 높은 학생만 세면 상위 <b className="num">{pctText(interval.lower)}%</b>, 같은 점수 학생까지 함께 세면 상위 <b className="num">{pctText(interval.upper)}%</b>입니다(위의 큰 숫자는 같은 점수까지 센 값).
-      {" "}두 숫자의 차이는 같은 점수를 어떻게 세느냐의 차이일 뿐, 합격 가능성이나 오차 범위를 뜻하지 않습니다.
+      나와 총점이 같은 학생이 있어서, 나보다 높은 학생만 세면 상위 <span className="num">{pctText(interval.lower)}%</span>, 같은 점수까지 세면 상위 <span className="num">{pctText(interval.upper)}%</span>입니다. 위의 큰 숫자는 같은 점수까지 센 값입니다.
+      {" "}두 숫자는 세는 방법만 다를 뿐, 합격 가능성이나 오차 범위를 뜻하지 않습니다.
     </>
   ) : (
     <>
-      나와 총점이 같은 학생들이 있어, 같은 점수인 사람을 빼고 세면 상위 <b className="num">{pctText(interval.lower)}%</b>, 포함해 세면 상위 <b className="num">{pctText(interval.upper)}%</b>입니다. 이 구간은 세는 방법의 차이일 뿐, 합격 확률이나 오차 범위가 아닙니다.
+      나와 총점이 같은 학생들이 있어, 같은 점수인 사람을 빼고 세면 상위 <span className="num">{pctText(interval.lower)}%</span>, 포함해 세면 상위 <span className="num">{pctText(interval.upper)}%</span>입니다. 이 구간은 세는 방법의 차이일 뿐, 합격 확률이나 오차 범위가 아닙니다.
     </>
   ));
   // 정확한 model_version 은 근거로 남기되 화면 글자로는 보이지 않는다(10-26 사용자 결정: 학생·학부모·교사에게 의미 없는 내부 식별자)
@@ -398,7 +398,7 @@ export function SubjectsSheet({ a, second = true }: { a: OverallAnalysisDto; sec
           </tr>
         </tbody>
       </table>
-      <p className="rp-sheet-note">상위 %는 그 과목을 본 응시자 중에서 내가 위에서 몇 % 안에 드는지입니다(과목마다 본 사람이 달라 과목끼리 직접 비교하지 않습니다). 영어·한국사{second && "·제2외국어/한문"}은 절대평가라 등급만 표시하며 총점(국·수·탐2)과 전체 위치에 넣지 않습니다.</p>
+      <p className="rp-sheet-note">상위 %는 그 과목을 본 응시자 중에서 내가 위에서 몇 % 안에 드는지입니다. 과목마다 본 사람이 달라 과목끼리 직접 비교하지 않습니다. 영어·한국사{second && "·제2외국어/한문"}은 절대평가라 등급만 표시하며 총점(국·수·탐2)과 전체 위치에 넣지 않습니다.</p>
     </div>
   );
 }
@@ -495,7 +495,7 @@ function SubjectSummary({ a }: { a: OverallAnalysisDto }) {
   const name = (s: (typeof a.subjects)[number]) => AREA_LABEL[s.area] ?? s.area;
   return (
     <p className="pc-summary">
-      과목별로 보면 <b>{name(hi.s)}</b>{iga(name(hi.s))} 가장 위(상위 {pctText(hi.s.top_percent_inclusive!)}%), <b>{name(lo.s)}</b>{iga(name(lo.s))} 가장 아래(상위 {pctText(lo.s.top_percent_inclusive!)}%)입니다.
+      과목별로 보면 {name(hi.s)}{iga(name(hi.s))} 가장 위(상위 {pctText(hi.s.top_percent_inclusive!)}%), {name(lo.s)}{iga(name(lo.s))} 가장 아래(상위 {pctText(lo.s.top_percent_inclusive!)}%)입니다.
       <small> 과목마다 본 응시자가 달라 대략적인 비교로만 보세요.</small>
     </p>
   );
@@ -560,7 +560,7 @@ export function PositionChart({ a }: { a: OverallAnalysisDto }) {
     <section className="rp-chart" aria-label="상위 위치 그래프">
       <header>
         <h3>위치 그래프</h3>
-        <small>왼쪽일수록 상위권 · 점은 내 위치(같은 점수 포함), 짧은 띠는 나와 같은 점수인 학생들이 차지하는 구간</small>
+        <small>왼쪽일수록 상위권입니다. 점은 내 위치(같은 점수 포함), 짧은 띠는 나와 같은 점수인 학생들의 구간입니다.</small>
       </header>
       <SubjectSummary a={a} />
       <AreaGuide a={a} />
@@ -617,7 +617,7 @@ export function ComboScores({ a }: { a: OverallAnalysisDto }) {
     <section className="rp-chart" aria-label="반영 조합별 내 표준점수 합">
       <header>
         <h3>반영 조합별 내 표준점수 합</h3>
-        <small>자주 쓰는 반영 조합별로 내 표준점수를 더한 값입니다 · 탐구 1과목은 두 과목 중 높은 과목 · 대학별 실제 환산점수와는 다릅니다</small>
+        <small>자주 쓰는 반영 조합별로 내 표준점수를 더한 값입니다. 탐구 1과목은 두 과목 중 높은 과목으로 넣었고, 대학별 실제 환산점수와는 다릅니다.</small>
       </header>
       <div className="rp-combo-wrap">
         {groups.map((g) => (
@@ -669,8 +669,8 @@ export function ProvisionalComboScores({ a, single = false }: { a: OverallAnalys
       <header>
         <h3>반영 조합별 예상 표준점수 합</h3>
         <small>{single
-          ? "가채점 원점수로 추정한 과목 대표 표준점수를 자주 쓰는 반영 조합별로 더한 값입니다 · 탐구 1과목은 두 과목 중 높은 과목 · 대학별 실제 환산점수와는 다릅니다"
-          : "가채점 원점수로 추정한 과목 표준점수를 자주 쓰는 반영 조합별로 더한 값입니다 · 큰 숫자는 가운데 값, 아래는 범위 · 탐구 1과목은 두 과목 중 높은 과목 · 대학별 실제 환산점수와는 다릅니다"}</small>
+          ? "가채점 원점수로 추정한 과목 대표 표준점수를 자주 쓰는 반영 조합별로 더한 값입니다. 탐구 1과목은 두 과목 중 높은 과목으로 넣었고, 대학별 실제 환산점수와는 다릅니다."
+          : "가채점 원점수로 추정한 과목 표준점수를 자주 쓰는 반영 조합별로 더한 값입니다. 큰 숫자는 가운데 값, 아래는 범위입니다. 탐구 1과목은 두 과목 중 높은 과목으로 넣었고, 대학별 실제 환산점수와는 다릅니다."}</small>
       </header>
       <div className="rp-combo-wrap">
         {groups.map((g) => (
@@ -723,7 +723,7 @@ export function ProvisionalPositionChart({ a, single = false }: { a: OverallAnal
       <section className="rp-chart" aria-label="가채점 위치 그래프">
         <header>
           <h3>위치 그래프</h3>
-          <small>왼쪽일수록 상위권 · 점은 가채점 대표값으로 본 위치</small>
+          <small>왼쪽일수록 상위권입니다. 점은 가채점 대표값으로 본 위치입니다.</small>
         </header>
         <ScaleNote max={max} />
         <Axis max={max} />
@@ -747,7 +747,7 @@ export function ProvisionalPositionChart({ a, single = false }: { a: OverallAnal
     <section className="rp-chart" aria-label="가채점 위치 그래프">
       <header>
         <h3>위치 그래프</h3>
-        <small>왼쪽일수록 상위권 · 띠는 가채점 원점수로 추정한 범위(좋은 끝~나쁜 끝), 점은 좋은 쪽 끝</small>
+        <small>왼쪽일수록 상위권입니다. 띠는 가채점 원점수로 추정한 범위(좋은 끝~나쁜 끝)이고, 점은 좋은 쪽 끝입니다.</small>
       </header>
       <ScaleNote max={max} />
       <Axis max={max} />

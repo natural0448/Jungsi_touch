@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic";
   구성원은 이름(기관 관리자에게만, 2026-11-13)·역할로 보인다. 이메일은 보이지 않고, 서버가 이름을 주지 않으면 구성원 번호로 보인다.
 */
 export default async function Page({ searchParams }: PageProps<"/pro/management">) {
-  const head = <PageHead kicker="전문가용" title="기관 관리" desc="구성원, 교사별 학생 수, 학생을 관리합니다. 학생 수 저장·담당 변경·보관은 본인인증을 마친 기관 관리자 계정에서 됩니다." />;
+  const head = <PageHead kicker="전문가용" title="기관 관리" desc="구성원과 교사별 학생 수, 학생을 관리합니다. 학생 수 저장, 담당 변경, 보관은 본인인증을 마친 기관 관리자 계정에서 할 수 있습니다." />;
   const sp = await searchParams;
   const orgParam = typeof sp.org === "string" ? sp.org : "";
   const orgs = await proAccess();
@@ -103,7 +103,7 @@ export default async function Page({ searchParams }: PageProps<"/pro/management"
               </div>
               <p className="pro-note">
                 계약 학생 수를 선생님마다 나눠 주세요. 선생님은 받은 수만큼만 학생을 추가할 수 있습니다.
-                {quotas[0].quota_mode ? " 지금 이 기관은 나눠 주기 방식이라, 받은 수가 0인 선생님은 학생을 추가하지 못합니다." : " 아직 아무에게도 나눠 주지 않아, 지금은 계약 수 안에서 누구나 추가합니다. 한 명에게라도 정하면 그때부터 나눠 주기 방식이 됩니다."}
+                {quotas[0].quota_mode ? " 지금 이 기관은 나눠 주기 방식이라, 받은 수가 0인 선생님은 학생을 추가하지 못합니다." : " 아직 아무에게도 나눠 주지 않아, 지금은 계약 수 안에서 누구나 추가할 수 있습니다. 한 명에게라도 정하면 그때부터 나눠 주기 방식이 됩니다."}
                 {" "}담당을 바꿔도 학생 수는 처음 추가한 선생님 몫으로 셉니다. 이미 추가한 수보다 적게 줄일 수 없습니다.
               </p>
             </section>
@@ -134,7 +134,7 @@ export default async function Page({ searchParams }: PageProps<"/pro/management"
               </tbody>
             </table>
           </div>
-          <p className="pro-note">학생 정보·성적·리포트는 담당으로 지정된 구성원만 볼 수 있습니다. 기관 관리자도 담당이 아닌 학생의 성적은 볼 수 없고, 본인을 담당으로 지정하거나 받은 학생 수로 직접 추가한 학생은 선생님처럼 성적을 입력할 수 있습니다. 열람 전용은 보기만 합니다. 담당을 바꾸면 체크한 사람 전체가 새 담당이 됩니다. 교사가 바뀌거나 해제돼도 학생 기록은 기관에 남습니다. 보관한 학생은 목록에서 숨겨지고, 계약 학생 수는 돌아오지 않습니다.</p>
+          <p className="pro-note">학생 정보·성적·리포트는 담당으로 지정된 구성원만 볼 수 있습니다. 기관 관리자도 담당이 아닌 학생의 성적은 볼 수 없습니다. 본인을 담당으로 지정했거나 받은 학생 수로 직접 추가한 학생은 교사처럼 성적을 입력할 수 있습니다. 열람 전용은 보기만 합니다. 담당을 바꾸면 체크한 사람 전체가 새 담당이 됩니다. 교사가 바뀌거나 해제돼도 학생 기록은 기관에 남습니다. 보관한 학생은 목록에서 숨겨지고, 계약 학생 수는 돌아오지 않습니다.</p>
         </section>
       </div>
     </>

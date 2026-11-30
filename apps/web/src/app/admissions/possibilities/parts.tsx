@@ -40,7 +40,7 @@ export function Detail({ o, a, extras, picked, subjects, overall, examType, acts
         {recruit}
         <div className="empty-an">
           <p>
-            <b>성적을 넣으면 이 모집단위의 내 환산점수 · 지원가능성 · 환산 유불리가 보입니다.</b>
+            <b>성적을 넣으면 이 모집단위의 내 환산점수와 지원가능성, 환산 유불리가 보입니다.</b>
             <br />
             성적이 없어도 검색과 모집 정보는 그대로 볼 수 있습니다.
           </p>
@@ -424,7 +424,7 @@ function PercentileCard({ a }: { a: AssessmentDto }) {
               {pop && <span className="tag">{pop.label}</span>}
             </p>
           )}
-          <span className="note">이 숫자만으로 유불리·합격 여부를 판단하지 않습니다 — 판단은 <b>지원가능성</b> 칸이 담당합니다.</span>
+          <span className="note">이 숫자만으로 유불리나 합격 여부를 판단하지 않습니다. 판단은 지원가능성 칸에서 합니다.</span>
         </>
       ) : (
         <>
@@ -613,9 +613,9 @@ function AdvantageCard({ a, overall }: { a: AssessmentDto; overall?: OverallResu
           : v.status === "unfavorable"
             ? "나에게 불리한 대학입니다. 이 대학 반영식으로는 전체 성적으로 볼 때보다 내 위치가 이만큼 뒤로 밀립니다."
             : "이 대학 반영식으로 계산해도 전체 성적 기준과 위치가 거의 같습니다."}
-        {outsideButFavorable && <b> 다만 유리해 보여도 이 학과는 올해 지원 검토 범위 밖입니다 — 왼쪽 판정이 우선입니다.</b>}
+        {outsideButFavorable && <b> 다만 유리해 보여도 이 학과는 올해 지원 검토 범위 밖이니 왼쪽 판정을 먼저 보세요.</b>}
       </p>
-      <span className="note">지원 여부 판단과는 별개인 보조 지표입니다 — 판단은 <b>지원가능성</b> 칸.</span>
+      <span className="note">지원 여부와는 별개인 보조 지표입니다. 판단은 지원가능성 칸에서 합니다.</span>
     </section>
   );
 }
@@ -668,8 +668,8 @@ function RangeEvidence({ a }: { a: AssessmentDto }) {
   return (
     <div className="range-ev">
       <p>
-        발표된 과거 값과 그해 기준 내 환산점수를 나란히 보존해 보여 드립니다 — 만점 숫자({officialMax}점)가 같은
-        발표값만 골랐으며, 이것이 연도별 산식·단위·집단까지 같다는 뜻은 아닙니다(동등성은 검수 대상).
+        과거 발표값과 그해 기준 내 환산점수를 나란히 보여 드립니다. 만점({officialMax}점)이 같은
+        발표값만 골랐지만, 해마다 산식과 단위, 비교 집단까지 같다는 뜻은 아닙니다.
       </p>
       <ul>
         {rows.map((r) => (
@@ -679,7 +679,7 @@ function RangeEvidence({ a }: { a: AssessmentDto }) {
         ))}
       </ul>
       <p className="caveat">
-        통계 정의·산출 단계까지 완전히 같은지는 검수 전이라 값만 보여 드리며, 추세·비교 해석은 하지 않습니다.
+        통계 정의와 산출 방식까지 같은지는 아직 확인하지 않아 값만 보여 드리고, 추세나 비교 해석은 하지 않습니다.
         올해 판단은 올해 예상 기준으로 하며, 그 기준 점수는 공개하지 않습니다.
       </p>
     </div>
