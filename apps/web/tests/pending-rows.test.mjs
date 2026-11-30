@@ -28,7 +28,7 @@ test("실채점 리포트에서는 '실채점 판정 준비 중'(2026-11-30 리�
 test("유리한 대학 찾기 설명: 요약 한 줄과 ★ 두 단계", () => {
   const p = src("app/admissions/favorable/page.tsx");
   assert.match(p, /className="fav-lead"/);
-  assert.match(p, /<b>내 성적으로 지원에 유리한 대학<\/b>/);
+  assert.match(p, /내 성적으로 지원하기 유리한 대학/);
   assert.match(p, /<em>1<\/em>/);
   assert.match(p, /<em>2<\/em>/);
   const at = p.indexOf('className="fav-lead"');
@@ -40,8 +40,8 @@ test("유리한 대학 찾기 설명: 요약 한 줄과 ★ 두 단계", () => {
 test("4페이지 설명 세 단계·준비 중 학과 업데이트 표시", () => {
   const p = src("app/admissions/possibilities/page.tsx");
   assert.match(p, /className="fav-lead"/);
-  assert.match(p, /<b>담기<\/b> 누르기/);
-  assert.match(p, /<em>3<\/em><b>리포트<\/b>/);
+  assert.match(p, /지원할 학과 담기/);
+  assert.match(p, /<em>3<\/em><span>리포트에서/);
   const c = src("app/admissions/possibilities/catalog-browse.tsx");
   assert.match(c, /판정 근거 계속 업데이트 중/);
   assert.match(c, /판정 근거를 계속 추가하고 있습니다/);
