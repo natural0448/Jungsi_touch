@@ -6,7 +6,7 @@ import { AccessDenied, ConnectionError, getCaller } from "@/lib/api";
 import { currentStage } from "@/lib/pro-stage";
 import { proSource, validId } from "@/lib/api/pro-source";
 import type { ScoreInputStatusDto } from "@/lib/dto";
-import { isProvisionalOverall } from "@/lib/dto";
+import { isCsatFinalOverall, isProvisionalOverall } from "@/lib/dto";
 import { EXAM, csatOpen, examTitle, examTypeLabel, proCsatEnabled, stageOf, type InputStage } from "@/lib/exam";
 import { seoulDateTime } from "@/lib/format";
 import type { ProOrganization, ProScoreStatusDto, ProStudentDto, ProStudentReportDto } from "@/lib/pro-dto";
@@ -201,6 +201,7 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
               idem={crypto.randomUUID()}
               defaults={{}}
               submit={submitStudentScores}
+              showSecondLanguage={stage === "final"}
               subject={student.display_name}
               hidden={{ org_id: svc.org_id, student_id: student.student_id, entry_version: String(status.entry_version), stage }}
             />
@@ -248,7 +249,7 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
             ) : (
               <>
                 <OverallCard a={a} />
-                <SubjectsSheet a={a} second={false} />
+                <SubjectsSheet a={a} second={isCsatFinalOverall(a)} />
                 {tab === "report" && <PositionChart a={a} />}
                 {tab === "report" && <ComboScores a={a} />}
               </>

@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { CATEGORY } from "@/components/offering-parts";
 import { REFERENCE_PERCENTILE_NOTE, REFERENCE_PERCENTILE_TITLE, referencePercentText } from "@/lib/reference-percentile";
 import { GRADE_RUMOR_NOTE, tipLine, tipsByOffering, tipTitle } from "@/lib/pro-tips";
-import { isCsatJudgedOverall, isProvisionalOverall, type CsatMinimum, type OfferingDto, type OverallAnalysisDto, type ReferenceBandDto } from "@/lib/dto";
+import { isCsatFinalOverall, isCsatJudgedOverall, isProvisionalOverall, type CsatMinimum, type OfferingDto, type OverallAnalysisDto, type ReferenceBandDto } from "@/lib/dto";
 import { OverallCard, PositionChart, ProvisionalComboScores, ProvisionalOverallCard, ProvisionalPositionChart, ProvisionalSubjectsSheet, SubjectsSheet } from "../../../../reports/me/report-view";
 import { CsatPickedDetails, CsatPickedTable } from "../../../../reports/me/csat-picked";
 import { withSchoolDisplay } from "@/lib/report-pure";
@@ -164,7 +164,7 @@ export function PrintSheet({ fields, teacher = false }: { fields: Record<string,
           <>
             <OverallCard a={a} fold={false} />
             <h2>과목별 결과</h2>
-            <SubjectsSheet a={a} second={false} />
+            <SubjectsSheet a={a} second={isCsatFinalOverall(a)} />
             <PositionChart a={a} />
           </>
         )}

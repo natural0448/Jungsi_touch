@@ -306,13 +306,13 @@ export function ProvisionalSubjectsSheet({ a, single = false }: { a: OverallAnal
 }
 
 /** 가로 성적표: 입력 성적표와 같은 틀(한국사·국어·수학·영어·탐구). 절대평가 등급도 여기에 함께 보인다 */
-/** second=false: 전문가용(학생 성적 입력에 제2외국어/한문 칸이 아직 없어 열을 숨긴다) */
+/** second=false는 제2외국어/한문 열을 사용하지 않는 과거 성적표에 사용합니다. */
 export function SubjectsSheet({ a, second = true }: { a: OverallAnalysisDto; second?: boolean }) {
   const by = new Map(a.subjects.map((s) => [s.area, s]));
   const k = by.get("korean"), m = by.get("math"), q1 = by.get("inquiry1"), q2 = by.get("inquiry2");
   const g = a.absolute_grades;
-  // 제2외국어/한문: 없거나 null 이면 미응시. 이 칸이 생기기 전(2026-11-12)에 저장한 성적도 미응시로 본다(최종관리자 결정)
   const sl = a.second_language ?? null;
+  const secondLanguageMissing = isCsatFinalOverall(a) && a.second_language === undefined;
   const na = <span className="rs-na" aria-label="해당 없음">─</span>;
   const num = (v: number | string | null | undefined, unit = "") => (v === null || v === undefined ? <span className="rs-wait">대기</span> : <b className="num">{v}{unit}</b>);
   const pctv = (v: string | null | undefined) => (v ? <b className="num">{pctText(v)}%</b> : <span className="rs-wait">대기</span>);
@@ -354,7 +354,7 @@ export function SubjectsSheet({ a, second = true }: { a: OverallAnalysisDto; sec
             <td className="na">{na}</td>
             <td>{q1?.subject ?? "─"}</td>
             <td>{q2?.subject ?? "─"}</td>
-            {second && <td>{sl ? sl.subject : <span className="rs-na">미응시</span>}</td>}
+            {second && <td>{sl ? sl.subject : <span className="rs-na">{secondLanguageMissing ? "확인 필요" : "미응시"}</span>}</td>}
           </tr>
           <tr className="key">
             <th scope="row">표준점수</th>

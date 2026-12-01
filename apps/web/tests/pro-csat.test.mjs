@@ -18,6 +18,7 @@ const mocks = new Map([
   ["@/lib/exam", new URL("../src/lib/exam.ts", import.meta.url).href],
   ["@/lib/provisional-report", new URL("../src/lib/provisional-report.ts", import.meta.url).href],
   ["@/lib/score-validity", new URL("../src/lib/score-validity.ts", import.meta.url).href],
+  ["@/lib/second-language", new URL("../src/lib/second-language.ts", import.meta.url).href],
 ]);
 registerHooks({
   resolve(spec, ctx, next) {
@@ -207,4 +208,58 @@ test("a real refusal is not retried", async () => {
   const r = await actions.autoFindCandidates(null, autoForm());
   assert.ok(r.error);
   assert.deepEqual(f.calls.map((c) => c[0]), ["candidates"]);
+});
+
+// 2026-12-01 담당자 회신 43 후속: 전문가용 실채점도 제2외국어/한문(과목+등급)을 받는다. 응시하면 {subject,grade}, 직접 '미응시'면 null.
+// 고르지 않았거나 등급이 없으면 서버로 보내지 않는다(입력 횟수를 쓰지 않음). 실채점이 열리기 전에는 보내지 않는다.
+const FINAL = { JUNGSI_CSAT_OPENS_AT: "2000-01-01T00:00:00Z", JUNGSI_FINAL_ENABLED: "1", JUNGSI_FINAL_OPENS_AT: "2000-01-02T00:00:00Z", JUNGSI_FINAL_EXAM_ID: "invented-final", JUNGSI_FINAL_PACK_VERSION: "invented-final-pack" };
+function finalForm(extra = {}) {
+  const fd = new FormData();
+  const v = {
+    org_id: "invented-org", student_id: "invented-student", idem: "00000000-0000-4000-8000-000000000003", entry_version: "0", stage: "final",
+    korean_choice: "화법과 작문", korean: "131", math_choice: "미적분", math: "128", english: "2", history: "3",
+    inq1: "생활과 윤리", inq1_score: "65", inq2: "사회·문화", inq2_score: "63", sl_subject: "일본어Ⅰ", sl_grade: "3", confirm: "on", ...extra,
+  };
+  for (const [k, x] of Object.entries(v)) fd.set(k, x);
+  return fd;
+}
+test("final: a taken second language goes to pro.score.create as {subject, grade}", async () => {
+  const f = fake();
+  await withEnv(FINAL, async () => {
+    await assert.rejects(actions.submitStudentScores(null, finalForm()), (e) => e.message === "REDIRECT");
+  });
+  assert.equal(f.calls[0][0], "createScore");
+  const body = f.calls[0][4];
+  assert.equal(body.stage, "final");
+  assert.deepEqual(body.scores.second_language, { subject: "일본어Ⅰ", grade: 3 });
+});
+test("final: explicit 미응시 is sent as null", async () => {
+  const f = fake();
+  await withEnv(FINAL, async () => {
+    await assert.rejects(actions.submitStudentScores(null, finalForm({ sl_subject: "none", sl_grade: "" })), (e) => e.message === "REDIRECT");
+  });
+  assert.ok(Object.hasOwn(f.calls[0][4].scores, "second_language"));
+  assert.equal(f.calls[0][4].scores.second_language, null);
+});
+test("final: no choice, missing or bad grade, or final not open never reach the server", async () => {
+  const f = fake();
+  await withEnv(FINAL, async () => {
+    for (const extra of [{ sl_subject: "" }, { sl_grade: "" }, { sl_grade: "10" }, { sl_subject: "라틴어" }]) {
+      const r = await actions.submitStudentScores(null, finalForm(extra));
+      assert.ok(r?.error, JSON.stringify(extra));
+      assert.ok(["sl_subject", "sl_value"].includes(r.field), JSON.stringify(extra));
+    }
+  });
+  await withEnv({ ...FINAL, JUNGSI_FINAL_ENABLED: undefined }, async () => {
+    const r = await actions.submitStudentScores(null, finalForm());
+    assert.match(r.error, /실채점 성적 입력은 아직/);
+  });
+  assert.equal(f.calls.length, 0);
+});
+test("student page and print show the second-language column only for final reports", () => {
+  const page = readFileSync(new URL("../src/app/pro/students/[studentId]/student-view.tsx", import.meta.url), "utf8");
+  assert.match(page, /showSecondLanguage=\{stage === "final"\}/);
+  assert.match(page, /<SubjectsSheet a=\{a\} second=\{isCsatFinalOverall\(a\)\} \/>/);
+  const print = readFileSync(new URL("../src/app/pro/students/[studentId]/print/print-sheet.tsx", import.meta.url), "utf8");
+  assert.match(print, /<SubjectsSheet a=\{a\} second=\{isCsatFinalOverall\(a\)\} \/>/);
 });

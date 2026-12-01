@@ -8,6 +8,7 @@ import { proSource, validId } from "@/lib/api/pro-source";
 import type { ScoresInput } from "@/lib/dto";
 import { CSAT_EXAM, EXAM, csatOpen, finalOpen, proCsatEnabled } from "@/lib/exam";
 import { buildProvisionalScores, type ProvisionalValues } from "@/lib/provisional-report";
+import { checkSecondLanguage } from "@/lib/second-language";
 import { badScoreText, MISSING_STANDARD, missingStandard, UNATTAINABLE_FIRST, unattainableRaw } from "@/lib/score-validity";
 import type { ProvisionalFormState } from "../reports/me/provisional-actions";
 import type { ProPrintDto, ProStudentInput } from "@/lib/pro-dto";
@@ -99,6 +100,7 @@ export async function updateStudent(_prev: StudentFormState, fd: FormData): Prom
 }
 
 const SCORE_MESSAGE: Record<string, string> = {
+  invalid_second_language: "제2외국어/한문 과목과 등급(1~9)을 확인해 주세요. 응시하지 않았으면 미응시를 선택해 주세요.",
   input_right_exhausted: "이 학생은 이 시험 단계의 성적 입력 1회를 이미 사용했습니다. 정정은 고객센터에 요청해 주세요.",
   expected_version_changed: "다른 화면에서 이 학생의 성적이 먼저 저장되었습니다. 화면을 새로 고쳐 확인해 주세요.",
   professional_student_archived: "보관된 학생이라 성적을 저장할 수 없습니다.",
@@ -124,6 +126,7 @@ export async function submitStudentScores(prev: ScoreFormState, fd: FormData): P
     inq1: String(fd.get("inq1") ?? "") || undefined, inq1_score: int("inq1_score"),
     inq2: String(fd.get("inq2") ?? "") || undefined, inq2_score: int("inq2_score"),
     english: int("english"), history: int("history"),
+    sl_subject: String(fd.get("sl_subject") ?? "") || undefined, sl_grade: int("sl_grade"),
   };
   const fail = (error: string, field?: string): ScoreFormState => ({ error, field, values, attempt: (prev?.attempt ?? 0) + 1 });
   const orgId = String(fd.get("org_id") ?? ""), studentId = String(fd.get("student_id") ?? ""), key = String(fd.get("idem") ?? "");
@@ -131,9 +134,12 @@ export async function submitStudentScores(prev: ScoreFormState, fd: FormData): P
   if (!validId(orgId) || !validId(studentId) || !/^[0-9a-f-]{36}$/i.test(key) || !Number.isSafeInteger(entry) || !["mock", "provisional", "final"].includes(stage)) return fail("화면을 새로 고친 뒤 다시 저장해 주세요.");
   // 2026-11-23 0시 수능 가채점 전환 뒤에는 9월 모의평가 표준점수를 받지 않는다(서버도 9월 단계를 닫는다). 입력 횟수를 쓰지 않게 보내지 않는다
   if (csatOpen() && stage !== "final") return fail("9월 모의평가 성적 입력은 수능 가채점 전환과 함께 끝났습니다. 화면을 새로 고쳐 주세요. 입력 횟수는 쓰이지 않았습니다.");
+  if (stage === "final" && !finalOpen()) return fail("실채점 성적 입력은 아직 열리지 않았습니다. 화면을 새로 고쳐 주세요.");
   const ks = values.korean, ms = values.math, i1 = values.inq1_score, i2 = values.inq2_score;
   // 모든 과목 필수(2026-11-22 대표님 결정). 개인용과 같은 목록
   if ([ks, ms, i1, i2].some((v) => v === undefined || Number.isNaN(v)) || !values.inq1 || !values.inq2 || missingStandard((k) => values[k]).length > 0) return fail(MISSING_STANDARD);
+  const sl = stage === "final" ? checkSecondLanguage(values.sl_subject, values.sl_grade, "grade") : null;
+  if (sl?.ok === false) return fail(sl.error, sl.field);
   if (fd.get("confirm") !== "on") return fail("저장 전 확인 창에서 학생 이름과 점수를 확인하고 '이대로 저장'을 눌러 주세요.", "confirm");
   const scores: ScoresInput = {
     exam_id: EXAM.exam_id,
@@ -143,6 +149,7 @@ export async function submitStudentScores(prev: ScoreFormState, fd: FormData): P
     inquiry: [{ subject: values.inq1, standard_score: i1! }, { subject: values.inq2, standard_score: i2! }],
     ...(values.english !== undefined ? { english_grade: values.english } : {}),
     ...(values.history !== undefined ? { korean_history_grade: values.history } : {}),
+    ...(sl ? { second_language: sl.taken ? { subject: sl.taken.subject, grade: sl.taken.value } : null } : {}),
   };
   const caller = await getCaller();
   const src = proSource();

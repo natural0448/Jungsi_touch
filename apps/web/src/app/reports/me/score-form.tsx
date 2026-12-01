@@ -40,7 +40,7 @@ const filledOf = (get: (k: (typeof REQUIRED)[number]) => unknown) =>
  * 새로 저장할 때마다 새 성적 프로필이 생기고, 이전 성적은 고치지 않는다.
  * 제2외국어/한문(2026-11-12 최종관리자 결정)은 성적표처럼 맨 끝 칸에 과목과 등급만 받는다. 2026-11-22 대표님 결정으로 필수 선택:
  * 기본값은 '선택하세요'이고 응시하지 않았으면 '미응시'를 직접 고른다. 과목을 골랐으면 등급이 있어야 저장된다.
- * 전문가용(submit 이 있을 때)은 서버 학생 성적 저장이 아직 이 칸을 받지 않아 보이지 않는다.
+ * 전문가용은 실채점 입력에서 과목과 등급을 받도록 명시적으로 엽니다.
  */
 export function ScoreForm({
   examLabel,
@@ -48,6 +48,7 @@ export function ScoreForm({
   defaults,
   update,
   submit,
+  showSecondLanguage = !submit,
   hidden,
   subject,
   kicker = "성적 입력",
@@ -69,6 +70,7 @@ export function ScoreForm({
   update?: { reportId: string; version: number };
   /** 전문가용: 학생 성적 저장 서버 동작(없으면 개인용 submitScores) */
   submit?: (prev: ScoreFormState, fd: FormData) => Promise<ScoreFormState>;
+  showSecondLanguage?: boolean;
   /** 전문가용: 기관·학생·입력 판 등 숨은 칸 */
   hidden?: Record<string, string>;
   /** 전문가용: 확인 창·버튼에 크게 보일 학생 이름(잘못 고른 학생에 저장하지 않게) */
@@ -87,7 +89,7 @@ export function ScoreForm({
     setFilled(filledOf((k) => (f.namedItem(k) as HTMLInputElement | HTMLSelectElement | null)?.value));
   };
   const done = filled === REQUIRED.length;
-  const second = !submit;
+  const second = showSecondLanguage;
   const [slSubject, setSlSubject] = useState(d.sl_subject ?? "");
   // 제2외국어/한문 필수 선택(2026-11-22 대표님 결정): 빈 값은 '고르지 않음', 미응시는 직접 고른다. 과목을 골랐으면 등급 필수
   const slTaken = slSubject !== "" && slSubject !== SL_NONE;
