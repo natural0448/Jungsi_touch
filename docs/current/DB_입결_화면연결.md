@@ -359,4 +359,4 @@ W1 합류: 기존 history DTO의 공식 통계 표시 의미를 최소 목적에
 
 
 
-<!-- jungsi:generated spec_sha256=b0de523ddb634a66f407628e51990fc57ce0c149b3258d88724ffef09ba6da12 -->
+<!-- jungsi:generated spec_sha256=03c30e1db65f68fd10feacae6149873ccbfb52e81721285888744d9be1ef65cd -->
