@@ -362116,6 +362116,13 @@
         "PAGE-04"
       ],
       "summary": "캠퍼스 추천 선택 규칙(담당자 p4_campus_selection.ts) 사본의 저장 위치를 tests/support 로 옮김: supabase/functions 아래는 서버 소스 등록부(edge_harness) 대상인데, 이 저장소 사본은 CI 합성 시험(tests/p4_campus_selection.synthetic.mjs)용이고 운영 서버 사본은 서버 배포판 dep_r70 에 같은 바이트(SHA 0d658ebc…)로 들어 있다. 동작 변경 없음."
+    },
+    {
+      "date": "2026-12-02",
+      "requirements": [
+        "PAGE-04"
+      ],
+      "summary": "tests/support/README.md 추가: 캠퍼스 선택 규칙 사본(CI 합성 시험 전용)과 운영 서버 사본(dep_r70, SHA 0d658ebc…)의 관계와 함께 바꾸는 규칙을 적음. 동작 변경 없음."
     }
   ],
   "p1_recruitment_score_review_verification": {
