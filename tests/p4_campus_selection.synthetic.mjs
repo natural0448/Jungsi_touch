@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildCampusRecommendations, prepareCampusBaseline } from "../supabase/functions/_shared/jungsi/application/p4_campus_selection.ts";
+import { buildCampusRecommendations, prepareCampusBaseline } from "./support/p4_campus_selection.ts";
 
 const hash = (digit) => digit.repeat(64);
 const binding = {
