@@ -98,6 +98,10 @@ jobs:
                                 'fresh_snapshot':True, 'python':sys.version.split()[0]}))
           # jungsi:ci-bootstrap-end
           PY
+      - name: Set up Node for the campus recommendation test
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
       - name: Check and test only the fixed retained snapshot
         run: |
           cd "$JUNGSI_CI_SNAPSHOT_DIR"
@@ -108,3 +112,4 @@ jobs:
           python3.12 -B scripts/bootstrap_backend_runtime.py --destination outputs/ci_backend_runtime
           export PYTHONPATH="$JUNGSI_CI_SNAPSHOT_DIR/outputs/ci_backend_runtime/site"
           python3.12 -B scripts/run_committed_tests.py --revision "$GITHUB_SHA"
+          node --test tests/p4_campus_selection.synthetic.mjs

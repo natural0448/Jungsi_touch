@@ -289,3 +289,22 @@
 .et .fv-cand-g>summary b{font-weight:900;margin-right:4px}
 .et .fv-cand-g .fv-ref{margin-top:10px}
 
+
+/* ── 2026-12-02 캠퍼스 추천(기본 추천 자리 교체) ── */
+.et .fv-campus{margin-top:6px}
+.et .fv-campus-list{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.et .fv-campus-card{border:1px solid var(--line);border-radius:var(--r-card);background:var(--bg);padding:16px 18px 14px;box-shadow:var(--jt-card-shadow);display:grid;gap:10px;min-width:0}
+.et .fv-campus-hd{display:flex;align-items:flex-start;gap:12px}
+.et .fv-campus-rank{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--deep);color:#fff;font-size:13px;font-weight:900;font-variant-numeric:tabular-nums}
+.et .fv-campus-hd .ttl{min-width:0}
+.et .fv-campus-hd h3{font-size:17px;font-weight:900;letter-spacing:-.4px;color:var(--deep)}
+.et .fv-campus-hd p{margin:2px 0 0;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.et .fv-campus-why{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin:0;padding:8px 12px;border-left:3px solid var(--brand);border-radius:var(--r-sm);background:var(--jt-filled);font-size:13px;line-height:1.5}
+.et .fv-campus-why>span,.et .fv-campus-targets>span{flex:none;font-size:11px;font-weight:800;color:var(--brand)}
+.et .fv-campus-why b{font-variant-numeric:tabular-nums}
+.et .fv-campus-targets{display:grid;gap:6px}
+.et .fv-campus-targets ul{display:grid;gap:4px;margin:0;padding:0;list-style:none;font-size:13px;color:var(--ink)}
+.et .fv-campus-targets li{display:flex;gap:8px;align-items:baseline;min-width:0}
+.et .fv-campus-j{flex:none;font-style:normal;font-size:11px;font-weight:800;padding:1px 7px;border-radius:var(--r-sm);border:1px solid var(--line);color:var(--ink-2)}
+.et .fv-campus-j.upward{border-color:var(--deep);color:var(--deep)}
+.et .fv-campus-j.aspirational{border-color:var(--brand);color:var(--brand)}

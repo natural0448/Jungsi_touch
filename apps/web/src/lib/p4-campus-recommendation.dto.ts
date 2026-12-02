@@ -1,0 +1,42 @@
+export type CampusTargetOfferingDto = {
+  offering_id: string;
+  department_name: string;
+  judgment: "target" | "aspirational" | "upward";
+};
+
+export type CampusRecommendationDto = {
+  state: "ready" | "no_match" | "unavailable";
+  reason: "basis_unavailable" | "comparison_unavailable" | null;
+  lower_percent: string | null;
+  upper_percent: string | null;
+  eligible_campuses: number;
+  items: {
+    campus_key: string;
+    campus_name: string;
+    mean_top_percent: string;
+    offering_id: string;
+    department_name: string;
+    advantage_delta_pp: string;
+    target_offerings: CampusTargetOfferingDto[];
+  }[];
+};
+
+/**
+ * 2026-12-02 대표 결정: 응답에 캠퍼스 추천 칸이 오면(서버 스위치가 이 회원에게 켜짐) 기본 추천 자리는 이것으로 바뀐다.
+ * 형식이 어긋나거나 일부만 온 값은 기존 도전·핵심·여유로 대신하지 않고 '불러오지 못함'(unavailable)으로 돌린다.
+ * 칸이 아예 없으면(스위치 꺼짐) null — 화면은 지금까지의 목록 그대로.
+ */
+export function currentCampusRecommendation(value: CampusRecommendationDto | null | undefined): CampusRecommendationDto | null {
+  if (value === undefined || value === null) return null;
+  const broken: CampusRecommendationDto = { state: "unavailable", reason: "comparison_unavailable", lower_percent: null, upper_percent: null, eligible_campuses: 0, items: [] };
+  if (typeof value !== "object" || !Array.isArray(value.items)) return broken;
+  if (value.state === "unavailable" || value.state === "no_match") {
+    return value.items.length === 0 ? value : broken;
+  }
+  if (value.state !== "ready" || value.items.length === 0) return broken;
+  return value.items.every((item) =>
+    item !== null && Array.isArray(item.target_offerings) && item.target_offerings.length > 0 &&
+    item.target_offerings.every((offering) => offering !== null &&
+      (offering.judgment === "target" || offering.judgment === "aspirational" || offering.judgment === "upward")))
+    ? value : broken;
+}

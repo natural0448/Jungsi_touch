@@ -1,3 +1,5 @@
+import type { CampusRecommendationDto } from "./p4-campus-recommendation.dto";
+
 /*
   우리 서비스 API 의 실제 응답 모양 — develop 의 docs/current/API_DTO_계약.md (명세 1.2.2) 를 옮긴 것
   ─────────────────────────────────────────────────────────────
@@ -579,6 +581,7 @@ export interface WildcardSelectionDto {
 
 /** candidates — candidates.build. 대학별 묶음과 와일드카드, 판단 보류 목록 */
 export interface CandidatesDto {
+  campus_recommendation?: CampusRecommendationDto | null;
   status: "ready" | "pending";
   reason_code: string | null;
   basic_university_groups: { university_id: string; university_name: string; offerings: CandidateItemDto[] }[];

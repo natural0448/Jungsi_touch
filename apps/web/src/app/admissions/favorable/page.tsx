@@ -33,6 +33,8 @@ import { ReferenceWildcardDeck, WildcardDeck } from "./wildcard";
 import { ReferenceGroups } from "./reference-groups";
 import { CsatGroups } from "./csat-groups";
 import { CsatCandidates } from "./csat-candidates";
+import { CampusRecommendationPanel } from "./campus-recommendation-panel";
+import { currentCampusRecommendation } from "@/lib/p4-campus-recommendation.dto";
 import { csatView } from "@/lib/provisional-view";
 import { recommendableCandidates } from "@/lib/candidate-eligibility";
 import { referenceGroups } from "@/lib/reference-percentile";
@@ -141,6 +143,7 @@ async function Body({ src, caller, sp }: { src: JungsiSource; caller: Caller; sp
   // 9모 참고 목록과 같은 대학 → 계열 → 학과 목록·배지로 그린다. 판정 행이 하나도 없으면(판정 Secret 이 없을 때 등)
   // 지금처럼 '가채점 판정 준비 중'. 가채점에는 누백·합격선 위치·유불리·와일드카드가 없어 그 부분은 그리지 않는다
   if (csatJudged(report)) {
+    const campus = currentCampusRecommendation(report.candidates?.campus_recommendation);
     let csat: ReturnType<typeof csatView> = { universities: [], outsideBand: 0, judged: 0 };
     try {
       csat = csatView(report.candidates, !csatFinalOnly(report));
@@ -152,7 +155,10 @@ async function Body({ src, caller, sp }: { src: JungsiSource; caller: Caller; sp
         <div className="wrap pg-body fv">
           <ScoreBasis single overall={report.overall} emptyText="" />
           <PastEntrySlot src={src} caller={caller} />
-          <ProvisionalPendingGate catalogHref={`${route.path}?view=catalog`} final={csatFinalOnly(report)} />
+          {/* 2026-12-02 대표 결정: 캠퍼스 추천이 오면 기본 자리를 바꾼다(준비 중 안내로 대신하지 않음) */}
+          {campus ? <CampusRecommendationPanel value={campus} catalogHref={`${route.path}?view=catalog`} /> : (
+            <ProvisionalPendingGate catalogHref={`${route.path}?view=catalog`} final={csatFinalOnly(report)} />
+          )}
         </div>
       );
     }
@@ -165,9 +171,17 @@ async function Body({ src, caller, sp }: { src: JungsiSource; caller: Caller; sp
           <ScoreBasis single overall={report.overall} emptyText="" />
           <PastEntrySlot src={src} caller={caller} />
           <section className="fv-main fv-refmode" aria-label="유리한 대학">
-            {/* 가채점 후보(도전·핵심·여유, 2026-11-23 대표님 결정) — 아래 7단계 목록과 같은 판정으로 묶는다 */}
-            <CsatCandidates pointBased={!csatFinalOnly(report)} c={report.candidates} favs={favs} p3Label={p3.label} final={csatFinalOnly(report)} />
-            <CsatGroups pointBased={!csatFinalOnly(report)} universities={csat.universities} favs={favs} outsideBand={csat.outsideBand} p3Label={p3.label} />
+            {campus ? (
+              // 2026-12-02 대표 결정: 기본 추천 자리의 교체. 자료가 없거나 일부만 와도 기존 도전·핵심·여유로 대신하지 않는다.
+              // 학과별 전체 판정은 '전국 대학·학과 보기'(?view=catalog)에서 본다
+              <CampusRecommendationPanel value={campus} catalogHref={`${route.path}?view=catalog`} />
+            ) : (
+              <>
+                {/* 가채점 후보(도전·핵심·여유, 2026-11-23 대표님 결정) — 아래 7단계 목록과 같은 판정으로 묶는다 */}
+                <CsatCandidates pointBased={!csatFinalOnly(report)} c={report.candidates} favs={favs} p3Label={p3.label} final={csatFinalOnly(report)} />
+                <CsatGroups pointBased={!csatFinalOnly(report)} universities={csat.universities} favs={favs} outsideBand={csat.outsideBand} p3Label={p3.label} />
+              </>
+            )}
           </section>
         </div>
         <Suspense key={hrefWith(cur, {})} fallback={null}>
