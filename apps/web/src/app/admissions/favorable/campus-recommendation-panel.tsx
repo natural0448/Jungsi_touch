@@ -1,67 +1,124 @@
 import Link from "next/link";
+import { CsatBadge } from "@/components/csat-badge";
+import type { BandCode, ReferenceBandDto } from "@/lib/dto";
 import type { CampusRecommendationDto } from "@/lib/p4-campus-recommendation.dto";
+import { referenceUniversities, type ReferenceItem } from "@/lib/reference-view";
+import { ReferenceFieldDetails } from "./reference-field";
+import { CsatFieldRows } from "./csat-field-rows";
 
 /**
- * 2026-12-02 대표 결정: 유리한 대학 찾기 기본 추천.
- * 캠퍼스 일반 학과 평균 입결로 비교 범위 → 환산 유불리가 큰 캠퍼스부터 → 상향·소신·적정 학과가 있는 캠퍼스만.
- * 카드 안에서 순위 근거(환산 이득 학과)와 실제 지원 대상 학과(모집행 PK별)를 나눠 보인다.
+ * 2026-12-02 대표 결정: 유리한 대학 찾기 기본 추천(캠퍼스 평균 입결 비교 범위 → 환산 유불리 큰 캠퍼스부터 → 상향·소신·적정 학과가 있는 캠퍼스만).
+ * 2026-12-02 하태성 님 지적: 3페이지는 학과를 늘어놓지 않고 대학 → 계열을 보이고, 계열을 누르면 그 계열의 적정·소신·상향 학과와
+ * 판정 배지·별표가 펼쳐지는 기존 구성(CsatGroups)을 그대로 쓴다. 바뀐 것은 어떤 캠퍼스를 어떤 순서로 보이느냐뿐이다.
  */
-const label = "내 성적 조합에 유리한 대학";
-const targetLabel = { target: "적정", aspirational: "소신", upward: "상향" } as const;
+const LABEL: Record<"target" | "aspirational" | "upward", string> = { target: "적정", aspirational: "소신", upward: "상향" };
 const pp = (value: string) => value.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
 const gain = (value: string) => pp(value) === "0" ? "0.0001%p 미만" : "+" + pp(value) + "%p";
 
-export function CampusRecommendationPanel({ value, catalogHref }: { value?: CampusRecommendationDto | null; catalogHref: string }) {
+type Item = CampusRecommendationDto["items"][number];
+
+/** 캠퍼스 하나의 지원 검토 학과를 기존 목록과 같은 대학 → 계열 → 학과 묶음으로(캠퍼스는 한 장) */
+function campusFields(item: Item) {
+  const items: ReferenceItem[] = item.target_offerings.map((t) => {
+    const band = { basis: "reference_threshold", code: t.judgment as BandCode, label: LABEL[t.judgment], source: "g" } as unknown as ReferenceBandDto;
+    return {
+      offering: {
+        offering_id: t.offering_id,
+        academic_year: 2027,
+        university_id: item.campus_key,
+        university_name: item.campus_name,
+        campus: null,
+        department: t.department ?? t.department_name,
+        track: t.track ?? null,
+        group: t.group ?? "",
+        region: null,
+        wildcard_group: null,
+      },
+      reference_percentile: null,
+      advantage: null,
+      margin: null,
+      band,
+      pending: false,
+    };
+  });
+  return referenceUniversities({ items, below: 0, noCutoff: 0, ineligible: 0, outsideBand: 0 })[0] ?? null;
+}
+
+export function CampusRecommendationPanel({ value, catalogHref, favs }: { value?: CampusRecommendationDto | null; catalogHref: string; favs: Set<string> | null }) {
   if (!value) return null;
-  const all = <Link prefetch={false} href={catalogHref}>학과별 전체 판정은 전국 대학·학과 보기 →</Link>;
   return (
-    <section className="fv-ref fv-campus" aria-labelledby="fv-campus-recommendation-heading">
+    <section className="fv-ref" aria-labelledby="fv-campus-recommendation-heading">
       <div className="fv-sec-hd">
-        <h2 id="fv-campus-recommendation-heading">{label}{value.state === "ready" && <span className="num">{value.items.length}</span>}</h2>
-        {value.lower_percent !== null && value.upper_percent !== null && (
-          <span>비교 범위: 일반 학과 평균 입결 상위 {pp(value.lower_percent)}%~{pp(value.upper_percent)}%</span>
-        )}
+        <h2 id="fv-campus-recommendation-heading">
+          내 성적 조합에 유리한 대학 {value.state === "ready" && <span className="num">{value.items.length}</span>}
+        </h2>
+        <span>
+          {value.lower_percent !== null && value.upper_percent !== null
+            ? <>일반 학과 평균 입결이 상위 {pp(value.lower_percent)}%~{pp(value.upper_percent)}%인 대학 가운데, 내 과목 조합이 대학 환산에서 더 유리한 순서입니다. 계열을 누르면 적정·소신·상향 학과가 펼쳐집니다.</>
+            : "내 성적과 비슷한 수준의 대학 가운데, 내 과목 조합이 대학 환산에서 더 유리한 순서입니다."}
+        </span>
       </div>
       {value.state === "unavailable" ? (
         <p className="fv-ref-note">{value.reason === "comparison_unavailable"
           ? "환산 유불리 비교를 이번에 끝내지 못했습니다. 잠시 뒤 다시 열어 주세요."
-          : "지금 성적과 같은 기준의 캠퍼스 평균 입결 자료를 준비하고 있습니다."}</p>
+          : "지금 성적과 같은 기준의 대학 평균 입결 자료를 준비하고 있습니다."}</p>
       ) : value.state === "no_match" ? (
-        <p className="fv-ref-note">비교를 마쳤지만, 이 범위에서 환산이 유리하면서 상향·소신·적정 학과가 있는 대학이 없습니다.</p>
+        <p className="fv-ref-note">비교를 마쳤지만, 이 범위에서 환산이 유리하면서 적정·소신·상향 학과가 있는 대학이 없습니다.</p>
       ) : (
-        <>
-          <p className="fv-ref-note">내 성적과 비슷한 수준의 캠퍼스 가운데, 내 과목 조합이 대학 환산에서 더 유리한 순서입니다.</p>
-          <ol className="fv-campus-list">
-            {value.items.map((item, i) => (
-              <li key={item.campus_key} className="fv-campus-card" data-campus-key={item.campus_key}>
-                <div className="fv-campus-hd">
-                  <span className="fv-campus-rank">{i + 1}</span>
-                  <div className="ttl">
-                    <h3>{item.campus_name}</h3>
-                    <p>일반 학과 평균 입결 상위 {pp(item.mean_top_percent)}%</p>
-                  </div>
-                </div>
-                <p className="fv-campus-why" data-offering-id={item.offering_id}>
+        <div className="fv-ref-list">
+          {value.items.map((item) => {
+            const u = campusFields(item);
+            if (!u) return null;
+            const hid = `rf-campus-${item.campus_key.replace(/[^0-9A-Za-z_-]/g, "_")}`;
+            return (
+              <article key={item.campus_key} className="rf" aria-labelledby={hid} data-campus-key={item.campus_key}>
+                <header className="rf-hd">
+                  <h3 id={hid}>
+                    {item.campus_name}
+                    <small>일반 학과 평균 입결 상위 {pp(item.mean_top_percent)}%</small>
+                  </h3>
+                  <CsatBadge band={u.bestBand} />
+                </header>
+                {/* 순위 근거(환산 이득이 가장 큰 일반 학과)는 지원 대상 학과와 따로 한 줄로 */}
+                <p className="rf-why" data-offering-id={item.offering_id}>
                   <span>순위 근거</span>
                   환산 이득 <b>{gain(item.advantage_delta_pp)}</b> · {item.department_name}
                 </p>
-                <div className="fv-campus-targets">
-                  <span>지원 검토 학과</span>
-                  <ul aria-label={`${item.campus_name} 상향·소신·적정 학과`}>
-                    {item.target_offerings.map((o) => (
-                      <li key={o.offering_id} data-offering-id={o.offering_id}>
-                        <em className={`fv-campus-j ${o.judgment}`}>{targetLabel[o.judgment]}</em>
-                        {o.department_name}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </>
+                {u.fields.map((f) => (
+                  <ReferenceFieldDetails
+                    key={f.label}
+                    label={f.label}
+                    pendingIds={[]}
+                    summary={
+                      <>
+                        <b>{f.label}</b>
+                        <span className="num">{f.items.length}개 학과</span>
+                        <span className="rf-best"><CsatBadge band={f.bestBand} /></span>
+                      </>
+                    }
+                  >
+                    <CsatFieldRows
+                      stars={!!favs}
+                      rows={f.items.map(({ offering: o, band }) => ({
+                        id: o.offering_id,
+                        department: o.department,
+                        sub: [o.group ? `${o.group}군` : null, o.track].filter(Boolean).join(" · "),
+                        name: `${item.campus_name} ${o.department}`,
+                        band: band ?? null,
+                        fav: !!favs?.has(o.offering_id),
+                      }))}
+                    />
+                  </ReferenceFieldDetails>
+                ))}
+              </article>
+            );
+          })}
+        </div>
       )}
-      <p className="fv-ref-note">{all}</p>
+      <p className="fv-ref-note">
+        합격 가능성 판정이 아니며, 실채점 성적과 올해 모집인원, 지원자에 따라 달라질 수 있습니다.{" "}
+        <Link prefetch={false} href={catalogHref}>학과별 전체 판정은 전국 대학·학과 보기 →</Link>
+      </p>
     </section>
   );
 }

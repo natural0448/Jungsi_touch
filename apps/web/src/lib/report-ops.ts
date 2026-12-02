@@ -761,7 +761,9 @@ export async function settleAnalyses(src: JungsiSource, caller: Caller, report: 
 */
 type ReferenceLists = Pick<CandidatesDto,
   "reference_university_groups" | "reference_threshold_summary" |
-  "csat_condition_unmet" | "csat_minimum_unmet" | "csat_minimum_partial" | "ineligible_offerings"
+  "csat_condition_unmet" | "csat_minimum_unmet" | "csat_minimum_partial" | "ineligible_offerings" |
+  // 2026-12-02 캠퍼스 추천(기본 추천 자리)도 다시 쓸 때 함께 둔다. 빠지면 두 번째로 열 때 옛 목록으로 돌아간다
+  "campus_recommendation"
 >;
 const REFERENCE_TTL_MS = 15 * 60_000;
 const REFERENCE_MAX = 300;
@@ -854,6 +856,7 @@ function referenceListsOf(c: CandidatesDto | null | undefined): ReferenceLists |
   if (Array.isArray(c.csat_minimum_unmet)) fields.csat_minimum_unmet = c.csat_minimum_unmet;
   if (Array.isArray(c.csat_minimum_partial)) fields.csat_minimum_partial = c.csat_minimum_partial;
   if (Array.isArray(c.ineligible_offerings)) fields.ineligible_offerings = c.ineligible_offerings;
+  if (c.campus_recommendation && typeof c.campus_recommendation === "object") fields.campus_recommendation = c.campus_recommendation;
   return Object.keys(fields).length ? fields : null;
 }
 
@@ -861,7 +864,7 @@ function withReference(base: ReportDto, lists: ReferenceLists | null, fallback?:
   const c = base.candidates ?? fallback ?? null;
   if (!c) return base;
   if (!lists) return c === base.candidates ? base : { ...base, candidates: c };
-  const { reference_university_groups: groups, reference_threshold_summary: summary, ...exclusions } = lists;
+  const { reference_university_groups: groups, reference_threshold_summary: summary, campus_recommendation: campus, ...exclusions } = lists;
   const reference = !c.reference_university_groups?.length && groups
     ? { reference_university_groups: groups, reference_threshold_summary: summary }
     : {};
@@ -878,6 +881,7 @@ function withReference(base: ReportDto, lists: ReferenceLists | null, fallback?:
     ...base,
     candidates: {
       ...c, ...reference,
+      ...(!c.campus_recommendation && campus ? { campus_recommendation: campus } : {}),
       csat_condition_unmet: conditions,
       csat_minimum_unmet: minimums,
       csat_minimum_partial: partials,

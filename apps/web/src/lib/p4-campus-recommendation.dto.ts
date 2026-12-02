@@ -2,6 +2,10 @@ export type CampusTargetOfferingDto = {
   offering_id: string;
   department_name: string;
   judgment: "target" | "aspirational" | "upward";
+  /** 2026-12-02 서버 dep_r71: 계열 묶음·학과 줄용(학과명·모집군 가/나/다·전형). 이전 응답에는 없다 */
+  department?: string;
+  group?: string | null;
+  track?: string | null;
 };
 
 export type CampusRecommendationDto = {

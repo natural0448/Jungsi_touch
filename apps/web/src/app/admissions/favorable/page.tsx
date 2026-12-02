@@ -156,7 +156,7 @@ async function Body({ src, caller, sp }: { src: JungsiSource; caller: Caller; sp
           <ScoreBasis single overall={report.overall} emptyText="" />
           <PastEntrySlot src={src} caller={caller} />
           {/* 2026-12-02 대표 결정: 캠퍼스 추천이 오면 기본 자리를 바꾼다(준비 중 안내로 대신하지 않음) */}
-          {campus ? <CampusRecommendationPanel value={campus} catalogHref={`${route.path}?view=catalog`} /> : (
+          {campus ? <CampusRecommendationPanel value={campus} catalogHref={`${route.path}?view=catalog`} favs={(await myFavorites())?.ids ?? null} /> : (
             <ProvisionalPendingGate catalogHref={`${route.path}?view=catalog`} final={csatFinalOnly(report)} />
           )}
         </div>
@@ -174,7 +174,7 @@ async function Body({ src, caller, sp }: { src: JungsiSource; caller: Caller; sp
             {campus ? (
               // 2026-12-02 대표 결정: 기본 추천 자리의 교체. 자료가 없거나 일부만 와도 기존 도전·핵심·여유로 대신하지 않는다.
               // 학과별 전체 판정은 '전국 대학·학과 보기'(?view=catalog)에서 본다
-              <CampusRecommendationPanel value={campus} catalogHref={`${route.path}?view=catalog`} />
+              <CampusRecommendationPanel value={campus} catalogHref={`${route.path}?view=catalog`} favs={favs} />
             ) : (
               <>
                 {/* 가채점 후보(도전·핵심·여유, 2026-11-23 대표님 결정) — 아래 7단계 목록과 같은 판정으로 묶는다 */}
