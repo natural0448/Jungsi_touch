@@ -6,9 +6,9 @@ import { AccessDenied, ConnectionError, getCaller } from "@/lib/api";
 import { proSource } from "@/lib/api/pro-source";
 import type { ProMemberPageDto, ProOrganization, ProStudentDto } from "@/lib/pro-dto";
 import { proAccess } from "@/lib/pro-access";
-import { ArchiveForm, AssignForm, QuotaForm } from "./admin-forms";
+import { ArchiveForm, AssignForm, HandleRequestForm, QuotaForm } from "./admin-forms";
 import { seoulDate } from "@/lib/format";
-import { listQuotas } from "@/lib/pro-quota";
+import { listQuotaRequests, listQuotas } from "@/lib/pro-quota";
 import "../pro.css";
 
 export const metadata: Metadata = { title: "기관 관리 · 정시터치 전문가용" };
@@ -44,7 +44,7 @@ export default async function Page({ searchParams }: PageProps<"/pro/management"
     if (e instanceof ConnectionError) return <>{head}<ConnectionNotice e={e} /></>;
     if (!(e instanceof AccessDenied)) throw e;
   }
-  const quotas = svc?.role === "org_admin" ? await listQuotas(org.org_id) : null;
+  const [quotas, requests] = svc?.role === "org_admin" ? await Promise.all([listQuotas(org.org_id), listQuotaRequests(org.org_id)]) : [null, null];
   if (!svc || svc.role !== "org_admin")
     return <>{head}<div className="wrap pg-body"><section className="gate flat"><h2>기관 관리자만 쓸 수 있는 화면입니다</h2><div className="acts">{back}</div></section></div></>;
   const ROLE = { teacher: "교사", viewer: "열람 전용", org_admin: "기관 관리자" } as const;
@@ -72,6 +72,38 @@ export default async function Page({ searchParams }: PageProps<"/pro/management"
           </div>
           <p className="pro-note">구성원 초대·해제·역할 변경은 에듀터치 마이페이지 &lsquo;소속 기관 &gt; 구성원 관리&rsquo;에서 합니다.</p>
         </section>
+        {/* 학생 수 요청(2026-12-03 하태성 님 요청, 본체 118). 교사·강사가 보낸 요청을 수락·거절한다. 요청이 오면 머리글 알림 팝업으로도 뜬다 */}
+        {requests && requests.length > 0 && (
+          <section className="pro-sec pro-qreqs" aria-labelledby="req-h" id="requests">
+            <h2 id="req-h">학생 수 요청 <span className="num">{requests.length}</span></h2>
+            <div className="tblwrap">
+              <table className="tb">
+                <thead><tr><th scope="col">선생님</th><th scope="col">요청</th><th scope="col">지금 받은 수 · 추가한 학생</th><th scope="col">요청한 때</th><th scope="col">처리</th></tr></thead>
+                <tbody>
+                  {requests.map((r) => {
+                    const m = members?.items.find((x) => x.member_id === String(r.member_id));
+                    const name = m?.display_name || `이름 준비 중 · ${r.member_id}번`;
+                    return (
+                      <tr key={r.id}>
+                        <th scope="row">{name}</th>
+                        <td><b className="num">+{r.extra}명</b>{r.note && <small>{r.note}</small>}</td>
+                        <td className="num">{r.quota}명 · {r.used}명</td>
+                        <td className="num">{seoulDate(r.created_at)}</td>
+                        <td><HandleRequestForm requestId={r.id} extra={r.extra} label={name} quotaMode={!!quotas?.[0]?.quota_mode} /></td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <p className="pro-note">
+              {quotas?.[0]?.quota_mode
+                ? "수락하면 그 선생님의 받은 학생 수가 요청한 만큼 늘어납니다. 나눠 준 합이 계약 학생 수를 넘으면 수락되지 않으니, 그때는 다른 선생님 몫을 줄이거나 에듀터치에 계약 학생 수 조정을 문의해 주세요."
+                : "이 기관은 아직 교사별로 학생 수를 나누지 않아, 계약 학생 수 안에서 누구나 학생을 추가할 수 있습니다. '확인'을 누르면 받은 학생 수는 바꾸지 않고 선생님에게 확인했다고 알립니다. 계약 학생 수가 부족하면 에듀터치에 조정을 문의해 주세요."}
+              {" "}수락·거절 결과는 선생님에게 알림으로 갑니다.
+            </p>
+          </section>
+        )}
         {/* 교사별 학생 수(2026-11-29 대표님 요청: 이 화면에서 인원 배분). 본체 함수로 읽고 쓴다(lib/pro-quota) */}
         {quotas && quotas.length > 0 && (() => {
           const seats = quotas[0].seats;

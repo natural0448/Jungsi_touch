@@ -51,3 +51,42 @@ export async function myQuota(orgId: number): Promise<MyQuota | null> {
     return null;
   }
 }
+
+/*
+  학생 수 요청(2026-12-03 하태성 님 요청, 본체 마이그레이션 118). 교사·강사가 기관 관리자에게 "N명 더 나눠 달라"고 보낸다.
+  요청이 오면 기관 관리자에게 회원 알림이 가고(머리글 알림 팝업), 기관 관리 화면 '학생 수 요청'에서 수락·거절한다.
+*/
+export type MyQuotaRequest = { id: number; extra: number; note: string | null; status: "pending" | "approved" | "acknowledged" | "declined" | "cancelled"; admin_note: string | null; quota_after: number | null; created_at: string; handled_at: string | null };
+const REQ_STATUS = new Set(["pending", "approved", "acknowledged", "declined", "cancelled"]);
+
+/** 내 마지막 요청(처리 안 된 것 먼저). null = 요청 없음, undefined = 읽지 못함(마이그레이션 118 전 등 — 요청 버튼을 숨긴다) */
+export async function myQuotaRequest(orgId: number): Promise<MyQuotaRequest | null | undefined> {
+  if (apiMode() === "synthetic") return null;
+  try {
+    const supabase = await supabaseServer();
+    if (!supabase) return undefined;
+    const { data, error } = await supabase.rpc("org_my_quota_request", { p_org: orgId });
+    if (error || !Array.isArray(data)) return undefined;
+    const r = data[0] as Record<string, unknown> | undefined;
+    if (!r || !Number.isSafeInteger(r.id) || !Number.isSafeInteger(r.extra) || !REQ_STATUS.has(String(r.status))) return null;
+    return r as unknown as MyQuotaRequest;
+  } catch {
+    return undefined;
+  }
+}
+
+export type QuotaRequestRow = { id: number; member_id: number; extra: number; note: string | null; created_at: string; quota: number; used: number };
+
+/** 기관 관리자: 처리 안 된 요청. null = 읽지 못함(마이그레이션 118 전 등) */
+export async function listQuotaRequests(orgId: number): Promise<QuotaRequestRow[] | null> {
+  if (apiMode() === "synthetic") return [{ id: 1, member_id: 2, extra: 5, note: "3학년 2반 추가 상담", created_at: new Date().toISOString(), quota: 3, used: 2 }];
+  try {
+    const supabase = await supabaseServer();
+    if (!supabase) return null;
+    const { data, error } = await supabase.rpc("org_quota_request_list", { p_org: orgId });
+    if (error || !Array.isArray(data)) return null;
+    return (data as Record<string, unknown>[]).filter((r) => Number.isSafeInteger(r.id) && Number.isSafeInteger(r.member_id) && Number.isSafeInteger(r.extra)) as unknown as QuotaRequestRow[];
+  } catch {
+    return null;
+  }
+}

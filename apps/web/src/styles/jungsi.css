@@ -217,3 +217,36 @@ body{background:#fff;color:#15192a;font-family:var(--font-kr);font-size:14px;lin
   .et .jt-user .pass.free .pass-lead{display:none}
   .et .jt-user .pass.free .pass-sm{display:inline}
 }
+/* 새 알림 팝업(2026-12-03) — 본체 머리글의 같은 창과 같은 모양. 화면 오른쪽 위, 좁은 화면은 아래쪽 전체 폭 */
+.et .notice-pop{position:fixed;top:56px;right:20px;z-index:1200;width:min(380px,calc(100vw - 32px));background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(15,23,42,.18);padding:16px 18px 14px;font-size:14px;color:var(--ink);animation:notice-in .18s ease-out}
+.et .notice-pop-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.et .notice-pop-k{font-size:12px;font-weight:700;color:var(--brand)}
+.et .notice-pop-x{border:0;background:none;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;padding:2px 6px}
+.et .notice-pop-t{margin:0;font-weight:800;font-size:15px;line-height:1.45}
+.et .notice-pop-b{margin:6px 0 0;color:var(--ink-2);line-height:1.6;white-space:pre-line}
+.et .notice-pop-w{margin:6px 0 0;font-size:12px;color:var(--muted)}
+.et .notice-pop-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.et .notice-pop-acts .btn{height:34px;padding:0 12px;font-size:13px}
+@media (max-width:640px){.et .notice-pop{top:auto;bottom:16px;right:16px;left:16px;width:auto}}
+@keyframes notice-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+/* 학생 수 요청(2026-12-03) */
+.et .pro-qreq{margin-top:12px;display:grid;gap:8px}
+.et .pro-qreq .acts{display:flex;flex-wrap:wrap;gap:6px}
+.et .pro-qreq-st{margin:0;font-size:13px;color:var(--ink)}
+.et .pro-qreq-st small{color:var(--ink-2)}
+.et .pro-qreq-form{display:grid;gap:8px;font-size:13px}
+.et .pro-qreq-form label{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.et .pro-qreq-form .pro-qreq-memo input{flex:1;min-width:200px;height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit}
+.et .pro-qreq .ok,.et .pro-qhandle .ok{color:#15803d}
+.et .pro-qreq .err{color:#b91c1c;margin:0}
+.et .pro-qhandle input[type=text]{min-width:180px;height:32px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font:inherit;font-size:13px}
+.et .pro-qreqs td small{display:block;color:var(--ink-2);font-size:12px;margin-top:2px}
+/* 요청 칸은 전문가용 홈의 남색 기관 띠 안에 있다 → 밝은 글자 */
+.et .pro-band .pro-qreq{border-top:1px solid rgba(255,255,255,.14);padding-top:12px}
+.et .pro-band .pro-qreq-st,.et .pro-band .pro-qreq-form{color:#fff}
+.et .pro-band .pro-qreq-st small{color:#C9D4F0}
+.et .pro-band .pro-qreq-form .pro-qreq-memo{color:#fff}
+.et .pro-band .pro-qreq-form .pro-qreq-memo input{background:#fff;color:var(--ink);border-color:transparent}
+.et .pro-band .pro-qreq .ok{color:#86EFAC;margin:0;font-weight:700}
+.et .pro-band .pro-qreq .err{color:#FCA5A5;font-weight:700}
+.et .pro-band .pro-qreq .pro-note{color:#C9D4F0;margin:0;font-size:12.5px}

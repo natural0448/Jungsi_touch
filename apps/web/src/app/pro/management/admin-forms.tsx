@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import type { ProMemberPageDto } from "@/lib/pro-dto";
 import { archiveStudentAction, assignStudentAction, type ProActionState } from "../actions";
-import { setQuotaAction, type QuotaState } from "./quota-actions";
+import { handleQuotaRequestAction, setQuotaAction, type QuotaState } from "./quota-actions";
 
 const ROLE = { teacher: "교사", viewer: "열람 전용", org_admin: "기관 관리자" } as const;
 
@@ -56,6 +56,23 @@ export function QuotaForm({ memberId, quota, used, seats, label }: { memberId: n
       <span>명</span>
       <button className="btn" type="submit" disabled={pending}>{pending ? "저장 중…" : "저장"}</button>
       {state?.ok && <span className="ok" role="status">{state.ok}</span>}
+      {state?.error && <span className="err" role="alert">{state.error}</span>}
+    </form>
+  );
+}
+
+/** 학생 수 요청 처리(2026-12-03, 본체 118). 수락하면 그 선생님 몫이 요청 수만큼 늘고, 결과는 선생님에게 알림으로 간다 */
+export function HandleRequestForm({ requestId, extra, label, quotaMode }: { requestId: number; extra: number; label: string; quotaMode: boolean }) {
+  const [state, action, pending] = useActionState<QuotaState, FormData>(handleQuotaRequestAction, null);
+  if (state?.ok) return <span className="ok" role="status">{state.ok}</span>;
+  return (
+    <form action={action} className="pro-assign pro-qhandle">
+      <input type="hidden" name="request_id" value={requestId} />
+      <input name="admin_note" type="text" maxLength={200} placeholder="메모(선택, 선생님에게 함께 보냄)" aria-label={`${label} 요청 메모`} />
+      <button className="btn p" type="submit" name="decision" value="approve" disabled={pending}>
+        {pending ? "처리 중…" : quotaMode ? `수락(+${extra}명)` : "확인"}
+      </button>
+      <button className="btn" type="submit" name="decision" value="decline" disabled={pending}>거절</button>
       {state?.error && <span className="err" role="alert">{state.error}</span>}
     </form>
   );

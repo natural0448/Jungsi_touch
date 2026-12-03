@@ -1,6 +1,7 @@
 import { apiMode } from "@/lib/api";
 import { edutouch, loginHref } from "@/lib/links";
 import { supabaseServer } from "@/lib/supabase/server";
+import { NoticePopup, type Notice } from "./notice-popup";
 
 /**
  * 맨 위 이용 메뉴 줄 — 에듀터치 본체 머리글(components/home/main-header.tsx 의 .util)과 같은 항목·순서(2026-10-28 사용자 요청).
@@ -10,8 +11,17 @@ import { supabaseServer } from "@/lib/supabase/server";
  */
 const ROLE_LABEL: Record<string, string> = { student: "학생", parent: "학부모", teacher: "교사·강사", admin: "관리자" };
 
+/** 새 알림 팝업에 띄울 것: 읽지 않은 알림 중 최근 2주 안 것 5건까지. 읽지 못하면 빈 목록 */
+async function recentUnread(supabase: NonNullable<Awaited<ReturnType<typeof supabaseServer>>>, uid: string): Promise<Notice[]> {
+  const since = new Date(Date.now() - 14 * 86400_000).toISOString();
+  const { data, error } = await supabase.from("member_notifications").select("id, title, body, link, created_at")
+    .eq("user_id", uid).is("read_at", null).gte("created_at", since).order("created_at", { ascending: false }).limit(5);
+  return error ? [] : ((data ?? []) as Notice[]);
+}
+
 export async function EdutouchUtil() {
   let me: { name: string; admin: boolean; role: string | undefined; unread: number } | null = null;
+  let notices: Notice[] = [];
   if (apiMode() === "live") {
     const supabase = await supabaseServer();
     const { data } = supabase ? await supabase.auth.getUser() : { data: { user: null } };
@@ -22,9 +32,14 @@ export async function EdutouchUtil() {
         supabase.from("member_notifications").select("id", { count: "exact", head: true }).eq("user_id", data.user.id).is("read_at", null),
       ]);
       me = { name: (p?.name as string | undefined) || "회원", admin: p?.role === "admin", role: ROLE_LABEL[p?.role as string], unread: error ? 0 : (count ?? 0) };
+      // 새 알림 팝업(2026-12-03): 읽지 않은 알림 중 최근 2주 안 것 5건까지
+      if (me.unread > 0) {
+        notices = await recentUnread(supabase, data.user.id);
+      }
     }
   }
   return (
+    <>
     <nav className="jt-top" aria-label="이용 메뉴">
       <div className="wrap">
         <ul>
@@ -68,5 +83,7 @@ export async function EdutouchUtil() {
         </ul>
       </div>
     </nav>
+    {notices.length > 0 && <NoticePopup items={notices} />}
+    </>
   );
 }

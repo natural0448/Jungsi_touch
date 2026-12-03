@@ -13,7 +13,8 @@ import { plainDate } from "@/lib/format";
 import { EXAM, finalOpen } from "@/lib/exam";
 import { inBatches } from "@/lib/pro-stage";
 import { subjectOf } from "@/lib/pro-me";
-import { myQuota, type MyQuota } from "@/lib/pro-quota";
+import { myQuota, myQuotaRequest, type MyQuota, type MyQuotaRequest } from "@/lib/pro-quota";
+import { QuotaRequest } from "./quota-request";
 import { ProfileView } from "./profile-view";
 import { StudentForm } from "./student-form";
 import "./pro.css";
@@ -84,6 +85,9 @@ export default async function Page({ searchParams }: PageProps<"/pro">) {
   // 교사별 학생 수(2026-11-29 대표님: 교사도 자기가 몇 명을 추가할 수 있는지 본다, 본체 109)
   const mine: MyQuota | null = org && svc && svc.role !== "viewer" ? await myQuota(org.org_id) : null;
   const mineFull = !!mine && mine.quota_mode && mine.used >= mine.quota;
+  // 학생 수 요청(2026-12-03, 본체 118): 교사·강사만 기관 관리자에게 보낸다
+  const myReq: MyQuotaRequest | null | undefined = org && mine && svc?.role === "teacher" ? await myQuotaRequest(org.org_id) : undefined;
+  const canRequest = !!org && !!mine && svc?.role === "teacher" && myReq !== undefined;
   const orgQ = org ? `org=${org.org_id}` : "";
 
   return (
@@ -105,7 +109,7 @@ export default async function Page({ searchParams }: PageProps<"/pro">) {
           </section>
         ) : (
           <>
-            <OrgBand o={org} svc={svc} mine={mine} />
+            <OrgBand o={org} svc={svc} mine={mine} request={canRequest ? <QuotaRequest orgId={org.org_id} req={myReq ?? null} /> : null} />
             {down ? (
               <ConnectionNotice e={down} />
             ) : !svc ? (
@@ -133,7 +137,7 @@ export default async function Page({ searchParams }: PageProps<"/pro">) {
                   svc.contract_version === undefined ? (
                     <p className="pro-empty">계약 정보를 아직 받지 못해 학생을 추가할 수 없습니다. 잠시 뒤 다시 열어 주세요.</p>
                   ) : mineFull ? (
-                    <p className="pro-empty">{mine!.quota > 0 ? `선생님이 받은 학생 수(${mine!.quota}명)를 모두 사용했습니다.` : "아직 학생 수를 받지 않아 학생을 추가할 수 없습니다."} 기관 관리자에게 학생 수를 나눠 달라고 요청해 주세요.</p>
+                    <p className="pro-empty">{mine!.quota > 0 ? `선생님이 받은 학생 수(${mine!.quota}명)를 모두 사용했습니다.` : "아직 학생 수를 받지 않아 학생을 추가할 수 없습니다."} {canRequest ? <>위쪽 &lsquo;기관 관리자에게 학생 수 요청&rsquo; 버튼으로 요청해 주세요.</> : "기관 관리자에게 학생 수를 나눠 달라고 요청해 주세요."}</p>
                   ) : svc.remaining_student_count > 0 ? (
                     <StudentForm orgId={svc.org_id} idem={crypto.randomUUID()} contractVersion={svc.contract_version} onDone={`/pro?${orgQ}`} />
                   ) : (
@@ -191,7 +195,7 @@ function Entered({ v }: { v: boolean | null | undefined }) {
 }
 
 /** 기관·역할·계약 기간·학생 수·파기일 띠. 학생 수는 서비스의 사용/남은 수, 파기일이 2주 안이면 강조 */
-function OrgBand({ o, svc, mine }: { o: ProOrg; svc: ProOrganization | null; mine?: MyQuota | null }) {
+function OrgBand({ o, svc, mine, request }: { o: ProOrg; svc: ProOrganization | null; mine?: MyQuota | null; request?: React.ReactNode }) {
   const left = daysUntil(o.purge_on);
   return (
     <section className="pro-band" aria-label="소속 기관">
@@ -217,6 +221,7 @@ function OrgBand({ o, svc, mine }: { o: ProOrg; svc: ProOrganization | null; min
           <dd className="num">{plainDate(o.purge_on)}{left >= 0 && ` (D-${left})`}</dd>
         </div>
       </dl>
+      {request}
       {left <= 14
         ? <p className="pro-purge">파기일이 가까워졌습니다. 필요한 학생 리포트는 파기일 전에 PDF로 저장해 주세요. 파기일 0시부터 학생 기록을 볼 수 없습니다.</p>
         : <p className="pro-save">계약 기간이 끝나면 전문가용 화면과 학생 기록을 볼 수 없습니다. 충원 합격 발표는 2월 중순까지 이어지니, 상담에 쓸 학생 리포트는 {plainDate(o.ends_on)}까지 PDF로 저장해 두세요.</p>}
