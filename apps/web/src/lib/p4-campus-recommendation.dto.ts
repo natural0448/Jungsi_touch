@@ -22,6 +22,9 @@ export type CampusRecommendationDto = {
     department_name: string;
     advantage_delta_pp: string;
     target_offerings: CampusTargetOfferingDto[];
+    /** 2026-12-04 서버 dep_r78: 일반 평균인지 메디컬 계열(의학·치의학·한의학·약학·수의학) 평균인지. 이전 응답에는 없다 */
+    scope?: string;
+    scope_label?: string;
   }[];
 };
 

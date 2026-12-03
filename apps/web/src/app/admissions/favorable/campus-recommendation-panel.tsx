@@ -16,6 +16,10 @@ const pp = (value: string) => value.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, 
 const gain = (value: string) => pp(value) === "0" ? "0.0001%p 미만" : "+" + pp(value) + "%p";
 
 type Item = CampusRecommendationDto["items"][number];
+/** 2026-12-04: 메디컬 계열 카드는 '의학 평균'처럼 계열 이름으로, 나머지(이전 응답 포함)는 '일반 학과' */
+const MEDICAL_LABELS = new Set(["의학", "치의학", "한의학", "약학", "수의학"]);
+const meanLabel = (item: Item) =>
+  item.scope && item.scope !== "general" && item.scope_label && MEDICAL_LABELS.has(item.scope_label) ? item.scope_label : "일반 학과";
 
 /** 캠퍼스 하나의 지원 검토 학과를 기존 목록과 같은 대학 → 계열 → 학과 묶음으로(캠퍼스는 한 장) */
 function campusFields(item: Item) {
@@ -54,7 +58,7 @@ export function CampusRecommendationPanel({ value, catalogHref, favs }: { value?
         </h2>
         <span>
           {value.lower_percent !== null && value.upper_percent !== null
-            ? <>일반 학과 평균 입결이 상위 {pp(value.lower_percent)}%~{pp(value.upper_percent)}%인 대학 가운데, 내 과목 조합이 대학 환산에서 더 유리한 순서입니다. 계열을 누르면 적정·소신·상향 학과가 펼쳐집니다.</>
+            ? <>일반 학과 평균 입결(의학·치의학·한의학·약학·수의학은 계열별 평균)이 상위 {pp(value.lower_percent)}%~{pp(value.upper_percent)}%인 대학 가운데, 내 과목 조합이 대학 환산에서 더 유리한 순서입니다. 계열을 누르면 적정·소신·상향 학과가 펼쳐집니다.</>
             : "내 성적과 비슷한 수준의 대학 가운데, 내 과목 조합이 대학 환산에서 더 유리한 순서입니다."}
         </span>
       </div>
@@ -66,16 +70,16 @@ export function CampusRecommendationPanel({ value, catalogHref, favs }: { value?
         <p className="fv-ref-note">비교를 마쳤지만, 이 범위에서 환산이 유리하면서 적정·소신·상향 학과가 있는 대학이 없습니다.</p>
       ) : (
         <div className="fv-ref-list">
-          {value.items.map((item) => {
+          {value.items.map((item, idx) => {
             const u = campusFields(item);
             if (!u) return null;
-            const hid = `rf-campus-${item.campus_key.replace(/[^0-9A-Za-z_-]/g, "_")}`;
+            const hid = `rf-campus-${idx}`; // 한글 캠퍼스 이름이 모두 _로 바뀌어 같은 학교 두 캠퍼스 id가 겹치던 것
             return (
               <article key={item.campus_key} className="rf" aria-labelledby={hid} data-campus-key={item.campus_key}>
                 <header className="rf-hd">
                   <h3 id={hid}>
                     {item.campus_name}
-                    <small>일반 학과 평균 입결 상위 {pp(item.mean_top_percent)}%</small>
+                    <small>{meanLabel(item)} 평균 입결 상위 {pp(item.mean_top_percent)}%</small>
                   </h3>
                   <CsatBadge band={u.bestBand} />
                 </header>
