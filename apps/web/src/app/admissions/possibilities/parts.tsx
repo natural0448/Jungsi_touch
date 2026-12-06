@@ -1,5 +1,5 @@
 import type { C1Score, NoJudgmentView } from "@/lib/csat-conditions";
-import { isMedicalGeneralBasis, MEDICAL_GENERAL_NOTE, MEDICAL_GENERAL_TAG } from "@/lib/medical-general-basis";
+import { generalBasis } from "@/lib/medical-general-basis";
 import { CSAT_SCOPE_BASIS_NOTE, CSAT_SCOPE_TAG, csatScopeBasis } from "@/lib/csat-scope-basis";
 import { csatComboNote } from "@/lib/csat-combo";
 import { REPORT_TAB } from "@/lib/routes";
@@ -226,7 +226,7 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
               <div>
                 <span className={`st ${tone.cls}`} title={tone.desc}>{upper ? `${tone.label}~${upper.label}` : tone.label}</span>
                 {judged.score_scope === "csat_component" && <small className="scope"> · {CSAT_SCOPE_TAG[csatScopeBasis(o.offering_id)]}</small>}
-                {isMedicalGeneralBasis(o.offering_id) && <small className="scope"> · {MEDICAL_GENERAL_TAG}</small>}
+                {generalBasis(o.offering_id) && <small className="scope"> · {generalBasis(o.offering_id)!.tag}</small>}
               </div>
               <p>{tone.desc}</p>
               {why?.exact && <p className="key num">{why.exact}</p>}
@@ -286,7 +286,7 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
                 <p className="sub">가운데 추정 점수로 본 판정입니다. 가채점 점수 범위 안에서는 {BAND[judged.range_codes.best as keyof typeof BAND].label}부터 {BAND[judged.range_codes.worst as keyof typeof BAND].label}까지 나올 수 있습니다.</p>
               )}
               {judged.score_scope === "csat_component" && <p className="sub">{CSAT_SCOPE_NOTE} {CSAT_SCOPE_BASIS_NOTE[csatScopeBasis(o.offering_id)]}</p>}
-              {isMedicalGeneralBasis(o.offering_id) && <p className="sub">{MEDICAL_GENERAL_NOTE}</p>}
+              {generalBasis(o.offering_id) && <p className="sub">{generalBasis(o.offering_id)!.note}</p>}
             </div>
             {gain && (
               <div className="rb">
