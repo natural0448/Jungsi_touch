@@ -250,3 +250,6 @@ body{background:#fff;color:#15192a;font-family:var(--font-kr);font-size:14px;lin
 .et .pro-band .pro-qreq .ok{color:#86EFAC;margin:0;font-weight:700}
 .et .pro-band .pro-qreq .err{color:#FCA5A5;font-weight:700}
 .et .pro-band .pro-qreq .pro-note{color:#C9D4F0;margin:0;font-size:12.5px}
+
+/* 2026-12-06 320px 점검: 크기를 안 정한 <small>은 브라우저 기본(부모의 83%)이라 12px 아래로 내려간다 → 최소 12px(본체 기준) */
+.et small{font-size:max(12px,.85em)}

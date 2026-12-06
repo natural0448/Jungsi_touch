@@ -458,7 +458,14 @@
 }
 /* 2026-11-29 화면 점검: 휴대폰 폭에서 위치 그래프 눈금 '상위 0%'와 다음 눈금이 겹쳤다. 좁은 폭에서는 눈금을 하나 건너 보인다 */
 @media (max-width:560px){ .et .pc-axis .axis span:nth-child(2), .et .pc-axis .axis span:nth-child(4){display:none} }
-/* 2026-12-06 320px 점검: 좁은 휴대폰에서는 '상위 0%'·20%, 40%·50%가 겹친다 → 처음과 끝 눈금만 */
-@media (max-width:420px){ .et .pc-axis .axis span:nth-child(3), .et .pc-axis .axis span:nth-child(5){display:none} }
 /* 2026-12-06 320px 점검: 인쇄용 리포트 숫자 카드가 두 칸이면 큰 숫자가 카드 밖으로 나간다 → 한 칸 */
 @media (max-width:420px){ .et .pr-sheet .pr-detail .four{grid-template-columns:minmax(0,1fr)} }
+/* 2026-12-06 320px 점검: 좁은 화면(특히 인쇄용 리포트)에서 막대 칸이 40px대로 줄어 눈금이 겹친다 →
+   과목 이름·값은 윗줄, 막대와 눈금은 아랫줄 전체 폭 */
+@media (max-width:420px){
+  .et .pc-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"lab val" "bar bar";row-gap:2px}
+  .et .pc-row>.pc-label{grid-area:lab}
+  .et .pc-row>.pc-val{grid-area:val}
+  .et .pc-row>.pc-track,.et .pc-row>.axis{grid-area:bar}
+  .et .pc-axis>.pc-label,.et .pc-axis>.pc-val{display:none}
+}
