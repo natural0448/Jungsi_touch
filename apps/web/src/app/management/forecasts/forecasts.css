@@ -17,8 +17,8 @@
 .et .mg-list li a:hover{background:var(--sub)}
 .et .mg-list li.on a{background:var(--sub);box-shadow:inset 3px 0 0 var(--brand)}
 .et .mg-list li b{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.et .mg-list li small{grid-column:1;font-size:11px;color:var(--muted)}
-.et .mg-list li span{grid-row:1/3;grid-column:2;align-self:center;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2)}
+.et .mg-list li small{grid-column:1;font-size:12px;color:var(--muted)}
+.et .mg-list li span{grid-row:1/3;grid-column:2;align-self:center;font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2)}
 .et .mg-list li .st-published{border-color:var(--safe);color:var(--safe)}
 .et .mg-empty{margin:0;font-size:13px;color:var(--muted)}
 
@@ -38,12 +38,12 @@
 .et .mg-dh{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
 .et .mg-dh h2{font-size:17px;font-weight:900;letter-spacing:-.3px}
 .et .mg-dh p{margin:2px 0 0;font-size:12px;color:var(--ink-2)}
-.et .mg-flow{display:flex;gap:4px;margin:0;padding:0;list-style:none;font-size:11px;font-weight:700}
+.et .mg-flow{display:flex;gap:4px;margin:0;padding:0;list-style:none;font-size:12px;font-weight:700}
 .et .mg-flow li{padding:3px 8px;border-radius:4px;background:var(--sub);color:var(--muted)}
 .et .mg-flow li.done{color:var(--ink-2)}
 .et .mg-flow li[aria-current="step"]{background:var(--ink);color:var(--bg)}
-.et .mg-hash{margin:8px 0 0;font-size:11px;color:var(--muted)}
-.et .mg code{font-size:11px;word-break:break-all}
+.et .mg-hash{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.et .mg code{font-size:12px;word-break:break-all}
 
 .et .mg-values{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .et .mg-col{border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px}
@@ -62,7 +62,7 @@
 .et .mg-log{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:12px;color:var(--ink-2)}
 .et .mg-log b{color:var(--ink)}
 .et .mg-log small{color:var(--muted)}
-.et .mg-raw{margin:0;padding:10px;border-radius:var(--r-sm);background:var(--sub);font-size:11px;overflow-x:auto}
+.et .mg-raw{margin:0;padding:10px;border-radius:var(--r-sm);background:var(--sub);font-size:12px;overflow-x:auto}
 
 @media (max-width:860px){
   .et .mg-grid,.et .mg-values,.et .mg-receipts{grid-template-columns:1fr}

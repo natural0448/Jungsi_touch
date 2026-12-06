@@ -12,7 +12,7 @@
 .et .rs-search input:not(:placeholder-shown){border-color:var(--brand);background:var(--jt-filled)}
 .et .rs-search .btn{height:46px;padding:0 26px;font-size:14px}
 .et .rs .cfilter{margin-bottom:6px}
-.et .rs .cfilter .lab{width:44px}
+.et .rs .cfilter .lab{min-width:44px}
 .et .rs .chips{margin-bottom:6px}
 .et .rs .hint{margin:4px 0 8px;font-size:12px;color:var(--muted);line-height:1.6}
 
@@ -74,11 +74,15 @@
   .et .rs-offhd .unit b{overflow-wrap:anywhere}
   .et .rs-offhd .rs-sum{flex-shrink:0;max-width:52%;justify-content:flex-end}
 }
+/* 2026-12-06 320px 점검: 학과 이름이 세 줄로 꺾이고 긴 전형명이 2027 칸과 겹친다 → 반영비율·2027 모집은 아랫줄 전체 폭 */
+@media (max-width:380px){
+  .et .rs-offhd .rs-ratio,.et .rs-offhd .rs-sum{order:5;flex-basis:100%;max-width:none;justify-content:flex-start;white-space:normal}
+}
 
 /* ── 한 모집단위에 3개년 결과 + 2027 모집 한 줄 ── */
 .et .rs-offhd.plain{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;cursor:default}
 .et .rs-rec{margin-left:auto;display:flex;align-items:baseline;gap:6px;font-size:12px;color:var(--ink-2);flex-wrap:wrap}
-.et .rs-rec>b:first-child{padding:2px 7px;border-radius:4px;background:var(--brand-soft);color:var(--brand);font-size:11px;font-weight:800}
+.et .rs-rec>b:first-child{padding:2px 7px;border-radius:4px;background:var(--brand-soft);color:var(--brand);font-size:12px;font-weight:800}
 .et .rs-rec .num{font-weight:800;color:var(--ink)}
 .et .rs-rec small{color:var(--muted)}
 .et .rs-rec small.warn{color:var(--reach);font-weight:700}
@@ -87,7 +91,7 @@
 .et .rs-years thead th{white-space:nowrap}
 .et .rs-years tbody th{font-weight:800;color:var(--deep);background:none;white-space:nowrap}
 .et .rs-years td b{color:var(--deep)}
-.et .rs-years tbody th small{display:block;font-size:10px;font-weight:600;color:var(--muted)}
+.et .rs-years tbody th small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
 .et .rs-years td small{color:var(--muted)}
 /* 미수집 안내: 조회 예산(학년도별 limit) 때문에 아직 안 담긴 범위를 분명히 알린다 */
 .et .rs-uncollected{margin:10px 0 0;padding:9px 14px;border:1px solid var(--line);border-left:3px solid var(--warn, #b45309);border-radius:8px;background:var(--sub);font-size:12px;color:var(--ink-2);line-height:1.6}
@@ -95,7 +99,7 @@
 /* 지표 설명: 카드마다 반복하지 않고 목록 위 공통 상자 한 번 */
 .et .rs-legendbox{margin:10px 0 2px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--sub)}
 .et .rs-legendbox summary{cursor:pointer;padding:9px 16px;font-size:12px;font-weight:800;color:var(--ink)}
-.et .rs-legend{display:grid;gap:3px;margin:0;padding:0 16px 10px;font-size:11px;color:var(--ink-2);line-height:1.55}
+.et .rs-legend{display:grid;gap:3px;margin:0;padding:0 16px 10px;font-size:12px;color:var(--ink-2);line-height:1.55}
 .et .rs-legend div{display:flex;gap:8px}
 .et .rs-legend dt{flex:none;min-width:96px;font-weight:700;color:var(--ink)}
 .et .rs-legend dd b{font-weight:700;color:var(--ink-2)}
@@ -116,7 +120,7 @@
 .et .rs-scroll::after{content:"";position:absolute;top:1px;right:1px;bottom:1px;width:28px;border-radius:0 var(--r-card) var(--r-card) 0;background:linear-gradient(to left,rgba(17,32,77,.14),rgba(17,32,77,0));opacity:0;transition:opacity .15s;pointer-events:none}
 .et .rs-scroll.more-r::after{opacity:1}
 .et .rs-scroll.more-l .rs-years tr>:first-child{box-shadow:6px 0 6px -6px rgba(17,32,77,.35)}
-.et .rs-swipe{margin:0 0 6px;font-size:11.5px;font-weight:700;color:var(--ink-2);text-align:right}
+.et .rs-swipe{margin:0 0 6px;font-size:12px;font-weight:700;color:var(--ink-2);text-align:right}
 @media print{.et .rs-swipe{display:none}.et .rs-scroll::after{display:none}.et .rs-scroll.more-l .rs-years tr>:first-child{box-shadow:none}}
 
 /* 전국 현재 정본: 받은 지표 그대로(줄=지표·통계·대상, 열=학년도) */
@@ -124,24 +128,24 @@
 .et .rs-raw{min-width:420px}
 .et .rs-raw thead th{white-space:nowrap}
 .et .rs-raw tbody th{font-weight:700;color:var(--deep);background:none;min-width:160px}
-.et .rs-raw tbody th small{display:block;font-size:10px;font-weight:600;color:var(--muted)}
+.et .rs-raw tbody th small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
 .et .rs-raw td b{color:var(--deep)}
 .et .rs-raw td small{color:var(--muted)}
 .et .rs-raw td .unpub{font-size:12px;font-weight:600;color:var(--muted)}
 .et .rs-raw td small.rs-chk{color:var(--warn, #b45309);font-weight:700}
 .et .rs-more summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--ink-2);padding:4px 0}
-.et .rs-rawnote{margin:0;font-size:11px;color:var(--muted)}
+.et .rs-rawnote{margin:0;font-size:12px;color:var(--muted)}
 
 /* 전국 정리본(1.9.95) — 확인 중 꼬리표·기준·발표명 안내·출처·쪽 이동 */
-.et .rs-hold{display:inline-block;margin-left:4px;padding:0 5px;border-radius:4px;background:var(--sub);border:1px solid var(--line);font-size:10px;font-weight:700;line-height:16px;color:var(--ink-2);vertical-align:1px;cursor:help;white-space:nowrap}
+.et .rs-hold{display:inline-block;margin-left:4px;padding:0 5px;border-radius:4px;background:var(--sub);border:1px solid var(--line);font-size:12px;font-weight:700;line-height:16px;color:var(--ink-2);vertical-align:1px;cursor:help;white-space:nowrap}
 .et .rs .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.et .rs-years td small.rs-bs{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap}
-.et .rs-years td small.rs-stat{font-size:11px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+.et .rs-years td small.rs-bs{display:block;font-size:12px;color:var(--muted);white-space:nowrap}
+.et .rs-years td small.rs-stat{font-size:12px;font-weight:700;color:var(--ink-2);white-space:nowrap}
 .et .rs-years td .rs-ref{display:block;white-space:nowrap}
 .et .rs-years td{vertical-align:top}
 .et .rs-idnote,.et .rs-names{margin:0 0 8px;font-size:12px;color:var(--ink-2);line-height:1.55}
 .et .rs-names{margin:0;padding:8px 18px;background:var(--sub);border-bottom:1px solid var(--line)}
-.et .rs-src{margin:6px 0 0;font-size:11.5px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.et .rs-src{margin:6px 0 0;font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:center}
 .et .rs-src a{color:var(--brand);font-weight:700}
 .et .rs-pager{align-items:center;gap:12px;padding:6px 2px;font-size:13.5px;font-weight:700}
 .et .rs-pager a{color:var(--brand)}
@@ -153,10 +157,10 @@
 .et .rs-ratio{font-size:12px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
 /* 모집군 '가군·나군·다군' 두 글자가 들어가도록 칸을 넓힌다 */
 .et .rs-offhd .grp{width:auto;min-width:36px;padding:0 5px;white-space:nowrap}
-.et .rs-sum small{font-size:11px;color:var(--muted)}
+.et .rs-sum small{font-size:12px;color:var(--muted)}
 .et .rs-sum b{font-weight:800;color:var(--ink)}
 .et .rs-sum .y{font-weight:800;color:var(--deep)}
-.et .rs-sum .rs-hold{margin-left:2px;padding:0 3px;font-size:9.5px;line-height:14px}
+.et .rs-sum .rs-hold{margin-left:2px;padding:0 3px;font-size:12px;line-height:14px}
 .et .rs-btn .go{color:var(--muted);display:grid;place-items:center}
 .et .rs-off.open .rs-btn .ic-chev{transform:rotate(90deg)}
-.et .rs-sum i.q{margin-left:2px;padding:0 3px;border-radius:3px;background:var(--sub);border:1px solid var(--line);font-style:normal;font-size:9.5px;font-weight:700;line-height:14px;color:var(--ink-2);cursor:help}
+.et .rs-sum i.q{margin-left:2px;padding:0 3px;border-radius:3px;background:var(--sub);border:1px solid var(--line);font-style:normal;font-size:12px;font-weight:700;line-height:14px;color:var(--ink-2);cursor:help}

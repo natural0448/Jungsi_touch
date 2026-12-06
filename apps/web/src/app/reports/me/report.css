@@ -6,7 +6,7 @@
    넣는 칸은 입력란 모양(테두리 상자)으로, 계산·해당 없음 칸은 무채색 평면으로 나눠 어디에 넣는지 바로 보이게 한다 */
 .et .sf{display:grid;gap:16px;border:1px solid var(--line);border-radius:var(--r-card);padding:24px 26px;background:var(--bg);box-shadow:0 1px 2px rgba(16,37,84,.04)}
 .et .sf-hd{display:flex;justify-content:space-between;align-items:flex-end;gap:10px 20px;flex-wrap:wrap}
-.et .sf-kicker{display:inline-flex;align-items:center;gap:6px;margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:.8px;color:var(--brand)}
+.et .sf-kicker{display:inline-flex;align-items:center;gap:6px;margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:.8px;color:var(--brand)}
 .et .sf-kicker::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--touch)}
 .et .sf-hd h2{font-size:21px;font-weight:900;letter-spacing:-.5px;color:var(--deep)}
 .et .sf-hd p{margin:6px 0 0;font-size:12.5px;color:var(--ink-2);max-width:64ch}
@@ -28,7 +28,7 @@
 .et .sf-sheet thead th.sub{height:28px;background:#1A3268;font-size:12px;font-weight:700;color:#C9D4F0}
 .et .sf-sheet thead th.corner{color:#9FB0D8;font-weight:700}
 .et .sf-sheet tbody th{position:sticky;left:0;z-index:1;padding:0 12px;background:var(--sub);border-color:var(--line);font-weight:800;color:var(--ink);text-align:center}
-.et .sf-sheet tbody th small{display:inline-block;margin-top:3px;padding:1px 6px;border-radius:3px;background:var(--brand);font-size:10px;font-weight:800;color:#fff;letter-spacing:.2px}
+.et .sf-sheet tbody th small{display:inline-block;margin-top:3px;padding:1px 6px;border-radius:3px;background:var(--brand);font-size:12px;font-weight:800;color:#fff;letter-spacing:.2px}
 .et .sf-sheet tbody td{height:58px;padding:0}
 
 /* 넣는 칸: 칸 안에 테두리 상자. 값이 들어가면 파란 테두리로 바뀐다 */
@@ -49,7 +49,7 @@
 
 /* 계산 칸·해당 없음 칸: 넣지 않는 칸이라 입력란 테두리 없이 평면으로 둔다 */
 .et .sf-sheet td.calc{background:#F8F9FC}
-.et .sf-auto{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.et .sf-auto{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}
 .et .sf-auto::before{content:"";width:5px;height:5px;border-radius:50%;background:#C3C9D8}
 .et .sf-sheet td.na{background:var(--sub)}
 .et .sf-none{color:#C9CDD8;font-weight:700}
@@ -75,16 +75,16 @@
 .et .sf-note{margin:0;font-size:12px;color:var(--muted)}
 /* 수능 가채점·실채점(2026-11-12 최종관리자 결정) */
 .et .sf-banner{margin:0;padding:10px 12px;border-left:3px solid var(--touch);border-radius:0 4px 4px 0;background:var(--sub);font-size:13px;line-height:1.55;color:var(--ink)}
-.et .sf-max{display:block;margin-top:2px;font-size:10px;color:var(--muted)}
+.et .sf-max{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
 /* 칸 옆 짧은 안내(제2외국어/한문 필수 선택, 2026-11-22). 보조 글자 13 */
 .et .sf-hint{display:block;margin-top:4px;font-size:13px;font-weight:700;line-height:1.35;color:var(--risk);white-space:normal;word-break:keep-all}
 .et .sf-grade{font-size:18px;font-weight:900;color:var(--deep);font-variant-numeric:tabular-nums}
-.et .sf-grade small{margin-left:2px;font-size:11px;font-weight:700;color:var(--muted)}
-.et .sf-sheet tbody th small.sf-rowsub{display:block;margin-top:3px;padding:0;background:none;font-size:10px;font-weight:600;color:var(--muted);letter-spacing:0;line-height:1.3}
+.et .sf-grade small{margin-left:2px;font-size:12px;font-weight:700;color:var(--muted)}
+.et .sf-sheet tbody th small.sf-rowsub{display:block;margin-top:3px;padding:0;background:none;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0;line-height:1.3}
 .et .rp-steps{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
 .et .rp-steps li{flex:1 1 220px;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--sub)}
 .et .rp-steps li b{display:block;font-size:13px;color:var(--muted)}
-.et .rp-steps li small{font-size:11px;color:var(--muted)}
+.et .rp-steps li small{font-size:12px;color:var(--muted)}
 .et .rp-steps li.on{border-color:var(--deep);background:var(--brand-soft)}
 .et .rp-steps li.on b{color:var(--deep)}
 .et .rp-steps li.done b{color:var(--ink-2)}
@@ -206,9 +206,9 @@
 .et .pr-brand img{display:block;height:22px;width:auto;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .et .pr-hd h1{font-size:22px;font-weight:900}
 .et .pr-hd dl{display:flex;gap:18px;margin:0}
-.et .pr-hd dt{font-size:11px;color:var(--muted)}
+.et .pr-hd dt{font-size:12px;color:var(--muted)}
 .et .pr-hd dd{margin:0;font-weight:800}
-.et .pr-foot{padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);line-height:1.6}
+.et .pr-foot{padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.6}
 /* 인쇄본의 담은 학교 상세(print-detail.tsx, 2026-11-22): 표의 한 줄 아래에 늘 펼쳐 둔다. 학교 하나(한 줄 + 상세)는 tbody 하나 */
 .et .pr-detail{display:block;padding:0;gap:0}
 .et .pr-detail .detail{border-top:0;padding:12px 12px 16px}
@@ -247,7 +247,7 @@
 .et .rp-sheet thead th.sub{height:28px;background:#1A3268;font-size:12px;font-weight:700;color:#C9D4F0}
 .et .rp-sheet thead th.corner{color:#9FB0D8;font-weight:700}
 .et .rp-sheet tbody th{position:sticky;left:0;z-index:1;padding:6px 12px;background:var(--sub);font-weight:800;color:var(--ink);text-align:center;border-color:var(--line)}
-.et .rp-sheet tbody th small{display:block;font-size:10px;font-weight:600;color:var(--muted)}
+.et .rp-sheet tbody th small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
 .et .rp-sheet tbody td{height:44px;padding:2px 6px}
 .et .rp-sheet tr.key td{background:var(--jt-filled);font-size:18px;font-weight:800;color:var(--deep)}
 .et .rp-sheet tr.key td.na{background:var(--sub)}
@@ -255,17 +255,17 @@
 .et .rp-sheet td.na{background:var(--sub)}
 .et .rp-sheet td .num{font-weight:800;color:var(--deep)}
 .et .rp-sheet .rs-na{color:#C3C7D3;font-weight:700;font-size:12px}
-.et .rp-sheet .rs-wait{display:inline-block;padding:2px 6px;border-radius:3px;background:var(--sub);font-size:11px;font-weight:600;color:var(--muted)}
-.et .rp-sheet-note{margin:0;padding:8px 10px;border-top:1px solid var(--line);font-size:11px;color:var(--ink-2);line-height:1.5}
+.et .rp-sheet .rs-wait{display:inline-block;padding:2px 6px;border-radius:3px;background:var(--sub);font-size:12px;font-weight:600;color:var(--muted)}
+.et .rp-sheet-note{margin:0;padding:8px 10px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-2);line-height:1.5}
 
 /* ── 위치 그래프: 상위 % 를 눈금 위에 표시 ── */
 .et .rp-chart{display:grid;gap:7px;border:1px solid var(--line);border-radius:var(--r-card);padding:18px 20px;background:var(--bg);box-shadow:var(--jt-card-shadow)}
 .et .rp-chart header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:2px}
 .et .rp-chart h3{font-size:14px;font-weight:900;color:var(--deep)}
-.et .rp-chart header small{font-size:11px;color:var(--muted)}
+.et .rp-chart header small{font-size:12px;color:var(--muted)}
 .et .pc-row{display:grid;grid-template-columns:96px 1fr 104px;align-items:center;gap:10px}
 .et .pc-label{min-width:0;font-size:12px;font-weight:800;color:var(--ink);line-height:1.25}
-.et .pc-label small{display:block;font-size:10px;font-weight:600;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.et .pc-label small{display:block;font-size:12px;font-weight:600;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .et .pc-track{position:relative;height:18px;margin-top:16px;border-radius:8px;background:linear-gradient(90deg,var(--brand-soft),var(--sub) 60%);outline:1px solid var(--line);outline-offset:-1px}
 .et .pc-track::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),#D5D9E4 calc(10% - 1px) 10%);border-radius:8px;opacity:.6}
 .et .pc-band{position:absolute;top:3px;bottom:3px;border-radius:5px;background:var(--brand);opacity:.3}
@@ -273,29 +273,29 @@
 .et .pc-band.strong{background:var(--deep);opacity:.35}
 .et .pc-dot.strong{background:var(--deep);box-shadow:0 0 0 1.5px var(--deep)}
 .et .pc-track.pending{display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(135deg,var(--sub) 0 6px,var(--bg) 6px 12px)}
-.et .pc-track.pending span{font-size:10px;font-weight:600;color:var(--muted)}
+.et .pc-track.pending span{font-size:12px;font-weight:600;color:var(--muted)}
 .et .pc-val{font-size:13px;font-weight:800;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.25}
-.et .pc-val small{display:block;font-size:10px;font-weight:600;color:var(--muted)}
-.et .pc-tip{position:absolute;bottom:100%;margin-bottom:2px;transform:translateX(-50%);padding:0 4px;border-radius:3px;background:var(--brand);font-size:10px;font-weight:800;line-height:14px;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+.et .pc-val small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+.et .pc-tip{position:absolute;bottom:100%;margin-bottom:2px;transform:translateX(-50%);padding:0 4px;border-radius:3px;background:var(--brand);font-size:12px;font-weight:800;line-height:14px;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
 .et .pc-tip.end{transform:translateX(-100%)}
 .et .pc-tip.strong{background:var(--deep)}
-.et .pc-scale{margin:0 0 2px;font-size:11px;color:var(--ink-2)}
+.et .pc-scale{margin:0 0 2px;font-size:12px;color:var(--ink-2)}
 .et .pc-summary{margin:0 0 4px;padding:8px 10px;border-radius:6px;background:var(--sub);font-size:13px;color:var(--ink);line-height:1.5}
 .et .pc-summary b{color:var(--deep)}
-.et .pc-summary small{font-size:11px;color:var(--muted)}
+.et .pc-summary small{font-size:12px;color:var(--muted)}
 .et .pc-best{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 4px;padding:10px 12px;border:1px solid var(--deep);border-radius:6px;background:var(--brand-soft)}
 .et .pc-best-in{flex:1 1 300px;min-width:0}
 .et .pc-best p{margin:0;font-size:13px;color:var(--ink);line-height:1.5}
-.et .pc-best small{display:block;margin-top:4px;font-size:11px;color:var(--ink-2);line-height:1.5}
+.et .pc-best small{display:block;margin-top:4px;font-size:12px;color:var(--ink-2);line-height:1.5}
 .et .pc-best b{color:var(--deep)}
 .et .pc-best-go{flex:none;font-size:12px;font-weight:800;color:var(--deep);text-decoration:underline;text-underline-offset:3px}
 .et .pc-scale b{color:var(--deep)}
-.et .pc-axis .axis{position:relative;height:14px;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.et .pc-axis .axis{position:relative;height:14px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .et .pc-axis .axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .et .pc-axis .axis span:first-child{transform:none}
 .et .pc-axis .axis span:last-child{transform:translateX(-100%)}
-.et .pc-note{margin:2px 0 0;font-size:11px;color:var(--ink-2);line-height:1.5}
-.et .rp-short-note{margin:8px 0 0;font-size:11px;color:var(--ink-2);line-height:1.6}
+.et .pc-note{margin:2px 0 0;font-size:12px;color:var(--ink-2);line-height:1.5}
+.et .rp-short-note{margin:8px 0 0;font-size:12px;color:var(--ink-2);line-height:1.6}
 .et .rp-combo-wait{margin:0;padding:10px 12px;border:1px dashed var(--line);border-radius:var(--r-sm);font-size:12px;color:var(--muted)}
 /* 두 표의 높이를 같게(2026-11-12 최종관리자): 칸을 늘려 맞추고 줄 높이를 나눠 갖는다. 글자는 가운데 */
 .et .rp-combo-wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;align-items:stretch}
@@ -343,7 +343,7 @@
 .et .rp-own li{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
 .et .rp-own .cur{font-size:12px;font-weight:700;color:var(--brand)}
 .et .rp-own .err{margin:0;color:var(--reach);font-size:13px}
-.et .rp .model-ref{color:var(--muted);font-size:11px}
+.et .rp .model-ref{color:var(--muted);font-size:12px}
 
 .et .sf-dialog-subject{margin:4px 0 10px;padding:10px 14px;border-radius:var(--r-sm);background:var(--touch,#F46A3C);color:#fff;font-size:22px;font-weight:900;letter-spacing:-.5px;text-align:center}
 
@@ -378,7 +378,7 @@
 .et .rp-past .cur{font-size:12px;font-weight:700;color:var(--brand)}
 .et .rp-pastdoc{display:grid;gap:14px;margin-top:8px;padding-top:12px;border-top:2px solid var(--line)}
 /* 가채점 성적표의 가운데 값 */
-.et .rp-sheet .rs-mid{display:block;font-size:11px;color:var(--muted)}
+.et .rp-sheet .rs-mid{display:block;font-size:12px;color:var(--muted)}
 /* 가운데 값으로 보일 때 낮음~높음 범위 보조 줄(보조 글자 13px, 2026-11-22) */
 .et .rp-sheet .rs-range{display:block;margin-top:1px;font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
 
@@ -458,3 +458,7 @@
 }
 /* 2026-11-29 화면 점검: 휴대폰 폭에서 위치 그래프 눈금 '상위 0%'와 다음 눈금이 겹쳤다. 좁은 폭에서는 눈금을 하나 건너 보인다 */
 @media (max-width:560px){ .et .pc-axis .axis span:nth-child(2), .et .pc-axis .axis span:nth-child(4){display:none} }
+/* 2026-12-06 320px 점검: 좁은 휴대폰에서는 '상위 0%'·20%, 40%·50%가 겹친다 → 처음과 끝 눈금만 */
+@media (max-width:420px){ .et .pc-axis .axis span:nth-child(3), .et .pc-axis .axis span:nth-child(5){display:none} }
+/* 2026-12-06 320px 점검: 인쇄용 리포트 숫자 카드가 두 칸이면 큰 숫자가 카드 밖으로 나간다 → 한 칸 */
+@media (max-width:420px){ .et .pr-sheet .pr-detail .four{grid-template-columns:minmax(0,1fr)} }

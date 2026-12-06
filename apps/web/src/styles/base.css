@@ -11,7 +11,7 @@
    =================================================================== */
 .et .g-soc{background:#B7791F}
 .et .pg-head{background:var(--sub);border-bottom:1px solid var(--line);padding:22px 0 20px}
-.et .pg-head .kicker{font-family:inherit;font-weight:800;font-size:11px;letter-spacing:3px;color:var(--touch);margin-bottom:6px}
+.et .pg-head .kicker{font-family:inherit;font-weight:800;font-size:12px;letter-spacing:3px;color:var(--touch);margin-bottom:6px}
 .et .pg-head h1{font-size:28px;font-weight:900;letter-spacing:-.8px}
 .et .pg-head p{margin:6px 0 0;color:var(--ink-2);font-size:13.5px}
 .et .crumb{font-size:12.5px;color:var(--muted);padding:14px 0 0}
@@ -21,7 +21,7 @@
 .et .btn.p{background:var(--brand);border-color:var(--brand);color:#fff}
 .et .btn.t{background:var(--touch);border-color:var(--touch);color:#fff}
 .et .card{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-card);padding:16px 18px}
-.et .ty{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;background:var(--sub-2);color:var(--ink-2)}
+.et .ty{display:inline-block;font-size:12px;font-weight:700;padding:1px 6px;border-radius:4px;background:var(--sub-2);color:var(--ink-2)}
 .et .note{background:var(--sub);border-radius:var(--r-sm);padding:10px 14px;font-size:12.5px;color:var(--ink-2);line-height:1.6}
 .et .disc{margin-top:20px;padding:12px 14px;background:var(--sub);border-radius:var(--r-sm);font-size:12px;color:var(--muted);line-height:1.7}
 .et table.tb{border-collapse:collapse;width:100%;font-size:13px}
@@ -37,12 +37,12 @@
 .et .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .et .chips button,.et .chips a{padding:5px 12px;border-radius:16px;border:1px solid var(--line);font-size:12.5px;color:var(--ink-2);background:var(--bg)}
 .et .chips button.on,.et .chips a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.et .chips button small{margin-left:5px;font-family:inherit;font-weight:700;font-size:11px;color:var(--muted)}
+.et .chips button small{margin-left:5px;font-family:inherit;font-weight:700;font-size:12px;color:var(--muted)}
 .et .chips button.on small{color:var(--bg);opacity:.75}
 .et .chips button.more{border-style:dashed;color:var(--brand);font-weight:700}
 .et .cfilter{display:flex;gap:8px;margin-bottom:14px}
 .et .cfilter .lab{flex:none;padding-top:6px;font-size:12px;font-weight:700;color:var(--muted)}
-.et table.tb td .yr{margin-left:4px;padding:1px 7px;border-radius:var(--r-card);background:var(--brand-soft);color:var(--brand);font-family:inherit;font-weight:800;font-size:11.5px}
+.et table.tb td .yr{margin-left:4px;padding:1px 7px;border-radius:var(--r-card);background:var(--brand-soft);color:var(--brand);font-family:inherit;font-weight:800;font-size:12px}
 
 /* 화면에는 보이지 않고 읽기 프로그램에만 읽히는 글(2026-11-25 3페이지 겹치는 제목) */
 .sr-only {

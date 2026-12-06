@@ -126,7 +126,7 @@ body{background:#fff;color:#15192a;font-family:var(--font-kr);font-size:14px;lin
 
 /* 연결 대기 안내: 설정 이름과 사유 코드 */
 .et .conn-missing,.et .conn-code{margin:6px 0 0;font-size:12px;color:var(--ink-2)}
-.et .conn-missing code,.et .conn-code code{padding:1px 5px;border-radius:3px;background:var(--sub);font-size:11px;word-break:break-all}
+.et .conn-missing code,.et .conn-code code{padding:1px 5px;border-radius:3px;background:var(--sub);font-size:12px;word-break:break-all}
 
 /* 화면 내용 불러오는 중(각 화면 loading.tsx·loading-notice.tsx)은 아래 책 넘김(.jt-book-wait)으로 통일했다(2026-11-21) */
 /* 누르는 순간 안내(components/nav-pending.tsx, 2026-11-10): 위 진행 줄 + 다른 화면이면 앞 화면을 가리고 불러오는 중 안내 */
@@ -146,7 +146,7 @@ body{background:#fff;color:#15192a;font-family:var(--font-kr);font-size:14px;lin
 .et .jt-top a:hover,.et .jt-top button:hover{color:var(--ink)}
 .et .jt-top .uname{font-weight:700;color:var(--ink)}
 .et .jt-top li.me{display:flex;align-items:center;gap:6px;margin-right:14px;padding-right:16px;border-right:1px solid var(--line)}
-.et .jt-top .urole{padding:1px 6px;border-radius:4px;background:var(--sub-2,#ECEEF4);color:var(--ink-2);font-size:11px;font-weight:600}
+.et .jt-top .urole{padding:1px 6px;border-radius:4px;background:var(--sub-2,#ECEEF4);color:var(--ink-2);font-size:12px;font-weight:600}
 .et .jt-top a.bell{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;background:#FFF1E6;color:#C2410C;font-weight:700}
 /* 넓은 화면은 '1개의 알림이 있습니다'만, 좁은 화면은 숫자만 */
 .et .jt-top .bell b{display:none;font-variant-numeric:tabular-nums}

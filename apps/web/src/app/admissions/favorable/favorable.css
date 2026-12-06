@@ -15,7 +15,7 @@
 .et .fv-sec-hd h2 .num{color:var(--muted);font-weight:700;margin-left:2px}
 .et .fv-sec-hd>span{font-size:12px;color:var(--muted)}
 .et .fv .chips{margin-bottom:0}
-.et .fv .chips a small{margin-left:4px;font-weight:700;font-size:11px;color:var(--muted)}
+.et .fv .chips a small{margin-left:4px;font-weight:700;font-size:12px;color:var(--muted)}
 .et .fv .chips a.on small{color:var(--bg);opacity:.75}
 .et .fv-group{display:grid;gap:10px}
 .et .fv-ghd{margin-top:6px;font-size:14px;font-weight:800;color:var(--ink-2)}
@@ -37,7 +37,7 @@
 .et .sc-hd h3{font-size:18px;font-weight:900;letter-spacing:-.5px;color:var(--deep)}
 .et .sc-hd p{margin:2px 0 0;font-size:12px;color:var(--ink-2)}
 .et .sc-why{display:flex;gap:8px;align-items:baseline;margin:12px 0 0;padding:9px 12px;border-left:3px solid var(--brand);border-radius:var(--r-sm);background:var(--jt-filled);font-size:13px;line-height:1.5}
-.et .sc-why span{flex:none;font-size:11px;font-weight:800;color:var(--brand)}
+.et .sc-why span{flex:none;font-size:12px;font-weight:800;color:var(--brand)}
 .et .sc-why .lead-unit{display:block;font-size:12px;font-weight:800;color:var(--ink);margin-bottom:2px}
 .et .sc-why .reason-list{padding-left:16px}
 .et .sc-row .reason-list{margin:4px 0 2px;font-size:12px}
@@ -86,14 +86,14 @@
 .et .wd>*{position:relative;z-index:1}
 
 .et .wd-hd{margin-bottom:16px}
-.et .wd-kicker{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-montserrat),sans-serif;font-weight:900;font-size:11px;letter-spacing:4px;color:var(--gold)}
+.et .wd-kicker{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-montserrat),sans-serif;font-weight:900;font-size:12px;letter-spacing:4px;color:var(--gold)}
 .et .wd-kicker::before{content:"";width:12px;height:16px;border-radius:2px;border:1.5px solid var(--gold);transform:rotate(-12deg);box-shadow:5px 1px 0 -1.5px var(--felt),5px 1px 0 0 var(--gold)}
 .et .wd-hd h2{margin-top:8px;font-size:24px;font-weight:900;letter-spacing:-.8px;color:#fff}
 .et .wd-hd h2 .num{color:var(--gold);margin-left:4px}
 .et .wd-hd h2 small{font-size:16px;color:var(--gold);margin-left:1px}
 .et .wd-hd p{margin:6px 0 0;font-size:13px;line-height:1.6;color:var(--on-dark)}
 .et .wd-empty{margin:0;font-size:13px;color:var(--on-dark);line-height:1.6}
-.et .wd-foot{margin:14px 0 0;font-size:11px;line-height:1.6;color:#8FA2CF}
+.et .wd-foot{margin:14px 0 0;font-size:12px;line-height:1.6;color:#8FA2CF}
 
 .et .wd-deck{display:grid;gap:16px;list-style:none;margin:0;padding:0}
 /* 한 장씩 펼쳐지는 움직임. 투명도는 건드리지 않는다 — 움직임이 멈춘 환경에서도 카드가 늘 보이게 */
@@ -111,7 +111,7 @@
 .et .wc::before{content:"";position:absolute;inset:6px;border-radius:7px;border:1px solid rgba(217,154,43,.38);pointer-events:none}
 
 .et .wc-corner{position:absolute;display:flex;flex-direction:column;align-items:center;line-height:1;pointer-events:none}
-.et .wc-corner b{font-size:11px;font-weight:900;writing-mode:vertical-rl;letter-spacing:1px}
+.et .wc-corner b{font-size:12px;font-weight:900;writing-mode:vertical-rl;letter-spacing:1px}
 .et .wc-corner i{font-style:normal;font-family:var(--font-montserrat),sans-serif;font-weight:900;font-size:13px;margin-top:3px}
 .et .wc-corner.tl{left:12px;top:14px}
 .et .wc-corner.br{right:12px;bottom:14px;transform:rotate(180deg)}
@@ -126,11 +126,11 @@
 
 .et .wc>*:not(.wc-corner){margin-left:20px;margin-right:18px}
 .et .wc-top{display:flex;justify-content:flex-end}
-.et .wc-grp{font-size:11px;font-weight:800;color:#8A6A2E}
+.et .wc-grp{font-size:12px;font-weight:800;color:#8A6A2E}
 .et .wc-univ{margin-top:4px;margin-bottom:0;font-size:13px;font-weight:700;color:var(--ink-2)}
 .et .wc-unit{margin-top:1px;font-size:22px;font-weight:900;letter-spacing:-.7px;color:var(--deep)}
 .et .wc-why{margin-top:12px;margin-bottom:0;padding:10px 12px;border-radius:7px;background:linear-gradient(100deg,#102554 0%,#1E3A80 100%);color:#FFE2A6;font-size:13px;font-weight:700;line-height:1.5;box-shadow:0 4px 12px rgba(16,37,84,.25)}
-.et .wc-why span{display:block;margin-bottom:2px;font-size:11px;font-weight:900;letter-spacing:2px;color:var(--gold)}
+.et .wc-why span{display:block;margin-bottom:2px;font-size:12px;font-weight:900;letter-spacing:2px;color:var(--gold)}
 .et .wc-score{display:flex;align-items:baseline;gap:5px;margin-top:14px}
 .et .wc-score b{font-size:30px;font-weight:900;letter-spacing:-1px;color:var(--deep)}
 .et .wc-score i{font-style:normal;font-size:13px;font-weight:700;color:#8C8470}
@@ -138,14 +138,14 @@
 .et .wc-score.ref b{font-size:22px;letter-spacing:-.6px;white-space:nowrap}
 .et .wc-score.ref b small{font-size:12px;font-weight:700;color:#8C8470;letter-spacing:0}
 .et .wc-move{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:13px}
-.et .wc-move small{display:block;font-size:11px;font-weight:600;color:#8C8470;margin-bottom:1px}
+.et .wc-move small{display:block;font-size:12px;font-weight:600;color:#8C8470;margin-bottom:1px}
 .et .wc-move .from{color:#8C8470;font-weight:700}
 .et .wc-move .arrow{color:var(--gold-2);padding-bottom:2px}
 .et .wc-move .to{color:var(--deep);font-weight:900}
 .et .wc-move .gain{margin-left:auto;padding:3px 9px;border-radius:11px;background:var(--safe);color:#fff;font-size:12px;font-weight:900}
 .et .wc-hold{margin-top:6px;margin-bottom:0;font-size:12px;color:#8C8470}
 .et .wc-bench{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;padding-top:10px;border-top:1px dashed rgba(140,106,46,.35)}
-.et .wc-bench small{display:block;font-size:11px;color:#8C8470;margin-bottom:2px}
+.et .wc-bench small{display:block;font-size:12px;color:#8C8470;margin-bottom:2px}
 .et .wc-bench b{font-size:13px;font-weight:800}
 .et .wc-bench b.above{color:var(--safe)}
 .et .wc-bench b.below{color:var(--ink-2)}
@@ -206,7 +206,7 @@
   .et .fv-grid{grid-template-columns:1fr}
   .et .fv-side{position:static}
   .et .wd-teaser{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:10px;color:#E8EEFF;font-size:14px;background:linear-gradient(100deg,#16307A,#0C1A40);box-shadow:0 8px 20px rgba(12,26,64,.22)}
-  .et .wd-teaser .k{font-family:var(--font-montserrat),sans-serif;font-weight:900;font-size:11px;letter-spacing:3px;color:#F2C46D}
+  .et .wd-teaser .k{font-family:var(--font-montserrat),sans-serif;font-weight:900;font-size:12px;letter-spacing:3px;color:#F2C46D}
   .et .wd-teaser b{color:#F2C46D}
   .et .wd-teaser .go{margin-left:auto;color:#F2C46D;display:inline-flex}
 }
@@ -292,5 +292,5 @@
 
 /* ── 2026-12-02 캠퍼스 추천: 기존 대학 카드(.rf)에 순위 근거 한 줄만 더한다 ── */
 .et .rf-why{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin:2px 0 8px;padding:7px 12px;border-left:3px solid var(--brand);border-radius:var(--r-sm);background:var(--jt-filled);font-size:13px;line-height:1.5}
-.et .rf-why>span{flex:none;font-size:11px;font-weight:800;color:var(--brand)}
+.et .rf-why>span{flex:none;font-size:12px;font-weight:800;color:var(--brand)}
 .et .rf-why b{font-variant-numeric:tabular-nums}

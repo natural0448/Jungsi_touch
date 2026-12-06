@@ -197,7 +197,7 @@
 @keyframes gw-deal { from { opacity: 0; transform: translate(0, 40px) rotate(0deg); } }
 .guide .gw-corner { position: absolute; top: 12px; left: 14px; display: grid; justify-items: center; line-height: 1; }
 .guide .gw-corner b { font-size: 24px; font-weight: 900; color: inherit; }
-.guide .gw-corner i { font-style: normal; font-size: 11px; font-weight: 800; margin-top: 4px; }
+.guide .gw-corner i { font-style: normal; font-size: 12px; font-weight: 800; margin-top: 4px; }
 .guide .gw-corner-b { top: auto; left: auto; bottom: 12px; right: 14px; transform: rotate(180deg); }
 .guide .gw-face { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; color: var(--gw-gold); }
 .guide .gw-face small { font-size: 12px; font-weight: 900; color: var(--gw-board-2); }
@@ -216,7 +216,7 @@
   .guide .gw-deck { height: 250px; max-width: 340px; }
   .guide .gw-card { width: 112px; height: 168px; margin-left: -56px; transform: translateX(calc((var(--i) - 1.5) * 46px)) rotate(var(--rot)); }
   .guide .gw-corner b { font-size: 19px; }
-  .guide .gw-corner i { font-size: 10px; }
+  .guide .gw-corner i { font-size: 12px; }
   .guide .gw-face svg { width: 30px; height: 30px; }
 }
 @media (prefers-reduced-motion: reduce) { .guide .gw-card { animation: none; } }

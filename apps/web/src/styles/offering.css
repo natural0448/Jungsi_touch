@@ -6,7 +6,7 @@
 .et .basis .lab::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--touch)}
 .et .basis .it{display:flex;align-items:baseline;gap:6px;font-size:13px;color:var(--ink-2)}
 .et .basis .it b{font-size:16px;font-weight:900;color:var(--deep)}
-.et .basis .est{font-size:11px;font-weight:700;color:var(--reach);background:var(--reach-soft);padding:1px 6px;border-radius:3px}
+.et .basis .est{font-size:12px;font-weight:700;color:var(--reach);background:var(--reach-soft);padding:1px 6px;border-radius:3px}
 .et .basis .go{margin-left:auto}
 .et .basis.none{background:var(--brand-soft);border-color:transparent}
 .et .basis.none p{margin:0;font-size:13px;color:var(--ink);flex:1;min-width:220px}
@@ -14,11 +14,11 @@
 .et .grp{display:inline-grid;place-items:center;width:30px;height:24px;border-radius:var(--r-sm);background:var(--jt-head);font-size:12px;font-weight:800;color:var(--deep)}
 .et .quota{font-size:13px;color:var(--ink-2)}
 .et .quota b{color:var(--ink);font-weight:700}
-.et .quota .w{display:block;font-size:11px;font-weight:700;color:var(--reach)}
+.et .quota .w{display:block;font-size:12px;font-weight:700;color:var(--reach)}
 .et .quota .w.muted{color:var(--muted);font-weight:500}
 .et .score{display:inline-flex;flex-direction:column;align-items:flex-end}
 .et .score b{font-size:16px;font-weight:900;color:var(--deep);font-variant-numeric:tabular-nums}
-.et .score small{font-size:11px;color:var(--muted)}
+.et .score small{font-size:12px;color:var(--muted)}
 .et .score small.ref{font-size:12px;font-weight:700;color:var(--deep)}
 .et .need{font-size:12px;color:var(--muted)}
 /* 지원가능성 배지: 모양 + 글자 */
@@ -89,7 +89,7 @@
 .et .run-box p{margin:4px 0 0;font-size:12px;color:var(--ink-2);line-height:1.6}
 .et .run-box p.err{color:var(--risk);font-weight:700}
 .et .run-box .btn:disabled{opacity:.6;cursor:progress}
-.et .adv .v small.ref{font-size:11px;font-weight:600;color:var(--muted)}
+.et .adv .v small.ref{font-size:12px;font-weight:600;color:var(--muted)}
 
 /* 학과 계열 표시(2026-11-18). 2025 분류를 참고한 값은 그 사실을 함께 적는다 */
 .et .fg{display:inline-block;margin-top:2px;font-size:12px;font-weight:700;color:var(--deep)}
@@ -111,14 +111,14 @@
 
 /* 참고 기준 판정 배지: 정식 판정과 구분되게 점선 테두리와 '참고' 꼬리표 */
 .et .st.refj{border-style:dashed;border-color:currentColor}
-.et .st.refj small{font-size:10px;font-weight:700;opacity:.75}
+.et .st.refj small{font-size:12px;font-weight:700;opacity:.75}
 /* 판정 경계가 없는 곳의 지난해 합격선 대비 위치(2026-11-20): 판정 색을 쓰지 않고 방향 화살표만 */
 .et .st.pos{background:var(--bg);color:var(--deep);border:1px dashed var(--deep)}
 .et .st.pos::before{content:"";width:0;height:0;border-radius:0;background:none;border-left:4px solid transparent;border-right:4px solid transparent}
 .et .st.pos.above::before{border-bottom:6px solid currentColor}
 .et .st.pos.below::before{border-top:6px solid currentColor}
 .et .st.pos.near::before{width:8px;height:2px;border:0;background:currentColor}
-.et .st.pos small{font-size:10px;font-weight:700;opacity:.75}
+.et .st.pos small{font-size:12px;font-weight:700;opacity:.75}
 /* 2026-11-29 화면 점검: 폭 560px 아래에서는 군별 수가 한 칸씩 세로로 쌓여 막대가 네 줄(약 150px)이 되었다.
    제목과 리포트 버튼을 첫 줄, 군별 수를 둘째 줄 한 줄로 */
 @media (max-width:560px){

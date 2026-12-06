@@ -14,7 +14,7 @@
 .et .ps .search input:not(:placeholder-shown){border-color:var(--brand);background:var(--jt-filled)}
 .et .ps .search .btn{height:46px;padding:0 26px;font-size:14px}
 .et .ps .cfilter{margin-bottom:6px}
-.et .ps .cfilter .lab{width:44px}
+.et .ps .cfilter .lab{min-width:44px}
 .et .ps .chips{margin-bottom:6px}
 .et .ps .hint{margin:4px 0 8px;font-size:12px;color:var(--muted)}
 
@@ -85,20 +85,20 @@
 .et .ps .strip li.ok b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--safe);margin-right:6px;vertical-align:1px}
 .et .ps .strip li.hold b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;border:1.5px solid var(--muted);margin-right:6px;vertical-align:0}
 .et .ps .strip li small{color:var(--muted)}
-.et .ps .card .tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:4px;background:var(--sub);font-size:11px;font-weight:700;color:var(--ink-2)}
+.et .ps .card .tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:4px;background:var(--sub);font-size:12px;font-weight:700;color:var(--ink-2)}
 .et .ps .card .tags{display:flex;gap:6px;flex-wrap:wrap}
 .et .ps .card .tags .tag{margin-left:0}
 /* 서버가 만든 판단 이유와 기준선 근거 */
 .et .ps .reasons,.et .ps .evidence{margin-top:12px;padding:12px 16px;border-radius:var(--r-card);border:1px solid var(--line);background:var(--bg)}
 .et .ps .reasons h3,.et .ps .evidence h3{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.5px;margin-bottom:6px}
 .et .ps .evidence h3 small{font-weight:600}
-.et .ps .reasons-note{margin:8px 0 0;font-size:11.5px;color:var(--muted);line-height:1.6}
+.et .ps .reasons-note{margin:8px 0 0;font-size:12px;color:var(--muted);line-height:1.6}
 .et .ps .reasons-note b{color:var(--ink-2)}
 .et .ps .range-ev{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--ink-2)}
 .et .ps .range-ev p{margin:0 0 6px;line-height:1.6}
 .et .ps .range-ev ul{margin:0;padding:0;list-style:none;display:grid;gap:3px;font-size:12px}
 .et .ps .range-ev li b{font-weight:700;color:var(--ink)}
-.et .ps .range-ev .caveat{margin:6px 0 0;font-size:11px;color:var(--muted)}
+.et .ps .range-ev .caveat{margin:6px 0 0;font-size:12px;color:var(--muted)}
 .et .ps .ev-only-version{margin:0;font-size:12.5px;color:var(--ink-2);line-height:1.6}
 .et .ps .evidence ul{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:13px;color:var(--ink-2)}
 .et .ps .evidence li b{display:inline-block;min-width:64px;font-weight:700;color:var(--ink)}
