@@ -4,6 +4,7 @@ import type { AssessmentDto, CandidatesDto, CsatMinimum, OfferingDto, OverallAna
 import { currentReportId, screenReport } from "@/lib/report-ref";
 import { csatBandsIncomplete, csatJudged, pickedIds, provisionalOnly } from "@/lib/report-pure";
 import { confirmedIneligibleIds, holdIneligibleBand, withCandidateEligibility } from "@/lib/candidate-eligibility";
+import { currentCampusRecommendation } from "@/lib/p4-campus-recommendation.dto";
 
 // 브라우저 화면도 쓰는 읽기 전용 판단은 report-pure 에 둔다(서버 전용 모듈이 브라우저 묶음에 끌려가지 않게, 2026-11-22)
 export { csatJudged, pickedIds, provisionalOnly };
@@ -765,6 +766,11 @@ type ReferenceLists = Pick<CandidatesDto,
   // 2026-12-02 캠퍼스 추천(기본 추천 자리)도 다시 쓸 때 함께 둔다. 빠지면 두 번째로 열 때 옛 목록으로 돌아간다
   "campus_recommendation"
 >;
+
+function campusComparisonFailed(value: CandidatesDto["campus_recommendation"]): boolean {
+  return currentCampusRecommendation(value)?.reason === "comparison_unavailable";
+}
+
 const REFERENCE_TTL_MS = 15 * 60_000;
 const REFERENCE_MAX = 300;
 const referenceMemo = new Map<string, { lists: ReferenceLists; at: number }>();
@@ -793,7 +799,7 @@ function recallReference(r: ReportDto, epoch: string, ttl = REFERENCE_TTL_MS): R
     if (Date.now() - hit.at > REFERENCE_TTL_MS) referenceMemo.delete(k);
     return null;
   }
-  return hit.lists;
+  return campusComparisonFailed(hit.lists.campus_recommendation) ? null : hit.lists;
 }
 
 /*
@@ -820,7 +826,8 @@ async function recallReferenceShared(r: ReportDto, epoch: string): Promise<Refer
     const hit = await cache.match(p3CacheUrl(r, epoch));
     if (!hit) return null;
     const lists = (await hit.json()) as ReferenceLists;
-    if (!lists || !Array.isArray(lists.reference_university_groups) || lists.reference_university_groups.length === 0) return null;
+    if (!lists || !Array.isArray(lists.reference_university_groups) || lists.reference_university_groups.length === 0 ||
+        campusComparisonFailed(lists.campus_recommendation)) return null;
     rememberReference(r, epoch, lists);
     return lists;
   } catch {
@@ -833,6 +840,7 @@ async function recallReferenceShared(r: ReportDto, epoch: string): Promise<Refer
   꺼낼 때는 늘 본인 리포트(서버가 준 리포트 번호)로만 찾는다
 */
 async function rememberReferenceShared(r: ReportDto, epoch: string, lists: ReferenceLists) {
+  if (campusComparisonFailed(lists.campus_recommendation)) return;
   rememberReference(r, epoch, lists);
   const cache = edgeCache();
   if (!cache) return;
@@ -865,6 +873,9 @@ function withReference(base: ReportDto, lists: ReferenceLists | null, fallback?:
   if (!c) return base;
   if (!lists) return c === base.candidates ? base : { ...base, candidates: c };
   const { reference_university_groups: groups, reference_threshold_summary: summary, campus_recommendation: campus, ...exclusions } = lists;
+  const campusResult = currentCampusRecommendation(campus);
+  const campusRecovered = campusComparisonFailed(c.campus_recommendation) &&
+    (campusResult?.state === "ready" || campusResult?.state === "no_match");
   const reference = !c.reference_university_groups?.length && groups
     ? { reference_university_groups: groups, reference_threshold_summary: summary }
     : {};
@@ -881,7 +892,7 @@ function withReference(base: ReportDto, lists: ReferenceLists | null, fallback?:
     ...base,
     candidates: {
       ...c, ...reference,
-      ...(!c.campus_recommendation && campus ? { campus_recommendation: campus } : {}),
+      ...((!c.campus_recommendation || campusRecovered) && campus ? { campus_recommendation: campus } : {}),
       csat_condition_unmet: conditions,
       csat_minimum_unmet: minimums,
       csat_minimum_partial: partials,
@@ -955,7 +966,17 @@ async function settleCandidateReport(src: JungsiSource, caller: Caller, report: 
         && base.report_version === built.report_version
         && (!baseCatalog || !builtCatalog || baseCatalog === builtCatalog);
       const sum = lists?.reference_threshold_summary;
-      logSettle("candidates", { sent: true, attempt, rows: (lists?.reference_university_groups ?? []).reduce((n, g) => n + (g?.offerings?.length ?? 0), 0), complete: sum ? sum.complete !== false : true });
+      const rawCampus = built.candidates?.campus_recommendation;
+      const screenCampus = currentCampusRecommendation(rawCampus);
+      logSettle("candidates", {
+        sent: true,
+        attempt,
+        rows: (lists?.reference_university_groups ?? []).reduce((n, g) => n + (g?.offerings?.length ?? 0), 0),
+        complete: sum ? sum.complete !== false : true,
+        sameSnapshot,
+        campusComparisonUnavailable: rawCampus?.reason === "comparison_unavailable",
+        campusDtoRejected: screenCampus?.reason === "comparison_unavailable" && screenCampus !== rawCampus,
+      });
       if (!sameSnapshot) return fallback(base);
       // 2026-11-28 담당자 회신 30 패치 중 "덜 찬 목록은 저장 안 함"은 이번 지적(교체 표시 경합) 밖이라 넣지 않는다(기존 재사용 유지)
       if (canReuse && epoch !== null && lists?.reference_university_groups?.length) {
