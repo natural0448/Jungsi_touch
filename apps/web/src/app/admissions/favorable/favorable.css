@@ -294,3 +294,7 @@
 .et .rf-why{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin:2px 0 8px;padding:7px 12px;border-left:3px solid var(--brand);border-radius:var(--r-sm);background:var(--jt-filled);font-size:13px;line-height:1.5}
 .et .rf-why>span{flex:none;font-size:12px;font-weight:800;color:var(--brand)}
 .et .rf-why b{font-variant-numeric:tabular-nums}
+/* 2026-12-06 320px 점검(전문가용): 열 정의가 없는 grid 가 펼친 계열 묶음의 내용 폭만큼 커져
+   카드 오른쪽(배지·별표)이 화면 밖으로 나갔다 → 한 열을 화면 폭 안으로 묶는다(개인용도 같은 파일) */
+.et .fv-main,.et .fv-ref,.et .fv-ref-list,.et .fv-csat-cands{grid-template-columns:minmax(0,1fr)}
+.et .fv-main>*,.et .fv-ref>*,.et .fv-ref-list>*,.et .fv-csat-cands>*{min-width:0}

@@ -273,3 +273,8 @@
 .cku-hist{margin:10px 0 0;padding:8px 10px;border-radius:6px;background:var(--surface-2,#F5F7FA);color:var(--ink-2);font-size:13px;line-height:1.55}
 .cku-hist b{color:var(--ink);margin-right:6px}
 .cku-hist .num{font-weight:700}
+/* 2026-12-06 320px 점검(전문가용): 점수 범위('644.00~650.00')가 판정 배지와 겹쳐 잘린다 → 좁은 화면은 배지를 아랫줄로 */
+@media (max-width:420px){
+  .et .ps .row{grid-template-areas:"unit star pick" "meta meta meta" "score score score" "st st st" "adv adv adv"}
+  .et .ps .row>.c-st{justify-self:start}
+}

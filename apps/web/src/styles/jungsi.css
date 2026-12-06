@@ -253,3 +253,6 @@ body{background:#fff;color:#15192a;font-family:var(--font-kr);font-size:14px;lin
 
 /* 2026-12-06 320px 점검: 크기를 안 정한 <small>은 브라우저 기본(부모의 83%)이라 12px 아래로 내려간다 → 최소 12px(본체 기준) */
 .et small{font-size:max(12px,.85em)}
+/* 2026-12-06 320px 점검: 무료 기간 머리글 '무료 ~12.13 · 이용권 보기'가 폭 320에서 20px 넘친다.
+   360px 미만에서는 머리글 무료 표시를 숨긴다(바로 아래 무료 안내 띠에 날짜까지 있다) */
+@media (max-width:359px){ .et .jt-user .pass.free{display:none} }
