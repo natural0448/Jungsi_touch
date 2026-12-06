@@ -77,7 +77,7 @@ export default async function Page({ searchParams }: PageProps<"/pro/management"
           <section className="pro-sec pro-qreqs" aria-labelledby="req-h" id="requests">
             <h2 id="req-h">학생 수 요청 <span className="num">{requests.length}</span></h2>
             <div className="tblwrap">
-              <table className="tb">
+              <table className="tb pro-cards">
                 <thead><tr><th scope="col">선생님</th><th scope="col">요청</th><th scope="col">지금 받은 수 · 추가한 학생</th><th scope="col">요청한 때</th><th scope="col">처리</th></tr></thead>
                 <tbody>
                   {requests.map((r) => {
@@ -86,10 +86,10 @@ export default async function Page({ searchParams }: PageProps<"/pro/management"
                     return (
                       <tr key={r.id}>
                         <th scope="row">{name}</th>
-                        <td><b className="num">+{r.extra}명</b>{r.note && <small>{r.note}</small>}</td>
-                        <td className="num">{r.quota}명 · {r.used}명</td>
-                        <td className="num">{seoulDate(r.created_at)}</td>
-                        <td><HandleRequestForm requestId={r.id} extra={r.extra} label={name} quotaMode={!!quotas?.[0]?.quota_mode} /></td>
+                        <td data-label="요청"><b className="num">+{r.extra}명</b>{r.note && <small>{r.note}</small>}</td>
+                        <td className="num" data-label="지금 받은 수 · 추가한 학생">{r.quota}명 · {r.used}명</td>
+                        <td className="num" data-label="요청한 때">{seoulDate(r.created_at)}</td>
+                        <td data-label="처리"><HandleRequestForm requestId={r.id} extra={r.extra} label={name} quotaMode={!!quotas?.[0]?.quota_mode} /></td>
                       </tr>
                     );
                   })}
@@ -115,7 +115,7 @@ export default async function Page({ searchParams }: PageProps<"/pro/management"
               <h2 id="quota-h">교사별 학생 수</h2>
               {seats != null && <p className="pro-quota-sum">계약 <b className="num">{seats}</b>명 · 나눠 준 합 <b className="num">{given}</b>명 · 아직 안 나눔 <b className="num">{Math.max(0, seats - given)}</b>명 · 추가한 학생 <b className="num">{added}</b>명</p>}
               <div className="tblwrap">
-                <table className="tb pro-quota">
+                <table className="tb pro-quota pro-cards">
                   <thead><tr><th scope="col">구성원</th><th scope="col">역할</th><th scope="col">추가한 학생</th><th scope="col">받은 학생 수</th></tr></thead>
                   <tbody>
                     {quotas.map((q) => {
@@ -124,9 +124,9 @@ export default async function Page({ searchParams }: PageProps<"/pro/management"
                       return (
                         <tr key={q.member_id}>
                           <th scope="row">{name}</th>
-                          <td>{m ? ROLE[m.role] : ""}</td>
-                          <td className="num">{q.used}명</td>
-                          <td><QuotaForm memberId={q.member_id} quota={q.quota ?? 0} used={q.used} seats={seats} label={name} /></td>
+                          <td data-label="역할">{m ? ROLE[m.role] : ""}</td>
+                          <td className="num" data-label="추가한 학생">{q.used}명</td>
+                          <td data-label="받은 학생 수"><QuotaForm memberId={q.member_id} quota={q.quota ?? 0} used={q.used} seats={seats} label={name} /></td>
                         </tr>
                       );
                     })}
@@ -144,13 +144,13 @@ export default async function Page({ searchParams }: PageProps<"/pro/management"
         <section className="pro-sec" aria-labelledby="asg-h">
           <h2 id="asg-h">학생 <span className="num">{students.length}</span></h2>
           <div className="tblwrap">
-            <table className="tb pro-students">
+            <table className="tb pro-students pro-cards">
               <thead><tr><th scope="col">학생</th><th scope="col">담당·열람</th><th scope="col">추가한 날</th><th scope="col">보관</th></tr></thead>
               <tbody>
                 {students.map((s) => (
                   <tr key={s.student_id}>
                     <th scope="row">{s.display_name}<small>{[s.class_label, s.class_number ? `${s.class_number}번` : null].filter(Boolean).join(" ")}</small></th>
-                    <td>
+                    <td data-label="담당·열람">
                       {s.assigned_teacher_ids.length ? s.assigned_teacher_ids.map(label).join(", ") : "없음"}
                       {members && (
                         <details className="pro-assign-more">
@@ -159,8 +159,8 @@ export default async function Page({ searchParams }: PageProps<"/pro/management"
                         </details>
                       )}
                     </td>
-                    <td className="num">{seoulDate(s.created_at_utc)}</td>
-                    <td><ArchiveForm orgId={svc!.org_id} studentId={s.student_id} version={s.version} idem={crypto.randomUUID()} /></td>
+                    <td className="num" data-label="추가한 날">{seoulDate(s.created_at_utc)}</td>
+                    <td data-label="보관"><ArchiveForm orgId={svc!.org_id} studentId={s.student_id} version={s.version} idem={crypto.randomUUID()} /></td>
                   </tr>
                 ))}
               </tbody>

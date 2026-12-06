@@ -145,3 +145,17 @@
 .et .pro .pro-quota-sum b{color:var(--ink)}
 .et .pro .pro-quota-in{width:72px;height:36px;padding:0 8px;border:1px solid var(--line);border-radius:6px;text-align:right;font-variant-numeric:tabular-nums}
 .et .pro .pro-assign .ok{color:var(--fit,#1E7A4C);font-size:13px;font-weight:700}
+/* 2026-12-06 320px: 학생 수 입력·명·저장은 한 줄, 결과 문구만 아래 줄. 360px 아래 기관관리 표는 카드 */
+.et .pro .pro-quota .pro-assign{flex-wrap:wrap}
+.et .pro .pro-quota .pro-assign>.ok,.et .pro .pro-quota .pro-assign>.err{flex-basis:100%}
+.et .pro .pro-quota td:last-child{min-width:190px}
+@media (max-width:359px){
+.et .pro .tblwrap:has(>table.pro-cards){border:0;overflow:visible;background:none}
+.et .pro table.pro-cards,.et .pro table.pro-cards tbody,.et .pro table.pro-cards tr,.et .pro table.pro-cards th,.et .pro table.pro-cards td{display:block;width:auto}
+.et .pro table.pro-cards thead{display:none}
+.et .pro table.pro-cards tr{border:1px solid var(--line);border-radius:var(--r-card);padding:10px 12px;margin-bottom:10px;background:var(--bg)}
+.et .pro table.pro-cards th[scope=row]{background:none;border:0;padding:0 0 6px;font-size:14px;color:var(--ink);white-space:normal}
+.et .pro table.pro-cards td{border:0;padding:4px 0;text-align:left;white-space:normal}
+.et .pro table.pro-cards td[data-label]::before{content:attr(data-label);display:block;font-size:12px;color:var(--ink-2);font-weight:700;margin-bottom:2px}
+.et .pro .pro-quota td:last-child{min-width:0}
+}
