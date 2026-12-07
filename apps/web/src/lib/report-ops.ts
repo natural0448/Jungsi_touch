@@ -771,6 +771,14 @@ function campusComparisonFailed(value: CandidatesDto["campus_recommendation"]): 
   return currentCampusRecommendation(value)?.reason === "comparison_unavailable";
 }
 
+/** 학과 목록의 캐시 적중만으로 캠퍼스 비교 실패를 복구할 수 없다. */
+function canReuseCampusComparison(r: ReportDto, value: CandidatesDto["campus_recommendation"]): boolean {
+  if (campusComparisonFailed(value)) return false;
+  if (!campusComparisonFailed(r.candidates?.campus_recommendation)) return true;
+  const campus = currentCampusRecommendation(value);
+  return campus?.state === "ready" || campus?.state === "no_match";
+}
+
 const REFERENCE_TTL_MS = 15 * 60_000;
 const REFERENCE_MAX = 300;
 const referenceMemo = new Map<string, { lists: ReferenceLists; at: number }>();
@@ -799,7 +807,7 @@ function recallReference(r: ReportDto, epoch: string, ttl = REFERENCE_TTL_MS): R
     if (Date.now() - hit.at > REFERENCE_TTL_MS) referenceMemo.delete(k);
     return null;
   }
-  return campusComparisonFailed(hit.lists.campus_recommendation) ? null : hit.lists;
+  return canReuseCampusComparison(r, hit.lists.campus_recommendation) ? hit.lists : null;
 }
 
 /*
@@ -827,7 +835,7 @@ async function recallReferenceShared(r: ReportDto, epoch: string): Promise<Refer
     if (!hit) return null;
     const lists = (await hit.json()) as ReferenceLists;
     if (!lists || !Array.isArray(lists.reference_university_groups) || lists.reference_university_groups.length === 0 ||
-        campusComparisonFailed(lists.campus_recommendation)) return null;
+        !canReuseCampusComparison(r, lists.campus_recommendation)) return null;
     rememberReference(r, epoch, lists);
     return lists;
   } catch {
@@ -840,7 +848,7 @@ async function recallReferenceShared(r: ReportDto, epoch: string): Promise<Refer
   꺼낼 때는 늘 본인 리포트(서버가 준 리포트 번호)로만 찾는다
 */
 async function rememberReferenceShared(r: ReportDto, epoch: string, lists: ReferenceLists) {
-  if (campusComparisonFailed(lists.campus_recommendation)) return;
+  if (!canReuseCampusComparison(r, lists.campus_recommendation)) return;
   rememberReference(r, epoch, lists);
   const cache = edgeCache();
   if (!cache) return;
@@ -945,6 +953,9 @@ async function settleCandidateReport(src: JungsiSource, caller: Caller, report: 
     try {
       res = await src.buildCandidates(caller, current.report_id, current.report_version, freshKey());
     } catch (e) {
+      logSettle("candidates", { sent: true, attempt, failed: true,
+        upstreamUnavailable: e instanceof ConnectionError && e.kind === "unavailable",
+        accessDenied: e instanceof AccessDenied });
       if (!(e instanceof ConnectionError || e instanceof AccessDenied)) logSettleError("candidates-build", e);
       // 응답만 503 으로 끊겼으면 저장됐을 수 있어 다시 읽는다(참고 목록은 받지 못했으니 기본 목록만)
       if (e instanceof ConnectionError && e.kind === "unavailable") return fallback((await rereadOr(src, caller, current)) ?? current);
@@ -974,6 +985,7 @@ async function settleCandidateReport(src: JungsiSource, caller: Caller, report: 
         rows: (lists?.reference_university_groups ?? []).reduce((n, g) => n + (g?.offerings?.length ?? 0), 0),
         complete: sum ? sum.complete !== false : true,
         sameSnapshot,
+        campusFieldPresent: rawCampus != null,
         campusComparisonUnavailable: rawCampus?.reason === "comparison_unavailable",
         campusDtoRejected: screenCampus?.reason === "comparison_unavailable" && screenCampus !== rawCampus,
       });
@@ -987,7 +999,8 @@ async function settleCandidateReport(src: JungsiSource, caller: Caller, report: 
       return withReference(base, lists, built.candidates);
     }
     if (res.code !== "revision_conflict" || attempt === 1) {
-      logSettle("candidates", { sent: true, failed: true });
+      logSettle("candidates", { sent: true, attempt, failed: true,
+        upstreamUnavailable: res.status === 503, revisionConflict: res.code === "revision_conflict" });
       return fallback(current);
     }
     const fresh = await rereadOr(src, caller, current);
