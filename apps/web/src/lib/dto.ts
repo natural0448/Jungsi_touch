@@ -233,6 +233,8 @@ export type ScoreBasis = "actual_exam" | "mock_exam" | "year_equated_estimate";
 
 /** jungsi.overall-analysis/v1 — 리포트 안의 전체 분석 */
 export type WithheldSchoolRankDto = { basis: "csat_component" | "university_score"; top_percent: string };
+import type { HistoricalRefDto, ReferencePointDto } from "./reference-display";
+export type { HistoricalRefDto, ReferencePointDto };
 
 export interface OverallAnalysisDto {
   format: "jungsi.overall-analysis/v1";
@@ -262,6 +264,9 @@ export interface OverallAnalysisDto {
     score_kind: "csat_component" | "university_score";
     central_score: string | null;
     central_rank?: WithheldSchoolRankDto;
+    /** 2026-12-08 회신59 후속(서버 v3ah): 2027 수능 기준점·과거 공식 입결 */
+    reference_point?: ReferencePointDto;
+    historical_refs?: HistoricalRefDto[];
   }>;
 }
 
@@ -376,6 +381,10 @@ export interface ReferenceBandDto {
   school_gain?: { central: string | null; low: string; high: string };
   /** 서버 dep_r37(11-24, 담당자 Q3): 가운데 판정일 때 가채점 점수 범위 안에서 가능한 가장 좋은·나쁜 단계 */
   range_codes?: { best: string; worst: string };
+  /** 2026-12-08 회신59 후속(서버 v3ah): 2027 수능 기준점(8개 모집단위). 판정과 따로 표시 */
+  reference_point?: ReferencePointDto;
+  /** 2026-12-08 회신59 후속: 과거 공식 입결(4페이지 비교 영역만). 2027 판정 문턱이 아니다 */
+  historical_refs?: HistoricalRefDto[];
   /** 2026-11-26 무료 공개(일반 회원) 응답: 숫자 대신 받는 값. 유료 응답에는 없다 */
   gain_tone?: "up" | "down" | "even" | "split";
   /** 대학 안 위치 구간 위 끝(상위 N% 안쪽, 1·3·5·10·20·30·50·100) */
@@ -600,7 +609,7 @@ export interface CandidatesDto {
   /** 2026-11-25 담당자 R21 B: 지원은 가능하나 이 성적 조합의 비교 모형 범위 밖(비교 자료 없음) */
   csat_no_comparison?: string[] | null;
   /** 2026-11-24 담당자 v3(서버 v334~): 7단계를 내지 않은 모집단위와 가운데 환산점수·사유 */
-  csat_withheld?: { offering_id: string; reason: string; score_kind: string; central_score: string | null; central_rank?: WithheldSchoolRankDto }[] | null;
+  csat_withheld?: { offering_id: string; reason: string; score_kind: string; central_score: string | null; central_rank?: WithheldSchoolRankDto; reference_point?: unknown; historical_refs?: unknown }[] | null;
   status_scan?: { matched: number; next_after: string | null; complete: boolean; offerings: OfferingDto[] } | null;
   pending_offerings: OfferingStateDto[]; // 판단 보류(자료 부재 등)
   outside_offerings?: OfferingStateDto[]; // 판단 완료 · 추천 범위 밖 (1.7.1)

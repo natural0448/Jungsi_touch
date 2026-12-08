@@ -278,3 +278,6 @@
   .et .ps .row{grid-template-areas:"unit star pick" "meta meta meta" "score score score" "st st st" "adv adv adv"}
   .et .ps .row>.c-st{justify-self:start}
 }
+.et .ps .refband .hist{margin:4px 0 6px;padding:0;list-style:none;display:grid;gap:3px;font-size:13px}
+.et .ps .refband .hist li{min-width:0}
+.et .ps .refband .key{margin:2px 0;font-weight:700;color:var(--ink)}

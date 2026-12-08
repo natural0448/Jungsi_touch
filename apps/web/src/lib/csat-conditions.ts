@@ -218,7 +218,7 @@ const pctOf = (s?: SubjectResultDto): Pct => {
 };
 
 type WithheldSchoolDisplay = NonNullable<OverallAnalysisDto["provisional_school_display"]>[string];
-export type C1Score = { label: "수능 반영분 점수" | "대학 환산점수" | "우수 3영역 점수" | "유형Ⅰ 수능 반영분 점수"; central: string | null; low: string; high: string; centralRank?: WithheldSchoolDisplay["central_rank"] };
+export type C1Score = { label: "수능 반영분 점수" | "대학 환산점수" | "우수 3영역 점수" | "유형Ⅰ 수능 반영분 점수"; central: string | null; low: string; high: string; centralRank?: WithheldSchoolDisplay["central_rank"]; referencePoint?: WithheldSchoolDisplay["reference_point"]; historicalRefs?: WithheldSchoolDisplay["historical_refs"] };
 /** 예외 7곳이면 가채점 성적으로 계산한 점수(범위), 아니면 null */
 /*
   서울대 간호·식품영양·의류 유형Ⅰ(담당자 통합 회신 11-24 R4, snu_type1_provisional_score.ts 를 옮김 — 식은 바꾸지 않는다).
@@ -247,7 +247,7 @@ export function csatC1Score(offeringId: string, a: OverallAnalysisDto | null | u
   const display = a?.provisional_school_display?.[offeringId];
   const central = display?.central_score;
   if (display && typeof central === "string" && /^[+-]?\d{1,12}(?:\.\d{1,12})?$/.test(central)) {
-    return { label: display.score_kind === "csat_component" ? "수능 반영분 점수" : "대학 환산점수", central, low: central, high: central, ...(display.central_rank ? { centralRank: display.central_rank } : {}) };
+    return { label: display.score_kind === "csat_component" ? "수능 반영분 점수" : "대학 환산점수", central, low: central, high: central, ...(display.central_rank ? { centralRank: display.central_rank } : {}), ...(display.reference_point ? { referencePoint: display.reference_point } : {}), ...(display.historical_refs ? { historicalRefs: display.historical_refs } : {}) };
   }
   if (SNU_TYPE1.has(offeringId)) return a && a.second_language ? snuType1Score(a) : null;
   const rule = C1_RULES[offeringId];

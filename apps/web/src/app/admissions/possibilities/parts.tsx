@@ -1,5 +1,6 @@
 import type { C1Score, NoJudgmentView } from "@/lib/csat-conditions";
-import { generalBasis } from "@/lib/medical-general-basis";
+import { generalBasis, needsRegionalEligibility, REGIONAL_ELIGIBILITY_NOTE } from "@/lib/medical-general-basis";
+import { COMPARE_WORD, HISTORY_CONDITIONAL_NOTE, HISTORY_NOTE, REFERENCE_POINT_NOTE } from "@/lib/reference-display";
 import { CSAT_SCOPE_BASIS_NOTE, CSAT_SCOPE_TAG, csatScopeBasis } from "@/lib/csat-scope-basis";
 import { csatComboNote } from "@/lib/csat-combo";
 import { REPORT_TAB } from "@/lib/routes";
@@ -141,10 +142,15 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
     return { total: (Math.round((school + g) * 100) / 100).toFixed(2), school: rk.central, g };
   })() : null;
   const short = !!judged && !!tone;
+  // 2026-12-08 회신59 후속(서버 v3ah): 2027 수능 기준점·과거 공식 입결(판정·보류 모두. 보류 행은 csat_withheld 에서)
+  const refPoint = band?.reference_point ?? c1?.referencePoint ?? null;
+  const history = band?.historical_refs ?? c1?.historicalRefs ?? null;
+  const regionalCheck = needsRegionalEligibility(o.offering_id);
   const items = [
     { k: "점수 변환", ok: !!s || !!c1, label: s || c1 ? "계산됨" : undefined, why: `${EXAM} 성적으로 이 대학 환산점수를 계산하지 못했습니다` },
     { k: "대학 안 내 위치", ok: !!rk || !!withheldRank || rankBucket !== null, label: rk || withheldRank || rankBucket !== null ? "계산됨" : undefined, why: `${EXAM} 성적의 대학 안 위치는 준비 중입니다` },
     { k: "지원 판단", ok: !!judged || ex?.kind === "minimum", label: judged ? "판정" : ex?.kind === "minimum" ? "수능 최저" : undefined, why: ex ? ex.desc : `이 모집단위의 ${EXAM} 판정 근거가 아직 없습니다` },
+    ...(regionalCheck ? [{ k: "권역·지역 자격", ok: false, label: undefined, why: "모집요강에서 직접 확인(자동 추천 제외)" }] : []),
   ];
   return (
     <>
@@ -268,6 +274,44 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
           )}
         </section>
       </div>
+      {(refPoint || history || regionalCheck) && (
+        <section className="readband refband" aria-label="수능 기준 비교">
+          <h3>수능 기준 비교</h3>
+          <div className="rb-cols">
+            {refPoint && (
+              <div className="rb">
+                <b>{refPoint.label} <span className="num">{refPoint.score}</span>점</b>
+                {refPoint.compare && <p className="key">내 {EXAM} 환산점수: {COMPARE_WORD[refPoint.compare]}</p>}
+                {refPoint.top_percent && <p className="sub num">이 점수의 위치: 상위 {refPoint.top_percent}%(같은 점수 포함, 2027 {EXAM} 모형)</p>}
+                {refPoint.source_cut50 && <p className="sub">근거: {refPoint.source_year}학년도 공개 50%컷 <span className="num">{refPoint.source_cut50}</span> · 70%컷 <span className="num">{refPoint.source_cut70}</span></p>}
+                <p className="sub">{REFERENCE_POINT_NOTE}</p>
+              </div>
+            )}
+            {history && (
+              <div className="rb">
+                <b>지난 입시결과(대학 공개)</b>
+                <ul className="hist">
+                  {history.map((h, i) => (
+                    <li key={i}>
+                      <span className="num">{h.year}</span>학년도 {h.statistic} <b className="num">{h.score}</b>
+                      {h.top_percent && <small className="num"> · 그해 상위 {h.top_percent}%</small>}
+                      {h.kind === "conditional" && <small> · 조건부</small>}
+                    </li>
+                  ))}
+                </ul>
+                <p className="sub">{HISTORY_NOTE}</p>
+                {history.some((h) => h.kind === "conditional") && <p className="sub">{HISTORY_CONDITIONAL_NOTE}</p>}
+              </div>
+            )}
+            {regionalCheck && (
+              <div className="rb">
+                <b>권역·지역 지원 자격</b>
+                <p>{REGIONAL_ELIGIBILITY_NOTE}</p>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
       {short && judged && tone && (
         <section className="readband" aria-label="이 결과 읽는 법">
           <h3>이 결과 읽는 법</h3>

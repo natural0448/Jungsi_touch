@@ -1,3 +1,4 @@
+import type { HistoricalRefDto, ReferencePointDto } from "./reference-display";
 import type { CandidatesDto, OverallAnalysisDto, ReferenceBandDto, ReportDto } from "./dto";
 
 /*
@@ -79,7 +80,8 @@ export function schoolDisplayOf(c: CandidatesDto | null | undefined): SchoolDisp
     const verifiedRank = score !== null && x.reason !== "final_cutoffs_pending" && rank?.basis === scoreKind
       && typeof rank.top_percent === "string" && /^(?:[0-9]{1,2}(?:\.[0-9]{1,12})?|100(?:\.0{1,12})?|<0\.01)$/.test(rank.top_percent)
       ? rank : undefined;
-    out[x.offering_id] = { reason: x.reason, score_kind: scoreKind, central_score: score, ...(verifiedRank ? { central_rank: verifiedRank } : {}) };
+    const point = referencePointOf(x.reference_point), hist = historicalRefsOf(x.historical_refs);
+    out[x.offering_id] = { reason: x.reason, score_kind: scoreKind, central_score: score, ...(verifiedRank ? { central_rank: verifiedRank } : {}), ...(point ? { reference_point: point } : {}), ...(hist ? { historical_refs: hist } : {}) };
   }
   return out;
 }
@@ -87,4 +89,39 @@ export function schoolDisplayOf(c: CandidatesDto | null | undefined): SchoolDisp
 export function withSchoolDisplay<T extends OverallAnalysisDto | null | undefined>(a: T, d: SchoolDisplay | null | undefined): T {
   if (!a || !d || Object.keys(d).length === 0) return a;
   return { ...a, provisional_school_display: { ...(a.provisional_school_display ?? {}), ...d } };
+}
+
+/* 2026-12-08 회신59 후속(서버 v3ah): csat_withheld·판정 행의 2027 수능 기준점·과거 공식 입결 모양 확인(lib/reference-display.ts 설명) */
+const NUM = /^\d{1,5}(?:\.\d{1,6})?$/;
+const PCT = /^(?:\d{1,3}\.\d{2}|<0\.01)$/;
+const refObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+export function referencePointOf(v: unknown): ReferencePointDto | undefined {
+  if (!refObj(v) || typeof v.score !== "string" || !NUM.test(v.score) || typeof v.label !== "string") return undefined;
+  const compare = v.compare === "above" || v.compare === "equal" || v.compare === "below" ? v.compare : null;
+  return {
+    label: v.label,
+    score: v.score,
+    compare,
+    ...(typeof v.top_percent === "string" && PCT.test(v.top_percent) ? { top_percent: v.top_percent } : {}),
+    source_year: typeof v.source_year === "number" ? v.source_year : 2026,
+    source_cut50: typeof v.source_cut50 === "string" && NUM.test(v.source_cut50) ? v.source_cut50 : "",
+    source_cut70: typeof v.source_cut70 === "string" && NUM.test(v.source_cut70) ? v.source_cut70 : "",
+  };
+}
+export function historicalRefsOf(v: unknown): HistoricalRefDto[] | undefined {
+  if (!Array.isArray(v)) return undefined;
+  const out: HistoricalRefDto[] = [];
+  for (const h of v) {
+    if (!refObj(h) || typeof h.year !== "number" || typeof h.score !== "string" || !NUM.test(h.score) || typeof h.statistic !== "string") continue;
+    out.push({
+      year: h.year,
+      statistic: h.statistic,
+      score: h.score,
+      top_percent: typeof h.top_percent === "string" && PCT.test(h.top_percent) ? h.top_percent : null,
+      kind: h.kind === "conditional" ? "conditional" : "reference",
+      cohort: typeof h.cohort === "string" ? h.cohort : null,
+      source: typeof h.source === "string" ? h.source : "university_published",
+    });
+  }
+  return out.length ? out : undefined;
 }
