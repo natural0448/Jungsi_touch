@@ -43,3 +43,16 @@ test("회신61 합본(서버 dep_r91): 다른 전형·지난해 다른 모집군
   assert.equal(c.top_percent, undefined);
   for (const t of Object.values(REFERENCE_NOTE_TEXT)) assert.ok(!t.includes("참고"));
 });
+test("회신61 합본(서버 dep_r92): 근거 컷과 비교점 척도가 5배 넘게 다르면 한 줄 안내(세명대 꼬리표 행은 제외)", async () => {
+  const { REFERENCE_SCALE_NOTE, referenceScaleDiffers } = await import("../src/lib/reference-display.ts");
+  // 건국대(글로컬) 1831: 2026 공개 885(1,000점 환산) ↔ 2027 비교점 92.00(100점 수능 반영분)
+  assert.equal(referenceScaleDiffers({ score: "92.00", source_cut50: "885", source_cut70: "885" }), true);
+  assert.equal(referenceScaleDiffers({ score: "58.69", source_cut50: null, source_cut70: "544", note: "same_campus_prior_track" }), true);
+  // 세명대 3909: 꼬리표가 이미 척도를 설명한다
+  assert.equal(referenceScaleDiffers({ score: "981.70", source_cut50: "99.5", source_cut70: "99.3", note: "scale_100_times_10" }), false);
+  // 같은 척도(원광대 4625, 경상국립 의예 321)
+  assert.equal(referenceScaleDiffers({ score: "516.00", source_cut50: null, source_cut70: "526.50" }), false);
+  assert.equal(referenceScaleDiffers({ score: "988.76", source_cut50: "977.71", source_cut70: "977.71" }), false);
+  assert.equal(referenceScaleDiffers({ score: "92.00", source_cut50: null, source_cut70: null }), false);
+  assert.ok(!REFERENCE_SCALE_NOTE.includes("참고"));
+});
