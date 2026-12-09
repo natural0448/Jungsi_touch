@@ -4,16 +4,25 @@
     표시 점수는 소수 둘째 자리, 누백은 동점 포함 상위누백(2027 가채점 모형).
   - historical_refs: 과거 공식 입결(한양대 2026 공개 70%컷 53·원광대 인문 치의예·한의예 2025). 연도·출처와 함께 비교 영역에만.
     과거 값이라 2027 판정 문턱·합격선이 아니다.
+  2026-12-09 회신61(담당자 v30, 서버 v3ai): 참고점·참고 범위 10행(basis=past_cut) — 지난 공식 컷을 2027 가채점 곡선으로 옮긴 점수.
+    50%·70%컷이 다른 점수로 옮겨지면 범위(score~score_high, compare=within 가능). pct_basis strict 는 '그 점수 초과' 누백.
+    누백은 소수 넷째 자리까지(회신59 기준점 누백이 100배로 보이던 것 고침).
   서버 응답 값만 옮긴다(이 파일은 계산하지 않는다).
 */
+export type RefCompare = "above" | "equal" | "below" | "within";
 export type ReferencePointDto = {
   label: string;
+  basis?: "coincide" | "past_cut";
   score: string;
-  compare: "above" | "equal" | "below" | null;
+  score_high?: string;
+  compare: RefCompare | null;
   top_percent?: string;
+  top_percent_high?: string;
+  pct_basis?: "inclusive" | "strict";
   source_year: number;
-  source_cut50: string;
-  source_cut70: string;
+  source_cut50: string | null;
+  source_cut70: string | null;
+  note?: string | null;
 };
 export type HistoricalRefDto = {
   year: number;
@@ -24,8 +33,29 @@ export type HistoricalRefDto = {
   cohort: string | null;
   source: string;
 };
-export const COMPARE_WORD: Record<"above" | "equal" | "below", string> = { above: "기준점보다 높음", equal: "기준점과 같음", below: "기준점보다 낮음" };
-export const COMPARE_SHORT: Record<"above" | "equal" | "below", string> = { above: "기준점 위", equal: "기준점 동점", below: "기준점 아래" };
+export const COMPARE_WORD: Record<RefCompare, string> = { above: "기준점보다 높음", equal: "기준점과 같음", below: "기준점보다 낮음", within: "비교 범위 안" };
+export const COMPARE_SHORT: Record<RefCompare, string> = { above: "기준점 위", equal: "기준점 동점", below: "기준점 아래", within: "비교 범위 안" };
+/** 비교점·비교 범위(basis=past_cut) 비교 문구. 대표님 결정(11-22)대로 화면에 '참고'를 쓰지 않는다 */
+export function referenceLabel(p: Pick<ReferencePointDto, "basis" | "score_high" | "label">): string {
+  return p.basis !== "past_cut" ? p.label : p.score_high ? "2027 수능 비교 범위" : "2027 수능 비교점";
+}
+/** 비교 문구 */
+export function compareWord(p: Pick<ReferencePointDto, "basis" | "score_high">, c: RefCompare): string {
+  if (p.basis !== "past_cut") return COMPARE_WORD[c];
+  const what = p.score_high ? "비교 범위" : "비교점";
+  return c === "within" ? "비교 범위 안" : c === "above" ? `${what}보다 높음` : c === "below" ? `${what}보다 낮음` : `${what}과 같음`;
+}
+export function compareShort(p: Pick<ReferencePointDto, "basis" | "score_high">, c: RefCompare): string {
+  if (p.basis !== "past_cut") return COMPARE_SHORT[c];
+  return c === "within" ? "비교 범위 안" : c === "above" ? "비교점 위" : c === "below" ? "비교점 아래" : "비교점 동점";
+}
 export const REFERENCE_POINT_NOTE = "지난 공식 컷 두 개가 2027 가채점 곡선에서 같은 점수에 걸려 여섯 단계 경계가 한 점수로 모였습니다. 이 점수를 '수능 기준점' 하나로 보이고, 내 점수가 그보다 높은지·같은지·낮은지를 반올림 전 값으로 비교했습니다.";
+export const REFERENCE_PAST_NOTE = "대학이 공개한 지난 공식 컷을 그해 수능 곡선에서 상위누백으로 읽고, 같은 누백을 2027 가채점 곡선에서 점수로 옮긴 비교값입니다. 판정 문턱·합격선이 아니며 자동 추천에는 쓰지 않습니다.";
+export const REFERENCE_NOTE_TEXT: Record<string, string> = {
+  provisional_older_year: "최근 해 공개 컷이 없어 그 전 해(2024학년도) 공개 컷으로 만든 임시 비교값입니다.",
+  csat_95_of_1000: "대학 공개 점수(1,000점) 중 수능 반영분(95%)만 옮겼습니다.",
+  csat_excluding_attendance: "출결 등 수능 밖 점수를 뺀 수능 점수로 옮겼습니다.",
+  scale_100_times_10: "대학 공개 점수(100점 척도)를 1,000점 척도로 바꿔 옮겼습니다.",
+};
 export const HISTORY_NOTE = "대학이 공개한 지난 입시결과(공식 70%컷)입니다. 2027 합격선이 아니며, 판정·자동 추천에는 쓰지 않습니다.";
 export const HISTORY_CONDITIONAL_NOTE = "이 모집단위는 지난해 반영 방식이 조건부여서 올해와 그대로 견주기 어렵습니다. 올해 합격선과 같은 기준으로 보지 마세요.";

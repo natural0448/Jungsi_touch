@@ -27,6 +27,8 @@ export const REGIONAL_SAME_UNIT_NOTE = "이 지역인재 전형은 같은 모집
 const REGIONAL_TALENT_GENERAL = new Set([30]);
 const REGIONAL_DOCTOR = new Set([10088, 10089, 10090, 10091, 10092, 10093, 10094, 10735, 10736, 10737, 10738, 10739, 10740, 10741, 10858, 10859, 10860, 10861, 10862, 10863]);
 const DONGA_REGIONAL = new Set([10465, 10466, 10467, 10468, 10469, 10470]);
+// 2026-12-09 회신61(담당자 v30 78): 인하대 지역의사 10805~10810·아주대 지역의사 9755~9760 — 권역 자격·양수 이월이 확인되기 전까지 자동 추천 후보 아님(서버 가드), 화면은 권역 자격 확인 안내
+const INHA_AJOU_REGIONAL = new Set([9755, 9756, 9757, 9758, 9759, 9760, 10805, 10806, 10807, 10808, 10809, 10810]);
 export const REGIONAL_TALENT_GENERAL_TAG = "일반전형 기준 · 수능 비교";
 export const REGIONAL_TALENT_GENERAL_NOTE = "이 지역인재 전형은 자체 근거가 없어 같은 대학·캠퍼스·학과 일반전형(출처 전형: 수능(다군 일반), 2026 공개 50%컷 980.25·70%컷 979.75)의 2027 수능 기준선을 같은 곡선에서 그대로 썼습니다. 지역인재 지원 자격은 따로 확인하세요.";
 export const REGIONAL_DOCTOR_TAG = "지역의사 수능 기준";
@@ -37,7 +39,7 @@ export const REGIONAL_ELIGIBILITY_NOTE = "권역·지역 지원 자격은 성적
 /** 수능 판정과 별도로 권역·지역 자격 확인이 필요한 행인가(회신59 후속) */
 export function needsRegionalEligibility(offeringId: string | null | undefined): boolean {
   const n = pkNo(offeringId);
-  return n != null && (REGIONAL_TALENT_GENERAL.has(n) || REGIONAL_DOCTOR.has(n) || DONGA_REGIONAL.has(n));
+  return n != null && (REGIONAL_TALENT_GENERAL.has(n) || REGIONAL_DOCTOR.has(n) || DONGA_REGIONAL.has(n) || INHA_AJOU_REGIONAL.has(n));
 }
 /** 일반전형 합격선을 빌려 판정한 행이면 꼬리표·설명, 아니면 null */
 export function generalBasis(offeringId: string | null | undefined): { tag: string; note: string } | null {

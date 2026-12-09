@@ -93,19 +93,25 @@ export function withSchoolDisplay<T extends OverallAnalysisDto | null | undefine
 
 /* 2026-12-08 회신59 후속(서버 v3ah): csat_withheld·판정 행의 2027 수능 기준점·과거 공식 입결 모양 확인(lib/reference-display.ts 설명) */
 const NUM = /^\d{1,5}(?:\.\d{1,6})?$/;
-const PCT = /^(?:\d{1,3}\.\d{2}|<0\.01)$/;
+const PCT = /^(?:\d{1,3}\.\d{2,4}|<0\.01)$/;
 const refObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 export function referencePointOf(v: unknown): ReferencePointDto | undefined {
   if (!refObj(v) || typeof v.score !== "string" || !NUM.test(v.score) || typeof v.label !== "string") return undefined;
-  const compare = v.compare === "above" || v.compare === "equal" || v.compare === "below" ? v.compare : null;
+  const compare = v.compare === "above" || v.compare === "equal" || v.compare === "below" || v.compare === "within" ? v.compare : null;
+  const high = typeof v.score_high === "string" && NUM.test(v.score_high) ? v.score_high : undefined;
   return {
     label: v.label,
+    ...(v.basis === "coincide" || v.basis === "past_cut" ? { basis: v.basis } : {}),
     score: v.score,
-    compare,
+    ...(high ? { score_high: high } : {}),
+    compare: compare === "within" && !high ? null : compare,
     ...(typeof v.top_percent === "string" && PCT.test(v.top_percent) ? { top_percent: v.top_percent } : {}),
+    ...(high && typeof v.top_percent_high === "string" && PCT.test(v.top_percent_high) ? { top_percent_high: v.top_percent_high } : {}),
+    ...(v.pct_basis === "inclusive" || v.pct_basis === "strict" ? { pct_basis: v.pct_basis } : {}),
     source_year: typeof v.source_year === "number" ? v.source_year : 2026,
-    source_cut50: typeof v.source_cut50 === "string" && NUM.test(v.source_cut50) ? v.source_cut50 : "",
-    source_cut70: typeof v.source_cut70 === "string" && NUM.test(v.source_cut70) ? v.source_cut70 : "",
+    source_cut50: typeof v.source_cut50 === "string" && NUM.test(v.source_cut50) ? v.source_cut50 : null,
+    source_cut70: typeof v.source_cut70 === "string" && NUM.test(v.source_cut70) ? v.source_cut70 : null,
+    ...(typeof v.note === "string" && /^[a-z0-9_]{1,40}$/.test(v.note) ? { note: v.note } : {}),
   };
 }
 export function historicalRefsOf(v: unknown): HistoricalRefDto[] | undefined {
