@@ -105,4 +105,4 @@ develop 인수 493232832d663d7fea7b0fbb350de15055cd9ccf · 통합 훅 799 · htt
 
 
 
-<!-- jungsi:generated spec_sha256=bcf1ce6d89d45762ae0fda840b53ebe13c6db3582d302007ffa19fc1ffabbc70 -->
+<!-- jungsi:generated spec_sha256=d9eb842abf164c29ab3517b6970f9b5a667fedf0f00bee807d59ccac80b5d410 -->

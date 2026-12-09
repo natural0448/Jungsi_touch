@@ -32,3 +32,14 @@ test("인하·아주 지역의사 12행은 권역 자격 확인 안내", () => {
   for (const n of [9755, 9760, 10805, 10810]) assert.equal(needsRegionalEligibility(`2027:${1000000000 + n}`), true);
   assert.equal(needsRegionalEligibility("2027:1000009761"), false);
 });
+test("회신61 합본(서버 dep_r91): 다른 전형·지난해 다른 모집군 비교점 안내, 누백 없는 구간 행", async () => {
+  const { REFERENCE_NOTE_TEXT } = await import("../src/lib/reference-display.ts");
+  const a = referencePointOf({ label: "2027 수능 비교점", basis: "past_cut", score: "941.58", compare: "above", top_percent: "0.1556", pct_basis: "inclusive", source_year: 2026, source_cut50: null, source_cut70: "942.73", note: "same_campus_prior_track" });
+  assert.equal(a.note, "same_campus_prior_track");
+  assert.ok(REFERENCE_NOTE_TEXT[a.note].includes("다른 전형"));
+  const b = referencePointOf({ label: "2027 수능 비교점", basis: "past_cut", score: "195.10", compare: null, source_year: 2025, source_cut50: null, source_cut70: "195.16", note: "previous_group" });
+  assert.ok(REFERENCE_NOTE_TEXT[b.note].includes("다른 모집군"));
+  const c = referencePointOf({ label: "2027 수능 비교점", basis: "past_cut", score: "96.50", compare: null, top_percent: null, pct_basis: "inclusive", source_year: 2026, source_cut50: null, source_cut70: "96.5", note: null });
+  assert.equal(c.top_percent, undefined);
+  for (const t of Object.values(REFERENCE_NOTE_TEXT)) assert.ok(!t.includes("참고"));
+});
