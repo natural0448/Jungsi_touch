@@ -63,6 +63,15 @@ export function referenceScaleDiffers(p: { score: string; source_cut50?: string 
   const r = s / c;
   return r > 5 || r < 0.2;
 }
+/**
+ * 2026-12-09 회신61 후속(611PK v13): 비교 범위의 두 누백은 레인마다 다른 곡선에서 읽은 값이라 위 점수 쪽 누백이 더 클 수도 있다.
+ * 작은 값부터 보이고, 두 값이 같으면 한 값만 보인다(값은 이미 퍼센트 단위, 다시 곱하지 않음)
+ */
+export function rangePercentText(a: string, b: string): string {
+  const v = (s: string) => (s.startsWith("<") ? 0 : Number(s));
+  if (a === b) return `${a}%`;
+  return v(a) <= v(b) ? `${a}%~${b}%` : `${b}%~${a}%`;
+}
 export const REFERENCE_NOTE_TEXT: Record<string, string> = {
   provisional_older_year: "최근 해 공개 컷이 없어 그 전 해(2024학년도) 공개 컷으로 만든 임시 비교값입니다.",
   csat_95_of_1000: "대학 공개 점수(1,000점) 중 수능 반영분(95%)만 옮겼습니다.",
@@ -71,6 +80,8 @@ export const REFERENCE_NOTE_TEXT: Record<string, string> = {
   // 2026-12-09 회신61 합본(담당자 전국 611PK, 서버 dep_r91): 비교점 235행 중 이 모집단위 자체 컷이 아닌 것
   same_campus_prior_track: "이 모집단위의 공개 컷이 없어 같은 대학 다른 전형의 지난 공개 컷을 옮긴 비교값입니다. 이 모집단위의 지원 자격·조건은 따로 확인하세요.",
   previous_group: "지난해 이 모집단위는 다른 모집군에서 선발했습니다. 그때의 공개 컷을 옮긴 비교값입니다.",
+  // 2026-12-09 회신61 후속(611PK v13): 2027학년도에 두 모집단위가 합쳐진 행(우송대 AI·컴퓨터공학과)
+  prior_merger: "이 모집단위는 2027학년도에 통합되었습니다. 통합 전 모집단위의 지난 공개 컷을 옮긴 비교값입니다.",
 };
 export const HISTORY_NOTE = "대학이 공개한 지난 입시결과(공식 70%컷)입니다. 2027 합격선이 아니며, 판정·자동 추천에는 쓰지 않습니다.";
 export const HISTORY_CONDITIONAL_NOTE = "이 모집단위는 지난해 반영 방식이 조건부여서 올해와 그대로 견주기 어렵습니다. 올해 합격선과 같은 기준으로 보지 마세요.";

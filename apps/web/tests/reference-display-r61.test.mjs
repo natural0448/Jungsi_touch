@@ -56,3 +56,15 @@ test("회신61 합본(서버 dep_r92): 근거 컷과 비교점 척도가 5배 �
   assert.equal(referenceScaleDiffers({ score: "92.00", source_cut50: null, source_cut70: null }), false);
   assert.ok(!REFERENCE_SCALE_NOTE.includes("참고"));
 });
+test("회신61 후속(611PK v13, 서버 dep_r93): 비교 범위 누백은 작은 값부터, 같으면 한 값, 통합 전 안내", async () => {
+  const { rangePercentText, REFERENCE_NOTE_TEXT } = await import("../src/lib/reference-display.ts");
+  // 서울신학대 사회복지 7235: 아래 점수 766 쪽 30.3375%, 위 점수 838 쪽 30.5267%
+  assert.equal(rangePercentText("30.3375", "30.5267"), "30.3375%~30.5267%");
+  // 건국대(글로컬) 1839: 아래 23.1323%, 위 22.9126%
+  assert.equal(rangePercentText("23.1323", "22.9126"), "22.9126%~23.1323%");
+  // 성균관대 의예 3837: 두 곡선 누백이 같다
+  assert.equal(rangePercentText("0.0122", "0.0122"), "0.0122%");
+  assert.equal(rangePercentText("0.0122", "<0.01"), "<0.01%~0.0122%");
+  assert.ok(REFERENCE_NOTE_TEXT.prior_merger.includes("통합"));
+  assert.ok(!REFERENCE_NOTE_TEXT.prior_merger.includes("참고"));
+});
