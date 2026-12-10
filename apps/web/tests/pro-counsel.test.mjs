@@ -197,20 +197,14 @@ test("counselSchools reads reference_point from held source g rows too, not from
   assert.equal(counselSchools({ candidates, shortlist }, false)[0].ref, null);
 });
 
-test("최종 합격 예비번호(번)도 1페이지처럼 읽는다: 상담 문장·발표 뒤 비교·공통 안내", () => {
+test("충원인원은 1페이지와 같은 숫자 하나(예비번호와 같은 뜻): 상담 문장·발표 뒤 비교", () => {
   const years = [
-    { year: 2024, quota: 63, ratio: "4.52", fill: null, rank: 69, first: null, second: null },
-    { year: 2025, quota: 55, ratio: "6.29", fill: null, rank: 29, first: null, second: null },
-    { year: 2026, quota: 52, ratio: "5.83", fill: null, rank: null, first: null, second: null },
+    { year: 2024, quota: 63, ratio: "4.52", fill: 69, first: null, second: null },
+    { year: 2025, quota: 55, ratio: "6.29", fill: 29, first: null, second: null },
+    { year: 2026, quota: 52, ratio: "5.83", fill: null, first: null, second: null },
   ];
   const c = schoolCounsel(school({ band: { code: "stable" }, years }));
-  assert.ok(all(c).includes("지난 학년도 최종 합격 예비번호: 2024 69번(모집 63명), 2025 29번(모집 55명)."));
-  assert.ok(c.watch.some((x) => x.includes("2025학년도 최종 합격 예비번호 29번과 견주어")));
-  assert.ok(!all(c).includes("충원(추가 합격)"));
-  const com = counselCommon([school({ band: { code: "stable" }, years })]);
-  assert.ok(com.reading.some((x) => x.startsWith("예비 순위:")));
-  assert.ok(com.cautions.some((x) => x.includes("충원 흐름은 지난 학년도 결과")));
-  // 같은 해에 인원(명)이 있고 더 최근이면 인원으로 견준다
-  const both = schoolCounsel(school({ years: [{ ...years[1] }, { year: 2026, quota: 52, ratio: null, fill: 12, rank: null, first: null, second: null }] }));
-  assert.ok(both.watch.some((x) => x.includes("2026학년도 충원인원 12명")));
+  assert.ok(all(c).includes("지난 학년도 충원(추가 합격): 2024 69명(모집 63명), 2025 29명(모집 55명)."));
+  assert.ok(c.watch.some((x) => x.includes("2025학년도 충원인원 29명과 견주어")));
+  assert.ok(!all(c).includes("예비번호") && !all(c).includes("번("));
 });

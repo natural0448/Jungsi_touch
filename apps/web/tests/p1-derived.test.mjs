@@ -11,7 +11,7 @@ registerHooks({ resolve(specifier, context, next) {
   }
   return next(specifier, context);
 } });
-const { derived, shownFillCount } = await import("../src/lib/p1-derived.ts");
+const { derived, shownFillCount, fillNumber } = await import("../src/lib/p1-derived.ts");
 
 const cell = (v, u, s = "verified_official") => ({ v, s, r: null, u, l: null });
 const none = cell(null, null, "unpublished");
@@ -54,4 +54,15 @@ test("pending people counts stay visible in the fill column but never feed estim
   assert.equal(derived(r).dropped, null);
   assert.equal(shownFillCount(row(cell("5", "명"), cell("4", "대1"), none, cell("3", "명", "not_published"))), null);
   assert.equal(shownFillCount(row(cell("5", "명"), cell("4", "대1"), none, cell("12", "명"))), 12);
+});
+
+test("fill column shows one number: people, else final waitlist rank, else unit-pending '충원인원' value (2026-12-10)", () => {
+  const cap = cell("5", "명"), ratio = cell("4", "대1");
+  assert.equal(fillNumber(row(cap, ratio, cell("29", "번"))), 29);
+  assert.equal(fillNumber(row(cap, ratio, cell("29", "번"), cell("12", "명"))), 12);
+  const pending = { v: "7", s: "pending_metadata", r: "SOURCE_DEFINITION_UNIT_OR_QUALIFICATION_PENDING", u: null, l: "충원인원 / 충원인원" };
+  assert.equal(fillNumber(row(cap, ratio, none, pending)), 7);
+  assert.equal(fillNumber(row(cap, ratio, none, { ...pending, l: "충원율" })), null);
+  assert.equal(fillNumber(row(cap, ratio, none, { ...pending, s: "not_published" })), null);
+  assert.equal(derived(row(cap, ratio, none, pending)).fill, null);
 });

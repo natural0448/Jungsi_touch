@@ -193,10 +193,9 @@ export function CsatCandidates({ rows, shortlist, fields }: { rows: CsatRow[]; s
   );
 }
 
-/** 충원 발표 칸(1페이지와 같다): 인원 '명'·최종 합격 예비번호 '번'·미발표 */
+/** 충원인원 칸(1페이지와 같다): 숫자만, 자료가 없으면 '미발표' */
 function fillCell(y: CounselYear): string {
-  const parts = [typeof y.fill === "number" ? `${y.fill}명` : null, typeof y.rank === "number" ? `${y.rank}번` : null].filter(Boolean);
-  return parts.length ? parts.join(" · ") : y.fillUndisclosed ? "미발표" : "─";
+  return typeof y.fill === "number" ? String(y.fill) : y.fillUndisclosed ? "미발표" : "─";
 }
 
 /** 학교 하나의 학년도별 표(가채점 인쇄의 펼친 상세). 값이 없는 칸은 '─' */
@@ -210,7 +209,7 @@ export function CounselYearsTable({ s }: { s: CounselSchool }) {
           <th scope="col">학년도</th>
           <th scope="col" className="r">모집인원</th>
           <th scope="col" className="r">경쟁률</th>
-          <th scope="col" className="r">충원 발표</th>
+          <th scope="col" className="r">충원인원</th>
           <th scope="col" className="r">대학 발표 성적 ①</th>
           <th scope="col" className="r">대학 발표 성적 ②</th>
         </tr>

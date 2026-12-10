@@ -46,6 +46,21 @@ export function shownFillCount(r: Pick<Row, "ad">): number | null {
   return integerOf(cell.v);
 }
 
+/**
+ * 2026-12-10 결정(11-19 대표님 규칙으로 되돌림): 충원인원과 최종 합격 예비번호는 같은 뜻이라 단위 없이 숫자 하나로 보인다.
+ * 값 순서: 인원(명) → 최종 합격 예비번호(번) → 단위 확인 대기인 '충원인원' 원문 정수(어디가 대조 753칸 중 751칸 일치).
+ * 추정 탈락자 계산(derived)은 지금처럼 검증된 인원만 쓴다.
+ */
+export function fillNumber(r: Pick<Row, "ad" | "rk">): number | null {
+  const people = shownFillCount(r);
+  if (people !== null) return people;
+  const rank = displayedRank(r.rk);
+  if (rank !== null) return rank;
+  const c = r.ad;
+  if (c.u === null && c.s !== OFFICIAL_NOT_PUBLISHED && /충원\s*인원/.test(c.l ?? "")) return integerOf(c.v);
+  return null;
+}
+
 /** 최종 예비번호는 충원 발표 열에 순번으로 표시한다. */
 export function displayedRank(c: Cell): number | null {
   let cell: Cell;

@@ -1,6 +1,6 @@
 import { asOfDate, ratioText } from "@/lib/format";
 import { FILL_UNDISCLOSED, noRecruit, OFFICIAL_NOT_PUBLISHED, STATS_CODE_TEXT, STATS_LE3 } from "@/lib/p1-adiga-fill";
-import { derived, shownFillCount } from "@/lib/p1-derived";
+import { derived, fillNumber } from "@/lib/p1-derived";
 import { publishedStats, type PublishedStat } from "@/lib/p1-published-stats";
 import { historicalConditionLabel, unitKey, type Cell, type Row } from "@/lib/p1-shape";
 import { ScrollHint } from "./scroll-hint";
@@ -8,7 +8,7 @@ import { ScrollHint } from "./scroll-hint";
 /*
   정리본 한 모집단위: 학년도별 한 줄, 이전 고정 표 배치(연결계약 v3 §5).
   모집인원 · 경쟁률 · 추정 총 지원자 · 충원 발표 · 추정 탈락자 · 대학 발표 성적 ①·②.
-  충원 발표 한 열에서 실제 충원 인원(명)과 최종 합격 예비번호(번)를 각각 표시한다.
+  충원인원 열은 숫자만 보인다(2026-12-10: 충원 인원과 최종 합격 예비번호는 같은 뜻, 단위 없음). 자료가 없으면 '미발표'.
   1페이지에 추정 상위 누백(참고)은 보이지 않는다(2026-11-16 결정).
   값은 원문 표기 그대로, null 은 0 이 아니다. 모집인원 단계·대상 집단 꼬리표·출처 링크는 보이지 않는다(2026-10-24 사용자 결정).
   발표 성적 두 칸은 대학마다 다른 통계(50·70%컷, 평균·75%컷 등) 중 두 개를 골라 통계 이름과 함께 보인다(2026-10-28 사용자 결정,
@@ -99,7 +99,7 @@ export function YearTable({ rows: all, schoolName }: { rows: Row[]; schoolName: 
               <th scope="col" className="r">모집인원</th>
               <th scope="col" className="r">경쟁률</th>
               <th scope="col" className="r derived">추정 총 지원자</th>
-              <th scope="col" className="r">충원 발표</th>
+              <th scope="col" className="r">충원인원</th>
               <th scope="col" className="r derived">추정 탈락자</th>
               <th scope="col" className="r">대학 발표 성적 ①</th>
               <th scope="col" className="r">대학 발표 성적 ②</th>
@@ -111,7 +111,7 @@ export function YearTable({ rows: all, schoolName }: { rows: Row[]; schoolName: 
                 const none = noRecruit(r);
                 const dv = none ? { applicants: null, dropped: null, fill: null, rank: null } : derived(r);
                 const ps = publishedStats(r);
-                const shownFill = none ? null : shownFillCount(r);
+                const shownFill = none ? null : fillNumber(r);
                 const renamedDept = r.d !== latest.d ? r.d : null;
                 const otherName = r.n !== schoolName ? r.n : null;
                 const historicalConditions = historicalConditionLabel(r, all);
@@ -130,10 +130,8 @@ export function YearTable({ rows: all, schoolName }: { rows: Row[]; schoolName: 
                       {dv.applicants === null ? null : <><b className="num">{dv.applicants}</b><small> 명</small></>}
                     </td>
                     <td className="r">
-                      {shownFill !== null && <><b className="num">{shownFill}</b><small> 명</small></>}
-                      {shownFill !== null && dv.rank !== null && <small> · </small>}
-                      {dv.rank !== null && <><b className="num">{dv.rank}</b><small> 번</small></>}
-                      {!none && shownFill === null && dv.rank === null && (r.ad.r === FILL_UNDISCLOSED || r.ad.s === OFFICIAL_NOT_PUBLISHED || r.rk.s === OFFICIAL_NOT_PUBLISHED) && <small className="rs-bs">미발표</small>}
+                      {shownFill !== null && <b className="num">{shownFill}</b>}
+                      {!none && shownFill === null && (r.ad.r === FILL_UNDISCLOSED || r.ad.s === OFFICIAL_NOT_PUBLISHED || r.rk.s === OFFICIAL_NOT_PUBLISHED) && <small className="rs-bs">미발표</small>}
                     </td>
                     <td className="r derived">
                       {dv.dropped === null ? null : <><b className="num">{dv.dropped}</b><small> 명</small></>}

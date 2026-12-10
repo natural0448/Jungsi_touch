@@ -1,6 +1,6 @@
 import "server-only";
 import { applyAdigaFill, FILL_UNDISCLOSED, noRecruit, OFFICIAL_NOT_PUBLISHED } from "@/lib/p1-adiga-fill";
-import { displayedRank, shownFillCount } from "@/lib/p1-derived";
+import { fillNumber } from "@/lib/p1-derived";
 import { publishedStats } from "@/lib/p1-published-stats";
 import { displayReady, loadAdigaFill, pastRowsFor2027, type Ready, type Row } from "@/lib/p1-snapshot";
 import type { CounselYear } from "@/lib/pro-counsel";
@@ -20,11 +20,10 @@ export function counselYearOf(r: Row): CounselYear {
     year: r.y,
     quota: none ? null : q,
     ratio: none ? null : ratio,
-    // 2026-12-10: 1페이지 충원 발표 칸과 같은 값(인원 '명'·최종 합격 예비번호 '번'·미발표). 전에는 검증된 '명'만 읽어
-    // 1페이지에 '29 번'이 있는 학과도 상담 표에 '─'로 나왔다
-    fill: none ? null : shownFillCount(r),
-    rank: none ? null : displayedRank(r.rk),
-    fillUndisclosed: !none && shownFillCount(r) === null && displayedRank(r.rk) === null && (r.ad.r === FILL_UNDISCLOSED || r.ad.s === OFFICIAL_NOT_PUBLISHED || r.rk.s === OFFICIAL_NOT_PUBLISHED),
+    // 2026-12-10: 1페이지 충원인원 칸과 같은 값(충원 인원·최종 합격 예비번호는 같은 뜻, 숫자 하나). 전에는 검증된 인원만 읽어
+    // 1페이지에 예비번호 29가 있는 학과도 상담 표에 '─'로 나왔다
+    fill: none ? null : fillNumber(r),
+    fillUndisclosed: !none && fillNumber(r) === null && (r.ad.r === FILL_UNDISCLOSED || r.ad.s === OFFICIAL_NOT_PUBLISHED || r.rk.s === OFFICIAL_NOT_PUBLISHED),
     first: stat(first),
     second: stat(second),
   };
