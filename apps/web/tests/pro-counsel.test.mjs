@@ -11,7 +11,7 @@ registerHooks({ resolve(specifier, context, next) {
   }
   return next(specifier, context);
 } });
-const { schoolCounsel, choiceGuide, zoneOf, EXPECTATION } = await import("../src/lib/pro-counsel.ts");
+const { schoolCounsel, choiceGuide, zoneOf, EXPECTATION, counselCommon, shortTag } = await import("../src/lib/pro-counsel.ts");
 const { counselSchools, csatRows } = await import("../src/lib/pro-counsel-view.ts");
 
 const school = (over = {}) => ({
@@ -34,7 +34,9 @@ test("position sentences use only server numbers", () => {
   assert.ok(t.includes("4.61점 이상 낮아지면 한 단계 아래인 소신으로"));
   assert.ok(t.includes("맨 아래 0, 맨 위 100"));
   assert.ok(!t.includes("경계"));
-  assert.ok(c.chance.includes(EXPECTATION.target));
+  // 단계 뜻은 학교마다 되풀이하지 않고 공통 안내에 한 번(2026-12-10)
+  assert.ok(!c.chance.includes(EXPECTATION.target));
+  assert.ok(counselCommon([school()]).stages.includes(EXPECTATION.target));
   assert.ok(!FORBIDDEN.test(t));
 });
 
@@ -64,7 +66,7 @@ test("range judgment explains the range and gives no point position", () => {
   assert.ok(c.why[0].includes("적정~소신"));
   assert.ok(c.chance.some((x) => x.includes("적정부터 소신까지")));
   assert.ok(!c.chance.some((x) => x.includes("1.00")));
-  assert.ok(c.chance.includes(EXPECTATION.aspirational));
+  assert.ok(counselCommon([school({ band: { code: "target", upper: "aspirational" } })]).stages.includes(EXPECTATION.aspirational));
 });
 
 test("fill history: facts only, expectation sentence only for reach stages", () => {
@@ -77,7 +79,12 @@ test("fill history: facts only, expectation sentence only for reach stages", () 
   assert.ok(t.includes("경쟁률: 2024 4.12대 1 → 2025 5.2대 1 → 2026 6대 1. 해마다 올랐습니다."));
   assert.ok(t.includes("모집인원이 2026학년도 10명에서 2027학년도 8명으로 2명 줄었습니다"));
   assert.ok(t.includes("대학 발표 70%컷: 2024 600.1점 · 2025 605.5점 · 2026 602점. 해마다 최대 5.4점 차이"));
-  assert.ok(t.includes("바로 견주지 않습니다"));
+  assert.ok(!t.includes("바로 견주지 않습니다"));
+  const com = counselCommon([school({ band: { code: "upward" }, years, quota2027: 8 })]);
+  assert.ok(com.cautions.some((x) => x.includes("바로 견주지 않습니다")));
+  assert.ok(com.cautions.some((x) => x.includes("충원 흐름은 지난 학년도 결과")));
+  assert.equal(com.reading.length, 3);
+  for (const x of [...com.stages, ...com.reading, ...com.cautions]) assert.ok(!FORBIDDEN.test(x) && !x.includes("참고"), x);
   assert.ok(!FORBIDDEN.test(t));
   const safe = schoolCounsel(school({ band: { code: "stable" }, position: null, years }));
   assert.ok(!all(safe).includes("기대해 볼 근거"));
@@ -146,4 +153,44 @@ test("watch points: when to check what, with this school's numbers only", () => 
   assert.ok(all(up).includes("예비 순위로 다시 확인"));
   assert.ok(!FORBIDDEN.test(all(fit)) && !all(fit).includes("경계"));
   assert.equal(schoolCounsel(school()).watch.length, 0);
+});
+
+test("2027 수능 비교점: 판정 보류 학교도 비교점으로 상담 팁을 채운다, 공통 안내에 판정 문턱 아님", () => {
+  const ref = { label: "x", basis: "past_cut", score: "655.20", compare: "above", top_percent: "12.3456", pct_basis: "inclusive", source_year: 2026, source_cut50: "660.1", source_cut70: "655.0", note: "previous_group" };
+  const held = school({ band: null, position: null, ref });
+  const c = schoolCounsel(held);
+  assert.ok(c.why[0].includes("아직 단계 판정이 없습니다") && c.why[0].includes("2027 수능 비교점"));
+  const t = all(c);
+  assert.ok(t.includes("2027 수능 비교점: 655.20점."));
+  assert.ok(t.includes("가채점 환산점수는 이 점수보다 높습니다"));
+  assert.ok(t.includes("상위 12.3456%(같은 점수 포함)"));
+  assert.ok(t.includes("근거: 2026학년도 공개 50%컷 660.1 · 70%컷 655.0."));
+  assert.ok(t.includes("다른 모집군에서 선발"));
+  assert.ok(!t.includes("참고") && !FORBIDDEN.test(t));
+  assert.equal(shortTag(held), "비교점만");
+  const rng = schoolCounsel(school({ ref: { ...ref, score_high: "661.00", compare: "within", top_percent_high: "10.5" } }));
+  assert.ok(all(rng).includes("2027 수능 비교 범위: 655.20~661.00점.") && all(rng).includes("비교 범위 안에 있습니다") && all(rng).includes("상위 10.5%~12.3456%"));
+  const com = counselCommon([held]);
+  assert.ok(com.cautions.some((x) => x.includes("판정 문턱이나 합격선이 아니며")));
+  assert.equal(com.stages.length, 0);
+  // 실채점은 '가채점'을 붙이지 않는다
+  assert.ok(!all(schoolCounsel(school({ band: null, position: null, provisional: false, ref }))).includes("가채점"));
+});
+
+test("counselSchools reads reference_point from held source g rows too, not from blocked ones", () => {
+  const off = (id, group) => ({ offering_id: id, academic_year: 2027, university_id: "U", university_name: "가대학교", campus: null, department: `학과${id}`, track: null, group, region: null, wildcard_group: null });
+  const rp = { label: "x", basis: "past_cut", score: "1.00", compare: "below", source_year: 2026, source_cut50: null, source_cut70: "1.0" };
+  const candidates = {
+    status: "ready", reason_code: null, basic_university_groups: [], wildcards: [], pending_offerings: [], catalog_version: "v",
+    reference_university_groups: [{ university_id: "U", university_name: "가대학교", offerings: [
+      { offering: off("2027:1", "가"), reference_band: { basis: "reference_threshold", code: null, label: "", source: "g", reference_point: rp } },
+      { offering: off("2027:2", "나"), reference_band: { basis: "reference_threshold", code: "target", label: "적정", source: "g", reference_point: rp } },
+    ] }],
+  };
+  const shortlist = { "2027:1": { selected: true }, "2027:2": { selected: true } };
+  const s = counselSchools({ candidates, shortlist }, false, undefined, {}, {}, true);
+  assert.equal(s[0].band, null); assert.equal(s[0].ref.score, "1.00");
+  assert.equal(s[1].band.code, "target"); assert.equal(s[1].ref.compare, "below");
+  // 9월(수능 판정 아님)은 비교점을 읽지 않는다
+  assert.equal(counselSchools({ candidates, shortlist }, false)[0].ref, null);
 });

@@ -2,6 +2,7 @@ import { isCsatHeld } from "./csat-held";
 import { blockedCandidateIds, confirmedIneligibleIds, type CandidateReport } from "./candidate-eligibility";
 import type { BandCode, CandidatesDto, OfferingDto, ReferenceBandDto, ShortlistEntryDto } from "./dto";
 import type { CounselSchool, CounselYear } from "./pro-counsel";
+import type { ReferencePointDto } from "./reference-display";
 
 /*
   전문가용 리포트(고정 판) → 상담 팁 입력(CounselSchool). 판정은 서버 값 그대로 옮기기만 한다(화면이 계산하지 않는다).
@@ -29,6 +30,25 @@ export function csatRows(c: CandidatesDto | null | undefined, report?: Candidate
       const b = it.reference_band;
       if (!b || b.held || b.basis !== "reference_threshold" || b.source !== "g" || !code(b.code) || !it.offering || blocked.has(it.offering.offering_id) || isCsatHeld(it.offering.offering_id)) continue;
       out.push({ offering: it.offering, band: b });
+    }
+  }
+  return out;
+}
+
+/**
+ * 수능 판정 행의 2027 비교점(reference_point). 판정 보류 행(held)에도 서버가 싣는다(2026-12-10 상담 팁 연결).
+ * 지원 불가·조건 미충족·화면 보류 학교는 읽지 않는다
+ */
+export function csatRefPoints(c: CandidatesDto | null | undefined, report?: CandidateReport): Map<string, ReferencePointDto> {
+  const blocked = blockedCandidateIds(c);
+  if (report) for (const id of confirmedIneligibleIds(report)) blocked.add(id);
+  const out = new Map<string, ReferencePointDto>();
+  for (const g of c?.reference_university_groups ?? []) {
+    for (const it of g.offerings ?? []) {
+      const b = it.reference_band, r = b?.reference_point;
+      if (!b || !r || b.source !== "g" || !it.offering || blocked.has(it.offering.offering_id) || isCsatHeld(it.offering.offering_id)) continue;
+      if (typeof r.score !== "string" || out.has(it.offering.offering_id)) continue;
+      out.set(it.offering.offering_id, r);
     }
   }
   return out;
@@ -64,6 +84,7 @@ export function counselSchools(
 ): CounselSchool[] {
   const names = offeringIndex(report.candidates);
   const csat = new Map(csatRows(report.candidates, report).map((r) => [r.offering.offering_id, r.band]));
+  const refs = provisional || csatJudged ? csatRefPoints(report.candidates, report) : new Map<string, ReferencePointDto>();
   const out: CounselSchool[] = [];
   for (const id of ids) {
     const o = names.get(id);
@@ -99,6 +120,7 @@ export function counselSchools(
       advantage,
       quota2027: quotas[id] ?? null,
       years: years[id] ?? null,
+      ref: refs.get(id) ?? null,
     });
   }
   return out;

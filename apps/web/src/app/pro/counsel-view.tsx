@@ -3,7 +3,7 @@ import { BAND } from "@/components/offering-parts";
 import { CSAT_SCOPE_NOTE } from "@/components/csat-badge";
 import type { ShortlistEntryDto } from "@/lib/dto";
 import { ratioText } from "@/lib/format";
-import { BAND_ORDER, choiceGuide, schoolCounsel, shortTag, type ChoiceGuide, type CounselSchool } from "@/lib/pro-counsel";
+import { BAND_ORDER, choiceGuide, counselCommon, schoolCounsel, shortTag, type ChoiceGuide, type CounselSchool } from "@/lib/pro-counsel";
 import type { CsatRow } from "@/lib/pro-counsel-view";
 import { ActionButton } from "./action-button";
 import { addStudentBookmark, removeStudentBookmark } from "./actions";
@@ -23,8 +23,35 @@ const SECTIONS = [
 /** 2단계(등록금·장학·학생 지원·전공 전망) 자리. 자료가 오면 채운다 */
 export const PHASE2_NOTE = "등록금, 장학금, 학생 지원, 전공 전망은 공시 자료를 연결한 뒤 채웁니다.";
 
+/**
+ * 상담 팁 공통 안내(2026-12-10): 단계 뜻·숫자 읽는 법·주의를 담은 학교 전체에 한 번만 싣는다.
+ * 학교별 상담 팁에는 그 학교 숫자만 남긴다
+ */
+export function CounselCommonView({ schools, phase2 = false }: { schools: CounselSchool[]; phase2?: boolean }) {
+  const c = counselCommon(schools);
+  if (c.stages.length + c.reading.length + c.cautions.length === 0 && !phase2) return null;
+  return (
+    <div className="pc-tips pc-common">
+      {c.stages.length > 0 && (
+        <div className="pc-part">
+          <h4>판정 단계 읽는 법</h4>
+          <ul>{c.stages.map((t, i) => <li key={i}>{t}</li>)}</ul>
+        </div>
+      )}
+      {c.reading.length > 0 && (
+        <div className="pc-part">
+          <h4>원서접수 때 숫자 읽는 법</h4>
+          <ul>{c.reading.map((t, i) => <li key={i}>{t}</li>)}</ul>
+        </div>
+      )}
+      {c.cautions.length > 0 && <ul className="pc-caution">{c.cautions.map((t, i) => <li key={i}>{t}</li>)}</ul>}
+      {phase2 && <p className="pc-phase2">{PHASE2_NOTE}</p>}
+    </div>
+  );
+}
+
 /** 학교 하나의 상담 팁. open=true 면 접지 않고 펼친다(인쇄) */
-export function CounselTips({ s, open = false, phase2 = false }: { s: CounselSchool; open?: boolean; phase2?: boolean }) {
+export function CounselTips({ s, open = false }: { s: CounselSchool; open?: boolean }) {
   const c = schoolCounsel(s);
   const body = (
     <>
@@ -39,7 +66,6 @@ export function CounselTips({ s, open = false, phase2 = false }: { s: CounselSch
       {c.cautions.length > 0 && (
         <ul className="pc-caution">{c.cautions.map((t, i) => <li key={i}>{t}</li>)}</ul>
       )}
-      {phase2 && <p className="pc-phase2">{PHASE2_NOTE}</p>}
     </>
   );
   if (open) return <div className="pc-tips">{body}</div>;
@@ -211,6 +237,13 @@ export function CounselPicked({ schools, missing, fields }: { schools: CounselSc
   if (schools.length === 0 && missing.length === 0) return <p className="pro-note">아직 담은 학교가 없습니다. 위 목록에서 &lsquo;담기&rsquo;를 눌러 주세요.</p>;
   const cols = fields ? 4 : 3;
   return (
+    <>
+    {schools.length > 0 && (
+      <details className="pro-tip pc-common-wrap">
+        <summary>상담 팁 공통 안내 <small>단계 뜻 · 숫자 읽는 법 · 주의</small></summary>
+        <CounselCommonView schools={schools} />
+      </details>
+    )}
     <div className="tblwrap">
       <table className="tb">
         <thead>
@@ -225,7 +258,7 @@ export function CounselPicked({ schools, missing, fields }: { schools: CounselSc
           {schools.map((s) => (
             <Fragment key={s.offering_id}>
               <tr>
-                <td>{s.band ? <CsatBadge code={s.band.code} upper={s.band.upper} /> : <span className="cat">판정 없음</span>}</td>
+                <td>{s.band ? <CsatBadge code={s.band.code} upper={s.band.upper} /> : <span className="cat">{s.ref ? "판정 보류" : "판정 없음"}</span>}</td>
                 <th scope="row">{s.university_name} {s.department}<small>{[`${s.group}군`, s.track].filter(Boolean).join(" · ")}</small></th>
                 <td>{shortTag(s)}</td>
                 {fields && <td className="r"><ActionButton act={removeStudentBookmark} fields={{ ...fields, offering_id: s.offering_id, idem: crypto.randomUUID() }} label="빼기" busy="빼는 중…" /></td>}
@@ -246,5 +279,6 @@ export function CounselPicked({ schools, missing, fields }: { schools: CounselSc
         </tbody>
       </table>
     </div>
+    </>
   );
 }

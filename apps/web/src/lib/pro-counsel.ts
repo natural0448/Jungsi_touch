@@ -1,6 +1,7 @@
 import type { BandCode } from "./dto";
 import { BAND } from "./decision-labels";
 import { ratioText } from "./format";
+import { REFERENCE_NOTE_TEXT, rangePercentText, referenceLabel, type ReferencePointDto } from "./reference-display";
 
 /*
   선생님용 상담 리포트의 학교별 상담 팁·최종 3개 선택 가이드(2026-11-22 대표님 결정, 설계 C:\j\w\pro_counsel\DESIGN.md).
@@ -56,6 +57,8 @@ export interface CounselSchool {
   quota2027?: number | null;
   /** 1페이지 2024~2026 행(같은 학년도 여러 행이면 첫 행만 쓴다). null = 받지 못함 */
   years?: CounselYear[] | null;
+  /** 2027 수능 비교점(서버 reference_point 그대로). 판정이 보류된 학교에도 올 수 있다. 판정 문턱·합격선이 아니다 */
+  ref?: ReferencePointDto | null;
 }
 export interface SchoolCounsel {
   /** 이 학교를 추천하는 이유 */
@@ -124,7 +127,9 @@ export function schoolCounsel(s: CounselSchool): SchoolCounsel {
   if (b) {
     why.push(upper
       ? `${s.group}군 ${eun(name)} ${est}${label(b.code)}~${label(upper)} 범위에 있습니다.`
-      : `${s.group}군 ${eun(name)} ${est}${label(b.code)} 단계입니다. ${BAND[b.code].desc}`);
+      : `${s.group}군 ${eun(name)} ${est}${label(b.code)} 단계입니다.`);
+  } else if (s.ref) {
+    why.push(`${s.group}군 ${eun(name)} 아직 단계 판정이 없습니다. 대신 아래 2027 수능 ${s.ref.score_high ? "비교 범위" : "비교점"}으로 이 학생의 위치를 봅니다.`);
   } else {
     why.push(`${s.group}군 ${eun(name)} 아직 판정이 없습니다. 판정이 나오면 이 칸을 채웁니다.`);
   }
@@ -136,7 +141,7 @@ export function schoolCounsel(s: CounselSchool): SchoolCounsel {
   // ── 합격 가능성 안내
   const p = s.position;
   if (b && !upper && p && DEC.test(p.score)) {
-    chance.push(`이 대학 방식으로 계산한 ${s.provisional ? "가채점 환산점수(추정 가운데 값)" : "환산점수"}는 ${p.score}점입니다. 아래 점수 차이도 모두 이 점수 기준입니다.`);
+    chance.push(`이 대학 방식으로 계산한 ${s.provisional ? "가채점 환산점수(추정 가운데 값)" : "환산점수"}는 ${p.score}점입니다.`);
     const zone = zoneOf(p.share_pct);
     const zoneWord = zone === "위쪽" ? "위쪽(한 단계 위에 가까운 쪽)" : zone === "아래쪽" ? "아래쪽(한 단계 아래에 가까운 쪽)" : "가운데쯤";
     if (zone && num(p.share_pct)) chance.push(`같은 ${label(b.code)} 안에서도 ${zoneWord}입니다. ${ro(label(b.code))} 판정되는 점수대를 맨 아래 0, 맨 위 100으로 놓으면 ${p.share_pct} 정도입니다.`);
@@ -152,7 +157,24 @@ export function schoolCounsel(s: CounselSchool): SchoolCounsel {
   } else if (b && upper) {
     chance.push(`가채점 원점수로는 과목별 표준점수가 한 값으로 정해지지 않아 점수 범위에 따라 ${label(b.code)}부터 ${label(upper)}까지 나옵니다. 실채점 성적이 나오면 한 단계로 다시 판정합니다.`);
   }
-  if (b) chance.push(EXPECTATION[upper ?? b.code]);
+  // 단계 뜻(EXPECTATION)은 학교마다 되풀이하지 않고 공통 안내(counselCommon)에 한 번 싣는다(2026-12-10)
+  const rp = s.ref;
+  if (rp && DEC.test(rp.score)) {
+    const what = referenceLabel(rp);
+    const range = Boolean(rp.score_high && DEC.test(rp.score_high));
+    chance.push(`${what}: ${rp.score}${range ? `~${rp.score_high}` : ""}점.`);
+    const me = `이 학생의 ${s.provisional ? "가채점 " : ""}환산점수는`;
+    const cmp = rp.compare === "above" ? `${me} ${range ? "비교 범위" : "이 점수"}보다 높습니다.`
+      : rp.compare === "below" ? `${me} ${range ? "비교 범위" : "이 점수"}보다 낮습니다.`
+      : rp.compare === "equal" ? `${me} 이 점수와 같습니다.`
+      : rp.compare === "within" ? `${me} 비교 범위 안에 있습니다.` : null;
+    if (cmp) chance.push(cmp);
+    if (rp.top_percent) chance.push(range && rp.top_percent_high
+      ? `이 범위는 2027 ${s.provisional ? "가채점" : "수능"} 모형에서 상위 ${rangePercentText(rp.top_percent, rp.top_percent_high)} 위치입니다.`
+      : `이 점수는 2027 ${s.provisional ? "가채점" : "수능"} 모형에서 상위 ${rp.top_percent}%(${rp.pct_basis === "strict" ? "이 점수 초과" : "같은 점수 포함"}) 위치입니다.`);
+    if (rp.source_cut50 || rp.source_cut70) chance.push(`근거: ${rp.source_year}학년도 공개${rp.source_cut50 ? ` 50%컷 ${rp.source_cut50}` : ""}${rp.source_cut50 && rp.source_cut70 ? " ·" : ""}${rp.source_cut70 ? ` 70%컷 ${rp.source_cut70}` : ""}.`);
+    if (rp.note && REFERENCE_NOTE_TEXT[rp.note]) chance.push(REFERENCE_NOTE_TEXT[rp.note]);
+  }
   // 충원 흐름(지난 학년도): 모집인원과 충원인원이 함께 있는 해만
   const ys = firstPerYear(s.years);
   const fills = ys.filter((y) => num(y.fill) && num(y.quota) && y.quota! > 0);
@@ -166,7 +188,6 @@ export function schoolCounsel(s: CounselSchool): SchoolCounsel {
     } else if (fills.length >= 2 && rates.every((r) => r < 0.3)) {
       chance.push(`${fills.length}개 학년도 모두 충원인원이 모집인원의 30%보다 적었습니다.${reaching ? " 충원이 적었던 학과라 이 단계에서 추가 합격을 크게 기대하기는 어렵습니다." : ""}`);
     }
-    cautions.push("충원 흐름은 지난 학년도 결과이며 올해도 같다는 보장은 없습니다.");
   }
   // ── 지난 학년도 흐름
   const q26 = ys.find((y) => y.year === 2026)?.quota ?? null;
@@ -175,7 +196,7 @@ export function schoolCounsel(s: CounselSchool): SchoolCounsel {
     if (d === 0) history.push(`모집인원은 2026학년도와 같은 ${s.quota2027}명입니다.`);
     else {
       history.push(`모집인원이 2026학년도 ${q26}명에서 2027학년도 ${s.quota2027}명으로 ${Math.abs(d)}명 ${d < 0 ? "줄었습니다" : "늘었습니다"}.`);
-      if (d < 0) cautions.push("뽑는 인원이 줄면 같은 점수라도 합격선이 오를 수 있습니다.");
+      if (d < 0) cautions.push("뽑는 인원이 줄어 같은 점수라도 합격선이 오를 수 있습니다.");
     }
   }
   const ratios = ys.filter((y) => y.ratio && /^\d+(\.\d+)?$/.test(y.ratio.trim()));
@@ -212,23 +233,56 @@ export function schoolCounsel(s: CounselSchool): SchoolCounsel {
   const code = upper ?? b?.code ?? null;
   const safeSide = code === "stable" || code === "downward" || code === "target";
   if (num(s.quota2027)) {
-    watch.push(`접수 전: 대학이 발표하는 최종 모집인원을 확인하세요(지금 자료 ${s.quota2027}명). 수시에서 못 뽑은 인원이 넘어와 인원이 늘면 합격선이 내려갈 여지가 생기고, 그대로이거나 줄면 이 판정을 그대로 보면 됩니다.`);
+    watch.push(`접수 전: 대학이 발표하는 최종 모집인원을 지금 자료 ${s.quota2027}명과 견주어 보세요.`);
   }
   const last = ratios.at(-1);
   if (last) {
     const r = ratioText(last.ratio!.trim());
-    watch.push(`접수 중: 대학이 공개하는 경쟁률을 지난 ${last.year}학년도 최종 경쟁률 ${r}대 1과 견주어 보세요. 경쟁률은 마감이 다가올수록 오르는 경우가 많고, 대학에 따라 마감 전에 공개를 멈추기도 하므로 마지막으로 공개된 값을 기준으로 봅니다. 그 값이 이미 ${r}대 1을 넘었다면 지난해보다 지원이 몰린 것이고, 최종 경쟁률은 그보다 더 오를 수 있습니다.`);
+    watch.push(`접수 중: 마지막으로 공개된 경쟁률을 지난 ${last.year}학년도 최종 경쟁률 ${r}대 1과 견주어 보세요.`);
     if (code) watch.push(safeSide
-      ? `읽는 법: 마지막 공개 경쟁률이 지난해보다 뚜렷이 높으면 '지난 학년도와 비슷한 흐름'이 아닙니다. ${label(code)}이라도 안심하기 어려우니 다른 군을 더 안전하게 두는 쪽을 검토하세요. 지난해와 비슷하거나 낮으면 이 판정을 그대로 믿어도 되는 쪽입니다.`
-      : `읽는 법: 마지막 공개 경쟁률이 지난해보다 낮으면 지원이 덜 몰린 해로, ${label(code)}에서도 기대를 걸어 볼 근거가 됩니다. 지난해보다 뚜렷이 높으면 기대를 낮추고, 다른 군의 안전권 학교를 지키는 쪽으로 판단하세요.`);
+      ? `읽는 법: ${r}대 1보다 뚜렷이 높으면 ${label(code)}이라도 안심하기 어려우니 다른 군을 더 안전하게 두는 쪽을 검토하세요. 비슷하거나 낮으면 이 판정을 그대로 봅니다.`
+      : `읽는 법: ${r}대 1보다 낮으면 ${label(code)}에서도 기대를 걸어 볼 근거가 됩니다. 뚜렷이 높으면 기대를 낮추고 다른 군의 안전권 학교를 지키세요.`);
   }
   if (fills.length > 0) {
     const f = fills.at(-1)!;
-    watch.push(`발표 뒤: 충원은 최초 합격자가 다른 군 대학에 등록하면서 생깁니다. 최초 합격 발표 때 예비 순위를 알려 주는 대학이라면, 받은 순위를 지난 ${f.year}학년도 충원인원 ${f.fill}명과 견주어 보세요. 순위가 그 안쪽이면 추가 합격을 기대해 볼 근거가 되고, 크게 바깥이면 기대를 낮추는 것이 좋습니다.`);
+    watch.push(`발표 뒤: 받은 예비 순위를 지난 ${f.year}학년도 충원인원 ${f.fill}명과 견주어 보세요.`);
   }
-  if (history.some((h) => h.startsWith("대학 발표"))) cautions.push("지난 학년도 발표 성적은 그해 반영 방법으로 계산한 값이라 올해 환산점수와 바로 견주지 않습니다.");
-  if (s.provisional && b) cautions.push("가채점 원점수로 추정한 판정입니다. 실채점 성적이 나오면 달라질 수 있습니다.");
   return { why, chance, history, watch, cautions };
+}
+
+/* ── 상담 팁 공통 안내(2026-12-10): 학교마다 되풀이되던 단계 뜻·읽는 법·주의를 담은 학교 전체에 한 번 ── */
+export interface CounselCommon {
+  /** 담은 학교에 나온 단계의 뜻(7단계 순서) */
+  stages: string[];
+  /** 원서접수 때 숫자를 읽는 법(해당 숫자가 있는 학교가 하나라도 있을 때만) */
+  reading: string[];
+  /** 함께 읽을 주의 */
+  cautions: string[];
+}
+export function counselCommon(schools: CounselSchool[]): CounselCommon {
+  const stages: string[] = [], reading: string[] = [], cautions: string[] = [];
+  const codes = new Set<BandCode>();
+  for (const s of schools) {
+    const b = s.band && BAND[s.band.code] ? s.band : null;
+    if (!b) continue;
+    const up = b.upper && BAND[b.upper] && idx(b.upper) > idx(b.code) ? b.upper : null;
+    codes.add(up ?? b.code);
+  }
+  for (const c of BAND_ORDER) if (codes.has(c)) stages.push(EXPECTATION[c]);
+  if (schools.some((s) => s.band && !s.band.upper && s.position)) stages.push("학교마다 적힌 점수 차이는 모두 그 대학 방식으로 계산한 환산점수 기준입니다. 대학마다 만점과 반영 방식이 달라 학교끼리 점수 크기를 견주지 않습니다.");
+  const ys = schools.map((s) => firstPerYear(s.years));
+  if (schools.some((s) => num(s.quota2027))) reading.push("최종 모집인원: 수시에서 못 뽑은 인원이 넘어와 인원이 늘면 합격선이 내려갈 여지가 생깁니다. 그대로이거나 줄면 판정을 그대로 봅니다.");
+  if (ys.some((l) => l.some((y) => y.ratio && /^\d+(\.\d+)?$/.test(y.ratio.trim())))) reading.push("경쟁률: 마감이 다가올수록 오르는 경우가 많고, 대학에 따라 마감 전에 공개를 멈추기도 합니다. 그래서 마지막으로 공개된 값을 기준으로 봅니다. 그 값이 이미 지난해 최종 경쟁률을 넘었다면 지원이 몰린 해이고, 최종 경쟁률은 더 오를 수 있습니다.");
+  const hasFill = ys.some((l) => l.some((y) => num(y.fill) && num(y.quota) && y.quota! > 0));
+  if (hasFill) reading.push("예비 순위: 충원은 최초 합격자가 다른 군 대학에 등록하면서 생깁니다. 최초 합격 발표 때 예비 순위를 알려 주는 대학이라면, 받은 순위가 지난해 충원인원 안쪽일 때 추가 합격을 기대해 볼 근거가 되고, 크게 바깥이면 기대를 낮춥니다.");
+  const refs = schools.map((s) => s.ref).filter((r): r is ReferencePointDto => Boolean(r));
+  if (refs.some((r) => r.basis === "past_cut")) cautions.push("2027 수능 비교점·비교 범위는 대학이 공개한 지난 공식 컷을 같은 상위누백의 2027 점수로 옮긴 값입니다. 판정 문턱이나 합격선이 아니며 자동 추천에는 쓰지 않습니다.");
+  if (refs.some((r) => r.basis !== "past_cut")) cautions.push("수능 기준점은 지난 공식 컷 두 개가 2027 곡선에서 같은 점수에 걸려 여섯 단계 경계가 한 점수로 모인 점수입니다. 합격선이 아닙니다.");
+  if (hasFill) cautions.push("충원 흐름은 지난 학년도 결과이며 올해도 같다는 보장은 없습니다.");
+  if (ys.some((l) => l.some((y) => y.first || y.second))) cautions.push("지난 학년도 발표 성적은 그해 반영 방법으로 계산한 값이라 올해 환산점수와 바로 견주지 않습니다.");
+  if (schools.some((s) => s.provisional && s.band)) cautions.push("가채점 원점수로 추정한 판정입니다. 실채점 성적이 나오면 달라질 수 있습니다.");
+  if (codes.size > 0) cautions.push("판정 단계는 합격 확률이 아닙니다. 합격을 보장하지도 않습니다.");
+  return { stages, reading, cautions };
 }
 
 /* ── 최종 3개 선택 가이드 ── */
@@ -256,7 +310,7 @@ export interface ChoiceGuide {
 }
 
 export function shortTag(s: CounselSchool): string {
-  if (!s.band || !BAND[s.band.code]) return "판정 없음";
+  if (!s.band || !BAND[s.band.code]) return s.ref ? (s.ref.score_high ? "비교 범위만" : "비교점만") : "판정 없음";
   const up = s.band.upper && BAND[s.band.upper] && idx(s.band.upper) > idx(s.band.code) ? s.band.upper : null;
   if (up) return `${label(s.band.code)}~${label(up)}`;
   const z = zoneOf(s.position?.share_pct);

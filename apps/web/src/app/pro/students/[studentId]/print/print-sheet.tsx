@@ -17,7 +17,7 @@ import { loadProCounselData, loadProPrintBands, loadProPrintExtras } from "./pri
 import type { CounselYear } from "@/lib/pro-counsel";
 import { counselSchools, csatRows } from "@/lib/pro-counsel-view";
 import { confirmedIneligibleIds } from "@/lib/candidate-eligibility";
-import { ChoiceGuideView, CounselTips, CounselYearsTable, CsatBadge, guideOf } from "../../../counsel-view";
+import { ChoiceGuideView, CounselCommonView, CounselTips, CounselYearsTable, CsatBadge, guideOf } from "../../../counsel-view";
 
 type Counsel = { years: Record<string, CounselYear[] | null>; quotas: Record<string, number | null> };
 type CsatPrint = { bands: Record<string, ReferenceBandDto>; min: Record<string, CsatMinimum>; display: NonNullable<OverallAnalysisDto["provisional_school_display"]>; offerings: OfferingDto[]; groups?: ReferenceUniversityGroupDto[] };
@@ -248,6 +248,12 @@ export function PrintSheet({ fields, teacher = false }: { fields: Record<string,
             <ChoiceGuideView g={guide} />
           </section>
         )}
+        {teacher && counsel.length > 0 && (
+          <section className="pc-print-guide">
+            <h2>상담 팁 공통 안내</h2>
+            <CounselCommonView schools={counsel} phase2 />
+          </section>
+        )}
         {teacher && counsel.map((s) => {
           const o = names.get(s.offering_id), x = snapshot.report.analyses?.[s.offering_id];
           return (
@@ -255,9 +261,9 @@ export function PrintSheet({ fields, teacher = false }: { fields: Record<string,
             <section key={s.offering_id} className="pc-school">
               <h2>
                 <span className="pc-g">{s.group}군</span> {s.university_name} {s.department}{" "}
-                {s.band ? <CsatBadge code={s.band.code} upper={s.band.upper} /> : <span className="cat">판정 없음</span>}
+                {s.band ? <CsatBadge code={s.band.code} upper={s.band.upper} /> : <span className="cat">{s.ref ? "판정 보류" : "판정 없음"}</span>}
               </h2>
-              <CounselTips s={s} open phase2 />
+              <CounselTips s={s} open />
               {csatJudgedA || !o ? (
                 <CounselYearsTable s={s} />
               ) : (
