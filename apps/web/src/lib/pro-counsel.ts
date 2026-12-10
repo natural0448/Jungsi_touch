@@ -281,7 +281,6 @@ export function counselCommon(schools: CounselSchool[]): CounselCommon {
   if (hasFill) cautions.push("충원 흐름은 지난 학년도 결과이며 올해도 같다는 보장은 없습니다.");
   if (ys.some((l) => l.some((y) => y.first || y.second))) cautions.push("지난 학년도 발표 성적은 그해 반영 방법으로 계산한 값이라 올해 환산점수와 바로 견주지 않습니다.");
   if (schools.some((s) => s.provisional && s.band)) cautions.push("가채점 원점수로 추정한 판정입니다. 실채점 성적이 나오면 달라질 수 있습니다.");
-  if (codes.size > 0) cautions.push("판정 단계는 합격 확률이 아닙니다. 합격을 보장하지도 않습니다.");
   return { stages, reading, cautions };
 }
 

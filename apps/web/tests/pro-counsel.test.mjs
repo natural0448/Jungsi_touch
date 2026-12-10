@@ -84,6 +84,8 @@ test("fill history: facts only, expectation sentence only for reach stages", () 
   assert.ok(com.cautions.some((x) => x.includes("바로 견주지 않습니다")));
   assert.ok(com.cautions.some((x) => x.includes("충원 흐름은 지난 학년도 결과")));
   assert.equal(com.reading.length, 3);
+  // 확률 안내는 선택 가이드에 한 번만(공통 안내에 되풀이하지 않는다, 2026-12-10)
+  assert.ok(!com.cautions.some((x) => x.includes("합격 확률")));
   for (const x of [...com.stages, ...com.reading, ...com.cautions]) assert.ok(!FORBIDDEN.test(x) && !x.includes("참고"), x);
   assert.ok(!FORBIDDEN.test(t));
   const safe = schoolCounsel(school({ band: { code: "stable" }, position: null, years }));
