@@ -6,7 +6,7 @@ import { mapPool } from "@/lib/print-pool";
 import { counselYears } from "@/lib/pro-counsel-data";
 import type { CounselYear } from "@/lib/pro-counsel";
 import type { Extras } from "@/app/admissions/possibilities/extras-actions";
-import type { CsatMinimum, OfferingDto, OverallAnalysisDto, ReferenceBandDto } from "@/lib/dto";
+import type { CsatMinimum, OfferingDto, OverallAnalysisDto, ReferenceBandDto, ReferenceUniversityGroupDto } from "@/lib/dto";
 import { loadProForAction, proP4 } from "@/lib/pro-p4";
 
 const ID = /^[A-Za-z0-9._:-]{1,128}$/;
@@ -68,8 +68,10 @@ export async function loadProPrintBands(org: string, student: string, report: st
   display: NonNullable<OverallAnalysisDto["provisional_school_display"]>;
   /** 후보 목록에 없는 담은 학교의 이름·군(③ 검색 결과와 같은 카탈로그) */
   offerings: OfferingDto[];
+  /** 서버가 준 학교별 판정 묶음(선생님용 상담 팁·선택 가이드가 ③에서 담은 학교를 채울 때, 학생 화면 ④와 같다) */
+  groups: ReferenceUniversityGroupDto[];
 }> {
-  const none = { bands: {}, min: {}, display: {}, offerings: [] };
+  const none = { bands: {}, min: {}, display: {}, offerings: [], groups: [] };
   if (![org, student, report].every((x) => typeof x === "string" && ID.test(x)) || !Array.isArray(ids)) return none;
   const want = ids.filter((i) => typeof i === "string" && ID.test(i)).slice(0, PRINT_MAX);
   if (want.length === 0) return none;
@@ -77,5 +79,5 @@ export async function loadProPrintBands(org: string, student: string, report: st
   const got = await loadProForAction(caller, org, student, report);
   if (got.kind !== "ok") return none;
   const r = await proP4(caller, got.view, { offering_ids: want }).catch(() => null);
-  return r ? { bands: r.bands, min: r.min, display: r.display, offerings: r.search?.items ?? [] } : none;
+  return r ? { bands: r.bands, min: r.min, display: r.display, offerings: r.search?.items ?? [], groups: r.groups } : none;
 }

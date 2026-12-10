@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { CATEGORY } from "@/components/offering-parts";
 import { REFERENCE_PERCENTILE_NOTE, REFERENCE_PERCENTILE_TITLE, referencePercentText } from "@/lib/reference-percentile";
 import { GRADE_RUMOR_NOTE, tipLine, tipsByOffering, tipTitle } from "@/lib/pro-tips";
-import { isCsatFinalOverall, isCsatJudgedOverall, isProvisionalOverall, type CsatMinimum, type OfferingDto, type OverallAnalysisDto, type ReferenceBandDto } from "@/lib/dto";
+import { isCsatFinalOverall, isCsatJudgedOverall, isProvisionalOverall, type CsatMinimum, type OfferingDto, type OverallAnalysisDto, type ReferenceBandDto, type ReferenceUniversityGroupDto } from "@/lib/dto";
 import { OverallCard, PositionChart, ProvisionalComboScores, ProvisionalOverallCard, ProvisionalPositionChart, ProvisionalSubjectsSheet, SubjectsSheet } from "../../../../reports/me/report-view";
 import { CsatPickedDetails, CsatPickedTable } from "../../../../reports/me/csat-picked";
 import { withSchoolDisplay } from "@/lib/report-pure";
@@ -20,7 +20,7 @@ import { confirmedIneligibleIds } from "@/lib/candidate-eligibility";
 import { ChoiceGuideView, CounselTips, CounselYearsTable, CsatBadge, guideOf } from "../../../counsel-view";
 
 type Counsel = { years: Record<string, CounselYear[] | null>; quotas: Record<string, number | null> };
-type CsatPrint = { bands: Record<string, ReferenceBandDto>; min: Record<string, CsatMinimum>; display: NonNullable<OverallAnalysisDto["provisional_school_display"]>; offerings: OfferingDto[] };
+type CsatPrint = { bands: Record<string, ReferenceBandDto>; min: Record<string, CsatMinimum>; display: NonNullable<OverallAnalysisDto["provisional_school_display"]>; offerings: OfferingDto[]; groups?: ReferenceUniversityGroupDto[] };
 type SheetState = (Extract<PrintState, { ok: true }> & { extras: Record<string, Extras>; counsel: Counsel | null; csat: CsatPrint | null }) | Exclude<PrintState, { ok: true }>;
 
 /**
@@ -32,23 +32,24 @@ async function exportWithDetails(prev: SheetState, fd: FormData): Promise<SheetS
   if (!r?.ok) return r;
   const teacher = fd.get("view") === "teacher";
   const snap = r.data.snapshot;
-  const provisional = isProvisionalOverall(snap.report.overall);
   const ids = Object.entries(snap.report.shortlist ?? {}).filter(([, e]) => e.selected).map(([id]) => id);
   const known = offeringNames(snap.report.candidates);
+  // 상세 자료를 받지 못해도 인쇄본은 그린다(그 칸은 '미공개'·'자료 없음').
+  // 2026-11-27 대표님 요청: 수능 판정 리포트도 개인용 학생용 인쇄본처럼 학교별 상세(모집 정보·학년도별 입결·네 칸)를 붙인다
+  // 2026-12-10: 선생님용도 담은 학교의 판정을 ③과 같은 전문가용 판정으로 받는다. ③ 전국 대학·학과 보기에서 담은 학교는
+  // 저장된 ② 추천 목록에 없어 선생님용 인쇄본에 번호·'판정 없음'만 나오고 상담 팁·선택 가이드에서 빠졌다(학생 화면 ④·학생용 인쇄본은 이미 받는다)
+  const csatJudged = isCsatJudgedOverall(snap.report.overall);
+  const csat = csatJudged && ids.length
+    ? await loadProPrintBands(String(fd.get("org_id") ?? ""), String(fd.get("student_id") ?? ""), String(fd.get("report_id") ?? ""), ids).catch(() => null)
+    : null;
+  for (const o of csat?.offerings ?? []) if (!known.has(o.offering_id)) known.set(o.offering_id, o);
+  for (const g of csat?.groups ?? []) for (const it of g.offerings ?? []) if (it.offering && !known.has(it.offering.offering_id)) known.set(it.offering.offering_id, it.offering);
   const items = ids.flatMap((id) => {
     const o = known.get(id);
     return o ? [{ offering_id: id, university_name: o.university_name }] : [];
   });
-  // 상세 자료를 받지 못해도 인쇄본은 그린다(그 칸은 '미공개'·'자료 없음').
-  // 2026-11-27 대표님 요청: 수능 판정 리포트도 개인용 학생용 인쇄본처럼 학교별 상세(모집 정보·학년도별 입결·네 칸)를 붙인다
-  const csatJudged = isCsatJudgedOverall(snap.report.overall);
-  const [extras, csat] = await Promise.all([
-    // 선생님용 수능(가채점·실채점)은 상세 대신 학년도별 표(CounselYearsTable)를 쓴다
-    items.length && !(csatJudged && teacher) ? loadProPrintExtras(items).catch(() => ({})) : Promise.resolve({}),
-    csatJudged && !teacher && ids.length
-      ? loadProPrintBands(String(fd.get("org_id") ?? ""), String(fd.get("student_id") ?? ""), String(fd.get("report_id") ?? ""), ids).catch(() => null)
-      : Promise.resolve(null),
-  ]);
+  // 선생님용 수능(가채점·실채점)은 상세 대신 학년도별 표(CounselYearsTable)를 쓴다
+  const extras = items.length && !(csatJudged && teacher) ? await loadProPrintExtras(items).catch(() => ({})) : {};
   // 선생님용: 상담 팁의 학년도 값·2027 모집인원(9월은 위 extras 의 모집 정보를 쓴다)
   let counsel: Counsel | null = null;
   if (teacher && items.length) {
@@ -91,7 +92,13 @@ export function PrintSheet({ fields, teacher = false }: { fields: Record<string,
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='360' height='200'><text x='10' y='115' transform='rotate(-24 180 100)' font-family='sans-serif' font-size='13' fill='rgba(15,23,42,0.05)'>${text.replace(/[<>&'"]/g, "")}</text></svg>`;
   const picked = Object.entries(snapshot.report.shortlist ?? {}).filter(([, e]) => e.selected).map(([id]) => id);
   const shortlist = picked.filter((id) => !skip.has(id));
-  const cands = snapshot.report.candidates;
+  // 2026-12-10: ③에서 담아 저장된 추천 목록에 없는 학교의 판정 묶음(서버가 따로 준 것)을 합쳐 이름·판정·상담 팁을 채운다(학생 화면 ④와 같다)
+  const extraGroups = state.csat?.groups ?? [];
+  const cands0 = snapshot.report.candidates;
+  const cands = extraGroups.length
+    ? { ...(cands0 ?? { status: "pending" as const, reason_code: null, basic_university_groups: [], wildcards: [], pending_offerings: [], outside_offerings: [], ineligible_offerings: [], catalog_version: null }), reference_university_groups: [...(cands0?.reference_university_groups ?? []), ...extraGroups] }
+    : cands0;
+  const report = cands === cands0 ? snapshot.report : { ...snapshot.report, candidates: cands };
   const tips = tipsByOffering(state.data.counseling_reasons ?? []);
   const names = offeringNames(cands);
   // 담은 학교 중 참고 누백(추정)이 하나라도 있을 때만 칸을 더한다(저장 뒤 승인이 바뀌면 서버가 칸을 뺀다)
@@ -102,13 +109,13 @@ export function PrintSheet({ fields, teacher = false }: { fields: Record<string,
   const csatJudgedA = isCsatJudgedOverall(a);
   // 가채점 학교별 판정(서버 dep_pro_r27, source g). 학생용·선생님용 모두 담은 학교 표의 판정 칸에 쓴다
   const ineligible = confirmedIneligibleIds(snapshot.report);
-  const csat = new Map(csatRows(cands, snapshot.report).map((r) => [r.offering.offering_id, r.band]));
+  const csat = new Map(csatRows(cands, report).map((r) => [r.offering.offering_id, r.band]));
   // 학생용 수능 판정 리포트: 개인용 인쇄본과 같은 부품으로 그린다(판정은 전문가용 ③과 같은 서버 판정)
   const csatStudent = !teacher && isCsatJudgedOverall(a);
   const csatA = withSchoolDisplay(a, state.csat?.display ?? null);
   const more = new Map((state.csat?.offerings ?? []).map((o) => [o.offering_id, o]));
   const pickedList: PickedItem[] = shortlist.map((id) => ({ offering: names.get(id) ?? more.get(id) ?? null, offering_id: id, entry: snapshot.report.shortlist![id], assessment: snapshot.report.analyses?.[id] ?? null }));
-  const counsel = teacher ? counselSchools(snapshot.report, provisional, shortlist, state.counsel?.years ?? {}, state.counsel?.quotas ?? {}, csatJudgedA) : [];
+  const counsel = teacher ? counselSchools(report, provisional, shortlist, state.counsel?.years ?? {}, state.counsel?.quotas ?? {}, csatJudgedA) : [];
   const guide = teacher ? guideOf(counsel) : null;
   return (
     <>

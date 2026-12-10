@@ -263,3 +263,13 @@ test("student page and print show the second-language column only for final repo
   const print = readFileSync(new URL("../src/app/pro/students/[studentId]/print/print-sheet.tsx", import.meta.url), "utf8");
   assert.match(print, /<SubjectsSheet a=\{a\} second=\{isCsatFinalOverall\(a\)\} \/>/);
 });
+test("teacher print fills schools picked in ③ (not in the saved ② list) with server bands, like the student screen", () => {
+  const print = readFileSync(new URL("../src/app/pro/students/[studentId]/print/print-sheet.tsx", import.meta.url), "utf8");
+  // 2026-12-10: 선생님용도 판정 묶음을 받는다(전에는 학생용만 → 번호·'판정 없음'만 나왔다)
+  assert.match(print, /const csat = csatJudged && ids\.length\s*\? await loadProPrintBands\(/);
+  assert.doesNotMatch(print, /csatJudged && !teacher && ids\.length/);
+  assert.match(print, /reference_university_groups: \[\.\.\.\(cands0\?\.reference_university_groups \?\? \[\]\), \.\.\.extraGroups\]/);
+  assert.match(print, /counselSchools\(report, provisional, shortlist,/);
+  const act = readFileSync(new URL("../src/app/pro/students/[studentId]/print/print-extras-action.ts", import.meta.url), "utf8");
+  assert.match(act, /groups: r\.groups/);
+});
