@@ -183,7 +183,7 @@ test("auto find failure is explained with the button fallback and never throws",
 });
 test("favorable tab auto-finds only when the report has no candidates at all, for editors", () => {
   const page = readFileSync(new URL("../src/app/pro/students/[studentId]/favorable/page.tsx", import.meta.url), "utf8");
-  assert.match(page, /v\.canEdit && provisionalOnly\(report\) && proCsatEnabled\(\) && !report\.candidates\?\.reference_threshold_summary \? \(\s*<AutoFind act=\{autoFindCandidates\}/);
+  assert.match(page, /v\.canEdit && csatJudged\(report\) && proCsatEnabled\(\) && !report\.candidates\?\.reference_threshold_summary \? \(\s*<AutoFind act=\{autoFindCandidates\}/);
   const comp = readFileSync(new URL("../src/app/pro/auto-find.tsx", import.meta.url), "utf8");
   // 같은 성적으로는 탭에서 한 번만(실패해도 되풀이하지 않는다)
   assert.match(comp, /sessionStorage\.getItem\(k\)/);

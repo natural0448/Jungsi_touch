@@ -6,7 +6,7 @@ import { AccessDenied, ConnectionError, getCaller } from "@/lib/api";
 import { currentStage } from "@/lib/pro-stage";
 import { proSource, validId } from "@/lib/api/pro-source";
 import type { ScoreInputStatusDto } from "@/lib/dto";
-import { isCsatFinalOverall, isProvisionalOverall } from "@/lib/dto";
+import { isCsatFinalOverall, isCsatJudgedOverall, isProvisionalOverall } from "@/lib/dto";
 import { EXAM, csatOpen, examTitle, examTypeLabel, proCsatEnabled, stageOf, type InputStage } from "@/lib/exam";
 import { seoulDateTime } from "@/lib/format";
 import type { ProOrganization, ProScoreStatusDto, ProStudentDto, ProStudentReportDto } from "@/lib/pro-dto";
@@ -102,6 +102,8 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
   const title = stage ? examTitle(stage, stageSt?.academic_year ?? 2027) : EXAM.label;
   const a = shown?.published_result.overall ?? null;
   const provisional = isProvisionalOverall(a);
+  // 수능 판정 성적(가채점·실채점): 담은 학교·상담 팁·선택 가이드가 학교별 수능 판정(source g)을 읽는다(2026-12-10)
+  const csatJudged = isCsatJudgedOverall(a);
   // 전문가용 학생 가채점 입력: 서버가 원점수 pro.score.create 를 아는 배포 뒤(JUNGSI_PRO_CSAT_ENABLED=1)·전환 시각 뒤에만 연다
   const proCsat = proCsatEnabled() && csatOpen();
   // 수능 가채점 전환 뒤 9월 모의평가 리포트는 지난 기록(읽기 전용)
@@ -118,7 +120,7 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
   const pickedList = shown ? pickedIds(shown.published_result.shortlist) : [];
   // ④: ③에서 담은 곳이 ②의 추천 목록(저장된 후보)에 없으면 이름·판정·위치를 전문가용 서버에서 받아 채운다(2026-11-23)
   let pub = shown?.published_result;
-  if (tab === "report" && shown && pub && provisional) {
+  if (tab === "report" && shown && pub && csatJudged) {
     const listed = offeringIndex(pub.candidates);
     const missing = pickedList.filter((id) => !listed.has(id)).slice(0, 30);
     if (missing.length) {
@@ -136,7 +138,7 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
   const years = shown && pickedList.length
     ? await counselYears(pickedList.flatMap((id) => (known.get(id) ? [{ offering_id: id, university_name: known.get(id)!.university_name }] : []))).catch(() => ({}))
     : {};
-  const counsel = shown && pub ? counselSchools(pub, provisional, pickedList, years) : [];
+  const counsel = shown && pub ? counselSchools(pub, provisional, pickedList, years, {}, csatJudged) : [];
   const guide = guideOf(counsel);
   const printHref = shown ? `/pro/students/${encodeURIComponent(student.student_id)}/print?org=${encodeURIComponent(svc.org_id)}&report=${encodeURIComponent(shown.report_id)}&rev=${shown.revision_id}` : "";
   const names = new Map(
@@ -277,14 +279,14 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
           </section>
         )}
 
-        {tab === "report" && shown && provisional && (
+        {tab === "report" && shown && csatJudged && (
           <section className="pro-sec" aria-labelledby="picked-h">
             <h2 id="picked-h">담은 학교 <small className="pro-note">줄 아래 &lsquo;상담 팁&rsquo;을 펼치면 학교별 안내가 보입니다</small></h2>
             <CounselPicked schools={counsel} missing={pickedList.filter((id) => !known.has(id))} fields={(svc.role === "teacher" || svc.role === "org_admin") && !student.archived ? { org_id: svc.org_id, student_id: student.student_id, report_id: shown.report_id } : null} />
           </section>
         )}
 
-        {tab === "report" && shown && !provisional && (
+        {tab === "report" && shown && !csatJudged && (
           <section className="pro-sec" aria-labelledby="picked-h">
             <h2 id="picked-h">담은 학교</h2>
             <PickedList shortlist={shown.published_result.shortlist ?? {}} analyses={shown.published_result.analyses ?? {}} names={names} reasons={shown.counseling_reasons ?? []} fields={(svc.role === "teacher" || svc.role === "org_admin") && !student.archived ? { org_id: svc.org_id, student_id: student.student_id, report_id: shown.report_id } : null} />

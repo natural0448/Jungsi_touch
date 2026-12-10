@@ -124,6 +124,13 @@ test("csatRows keeps only provisional source g threshold rows; counselSchools ma
   assert.deepEqual(s.map((x) => x.offering_id), ["2027:1", "2027:2"]);
   assert.equal(s[0].band.code, "target"); assert.equal(s[0].position.share_pct, 33);
   assert.equal(s[1].band, null);
+  // 2026-12-10: 실채점(provisional=false, 수능 판정)도 같은 source g 판정·위치를 읽는다. 문장에 '가채점'을 붙이지 않는다
+  const f = counselSchools({ candidates, shortlist }, false, undefined, {}, {}, true);
+  assert.equal(f[0].band.code, "target"); assert.equal(f[0].position.share_pct, 33); assert.equal(f[0].provisional, false);
+  const ft = all(schoolCounsel(f[0]));
+  assert.ok(ft.includes("환산점수는 1.00점") && !ft.includes("가채점"));
+  // 9월(수능 판정 아님)은 지금처럼 analyses 경로 — source g 를 읽지 않는다
+  assert.equal(counselSchools({ candidates, shortlist }, false)[0].band, null);
 });
 
 test("watch points: when to check what, with this school's numbers only", () => {

@@ -43,7 +43,8 @@ async function exportWithDetails(prev: SheetState, fd: FormData): Promise<SheetS
   // 2026-11-27 대표님 요청: 수능 판정 리포트도 개인용 학생용 인쇄본처럼 학교별 상세(모집 정보·학년도별 입결·네 칸)를 붙인다
   const csatJudged = isCsatJudgedOverall(snap.report.overall);
   const [extras, csat] = await Promise.all([
-    items.length && (!provisional || (csatJudged && !teacher)) ? loadProPrintExtras(items).catch(() => ({})) : Promise.resolve({}),
+    // 선생님용 수능(가채점·실채점)은 상세 대신 학년도별 표(CounselYearsTable)를 쓴다
+    items.length && !(csatJudged && teacher) ? loadProPrintExtras(items).catch(() => ({})) : Promise.resolve({}),
     csatJudged && !teacher && ids.length
       ? loadProPrintBands(String(fd.get("org_id") ?? ""), String(fd.get("student_id") ?? ""), String(fd.get("report_id") ?? ""), ids).catch(() => null)
       : Promise.resolve(null),
@@ -51,8 +52,8 @@ async function exportWithDetails(prev: SheetState, fd: FormData): Promise<SheetS
   // 선생님용: 상담 팁의 학년도 값·2027 모집인원(9월은 위 extras 의 모집 정보를 쓴다)
   let counsel: Counsel | null = null;
   if (teacher && items.length) {
-    counsel = await loadProCounselData(items, provisional).catch(() => ({ years: {}, quotas: {} }));
-    if (!provisional) {
+    counsel = await loadProCounselData(items, csatJudged).catch(() => ({ years: {}, quotas: {} }));
+    if (!csatJudged) {
       for (const [id, x] of Object.entries(extras as Record<string, Extras>)) {
         const n = x.ok ? x.rec?.recruitment?.final_count : null;
         counsel.quotas[id] = typeof n === "number" ? n : null;
@@ -97,6 +98,8 @@ export function PrintSheet({ fields, teacher = false }: { fields: Record<string,
   const refOf = (id: string) => referencePercentText(snapshot.report.analyses?.[id]?.reference_percentile);
   const showRef = shortlist.some((id) => refOf(id));
   const provisional = isProvisionalOverall(a);
+  // 수능 판정 성적(가채점·실채점). 실채점도 같은 학교별 판정(source g)을 쓴다(2026-12-10)
+  const csatJudgedA = isCsatJudgedOverall(a);
   // 가채점 학교별 판정(서버 dep_pro_r27, source g). 학생용·선생님용 모두 담은 학교 표의 판정 칸에 쓴다
   const ineligible = confirmedIneligibleIds(snapshot.report);
   const csat = new Map(csatRows(cands, snapshot.report).map((r) => [r.offering.offering_id, r.band]));
@@ -105,7 +108,7 @@ export function PrintSheet({ fields, teacher = false }: { fields: Record<string,
   const csatA = withSchoolDisplay(a, state.csat?.display ?? null);
   const more = new Map((state.csat?.offerings ?? []).map((o) => [o.offering_id, o]));
   const pickedList: PickedItem[] = shortlist.map((id) => ({ offering: names.get(id) ?? more.get(id) ?? null, offering_id: id, entry: snapshot.report.shortlist![id], assessment: snapshot.report.analyses?.[id] ?? null }));
-  const counsel = teacher ? counselSchools(snapshot.report, provisional, shortlist, state.counsel?.years ?? {}, state.counsel?.quotas ?? {}) : [];
+  const counsel = teacher ? counselSchools(snapshot.report, provisional, shortlist, state.counsel?.years ?? {}, state.counsel?.quotas ?? {}, csatJudgedA) : [];
   const guide = teacher ? guideOf(counsel) : null;
   return (
     <>
@@ -186,7 +189,7 @@ export function PrintSheet({ fields, teacher = false }: { fields: Record<string,
               return (
                 <tbody key={id} className="pr-unit">
                   <tr>
-                    <td>{ineligible.has(id) ? "지원 조건 미충족" : provisional ? (csat.get(id) ? <CsatBadge code={csat.get(id)!.code} upper={csat.get(id)!.upper_code} scope={csat.get(id)!.score_scope} /> : "판정 없음") : x ? CATEGORY[x.category].label : "판단 보류"}</td>
+                    <td>{ineligible.has(id) ? "지원 조건 미충족" : csatJudgedA ? (csat.get(id) ? <CsatBadge code={csat.get(id)!.code} upper={csat.get(id)!.upper_code} scope={csat.get(id)!.score_scope} /> : "판정 없음") : x ? CATEGORY[x.category].label : "판단 보류"}</td>
                     <th scope="row">{o ? `${o.university_name} ${o.department}` : id}</th>
                     <td className="r num">{x?.converted_score ?? "─"}</td>
                     <td className="r num">{x?.advantage ? `${x.advantage.delta_pp}%p` : "─"}</td>
@@ -248,7 +251,7 @@ export function PrintSheet({ fields, teacher = false }: { fields: Record<string,
                 {s.band ? <CsatBadge code={s.band.code} upper={s.band.upper} /> : <span className="cat">판정 없음</span>}
               </h2>
               <CounselTips s={s} open phase2 />
-              {provisional || !o ? (
+              {csatJudgedA || !o ? (
                 <CounselYearsTable s={s} />
               ) : (
                 <PrintDetail o={o} a={x ?? null} extras={state.extras[s.offering_id]} subjects={a.subjects} overall={a.overall} examType={a.exam?.exam_type ?? null} />

@@ -5,7 +5,8 @@ import type { CounselSchool, CounselYear } from "./pro-counsel";
 
 /*
   전문가용 리포트(고정 판) → 상담 팁 입력(CounselSchool). 판정은 서버 값 그대로 옮기기만 한다(화면이 계산하지 않는다).
-  - 가채점: candidates.reference_university_groups 의 source "g" 행(서버 dep_pro_r27, position 포함)
+  - 수능(가채점·실채점): candidates.reference_university_groups 의 source "g" 행(서버 dep_pro_r27, position 포함).
+    실채점도 서버는 같은 판정 함수(runCsatJudgmentActual)로 같은 자리에 담는다(2026-12-10: 실채점이 9월 경로로 가서 위치·판정이 빠지던 것)
   - 9월: analyses[id].band(7단계), 없으면 참고 판정 reference_band. 유불리는 analyses[id].advantage
   시험이 tsx 없이 읽도록 상대 경로 타입만 가져온다.
 */
@@ -58,6 +59,8 @@ export function counselSchools(
   ids: readonly string[] = pickedIds(report.shortlist),
   years: Record<string, CounselYear[] | null> = {},
   quotas: Record<string, number | null> = {},
+  /** 수능 판정 성적(가채점·실채점). 생략하면 provisional 과 같다 */
+  csatJudged: boolean = provisional,
 ): CounselSchool[] {
   const names = offeringIndex(report.candidates);
   const csat = new Map(csatRows(report.candidates, report).map((r) => [r.offering.offering_id, r.band]));
@@ -68,7 +71,7 @@ export function counselSchools(
     let band: CounselSchool["band"] = null;
     let pos: CounselSchool["position"] = null;
     let advantage: CounselSchool["advantage"] = null;
-    if (provisional) {
+    if (provisional || csatJudged) {
       const b = csat.get(id);
       const c = code(b?.code);
       if (b && c) {

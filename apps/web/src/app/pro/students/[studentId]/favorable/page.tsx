@@ -10,7 +10,7 @@ import { StreamTray } from "@/components/shortlist-tray-stream";
 import { getCaller, source } from "@/lib/api";
 import { proCsatEnabled } from "@/lib/exam";
 import { csatView } from "@/lib/provisional-view";
-import { provisionalOnly } from "@/lib/report-pure";
+import { csatFinalOnly, csatJudged } from "@/lib/report-pure";
 import { proFavorites } from "@/lib/pro-favorites";
 import { loadProStudent, proTabHref } from "@/lib/pro-p4";
 import { page } from "@/lib/routes";
@@ -73,7 +73,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       </>
     );
   }
-  const csat = provisionalOnly(report) ? csatView(report.candidates, true) : { universities: [], outsideBand: 0, judged: 0 };
+  // 2026-12-10: 실채점(12-14부터)도 개인용 3페이지와 같이 학교별 수능 판정(source g) 목록을 그린다. 가채점일 때만 그려 실채점이면 빈 안내만 나오던 것
+  const final = csatFinalOnly(report);
+  const csat = csatJudged(report) ? csatView(report.candidates, !final) : { universities: [], outsideBand: 0, judged: 0 };
   const favs = (await proFavorites(v.svc.org_id, v.student.student_id))?.ids ?? null;
   const known = csat.universities.flatMap((u) => u.fields.flatMap((f) => f.items.map((x) => x.offering)));
   const scope = { org_id: v.svc.org_id, student_id: v.student.student_id, report_id: v.shown.report_id };
@@ -86,28 +88,28 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <ScoreBasis overall={report.overall} emptyText="" />
           {csat.universities.length > 0 ? (
             <section className="fv-main fv-refmode" aria-label="유리한 대학">
-              <CsatCandidates pointBased c={report.candidates} favs={favs} p3Label={p3.label} allHref={(st) => proTabHref(orgParam, studentId, "possibilities", `st=${st}`)} />
-              <CsatGroups pointBased universities={csat.universities} favs={favs} outsideBand={csat.outsideBand} p3Label={p3.label} />
+              <CsatCandidates pointBased={!final} final={final} c={report.candidates} favs={favs} p3Label={p3.label} allHref={(st) => proTabHref(orgParam, studentId, "possibilities", `st=${st}`)} />
+              <CsatGroups pointBased={!final} universities={csat.universities} favs={favs} outsideBand={csat.outsideBand} p3Label={p3.label} />
             </section>
           ) : (
             <>
               {/* 성적 저장 때 자동으로 한 번 찾는다. 결과가 없을 때만 찾기 버튼(담당 교사) */}
               {/* 2026-11-24: 대학 찾기 결과(판정 요약)가 아예 없으면(저장 때 찾기 실패 — 전체 위치 판은 빈 후보 칸만 가진다) 열 때 한 번 자동으로 찾는다 */}
-              {v.canEdit && provisionalOnly(report) && proCsatEnabled() && !report.candidates?.reference_threshold_summary ? (
+              {v.canEdit && csatJudged(report) && proCsatEnabled() && !report.candidates?.reference_threshold_summary ? (
                 <AutoFind act={autoFindCandidates} fields={{ org_id: v.svc.org_id, student_id: v.student.student_id, profile_id: v.shown.profile_id, profile_version: v.shown.profile_id, idem: crypto.randomUUID() }}>
                   <div className="pro-sechd">
                     <ActionButton act={findCandidates} primary label="이 학생에게 유리한 대학 찾기" busy="찾는 중…" fields={{ org_id: v.svc.org_id, student_id: v.student.student_id, profile_id: v.shown.profile_id, profile_version: v.shown.profile_id, idem: crypto.randomUUID() }} />
                   </div>
-                  <ProvisionalPendingGate catalogHref={proTabHref(v.svc.org_id, v.student.student_id, "possibilities")} />
+                  <ProvisionalPendingGate final={final} catalogHref={proTabHref(v.svc.org_id, v.student.student_id, "possibilities")} />
                 </AutoFind>
               ) : (
                 <>
-                  {v.canEdit && provisionalOnly(report) && proCsatEnabled() && (
+                  {v.canEdit && csatJudged(report) && proCsatEnabled() && (
                     <div className="pro-sechd">
                       <ActionButton act={findCandidates} primary label="이 학생에게 유리한 대학 찾기" busy="찾는 중…" fields={{ org_id: v.svc.org_id, student_id: v.student.student_id, profile_id: v.shown.profile_id, profile_version: v.shown.profile_id, idem: crypto.randomUUID() }} />
                     </div>
                   )}
-                  <ProvisionalPendingGate catalogHref={proTabHref(v.svc.org_id, v.student.student_id, "possibilities")} />
+                  <ProvisionalPendingGate final={final} catalogHref={proTabHref(v.svc.org_id, v.student.student_id, "possibilities")} />
                 </>
               )}
             </>
