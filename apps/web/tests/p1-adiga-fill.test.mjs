@@ -159,3 +159,14 @@ test("담당자 회신12 확인 충원 인원(confirmed): 정본 값과 같을 �
   assert.equal(diff.ad.s, "pending_metadata");
   assert.equal(parseAdigaFill(JSON.stringify({ format: ADIGA_FILL_FORMAT, cells: { "2024|1|50%컷": "1" }, confirmed: { "2024|1|x|다": "3.5" } })), null);
 });
+
+test("PK 없는 관측 행: observation 키로 충원인원을 채우고, 형식이 틀린 키는 표 전체를 버린다 (2026-12-11)", () => {
+  const ob = "observation:" + "a".repeat(64);
+  const fill = parseAdigaFill(JSON.stringify({ format: ADIGA_FILL_FORMAT, cells: { "2026|1|50%컷": "1" }, observed: { [`2024|${ob}`]: "47" } }));
+  const [r, other, linked] = applyAdigaFill([row(2024, null, { ob }), row(2024, null, { ob: "observation:" + "b".repeat(64) }), row(2024, "1000000001", { ob })], fill);
+  assert.equal(r.ad.v, "47");
+  assert.equal(r.ad.u, "명");
+  assert.equal(other.ad.v, null);
+  assert.equal(linked.ad.v, null);
+  assert.equal(parseAdigaFill(JSON.stringify({ format: ADIGA_FILL_FORMAT, cells: { "2026|1|50%컷": "1" }, observed: { "2024|observation:xyz": "1" } })), null);
+});

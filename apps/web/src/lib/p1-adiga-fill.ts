@@ -17,6 +17,8 @@ const MAX = 20000;
 const RANK_KEY = /^(2024|2025|2026)\|[0-9]{1,12}\|[^|]{1,80}\|[가나다]$/;
 const RANK_VALUE = /^[1-9][0-9]{0,5}$/;
 const FILL_VALUE = /^(?:0|[1-9][0-9]{0,5}|undisclosed|unavailable)$/;
+/** PK 미연결 관측 행(ob) 키: 학년도|observation:sha256 (2026-12-11 화면팀, 입학처 공식 값으로 채움) */
+const OBS_KEY = /^(2024|2025|2026)\|observation:[0-9a-f]{64}$/;
 /** 충원 칸 사유 코드(2026-11-19 대표님: 빈칸 없음, 발표 안 함·자료 없음은 '미발표') */
 export const FILL_UNDISCLOSED = "fill_undisclosed";
 /** 성적 칸 사유 코드: 3인 이하라 대학이 성적을 발표하지 않음 */
@@ -49,7 +51,7 @@ export function parseAdigaFill(text: string | null): AdigaFill | null {
   let doc: unknown;
   try { doc = JSON.parse(text); } catch { return null; }
   if (!doc || typeof doc !== "object" || Array.isArray(doc)) return null;
-  const { format, cells, ranks, fills, confirmed } = doc as { format?: unknown; cells?: unknown; ranks?: unknown; fills?: unknown; confirmed?: unknown };
+  const { format, cells, ranks, fills, confirmed, observed } = doc as { format?: unknown; cells?: unknown; ranks?: unknown; fills?: unknown; confirmed?: unknown; observed?: unknown };
   if (format !== ADIGA_FILL_FORMAT || !cells || typeof cells !== "object" || Array.isArray(cells)) return null;
   const entries = Object.entries(cells as Record<string, unknown>);
   if (entries.length === 0 || entries.length > MAX) return null;
@@ -111,6 +113,16 @@ export function parseAdigaFill(text: string | null): AdigaFill | null {
       out.set(`C|${k}`, v);
     }
   }
+  // 2026-12-11: PK가 아직 연결되지 않은 관측 행(대구대·한신대 등 통합모집 계열)의 충원인원. 대학 입학처 공식 자료로 화면팀이 확인한 값만
+  if (observed !== undefined) {
+    if (!observed || typeof observed !== "object" || Array.isArray(observed)) return null;
+    const os = Object.entries(observed as Record<string, unknown>);
+    if (os.length > MAX) return null;
+    for (const [k, v] of os) {
+      if (!OBS_KEY.test(k) || typeof v !== "string" || !FILL_VALUE.test(v)) return null;
+      out.set(`O|${k}`, v);
+    }
+  }
   return out;
 }
 
@@ -123,7 +135,13 @@ const filled = (label: string, p: number, v: string): Cell => ({
 export function applyAdigaFill(rows: Row[], fill: AdigaFill | null): Row[] {
   if (!fill || fill.size === 0) return rows;
   return rows.map((r) => {
-    if (r.pk === null || r.y >= 2027) return r;
+    if (r.y >= 2027) return r;
+    if (r.pk === null) {
+      const people = r.ob ? fill.get(`O|${r.y}|${r.ob}`) : undefined;
+      if (people === undefined || r.ad.s === OFFICIAL_NOT_PUBLISHED || (r.ad.v ?? "").trim() !== "") return r;
+      const missing = people === "undisclosed" || people === "unavailable";
+      return { ...r, ad: { v: missing ? null : people, s: ADIGA_FILL_STATUS, r: missing ? FILL_UNDISCLOSED : null, u: missing ? null : "명", l: "충원인원", at: null, ctx: null } };
+    }
     let next: Row | null = null;
     // 학년도·PK·전형·군이 같은 검수된 발표값만 각 빈 칸에 채운다.
     const key = `${r.y}|${r.pk}|${r.t ?? ""}|${(r.g ?? "").replace(/군$/, "")}`;
