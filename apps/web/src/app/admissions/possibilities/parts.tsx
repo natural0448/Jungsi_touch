@@ -23,7 +23,7 @@ import { REFERENCE_PERCENTILE_NOTE, REFERENCE_PERCENTILE_TITLE, referencePercent
 import { page } from "@/lib/routes";
 import { SchoolReflectedLine } from "@/components/school-reflected";
 import { IssueItem } from "./recruit-parts";
-import { P1YearCell } from "./p1-year-cell";
+import { P1FillLine, P1YearCell } from "./p1-year-cell";
 
 /**
  * 펼친 줄: 2027 모집 정보(extras 자리, recruit-parts.tsx) + 환산·학교 누백·지원 판단·유불리 + 근거(assessment).
@@ -806,6 +806,8 @@ function Years({ a, overall }: { a: AssessmentDto; overall: OverallResultDto | n
                       </span>
                     ))
                   )}
+                  {/* 충원인원(2026-12-11): 1페이지와 같은 값. 판정 근거에 이미 충원 지표가 있으면 겹쳐 적지 않는다 */}
+                  {!ms.some((m) => /충원|추가\s*합격|예비/.test(m.metric_name)) && <P1FillLine year={yr} />}
                 </td>
                 <td>
                   {lines.length === 0 ? (

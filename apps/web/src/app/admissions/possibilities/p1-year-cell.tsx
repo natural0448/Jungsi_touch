@@ -23,3 +23,17 @@ export function P1YearCell({ year }: { year: number }) {
     </>
   );
 }
+
+/** 연도별 근거의 충원인원 줄: 1페이지 충원인원 칸과 같은 값(숫자만, 없으면 '미발표'). 그해 1페이지 행이 없으면 줄을 두지 않는다 */
+export function P1FillLine({ year }: { year: number }) {
+  const all = useContext(P1YearsContext);
+  if (!all) return null;
+  const rows = all.filter((y) => y.year === year);
+  if (rows.length === 0) return null;
+  const fill = rows.map((y) => y.fill ?? null).find((v) => v !== null) ?? null;
+  return (
+    <span className="m">
+      충원인원 {fill === null ? <span className="na">미발표</span> : <b className="num">{fill}</b>}
+    </span>
+  );
+}
