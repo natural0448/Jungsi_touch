@@ -3,7 +3,7 @@ import { BAND } from "@/components/offering-parts";
 import { CSAT_SCOPE_NOTE } from "@/components/csat-badge";
 import type { ShortlistEntryDto } from "@/lib/dto";
 import { ratioText } from "@/lib/format";
-import { BAND_ORDER, choiceGuide, counselCommon, schoolCounsel, shortTag, type ChoiceGuide, type CounselSchool } from "@/lib/pro-counsel";
+import { BAND_ORDER, choiceGuide, counselCommon, schoolCounsel, shortTag, type ChoiceGuide, type CounselSchool, type CounselYear } from "@/lib/pro-counsel";
 import type { CsatRow } from "@/lib/pro-counsel-view";
 import { ActionButton } from "./action-button";
 import { addStudentBookmark, removeStudentBookmark } from "./actions";
@@ -193,6 +193,12 @@ export function CsatCandidates({ rows, shortlist, fields }: { rows: CsatRow[]; s
   );
 }
 
+/** 충원 발표 칸(1페이지와 같다): 인원 '명'·최종 합격 예비번호 '번'·미발표 */
+function fillCell(y: CounselYear): string {
+  const parts = [typeof y.fill === "number" ? `${y.fill}명` : null, typeof y.rank === "number" ? `${y.rank}번` : null].filter(Boolean);
+  return parts.length ? parts.join(" · ") : y.fillUndisclosed ? "미발표" : "─";
+}
+
 /** 학교 하나의 학년도별 표(가채점 인쇄의 펼친 상세). 값이 없는 칸은 '─' */
 export function CounselYearsTable({ s }: { s: CounselSchool }) {
   const ys = [...(s.years ?? [])].sort((a, b) => a.year - b.year);
@@ -204,7 +210,7 @@ export function CounselYearsTable({ s }: { s: CounselSchool }) {
           <th scope="col">학년도</th>
           <th scope="col" className="r">모집인원</th>
           <th scope="col" className="r">경쟁률</th>
-          <th scope="col" className="r">충원인원</th>
+          <th scope="col" className="r">충원 발표</th>
           <th scope="col" className="r">대학 발표 성적 ①</th>
           <th scope="col" className="r">대학 발표 성적 ②</th>
         </tr>
@@ -215,7 +221,7 @@ export function CounselYearsTable({ s }: { s: CounselSchool }) {
             <th scope="row" className="num">{y.year}</th>
             <td className="r num">{y.quota ?? "─"}</td>
             <td className="r num">{y.ratio ? `${ratioText(y.ratio)}:1` : "─"}</td>
-            <td className="r num">{y.fill ?? "─"}</td>
+            <td className="r num">{fillCell(y)}</td>
             <td className="r num">{y.first ? `${y.first.label} ${y.first.value}${y.first.unit ?? ""}` : "─"}</td>
             <td className="r num">{y.second ? `${y.second.label} ${y.second.value}${y.second.unit ?? ""}` : "─"}</td>
           </tr>

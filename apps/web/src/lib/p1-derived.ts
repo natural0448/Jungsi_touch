@@ -47,7 +47,7 @@ export function shownFillCount(r: Pick<Row, "ad">): number | null {
 }
 
 /** 최종 예비번호는 충원 발표 열에 순번으로 표시한다. */
-function displayedRank(c: Cell): number | null {
+export function displayedRank(c: Cell): number | null {
   let cell: Cell;
   try { cell = rankDisplayModel(c).cell; } catch { return null; }
   return cell.u === "번" ? integerOf(cell.v) : null;
