@@ -325,7 +325,9 @@ test("source still authorizes each admin action before claiming a warm lease", (
   const actions = readFileSync(new URL("../src/app/management/p1-snapshot/actions.ts", import.meta.url), "utf8");
   assert.ok(actions.indexOf("await isEdutouchAdmin()") < actions.indexOf("await warmStep("));
   const entry = readFileSync(new URL("../worker.mjs", import.meta.url), "utf8");
-  assert.match(entry, /export \{ default \} from "\.\/.open-next\/worker.js"/);
+  // 2026-12-12: 기본 진입은 OpenNext 를 요청 저장소로 감싸 그대로 넘긴다(관리자 실채점 미리보기)
+  assert.match(entry, /import openNext from "\.\/.open-next\/worker.js"/);
+  assert.match(entry, /store\.run\(\{ finalPreview: false \}, \(\) => openNext\.fetch\(request, env, ctx\)\)/);
 });
 test("warm step route checks origin and fetch header before running the admin-gated step; runner times out and retries", () => {
   const route = readFileSync(new URL("../src/app/management/p1-snapshot/step/route.ts", import.meta.url), "utf8");

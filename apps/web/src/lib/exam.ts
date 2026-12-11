@@ -51,7 +51,26 @@ export function finalOpensAt(): Date {
 }
 /** 수능 실채점으로 전환됐는가(켜기 스위치 + 전환 시각, 가채점 전환이 먼저여야 한다) */
 export function finalOpen(now: Date = new Date()): boolean {
-  return process.env.JUNGSI_FINAL_ENABLED === "1" && csatOpen(now) && now.getTime() >= finalOpensAt().getTime();
+  if (process.env.JUNGSI_FINAL_ENABLED === "1" && csatOpen(now) && now.getTime() >= finalOpensAt().getTime()) return true;
+  return csatOpen(now) && finalAdminPreview();
+}
+
+/*
+  2026-12-12 관리자 실채점 미리보기: JUNGSI_FINAL_ADMIN_PREVIEW=1 이면 에듀터치 관리자에게만 전환 시각 전에도 실채점을 '지금 시험'으로 보인다.
+  관리자 확인은 proxy 가 하고(요청마다 profiles.role), 결과는 worker.mjs 가 요청마다 여는 저장소에 남는다. 저장소가 없거나
+  표시가 없으면 언제나 false(회원 화면은 그대로). 서버도 관리자 미리보기에만 실채점 단계를 시각 전에 연다(jungsi-api dep_r94).
+*/
+type RequestStore = { getStore(): { finalPreview?: boolean } | undefined };
+export function finalAdminPreview(): boolean {
+  if (process.env.JUNGSI_FINAL_ADMIN_PREVIEW !== "1") return false;
+  const s = (globalThis as { __jtRequestStore?: RequestStore }).__jtRequestStore?.getStore();
+  return s?.finalPreview === true;
+}
+/** proxy 전용: 관리자 확인이 끝난 요청에 미리보기 표시를 남긴다 */
+export function markFinalAdminPreview(): void {
+  if (process.env.JUNGSI_FINAL_ADMIN_PREVIEW !== "1") return;
+  const s = (globalThis as { __jtRequestStore?: RequestStore }).__jtRequestStore?.getStore();
+  if (s) s.finalPreview = true;
 }
 
 /** 9월 모의평가(전환 뒤에는 지난 기록) */

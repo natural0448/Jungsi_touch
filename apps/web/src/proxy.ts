@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { CRAWL_ROBOTS } from "@/lib/crawl-policy";
 import { NextResponse, type NextRequest } from "next/server";
 import { ignoreCookieWrites, noRefreshFetch } from "@/lib/supabase/read-only";
+import { markFinalAdminPreview } from "@/lib/exam";
 
 /*
   Next.js 16 의 proxy(옛 middleware). 회원 개인 응답이 CDN 에 공유되지 않도록 private, no-store 를 붙인다
@@ -78,7 +79,8 @@ async function memberGate(request: NextRequest, url?: string, key?: string): Pro
   if (!data.user) return "login";
   // 전문가용은 공개 뒤에도 지금 규칙 그대로(관리자·허용 명단·계약 기관 구성원)
   if (isProPath(request)) return (await previewAllowed(request, url, key)) ? "allow" : "blocked";
-  const { data: profile } = await supabase.from("profiles").select("status").eq("id", data.user.id).maybeSingle();
+  const { data: profile } = await supabase.from("profiles").select("status, role").eq("id", data.user.id).maybeSingle();
+  if (profile?.status === "active" && profile.role === "admin") markFinalAdminPreview();
   return profile?.status === "active" ? "allow" : "blocked";
 }
 
@@ -94,7 +96,10 @@ async function previewAllowed(request: NextRequest, url?: string, key?: string) 
     .filter(Boolean);
   if (user.email && listed.includes(user.email.toLowerCase())) return true;
   const { data: profile } = await supabase.from("profiles").select("role, status").eq("id", user.id).maybeSingle();
-  if (profile?.role === "admin" && profile?.status === "active") return true;
+  if (profile?.role === "admin" && profile?.status === "active") {
+    markFinalAdminPreview();
+    return true;
+  }
   // 전문가용(/pro)만: 유효 계약 기관의 구성원이면 연다(2026-10-21 에듀터치 재회신 — 본체 proxy 와 같은 함수 하나로 판정).
   // 줄이 하나라도 있으면 활성 구성원이다. 실패·빈 배열은 막는다. 개인용 경로는 그대로 닫힘
   if (isProPath(request)) {

@@ -66,3 +66,22 @@ test("past records: 가채점 reports become 지난 기록 only after the final 
   const past = readFileSync(new URL("../src/app/reports/me/past-records.tsx", import.meta.url), "utf8");
   assert.match(past, /isProvisionalOverall\(report\.overall\) !== \(kind === "csat"\)/);
 });
+
+test("관리자 실채점 미리보기: 스위치·저장소 표시가 있을 때만 finalOpen", async () => {
+  const { AsyncLocalStorage } = await import("node:async_hooks");
+  const store = (globalThis.__jtRequestStore ??= new AsyncLocalStorage());
+  const exam = await import("../src/lib/exam.ts");
+  const now = new Date("2026-12-12T08:00:00Z");
+  const keep = { ...process.env };
+  try {
+    delete process.env.JUNGSI_FINAL_ENABLED;
+    process.env.JUNGSI_FINAL_ADMIN_PREVIEW = "1";
+    assert.equal(exam.finalOpen(now), false); // 저장소 밖
+    store.run({ finalPreview: false }, () => assert.equal(exam.finalOpen(now), false)); // 표시 없음(회원)
+    store.run({ finalPreview: false }, () => { exam.markFinalAdminPreview(); assert.equal(exam.finalOpen(now), true); }); // 관리자
+    process.env.JUNGSI_FINAL_ADMIN_PREVIEW = "0";
+    store.run({ finalPreview: false }, () => { exam.markFinalAdminPreview(); assert.equal(exam.finalOpen(now), false); }); // 스위치 꺼짐
+  } finally {
+    for (const k of ["JUNGSI_FINAL_ENABLED", "JUNGSI_FINAL_ADMIN_PREVIEW"]) { if (k in keep) process.env[k] = keep[k]; else delete process.env[k]; }
+  }
+});
