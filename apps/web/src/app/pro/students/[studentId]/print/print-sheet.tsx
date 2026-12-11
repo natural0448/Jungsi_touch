@@ -147,11 +147,18 @@ export function PrintSheet({ fields, teacher = false, logoUrl = null }: { fields
         )}
       </div>
       <article className="pr-sheet">
+        {/* 머리 한 줄: 왼쪽 에듀터치 로고, 오른쪽 기관 로고(2026-12-11 하태성 님 요청, 기관 로고는 기관 관리 화면에서 올림) */}
+        <div className="pr-cobrand">
+          <p className="pr-brand">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="https://edutouch.co.kr/brand/logo-horizontal.png" alt="EduTouch 에듀터치" width={550} height={108} />
+            <span>정시터치 전문가용 · {teacher ? "선생님용 상담 리포트" : "상담 리포트"}</span>
+          </p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {logoUrl && <img className="pr-orglogo" src={logoUrl} alt={`${w.organization_name} 로고`} />}
+        </div>
         <header className="pr-hd">
           <div>
-            {/* 기관 로고(2026-12-11, 기관 관리 화면에서 올림) */}
-            {logoUrl && <img className="pr-orglogo" src={logoUrl} alt={`${w.organization_name} 로고`} />}
-            <p className="pr-brand">에듀터치 정시터치 전문가용 · {teacher ? "선생님용 상담 리포트" : "상담 리포트"}</p>
             <h1>{w.student_name} 학생</h1>
           </div>
           <dl>
