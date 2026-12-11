@@ -31,8 +31,12 @@ async function switchOn(): Promise<boolean> {
   }
 }
 
-/** 이 요청에 업데이트 안내를 보여야 하는지. 스위치가 켜져 있고 관리자가 아닐 때만 true */
-export async function p34Updating(): Promise<boolean> {
+/**
+ * 이 요청에 업데이트 안내를 보여야 하는지. 스위치가 켜져 있고 관리자가 아닐 때만 true.
+ * 주소에 ?p34=member 가 있으면 관리자도 회원과 같은 안내를 본다(회원 화면 확인용, 2026-12-11)
+ */
+export async function p34Updating(sp?: Record<string, string | string[] | undefined>): Promise<boolean> {
   if (!(await switchOn())) return false;
+  if (sp?.p34 === "member") return true;
   return !(await isEdutouchAdmin().catch(() => false));
 }

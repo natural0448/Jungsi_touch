@@ -362326,6 +362326,14 @@
         "PRO-01"
       ],
       "summary": "전문가용 기관 관리에 리포트 로고 올리기를 두고, 상담 리포트 인쇄본 머리에 기관 로고를 넣는다(본체 마이그레이션 135)."
+    },
+    {
+      "date": "2026-12-11",
+      "requirements": [
+        "PAGE-03",
+        "PAGE-04"
+      ],
+      "summary": "업데이트 안내 스위치가 켜져 있을 때 관리자도 주소에 p34=member 를 붙이면 회원과 같은 안내 화면을 본다."
     }
   ],
   "p1_recruitment_score_review_verification": {

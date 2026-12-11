@@ -45,7 +45,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       side={<Link prefetch={false} className="btn" href={proTabHref(orgParam, studentId, "possibilities")}>전국 대학·학과 보기</Link>}
     />
   );
-  if (await p34Updating()) return <>{head}<P34MaintenanceNotice /></>;
+  if (await p34Updating(sp)) return <>{head}<P34MaintenanceNotice /></>;
   const caller = await getCaller();
   const got = await loadProStudent(caller, orgParam, studentId);
   if (got.kind === "connection") return <>{head}<ConnectionNotice e={got.error} /></>;
