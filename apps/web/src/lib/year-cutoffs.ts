@@ -67,10 +67,11 @@ export function cutoffLine(c: YearCutoffDto, mine: string | null, mineUpper: str
 }
 
 /** 학년도별 합격선 줄(최신 학년도부터). 자료가 없으면 빈 배열 */
-export function yearCutoffLines(a: AssessmentDto, overall: OverallResultDto | null = null): { year: number; lines: CutoffLine[] }[] {
+/** schoolMine: 수능(실채점) 상세의 대학 안 내 위치(서버 school_rank, 같은 점수 포함 상위누백). 주면 이 값과 견준다(2026-12-12) */
+export function yearCutoffLines(a: AssessmentDto, overall: OverallResultDto | null = null, schoolMine: { lo: string; hi: string | null } | null = null): { year: number; lines: CutoffLine[] }[] {
   const r = a.reference_percentile;
-  let mine = r && r.status === "reference_estimated" ? r.estimated_upper_cumulative_percent_all_examinees : null;
-  let mineUpper = r && r.status === "reference_estimated" ? r.estimated_upper_cumulative_percent_upper_bound ?? null : null;
+  let mine = schoolMine ? schoolMine.lo : r && r.status === "reference_estimated" ? r.estimated_upper_cumulative_percent_all_examinees : null;
+  let mineUpper = schoolMine ? schoolMine.hi : r && r.status === "reference_estimated" ? r.estimated_upper_cumulative_percent_upper_bound ?? null : null;
   let basis: CutoffLine["basis"] = mine !== null ? "school" : undefined;
   // 이 학과 환산 기준 내 위치가 없으면 국·수·탐 표준점수 합 전체 위치를 참고로 쓴다(대표님 결정 2026-11-17 2-나).
   // 전체 위치가 범위(같은 점수 학생 구간)면 범위 그대로 견준다.

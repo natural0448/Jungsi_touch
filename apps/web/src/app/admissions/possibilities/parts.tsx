@@ -105,7 +105,8 @@ const euro = (w: string): string => {
 };
 const STAGE_ORDER = ["stable", "downward", "target", "aspirational", "upward", "challenge", "outside"] as const;
 /** final: 수능 실채점 리포트(12-14 전환 뒤). 같은 화면에 성적표 확정 값이라 범위·추정 문구 대신 확정 문구 */
-export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = null, extras, picked, acts = true, final = false }: { o: OfferingDto; band: ReferenceBandDto | null; exception?: ExceptionView | null; noJudgment?: NoJudgmentView | null; c1?: C1Score | null; extras: ReactNode; picked: boolean; acts?: boolean; final?: boolean }) {
+/** years: 실채점 상세 아래 연도별 근거·과거 입결(2026-12-12 하태성 님 요청). 리포트의 이 모집단위 분석(year_cutoffs)과 전체 위치 */
+export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = null, extras, picked, acts = true, final = false, years = null }: { o: OfferingDto; band: ReferenceBandDto | null; exception?: ExceptionView | null; noJudgment?: NoJudgmentView | null; c1?: C1Score | null; extras: ReactNode; picked: boolean; acts?: boolean; final?: boolean; years?: { a: AssessmentDto | null; overall: OverallResultDto | null } | null }) {
   const EXAM = final ? "실채점" : "가채점";
   // 판정 보류 모집단위(lib/csat-held.ts): 환산점수만 보이고 단계는 내지 않는다
   const judged = band && !band.held ? band : null;
@@ -369,6 +370,14 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
           </p>
         );
       })()}
+      {/* 실채점(2026-12-12): 9월 상세와 같은 연도별 근거 표. 합격선 누적 백분위를 대학 안 내 위치와 견준다 */}
+      {final && years && (
+        <Years
+          a={years.a ?? ({ offering_id: o.offering_id } as AssessmentDto)}
+          overall={years.overall}
+          schoolMine={rk ? (rkRange ? { lo: rk.best!, hi: rk.worst } : { lo: (rk.central ?? rk.best ?? rk.worst)!, hi: null }) : null}
+        />
+      )}
       {acts && (
         <div className="acts">
           <PickButton id={o.offering_id} on={picked} variant="wide" />
@@ -770,9 +779,9 @@ function AdoptedEvidence({ a }: { a: AssessmentDto }) {
  * 연도별 근거(대표님 결정 2026-11-15): 학년도별 대학 발표 입시결과, 그 합격선의 누적 백분위(추정),
  * 내 누적 백분위와의 차이. 누적 백분위끼리는 해가 달라도 같은 기준이라 바로 견준다.
  */
-function Years({ a, overall }: { a: AssessmentDto; overall: OverallResultDto | null }) {
+function Years({ a, overall, schoolMine = null }: { a: AssessmentDto; overall: OverallResultDto | null; schoolMine?: { lo: string; hi: string | null } | null }) {
   const metrics = a.decision_evidence?.historical_metrics ?? [];
-  const cut = yearCutoffLines(a, overall);
+  const cut = yearCutoffLines(a, overall, schoolMine);
   const past = (y: number) => y >= 2024 && y <= 2026;
   const all = Array.from(new Set([2026, 2025, 2024, ...metrics.map((m) => m.academic_year).filter(past), ...cut.map((c) => c.year)])).sort((x, y) => y - x);
   return (

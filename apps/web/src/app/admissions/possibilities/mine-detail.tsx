@@ -38,7 +38,8 @@ function MineDetailBody({ report, o, acts = true, single = false }: { report: Re
     const ineligible = isConfirmedIneligible(report, o.offering_id);
     const raw = holdIneligibleBand(heldBand(o.offering_id, report.provisional_bands?.[o.offering_id]), ineligible);
     const c1 = csatC1Score(o.offering_id, report.overall);
-    return <CsatDetail o={o} band={(single ? personalCsatPoint(raw) : raw) ?? null} exception={ineligible ? null : csatExceptionView(o.offering_id, report.overall)} noJudgment={ineligible ? INELIGIBLE_CANDIDATE_NOTICE : csatNoJudgmentView(o.offering_id, report.overall, report.provisional_min?.[o.offering_id])} c1={single ? personalCsatScore(c1) : c1} extras={null} picked={pickedIds(report).has(o.offering_id)} acts={acts} final={csatFinalOnly(report)} />;
+    const cell = cellOf(report, o.offering_id);
+    return <CsatDetail years={csatFinalOnly(report) ? { a: cell && cell !== "need" ? cell : null, overall: report.overall?.overall ?? null } : null} o={o} band={(single ? personalCsatPoint(raw) : raw) ?? null} exception={ineligible ? null : csatExceptionView(o.offering_id, report.overall)} noJudgment={ineligible ? INELIGIBLE_CANDIDATE_NOTICE : csatNoJudgmentView(o.offering_id, report.overall, report.provisional_min?.[o.offering_id])} c1={single ? personalCsatScore(c1) : c1} extras={null} picked={pickedIds(report).has(o.offering_id)} acts={acts} final={csatFinalOnly(report)} />;
   }
   return <Detail o={o} a={cellOf(report, o.offering_id)} extras={null} picked={pickedIds(report).has(o.offering_id)} subjects={report?.overall?.subjects} overall={report?.overall?.overall} examType={report?.overall?.exam?.exam_type ?? null} acts={acts} />;
 }
