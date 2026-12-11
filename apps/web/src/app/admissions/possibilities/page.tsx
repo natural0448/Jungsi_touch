@@ -1,3 +1,5 @@
+import { p34Updating } from "@/lib/p34-maintenance";
+import { P34MaintenanceNotice } from "@/components/p34-maintenance-notice";
 import { ConnectionNotice } from "@/components/connection-notice";
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -36,6 +38,7 @@ export default async function Page({ searchParams }: PageProps<"/admissions/poss
     />
   );
 
+  if (await p34Updating()) return <>{head}<P34MaintenanceNotice /></>;
   const caller = await getCaller();
   const src = source();
   const naming = memberName(); // 대기 화면 문구용. 서비스 API 와 별개 조회라 함께 보낸다

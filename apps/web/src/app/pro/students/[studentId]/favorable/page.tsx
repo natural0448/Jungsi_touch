@@ -1,3 +1,5 @@
+import { p34Updating } from "@/lib/p34-maintenance";
+import { P34MaintenanceNotice } from "@/components/p34-maintenance-notice";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "@/components/link";
@@ -43,6 +45,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       side={<Link prefetch={false} className="btn" href={proTabHref(orgParam, studentId, "possibilities")}>전국 대학·학과 보기</Link>}
     />
   );
+  if (await p34Updating()) return <>{head}<P34MaintenanceNotice /></>;
   const caller = await getCaller();
   const got = await loadProStudent(caller, orgParam, studentId);
   if (got.kind === "connection") return <>{head}<ConnectionNotice e={got.error} /></>;
