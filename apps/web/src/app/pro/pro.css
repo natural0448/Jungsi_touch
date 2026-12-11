@@ -162,7 +162,7 @@
 /* 기관 로고(2026-12-11): 인쇄본 머리, 기관 관리 화면 미리 보기 */
 .et .pr-cobrand{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0 0 12px}
 .et .pr-cobrand .pr-brand{margin:0}
-.et .pr-orglogo{display:block;width:auto;height:auto;max-height:52px;max-width:220px;margin:0 0 0 auto;object-fit:contain;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.et .pr-orglogo{display:block;width:auto;height:auto;max-height:64px;max-width:240px;margin:0 0 0 auto;object-fit:contain;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .et .pro-logo{display:grid;gap:10px}
 .et .pro-logo-now{display:flex;align-items:center;min-height:64px;padding:10px 14px;border:1px dashed var(--line);border-radius:10px;background:#fff}
-.et .pro-logo-now img{display:block;width:auto;height:auto;max-height:52px;max-width:220px;object-fit:contain}
+.et .pro-logo-now img{display:block;width:auto;height:auto;max-height:64px;max-width:240px;object-fit:contain}
