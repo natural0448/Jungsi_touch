@@ -3,7 +3,7 @@ import { BAND, CATEGORY } from "@/lib/decision-labels";
 import { decisionBasisText } from "@/lib/picked-view";
 import { referenceAdvantage } from "@/lib/reference-advantage";
 import { pctText, seoulDate } from "@/lib/format";
-import { POSITION_NONE_DESC, POSITION_NONE_LABEL, positionNoteOf, positionNoteShort } from "@/lib/position-note";
+import { POSITION_NONE_DESC, POSITION_NONE_LABEL, positionNoneLabel, positionNoteOf, positionNoteShort } from "@/lib/position-note";
 
 /* 3·4페이지(와 2페이지 유료 부분)가 같이 쓰는 모집단위 칸. 응답 모양은 assessment·statistics DTO */
 
@@ -97,11 +97,12 @@ export function CategoryBadge({ a, overall }: { a: AssessmentDto; overall?: Over
   return <span className={`st ${c.cls}`} title={c.desc}>{c.label}</span>;
 }
 
-/** csat: 수능(가채점·실채점) 판정 화면 — '합격선 대비 위치'를 쓰지 않는다(2026-11-24 대표님) */
-export function CategoryLegend({ csat = false }: { csat?: boolean } = {}) {
+/** csat: 수능(가채점·실채점) 판정 화면 — '합격선 대비 위치'를 쓰지 않는다(2026-11-24 대표님).
+ *  final: 실채점 리포트면 '실채점 판정 준비 중'(2026-12-12, 필터 칩과 같은 이름) */
+export function CategoryLegend({ csat = false, final = false }: { csat?: boolean; final?: boolean } = {}) {
   return (
     <span className="legend" aria-label="지원가능성 표시">
-      {[...Object.values(BAND), ...(csat ? [] : [{ cls: "pos near", label: "합격선 대비 위치" }]), { cls: "check", label: POSITION_NONE_LABEL }, CATEGORY.ineligible].map((c) => (
+      {[...Object.values(BAND), ...(csat ? [] : [{ cls: "pos near", label: "합격선 대비 위치" }]), { cls: "check", label: positionNoneLabel(final) }, CATEGORY.ineligible].map((c) => (
         <span key={c.label} className={`st ${c.cls}`} title={"desc" in c ? c.desc : undefined}>{c.label}</span>
       ))}
     </span>

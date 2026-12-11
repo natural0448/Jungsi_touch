@@ -30,7 +30,7 @@ export function CsatGroups({ universities, favs, outsideBand, p3Label, heading, 
                 {u.university_name}
                 {u.region && <small>{u.region}</small>}
               </h3>
-              <CsatBadge band={u.bestBand} />
+              <CsatBadge band={u.bestBand} final={!pointBased} />
             </header>
             {u.fields.map((f) => (
               <ReferenceFieldDetails
@@ -42,7 +42,7 @@ export function CsatGroups({ universities, favs, outsideBand, p3Label, heading, 
                     <b>{f.label}</b>
                     <span className="num">{f.items.length}개 학과</span>
                     {/* 2025 분류 기준 표시는 숨김(2026-11-25 편의성 QA) */}
-                    <span className="rf-best"><CsatBadge band={f.bestBand} /></span>
+                    <span className="rf-best"><CsatBadge band={f.bestBand} final={!pointBased} /></span>
                   </>
                 }
               >

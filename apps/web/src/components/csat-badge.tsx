@@ -1,4 +1,4 @@
-import { POSITION_NONE_DESC, POSITION_NONE_LABEL } from "@/lib/position-note";
+import { POSITION_NONE_DESC, positionNoneLabel } from "@/lib/position-note";
 import type { ReferenceBandDto } from "@/lib/dto";
 import { BAND } from "@/lib/decision-labels";
 import { csatBandText, csatUpper } from "@/lib/provisional-view";
@@ -30,9 +30,10 @@ export function CsatScore({ band }: { band?: ReferenceBandDto | null }) {
 /** 학생부 등 함께 반영 전형의 수능 반영분 기준 판정 안내(서버 band.score_scope, 2026-11-25) */
 export const CSAT_SCOPE_NOTE = "이 전형은 학생부 등도 함께 반영합니다. 이 판정은 수능 반영분만으로 본 것이며, 학생부 등 다른 영역은 포함하지 않았습니다.";
 /** id: 모집단위 번호(수능 기준 판정의 근거 종류 꼬리표, 담당자 R23-4). 없으면 기본 꼬리표 */
-export function CsatBadge({ band, id }: { band?: ReferenceBandDto | null; id?: string }) {
+/** final: 실채점 리포트면 보류 배지를 '실채점 판정 준비 중'으로(2026-12-12) */
+export function CsatBadge({ band, id, final = false }: { band?: ReferenceBandDto | null; id?: string; final?: boolean }) {
   if (!band || !BAND[band.code]) return null;
-  if (band.held) return <span className="st check" title={POSITION_NONE_DESC}>{POSITION_NONE_LABEL}</span>;
+  if (band.held) return <span className="st check" title={POSITION_NONE_DESC}>{positionNoneLabel(final)}</span>;
   const tone = BAND[band.code];
   const upper = csatUpper(band);
   const basis = band.score_scope === "csat_component" ? csatScopeBasis(id) : null;
