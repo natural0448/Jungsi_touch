@@ -59,7 +59,7 @@ export function ScoreBasis({ overall, emptyText, single = false }: { overall: Ov
         국·수·탐2 표준점수 합 <b className="num">{overall.total_standard_score}</b>
       </span>
       <span className="it">
-        전체 상위 <b className="num">{o.status !== "pending" && o.inclusive_top_percent ? `${pctText(o.inclusive_top_percent)}%` : overallWaitLabel(o.reason_code)}</b>
+        {o.population_id === "all_examinees_with_korean_math_two_inquiry_scores" ? "국·수·탐2 상위" : "전체 상위"} <b className="num">{o.status !== "pending" && o.inclusive_top_percent ? `${pctText(o.inclusive_top_percent)}%` : overallWaitLabel(o.reason_code)}</b>
         {o.status === "estimated" && <span className="est">추정</span>}
       </span>
       <Link className="btn go" href={p2}>성적 바꾸기</Link>

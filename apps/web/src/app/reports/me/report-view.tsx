@@ -15,7 +15,7 @@ import type { PickedItem } from "@/lib/shortlist";
 /* 2페이지 리포트의 전체 성적 부분 — 일반·유료 모두 보는 범위(REQ-02). 인쇄 화면도 같은 부품을 쓴다 */
 
 /** 2026-11-30 실채점 리허설: 실채점 리포트의 전체 위치(국·수·탐2 합)는 성적표 공식 자료로 만든 분포가 필요하다 */
-const FINAL_TOTAL_PENDING = "실채점 전체 응시자 중 위치(국·수·탐2 표준점수 합)는 성적표 공식 자료로 분포를 만들고 있습니다. 같은 성적을 다시 저장할 필요는 없습니다.";
+const FINAL_TOTAL_PENDING = "실채점 국·수·탐2 응시자 중 위치(표준점수 합)는 성적표 공식 자료로 분포를 만들고 있습니다. 같은 성적을 다시 저장할 필요는 없습니다.";
 const PENDING: Record<string, string> = {
   total_model_missing: "이 리포트를 저장할 때는 전체 누백 분포 자료가 서비스에 연결되어 있지 않았습니다. 계산이 진행 중인 것이 아닙니다. 같은 성적을 다시 저장할 필요는 없으며, 고객센터에 알려 주시면 확인해 드립니다.",
   total_model_not_approved: "전체 누적 곡선을 검수하고 있습니다.",
@@ -26,6 +26,9 @@ const PENDING: Record<string, string> = {
 const officialEstimate = (o: OverallAnalysisDto["overall"]) =>
   o.status === "estimated" && o.data_kind === "estimated_weights" && o.population_id === OFFICIAL_ALL;
 const OFFICIAL_ALL = "official_all_examinees";
+/** 2026-12-12 실채점: 국·수·탐2를 모두 본 응시자 기준 추정 분포(담당자 v100.11 모형, 빠진 과목을 채우지 않음) */
+const KMI2_POPULATION = "all_examinees_with_korean_math_two_inquiry_scores";
+const kmi2Estimate = (o: OverallAnalysisDto["overall"]) => o.status === "estimated" && o.population_id === KMI2_POPULATION;
 
 /** 전체 위치: 국·수·탐2 표준점수 합을 점수축으로, 서버가 밝힌 비교집단에서 위에서 몇 % */
 /** fold: 긴 계산 설명을 '자세히 보기'로 접는다(2026-11-13 최종관리자 지시). 인쇄본은 접을 수 없으므로 fold={false} 로 모두 펼친다 */
@@ -34,6 +37,7 @@ export function OverallCard({ a, fold = true }: { a: OverallAnalysisDto; fold?: 
   const interval = o.tie_interval_percent && typeof o.tie_interval_percent === "object" ? o.tie_interval_percent : null;
   const kind = o.data_kind ? DATA_KIND[o.data_kind] : null;
   const official = officialEstimate(o);
+  const kmi2 = kmi2Estimate(o);
   // 추정 분포의 동점 비중을 실제로 센 학생 수로 말하지 않는다
   const tieText = interval && (official ? (
     <>
@@ -55,6 +59,15 @@ export function OverallCard({ a, fold = true }: { a: OverallAnalysisDto; fold?: 
         {" "}그래서 성적표의 과목별 백분위나 실제 대학 지원 결과와는 차이가 날 수 있습니다.
       </p>
     </>
+  ) : kmi2 ? (
+    <>
+      {tieText && <p className="tie">{tieText}</p>}
+      <p className="tie" data-model-version={o.model_version ?? undefined}>
+        이 위치는 국어·수학·탐구 2과목을 모두 본 응시자를 기준으로 계산한 <b>추정값</b>입니다. 정시터치 회원들의 성적을 모아 순위를 매긴 것이 아닙니다.
+        {" "}성적표 공식 과목별 분포로 점수 조합을 추정했고, 일부 과목을 보지 않은 학생은 넣지 않았습니다.
+        {" "}그래서 성적표의 과목별 백분위나 실제 대학 지원 결과와는 차이가 날 수 있습니다.
+      </p>
+    </>
   ) : (
     <>
       {tieText && <p className="tie">{tieText}</p>}
@@ -69,13 +82,13 @@ export function OverallCard({ a, fold = true }: { a: OverallAnalysisDto; fold?: 
         <span className="unit">점</span>
       </div>
       <div className="n">
-        <small>{official ? "전체 응시자 중 내 위치 · 누적 백분위(누백)" : "전체 응시자 기준 상위"}</small>
+        <small>{official ? "전체 응시자 중 내 위치 · 누적 백분위(누백)" : kmi2 ? "국·수·탐2 응시자 중 내 위치 · 누적 백분위(누백)" : "전체 응시자 기준 상위"}</small>
         {o.status !== "pending" && o.inclusive_top_percent ? (
           <>
             <b className="num big">{pctText(o.inclusive_top_percent)}%</b>
-            {o.status === "estimated" && <span className="est">{official ? "추정" : kind?.label ?? "추정"}</span>}
+            {o.status === "estimated" && <span className="est">{official || kmi2 ? "추정" : kind?.label ?? "추정"}</span>}
             <p className="tie">
-              전체 응시자를 국어·수학·탐구 2과목 표준점수 합 순서로 줄 세웠을 때 내가 위에서 몇 % 안에 드는지를 보여 주는 추정값입니다. 합격 가능성이 아니며, 대학별 지원 가능성은 &lsquo;가능성 보기&rsquo;에서 학교마다 따로 확인하세요.
+              {kmi2 ? "국어·수학·탐구 2과목을 모두 본 응시자를" : "전체 응시자를"} 국어·수학·탐구 2과목 표준점수 합 순서로 줄 세웠을 때 내가 위에서 몇 % 안에 드는지를 보여 주는 추정값입니다. 합격 가능성이 아니며, 대학별 지원 가능성은 &lsquo;가능성 보기&rsquo;에서 학교마다 따로 확인하세요.
             </p>
             {fold ? (
               <details className="tie-more">
@@ -555,6 +568,7 @@ function ScaleNote({ max }: { max: number }) {
 export function PositionChart({ a }: { a: OverallAnalysisDto }) {
   const o = a.overall;
   const official = officialEstimate(o);
+  const kmi2 = kmi2Estimate(o);
   const max = scaleMax([...a.subjects.map((s) => s.top_percent_inclusive), ...a.subjects.map((s) => s.top_percent_exclusive), o.inclusive_top_percent, o.exclusive_top_percent]);
   return (
     <section className="rp-chart" aria-label="상위 위치 그래프">
@@ -569,9 +583,11 @@ export function PositionChart({ a }: { a: OverallAnalysisDto }) {
       {a.subjects.map((s) => (
         <ChartRow key={s.area} label={AREA_LABEL[s.area] ?? s.area} sub={s.area === "korean" || s.area === "math" ? (s.choice ?? undefined) : s.subject} incl={s.top_percent_inclusive} excl={s.top_percent_exclusive} max={max} />
       ))}
-      <ChartRow label="전체" max={max} sub={official ? "공식 전체 응시자 · 추정" : "국·수·탐2"} strong incl={o.inclusive_top_percent} excl={o.exclusive_top_percent} waitText={(o.reason_code && COMBO_PENDING[o.reason_code]) ?? "계산 대기"} />
+      <ChartRow label="전체" max={max} sub={official ? "공식 전체 응시자 · 추정" : kmi2 ? "국·수·탐2 응시자 · 추정" : "국·수·탐2"} strong incl={o.inclusive_top_percent} excl={o.exclusive_top_percent} waitText={(o.reason_code && COMBO_PENDING[o.reason_code]) ?? "계산 대기"} />
       <p className="pc-note">
-        {official
+        {kmi2
+          ? "과목 줄은 그 과목을 본 응시자 중의 내 위치, 전체 줄은 국·수·탐2 표준점수 합으로 본, 국어·수학·탐구 2과목을 모두 본 응시자 기준 추정 위치입니다. 비교하는 집단이 서로 달라 줄끼리 길이를 견주지 않습니다."
+          : official
           ? "과목 줄은 그 과목을 본 응시자 중의 내 위치, 전체 줄은 국·수·탐2 표준점수 합으로 본 공식 전체 응시자 기준 추정 위치입니다(미응시·결측 과목은 모형으로 보완). 비교하는 집단이 서로 달라 줄끼리 길이를 견주지 않습니다."
           : "과목 줄은 그 과목을 본 응시자 중의 내 위치, 전체 줄은 국·수·탐2 표준점수 합으로 본, 정시터치가 비교한 학생들 가운데 내 위치입니다. 비교하는 집단이 서로 달라 줄끼리 길이를 견주지 않습니다."}
       </p>
