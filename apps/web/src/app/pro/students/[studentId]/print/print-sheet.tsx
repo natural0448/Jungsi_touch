@@ -162,8 +162,6 @@ export function PrintSheet({ fields, teacher = false, logoUrl = null }: { fields
             <h1>{w.student_name} 학생</h1>
           </div>
           <dl>
-            <div><dt>리포트 판</dt><dd className="num">{snapshot.snapshot_version}</dd></div>
-            <div><dt>인쇄</dt><dd className="num">{w.printed_at_seoul}</dd></div>
             <div><dt>기관</dt><dd>{w.organization_name}</dd></div>
           </dl>
         </header>

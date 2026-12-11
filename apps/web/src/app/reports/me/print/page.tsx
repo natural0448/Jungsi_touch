@@ -147,7 +147,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
             <h1>{a.exam.academic_year}학년도 {examTypeLabel(a.exam.exam_type)} 기준</h1>
           </div>
           <dl>
-            <div><dt>리포트 판</dt><dd className="num">{snap.snapshot_version}</dd></div>
             <div><dt>발행</dt><dd className="num">{seoulDate(snap.generated_at)}</dd></div>
           </dl>
         </header>
