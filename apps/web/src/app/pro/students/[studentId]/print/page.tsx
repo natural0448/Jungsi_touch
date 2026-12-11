@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/link";
 import { validId } from "@/lib/api/pro-source";
 import { proAccess } from "@/lib/pro-access";
+import { orgLogo } from "@/lib/pro-logo";
 import { PrintSheet } from "./print-sheet";
 // 담은 학교마다 펼친 상세 카드(4페이지와 같은 모양, 2026-11-22)
 import "@/app/admissions/possibilities/possibilities.css";
@@ -33,11 +34,12 @@ export default async function Page({ params, searchParams }: PageProps<"/pro/stu
         </section>
       </div>
     );
+  const logo = await orgLogo(orgId);
   return (
     <div className="wrap pg-body pr pro">
       <div className="pr-tools"><Link className="btn" href={back}>돌아가기</Link></div>
       {/* view=teacher: 선생님용(학교마다 상담 팁·최종 3개 선택 가이드, 학교 단위 쪽 나눔). 없으면 학생용(지금 인쇄 그대로) */}
-      <PrintSheet teacher={teacher} fields={{ org_id: orgId, student_id: studentId, report_id: reportId, revision_id: rev, idem: crypto.randomUUID() }} />
+      <PrintSheet teacher={teacher} logoUrl={logo?.url ?? null} fields={{ org_id: orgId, student_id: studentId, report_id: reportId, revision_id: rev, idem: crypto.randomUUID() }} />
     </div>
   );
 }

@@ -6,6 +6,8 @@ import { AccessDenied, ConnectionError, getCaller } from "@/lib/api";
 import { proSource } from "@/lib/api/pro-source";
 import type { ProMemberPageDto, ProOrganization, ProStudentDto } from "@/lib/pro-dto";
 import { proAccess } from "@/lib/pro-access";
+import { LogoForm } from "./logo-form";
+import { orgLogo } from "@/lib/pro-logo";
 import { ArchiveForm, AssignForm, HandleRequestForm, QuotaForm } from "./admin-forms";
 import { seoulDate } from "@/lib/format";
 import { listQuotaRequests, listQuotas } from "@/lib/pro-quota";
@@ -44,7 +46,7 @@ export default async function Page({ searchParams }: PageProps<"/pro/management"
     if (e instanceof ConnectionError) return <>{head}<ConnectionNotice e={e} /></>;
     if (!(e instanceof AccessDenied)) throw e;
   }
-  const [quotas, requests] = svc?.role === "org_admin" ? await Promise.all([listQuotas(org.org_id), listQuotaRequests(org.org_id)]) : [null, null];
+  const [quotas, requests, logo] = svc?.role === "org_admin" ? await Promise.all([listQuotas(org.org_id), listQuotaRequests(org.org_id), orgLogo(org.org_id)]) : [null, null, null];
   if (!svc || svc.role !== "org_admin")
     return <>{head}<div className="wrap pg-body"><section className="gate flat"><h2>기관 관리자만 쓸 수 있는 화면입니다</h2><div className="acts">{back}</div></section></div></>;
   const ROLE = { teacher: "교사", viewer: "열람 전용", org_admin: "기관 관리자" } as const;
@@ -71,6 +73,12 @@ export default async function Page({ searchParams }: PageProps<"/pro/management"
             </table>
           </div>
           <p className="pro-note">구성원 초대·해제·역할 변경은 에듀터치 마이페이지 &lsquo;소속 기관 &gt; 구성원 관리&rsquo;에서 합니다.</p>
+        </section>
+        {/* 리포트 로고(2026-12-11 하태성 님 요청, 본체 135). 상담 리포트 인쇄본 머리에 들어간다 */}
+        <section className="pro-sec" aria-labelledby="logo-h">
+          <h2 id="logo-h">리포트 로고</h2>
+          <LogoForm orgId={org.org_id} url={logo?.url ?? null} orgName={org.org_name} />
+          <p className="pro-note">상담 리포트 인쇄본(학생용·선생님용)과 PDF 머리에 들어갑니다. PNG·JPG·WEBP, 2MB까지. 가로로 긴 로고가 잘 보입니다.</p>
         </section>
         {/* 학생 수 요청(2026-12-03 하태성 님 요청, 본체 118). 교사·강사가 보낸 요청을 수락·거절한다. 요청이 오면 머리글 알림 팝업으로도 뜬다 */}
         {requests && requests.length > 0 && (

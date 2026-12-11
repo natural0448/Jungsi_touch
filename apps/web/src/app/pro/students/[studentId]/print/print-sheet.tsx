@@ -70,7 +70,7 @@ function offeringNames(cands: Extract<PrintState, { ok: true }>["data"]["snapsho
 }
 
 /** 인쇄본 만들기 → 고정 판을 그대로 그린다. 워터마크(기관·교사 코드·인쇄 시각)는 화면 전체에 옅게, 인쇄·PDF 에도 찍힌다 */
-export function PrintSheet({ fields, teacher = false }: { fields: Record<string, string>; teacher?: boolean }) {
+export function PrintSheet({ fields, teacher = false, logoUrl = null }: { fields: Record<string, string>; teacher?: boolean; logoUrl?: string | null }) {
   const [state, action, pending] = useActionState<SheetState, FormData>(exportWithDetails, null);
   // 인쇄에서 뺄 학교(2026-11-13: 담은 학교를 서버에서 빼는 기능이 생기기 전까지, 잘못 담은 학교가 학생에게 가지 않게).
   // 화면에서만 고르고 서버 기록은 바꾸지 않는다
@@ -149,6 +149,8 @@ export function PrintSheet({ fields, teacher = false }: { fields: Record<string,
       <article className="pr-sheet">
         <header className="pr-hd">
           <div>
+            {/* 기관 로고(2026-12-11, 기관 관리 화면에서 올림) */}
+            {logoUrl && <img className="pr-orglogo" src={logoUrl} alt={`${w.organization_name} 로고`} />}
             <p className="pr-brand">에듀터치 정시터치 전문가용 · {teacher ? "선생님용 상담 리포트" : "상담 리포트"}</p>
             <h1>{w.student_name} 학생</h1>
           </div>

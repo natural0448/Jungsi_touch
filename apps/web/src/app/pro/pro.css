@@ -159,3 +159,8 @@
 .et .pro table.pro-cards td[data-label]::before{content:attr(data-label);display:block;font-size:12px;color:var(--ink-2);font-weight:700;margin-bottom:2px}
 .et .pro .pro-quota td:last-child{min-width:0}
 }
+/* 기관 로고(2026-12-11): 인쇄본 머리, 기관 관리 화면 미리 보기 */
+.et .pr-orglogo{display:block;width:auto;height:auto;max-height:52px;max-width:220px;margin:0 0 10px;object-fit:contain;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.et .pro-logo{display:grid;gap:10px}
+.et .pro-logo-now{display:flex;align-items:center;min-height:64px;padding:10px 14px;border:1px dashed var(--line);border-radius:10px;background:#fff}
+.et .pro-logo-now img{display:block;width:auto;height:auto;max-height:52px;max-width:220px;object-fit:contain}
