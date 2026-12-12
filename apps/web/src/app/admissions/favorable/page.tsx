@@ -36,6 +36,7 @@ import { ReferenceGroups } from "./reference-groups";
 import { CsatGroups } from "./csat-groups";
 import { CsatCandidates } from "./csat-candidates";
 import { CampusRecommendationPanel } from "./campus-recommendation-panel";
+import { FinalWildcardDeck } from "./final-wildcards";
 import { currentCampusRecommendation } from "@/lib/p4-campus-recommendation.dto";
 import { csatView } from "@/lib/provisional-view";
 import { recommendableCandidates } from "@/lib/candidate-eligibility";
@@ -147,6 +148,8 @@ async function Body({ src, caller, sp }: { src: JungsiSource; caller: Caller; sp
   // 지금처럼 '가채점 판정 준비 중'. 가채점에는 누백·합격선 위치·유불리·와일드카드가 없어 그 부분은 그리지 않는다
   if (csatJudged(report)) {
     const campus = currentCampusRecommendation(report.candidates?.campus_recommendation);
+    // 2026-12-12 실채점 와일드카드(W1): 추천과 같은 응답으로 온다. 자리는 기존처럼 오른쪽 칸(좁은 화면은 아래)
+    const finalWild = csatFinalOnly(report) ? campus?.wildcards ?? null : null;
     let csat: ReturnType<typeof csatView> = { universities: [], outsideBand: 0, judged: 0 };
     try {
       csat = csatView(report.candidates, !csatFinalOnly(report));
@@ -159,7 +162,18 @@ async function Body({ src, caller, sp }: { src: JungsiSource; caller: Caller; sp
           <ScoreBasis single overall={report.overall} emptyText="" />
           <PastEntrySlot src={src} caller={caller} />
           {/* 2026-12-02 대표 결정: 캠퍼스 추천이 오면 기본 자리를 바꾼다(준비 중 안내로 대신하지 않음) */}
-          {campus ? <CampusRecommendationPanel value={campus} catalogHref={`${route.path}?view=catalog`} favs={(await myFavorites())?.ids ?? null} final={csatFinalOnly(report)} /> : (
+          {campus ? (
+            <div className={finalWild ? "fv-grid" : undefined}>
+              <section className="fv-main fv-refmode" aria-label="유리한 대학">
+                <CampusRecommendationPanel value={campus} catalogHref={`${route.path}?view=catalog`} favs={(await myFavorites())?.ids ?? null} final={csatFinalOnly(report)} />
+              </section>
+              {finalWild && (
+                <aside className="fv-side" aria-label="와일드카드">
+                  <FinalWildcardDeck value={finalWild} favs={(await myFavorites())?.ids ?? null} />
+                </aside>
+              )}
+            </div>
+          ) : (
             <ProvisionalPendingGate catalogHref={`${route.path}?view=catalog`} final={csatFinalOnly(report)} />
           )}
         </div>
@@ -173,6 +187,7 @@ async function Body({ src, caller, sp }: { src: JungsiSource; caller: Caller; sp
         <div className="wrap pg-body fv">
           <ScoreBasis single overall={report.overall} emptyText="" />
           <PastEntrySlot src={src} caller={caller} />
+          <div className={campus && finalWild ? "fv-grid" : undefined}>
           <section className="fv-main fv-refmode" aria-label="유리한 대학">
             {campus ? (
               // 2026-12-02 대표 결정: 기본 추천 자리의 교체. 자료가 없거나 일부만 와도 기존 도전·핵심·여유로 대신하지 않는다.
@@ -186,6 +201,12 @@ async function Body({ src, caller, sp }: { src: JungsiSource; caller: Caller; sp
               </>
             )}
           </section>
+          {campus && finalWild && (
+            <aside className="fv-side" aria-label="와일드카드">
+              <FinalWildcardDeck value={finalWild} favs={favs} />
+            </aside>
+          )}
+          </div>
         </div>
         <Suspense key={hrefWith(cur, {})} fallback={null}>
           <StreamTray report={report} known={known} src={src} caller={caller} other="PAGE-03" />

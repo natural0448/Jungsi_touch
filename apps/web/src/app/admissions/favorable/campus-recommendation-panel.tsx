@@ -5,7 +5,6 @@ import type { CampusRecommendationDto } from "@/lib/p4-campus-recommendation.dto
 import { referenceUniversities, type ReferenceItem } from "@/lib/reference-view";
 import { ReferenceFieldDetails } from "./reference-field";
 import { CsatFieldRows } from "./csat-field-rows";
-import { FinalWildcardDeck } from "./final-wildcards";
 
 /**
  * 2026-12-02 대표 결정: 유리한 대학 찾기 기본 추천(캠퍼스 평균 입결 비교 범위 → 환산 유불리 큰 캠퍼스부터 → 상향·소신·적정 학과가 있는 캠퍼스만).
@@ -127,8 +126,6 @@ export function CampusRecommendationPanel({ value, catalogHref, favs, final = fa
         <Link prefetch={false} href={catalogHref}>학과별 전체 판정은 전국 대학·학과 보기 →</Link>
       </p>
     </section>
-    {/* 2026-12-12 실채점 와일드카드(W1): 추천과 같은 응답·같은 스위치로 온다(가채점 응답에는 없다) */}
-    {final && value.wildcards && <FinalWildcardDeck value={value.wildcards} favs={favs} />}
     </>
   );
 }
