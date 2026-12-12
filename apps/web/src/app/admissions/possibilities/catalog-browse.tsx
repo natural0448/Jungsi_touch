@@ -28,6 +28,7 @@ import { memberName } from "@/lib/member-name";
 import { viewPath } from "@/lib/content-view";
 import { page, type PageRoute } from "@/lib/routes";
 import { ItemShell } from "./item-shell";
+import { PrefetchLater } from "@/components/prefetch-later";
 import { expandUniversityQuery } from "../../../lib/university-alias";
 import { MineBasis, MineCells, MineConds, MineDetail, MineLegend, MineTray, cellOf } from "./mine-parts";
 import { cursorAt, cursorIndex, GROUPS, hrefWith, LIMIT, parseQuery, skipEmptyPages, toSearch, type CatalogDestination, type Query, YEAR } from "./query";
@@ -628,6 +629,8 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
               <nav className="pager" aria-label="쪽 넘기기">
                 {cur.cursor ? <Link className="btn" href={link({ cursor: undefined, open: undefined })}>처음부터</Link> : <span />}
                 {nextCursor && <Link className="btn" href={link({ cursor: nextCursor, open: undefined })}>{cur.st ? "이어서 찾기" : `다음 ${LIMIT}개`}</Link>}
+                {/* 지원가능성 필터의 '이어서 찾기'는 여러 쪽을 훑는 무거운 계산이라 미리 받지 않는다 */}
+                {nextCursor && !cur.st && <PrefetchLater hrefs={[link({ cursor: nextCursor, open: undefined })]} />}
               </nav>
             )}
           </>
@@ -751,6 +754,7 @@ function PageNumbers({ current, total, href }: { current: number; total: number;
           : <Link key={n} className="num" href={href(n)}>{n}</Link>)}
       </span>
       {current < total ? <Link className="btn" href={href(current + 1)}>다음</Link> : <span className="btn off" aria-hidden>다음</span>}
+      {current < total && <PrefetchLater hrefs={[href(current + 1)]} />}
     </nav>
   );
 }

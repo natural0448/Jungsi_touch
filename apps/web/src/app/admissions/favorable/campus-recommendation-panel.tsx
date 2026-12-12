@@ -6,6 +6,7 @@ import { referenceUniversities, type ReferenceItem } from "@/lib/reference-view"
 import { ReferenceFieldDetails } from "./reference-field";
 import { CsatFieldRows } from "./csat-field-rows";
 import { page } from "@/lib/routes";
+import { PrefetchLater } from "@/components/prefetch-later";
 
 /**
  * 2026-12-02 대표 결정: 유리한 대학 찾기 기본 추천(캠퍼스 평균 입결 비교 범위 → 환산 유불리 큰 캠퍼스부터 → 상향·소신·적정 학과가 있는 캠퍼스만).
@@ -128,6 +129,8 @@ export function CampusRecommendationPanel({ value, catalogHref, favs, final = fa
       </p>
     </section>
     <ReferenceCampuses value={value.reference_campuses} />
+    {/* 4페이지를 다 그린 뒤 5페이지 첫 쪽을 미리 받아 둔다(위 탭·아래 링크 어느 쪽으로 가도 바로 열린다) */}
+    <PrefetchLater hrefs={[page("PAGE-03").path]} delayMs={1500} />
     </>
   );
 }
