@@ -49,6 +49,8 @@ export type CampusRecommendationDto = {
   wildcards?: FinalWildcardsDto;
   /** 2026-12-12 서버 dep_r101: 환산이 유리한 캠퍼스가 없으면 덜 불리한 순(least_unfavorable) */
   order_basis?: "favorable" | "least_unfavorable";
+  /** 2026-12-13 서버 dep_r104(대표 승인): 학교별 곡선으로 평균을 낸 일반 캠퍼스(가나다순). 추천·순위에 안 들어가고 이름·검색 연결만 */
+  reference_campuses?: { campus_key: string; campus_name: string }[];
 };
 
 /**

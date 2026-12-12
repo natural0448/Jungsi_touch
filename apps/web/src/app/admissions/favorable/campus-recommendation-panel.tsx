@@ -5,6 +5,7 @@ import type { CampusRecommendationDto } from "@/lib/p4-campus-recommendation.dto
 import { referenceUniversities, type ReferenceItem } from "@/lib/reference-view";
 import { ReferenceFieldDetails } from "./reference-field";
 import { CsatFieldRows } from "./csat-field-rows";
+import { page } from "@/lib/routes";
 
 /**
  * 2026-12-02 대표 결정: 유리한 대학 찾기 기본 추천(캠퍼스 평균 입결 비교 범위 → 환산 유불리 큰 캠퍼스부터 → 상향·소신·적정 학과가 있는 캠퍼스만).
@@ -126,6 +127,37 @@ export function CampusRecommendationPanel({ value, catalogHref, favs, final = fa
         <Link prefetch={false} href={catalogHref}>학과별 전체 판정은 전국 대학·학과 보기 →</Link>
       </p>
     </section>
+    <ReferenceCampuses value={value.reference_campuses} />
     </>
+  );
+}
+
+/** 검색어는 학교 이름만(괄호·캠퍼스 표기를 떼면 같은 학교 캠퍼스가 함께 나온다) */
+const schoolOnly = (name: string) => name.replace(/\s*\(.*\)$/, "").replace(/\s+\S*캠퍼스$/, "");
+
+/**
+ * 2026-12-13 대표 승인(담당자 eq3 추천 분리): 공통 모집단으로 평균·추천 범위를 맞춰 볼 수 없는 일반 캠퍼스는
+ * 추천·순위·성적 범위 거르기에 넣지 않고 이름만 가나다순으로 보인다. 누르면 전국 대학·학과 보기 학교 검색.
+ */
+function ReferenceCampuses({ value }: { value?: { campus_key: string; campus_name: string }[] }) {
+  const rows = Array.isArray(value) ? value.filter((r) => r && typeof r.campus_key === "string" && typeof r.campus_name === "string" && r.campus_name) : [];
+  if (rows.length === 0) return null;
+  const p3 = page("PAGE-03").path;
+  return (
+    <section className="fv-refcamp" aria-labelledby="fv-refcamp-heading">
+      <div className="fv-sec-hd">
+        <h2 id="fv-refcamp-heading">
+          학교별 기준으로 산출한 대학 <span className="num">{rows.length}</span>
+        </h2>
+        <span>위 추천과 다른 기준으로 평균을 낸 대학입니다. 내 성적 범위로 거르거나 순위를 매기지 않았습니다. 학과별 판정은 학교 이름을 눌러 확인하세요.</span>
+      </div>
+      <ul className="fv-refcamp-list">
+        {rows.map((r) => (
+          <li key={r.campus_key}>
+            <Link prefetch={false} href={`${p3}?university=${encodeURIComponent(schoolOnly(r.campus_name))}`}>{r.campus_name}</Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
