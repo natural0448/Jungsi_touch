@@ -5,6 +5,7 @@ import type { CampusRecommendationDto } from "@/lib/p4-campus-recommendation.dto
 import { referenceUniversities, type ReferenceItem } from "@/lib/reference-view";
 import { ReferenceFieldDetails } from "./reference-field";
 import { CsatFieldRows } from "./csat-field-rows";
+import { FinalWildcardDeck } from "./final-wildcards";
 
 /**
  * 2026-12-02 대표 결정: 유리한 대학 찾기 기본 추천(캠퍼스 평균 입결 비교 범위 → 환산 유불리 큰 캠퍼스부터 → 상향·소신·적정 학과가 있는 캠퍼스만).
@@ -48,9 +49,10 @@ function campusFields(item: Item) {
   return referenceUniversities({ items, below: 0, noCutoff: 0, ineligible: 0, outsideBand: 0 })[0] ?? null;
 }
 
-export function CampusRecommendationPanel({ value, catalogHref, favs }: { value?: CampusRecommendationDto | null; catalogHref: string; favs: Set<string> | null }) {
+export function CampusRecommendationPanel({ value, catalogHref, favs, final = false }: { value?: CampusRecommendationDto | null; catalogHref: string; favs: Set<string> | null; final?: boolean }) {
   if (!value) return null;
   return (
+    <>
     <section className="fv-ref" aria-labelledby="fv-campus-recommendation-heading">
       <div className="fv-sec-hd">
         <h2 id="fv-campus-recommendation-heading">
@@ -58,7 +60,7 @@ export function CampusRecommendationPanel({ value, catalogHref, favs }: { value?
         </h2>
         <span>
           {value.lower_percent !== null && value.upper_percent !== null
-            ? <>일반 학과 평균 입결(의학·치의학·한의학·약학·수의학은 계열별 평균)이 상위 {pp(value.lower_percent)}%~{pp(value.upper_percent)}%인 대학 가운데, 내 과목 조합이 대학 환산에서 더 유리한 순서입니다. 계열을 누르면 적정·소신·상향 학과가 펼쳐집니다.</>
+            ? <>{final ? "일반 학과 평균 입결이" : "일반 학과 평균 입결(의학·치의학·한의학·약학·수의학은 계열별 평균)이"} 상위 {pp(value.lower_percent)}%~{pp(value.upper_percent)}%인 대학 가운데, 내 과목 조합이 대학 환산에서 더 유리한 순서입니다. 계열을 누르면 적정·소신·상향 학과가 펼쳐집니다.</>
             : "내 성적과 비슷한 수준의 대학 가운데, 내 과목 조합이 대학 환산에서 더 유리한 순서입니다."}
         </span>
       </div>
@@ -120,9 +122,12 @@ export function CampusRecommendationPanel({ value, catalogHref, favs }: { value?
         </div>
       )}
       <p className="fv-ref-note">
-        합격 가능성 판정이 아니며, 실채점 성적과 올해 모집인원, 지원자에 따라 달라질 수 있습니다.{" "}
+        {final ? "합격 가능성 판정이 아니며, 올해 모집인원과 지원자에 따라 달라질 수 있습니다." : "합격 가능성 판정이 아니며, 실채점 성적과 올해 모집인원, 지원자에 따라 달라질 수 있습니다."}{" "}
         <Link prefetch={false} href={catalogHref}>학과별 전체 판정은 전국 대학·학과 보기 →</Link>
       </p>
     </section>
+    {/* 2026-12-12 실채점 와일드카드(W1): 추천과 같은 응답·같은 스위치로 온다(가채점 응답에는 없다) */}
+    {final && value.wildcards && <FinalWildcardDeck value={value.wildcards} favs={favs} />}
+    </>
   );
 }

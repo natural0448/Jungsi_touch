@@ -8,6 +8,26 @@ export type CampusTargetOfferingDto = {
   track?: string | null;
 };
 
+/** 2026-12-12 서버 dep_r100: 실채점 와일드카드(W1). 실채점 성적에만 온다 */
+export type FinalWildcardsDto = {
+  state: "ready" | "unavailable";
+  eligible: number;
+  roster_size: number;
+  cards: {
+    offering_id: string;
+    wildcard_group: string;
+    band_code: "target" | "aspirational" | "upward";
+    band_label: string;
+    school_gain: string;
+    school_score: string | null;
+    university_name: string | null;
+    campus: string | null;
+    department: string | null;
+    group: string | null;
+    track: string | null;
+  }[];
+};
+
 export type CampusRecommendationDto = {
   state: "ready" | "no_match" | "unavailable";
   reason: "basis_unavailable" | "comparison_unavailable" | null;
@@ -26,6 +46,7 @@ export type CampusRecommendationDto = {
     scope?: string;
     scope_label?: string;
   }[];
+  wildcards?: FinalWildcardsDto;
 };
 
 /**
