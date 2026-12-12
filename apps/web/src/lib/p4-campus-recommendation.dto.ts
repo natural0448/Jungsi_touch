@@ -47,6 +47,8 @@ export type CampusRecommendationDto = {
     scope_label?: string;
   }[];
   wildcards?: FinalWildcardsDto;
+  /** 2026-12-12 서버 dep_r101: 환산이 유리한 캠퍼스가 없으면 덜 불리한 순(least_unfavorable) */
+  order_basis?: "favorable" | "least_unfavorable";
 };
 
 /**

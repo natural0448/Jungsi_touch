@@ -14,7 +14,7 @@ import { FinalWildcardDeck } from "./final-wildcards";
  */
 const LABEL: Record<"target" | "aspirational" | "upward", string> = { target: "적정", aspirational: "소신", upward: "상향" };
 const pp = (value: string) => value.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
-const gain = (value: string) => pp(value) === "0" ? "0.0001%p 미만" : "+" + pp(value) + "%p";
+const gain = (value: string) => value.startsWith("-") ? "−" + pp(value.slice(1)) + "%p" : pp(value) === "0" ? "0.0001%p 미만" : "+" + pp(value) + "%p";
 
 type Item = CampusRecommendationDto["items"][number];
 /** 2026-12-04: 메디컬 계열 카드는 '의학 평균'처럼 계열 이름으로, 나머지(이전 응답 포함)는 '일반 학과' */
@@ -62,6 +62,7 @@ export function CampusRecommendationPanel({ value, catalogHref, favs, final = fa
           {value.lower_percent !== null && value.upper_percent !== null
             ? <>{final ? "일반 학과 평균 입결이" : "일반 학과 평균 입결(의학·치의학·한의학·약학·수의학은 계열별 평균)이"} 상위 {pp(value.lower_percent)}%~{pp(value.upper_percent)}%인 대학 가운데, 내 과목 조합이 대학 환산에서 더 유리한 순서입니다. 계열을 누르면 적정·소신·상향 학과가 펼쳐집니다.</>
             : "내 성적과 비슷한 수준의 대학 가운데, 내 과목 조합이 대학 환산에서 더 유리한 순서입니다."}
+          {value.order_basis === "least_unfavorable" && <> 이 범위에는 환산이 유리한 대학이 없어 덜 불리한 순서로 보입니다.</>}
         </span>
       </div>
       {value.state === "unavailable" ? (
@@ -88,7 +89,7 @@ export function CampusRecommendationPanel({ value, catalogHref, favs, final = fa
                 {/* 순위 근거(환산 이득이 가장 큰 일반 학과)는 지원 대상 학과와 따로 한 줄로 */}
                 <p className="rf-why" data-offering-id={item.offering_id}>
                   <span>순위 근거</span>
-                  환산 이득 <b>{gain(item.advantage_delta_pp)}</b> · {item.department_name}
+                  {item.advantage_delta_pp.startsWith("-") ? "환산 유불리" : "환산 이득"} <b>{gain(item.advantage_delta_pp)}</b> · {item.department_name}
                 </p>
                 {u.fields.map((f) => (
                   <ReferenceFieldDetails
