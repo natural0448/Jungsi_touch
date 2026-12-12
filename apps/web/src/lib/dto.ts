@@ -267,6 +267,8 @@ export interface OverallAnalysisDto {
     /** 2026-12-08 회신59 후속(서버 v3ah): 2027 수능 기준점·과거 공식 입결 */
     reference_point?: ReferencePointDto;
     historical_refs?: HistoricalRefDto[];
+    /** 2026-12-13 서버 dep_r105: 판정 보류 행의 지난 학년도 합격선 누적 백분위 */
+    year_cutoffs?: YearCutoffDto[];
   }>;
 }
 
@@ -364,6 +366,8 @@ export interface ReferenceBandDto {
   score_scope?: "csat_component";
   /** 화면 전용: 판정 보류 모집단위(lib/csat-held.ts). 환산점수만 쓰고 단계는 쓰지 않는다 */
   held?: boolean;
+  /** 2026-12-13 서버 dep_r105: 실채점 상세 '연도별 근거'의 지난 학년도 합격선 누적 백분위(판정 응답 candidates.csat_year_cutoffs 에서 화면이 옮겨 담음) */
+  year_cutoffs?: YearCutoffDto[];
   /**
    * 개인용 4페이지 가채점 판정 행만(서버 dep_r29b, 2026-11-23): 이 대학 방식 환산점수(소수 둘째 자리 문자열).
    * central = 가운데 추정 점수(구간 점수·계산 불가면 null), low·high = 과목 표준점수 범위 끝 조합의 최저·최고(가운데 포함)
@@ -610,6 +614,8 @@ export interface CandidatesDto {
   csat_no_comparison?: string[] | null;
   /** 2026-11-24 담당자 v3(서버 v334~): 7단계를 내지 않은 모집단위와 가운데 환산점수·사유 */
   csat_withheld?: { offering_id: string; reason: string; score_kind: string; central_score: string | null; central_rank?: WithheldSchoolRankDto; reference_point?: unknown; historical_refs?: unknown }[] | null;
+  /** 2026-12-13 서버 dep_r105: 요청한 모집단위의 지난 학년도 합격선 누적 백분위(유료) */
+  csat_year_cutoffs?: Record<string, YearCutoffDto[]> | null;
   status_scan?: { matched: number; next_after: string | null; complete: boolean; offerings: OfferingDto[] } | null;
   pending_offerings: OfferingStateDto[]; // 판단 보류(자료 부재 등)
   outside_offerings?: OfferingStateDto[]; // 판단 완료 · 추천 범위 밖 (1.7.1)

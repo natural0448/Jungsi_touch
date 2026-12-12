@@ -1,5 +1,5 @@
 import type { HistoricalRefDto, ReferencePointDto } from "./reference-display";
-import type { CandidatesDto, OverallAnalysisDto, ReferenceBandDto, ReportDto } from "./dto";
+import type { YearCutoffDto, CandidatesDto, OverallAnalysisDto, ReferenceBandDto, ReportDto } from "./dto";
 
 /*
   리포트를 읽기만 하는 작은 판단들. 서버 전용 report-ops 와 브라우저 화면(전문가용 인쇄 print-sheet 등)이 함께 쓴다.
@@ -69,6 +69,14 @@ export function csatGainTone(central: string | null | undefined, low: string, hi
 /* 2026-11-24 담당자 v3: 서버 candidates.csat_withheld → 리포트 전체 분석의 provisional_school_display(개인용·전문가용 같이 쓴다) */
 type SchoolDisplay = NonNullable<OverallAnalysisDto["provisional_school_display"]>;
 /** 2026-11-24 담당자 v3: 서버가 7단계를 내지 않은 모집단위(candidates.csat_withheld) → 모집단위별 가운데 환산점수·사유 */
+/** 2026-12-13 서버 dep_r105: 판정 응답의 연도별 합격선 누적 백분위를 모양 확인 뒤 꺼낸다 */
+export function yearCutoffsOf(c: CandidatesDto | null | undefined, id: string): YearCutoffDto[] | undefined {
+  const v = c?.csat_year_cutoffs?.[id];
+  if (!Array.isArray(v)) return undefined;
+  const ok = v.filter((x) => !!x && typeof x.academic_year === "number" && typeof x.published_metric === "string" && typeof x.cutoff_top_percent === "string" && typeof x.observation_id === "string");
+  return ok.length ? ok : undefined;
+}
+
 export function schoolDisplayOf(c: CandidatesDto | null | undefined): SchoolDisplay {
   const out: SchoolDisplay = {};
   for (const x of c?.csat_withheld ?? []) {
@@ -81,7 +89,8 @@ export function schoolDisplayOf(c: CandidatesDto | null | undefined): SchoolDisp
       && typeof rank.top_percent === "string" && /^(?:[0-9]{1,2}(?:\.[0-9]{1,12})?|100(?:\.0{1,12})?|<0\.01)$/.test(rank.top_percent)
       ? rank : undefined;
     const point = referencePointOf(x.reference_point), hist = historicalRefsOf(x.historical_refs);
-    out[x.offering_id] = { reason: x.reason, score_kind: scoreKind, central_score: score, ...(verifiedRank ? { central_rank: verifiedRank } : {}), ...(point ? { reference_point: point } : {}), ...(hist ? { historical_refs: hist } : {}) };
+    const cuts = yearCutoffsOf(c, x.offering_id);
+    out[x.offering_id] = { reason: x.reason, score_kind: scoreKind, central_score: score, ...(verifiedRank ? { central_rank: verifiedRank } : {}), ...(point ? { reference_point: point } : {}), ...(hist ? { historical_refs: hist } : {}), ...(cuts ? { year_cutoffs: cuts } : {}) };
   }
   return out;
 }

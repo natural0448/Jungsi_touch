@@ -2,7 +2,7 @@ import "server-only";
 import { AccessDenied, ConnectionError, type Caller, type JungsiSource, type StatusScanRequest } from "@/lib/api";
 import type { AssessmentDto, CandidatesDto, CsatMinimum, OfferingDto, OverallAnalysisDto, ReferenceBandDto, ReportDto, ShortlistEntryDto } from "@/lib/dto";
 import { currentReportId, screenReport } from "@/lib/report-ref";
-import { csatBandsIncomplete, csatJudged, pickedIds, provisionalOnly } from "@/lib/report-pure";
+import { yearCutoffsOf, csatBandsIncomplete, csatJudged, pickedIds, provisionalOnly } from "@/lib/report-pure";
 import { confirmedIneligibleIds, holdIneligibleBand, withCandidateEligibility } from "@/lib/candidate-eligibility";
 import { currentCampusRecommendation } from "@/lib/p4-campus-recommendation.dto";
 
@@ -284,7 +284,7 @@ export async function provisionalScan(src: JungsiSource, caller: Caller, report:
   // 2026-11-27: 지원가능성 필터의 전국 판정 훑기(서버 3.4초·CPU 1.5초)도 4페이지 판정과 같은 규칙으로 10분 다시 쓴다
   // (같은 리포트·성적·판·훑기 조건·미충족 확정 목록 지문, 대표님 결정 11-27). 다 훑은 결과만 넣는다
   const epoch = await readCsatEpoch();
-  const sk = epoch === null ? null : JSON.stringify(["p4scan-v1", report.report_id, report.profile_id, report.report_version, scan, eligibilityFingerprint(report), epoch]);
+  const sk = epoch === null ? null : JSON.stringify(["p4scan-v2", report.report_id, report.profile_id, report.report_version, scan, eligibilityFingerprint(report), epoch]);
   if (sk !== null) {
     const smemo = scanMemo.get(sk);
     if (smemo && Date.now() - smemo.at <= P3_REUSE_TTL_MS) return smemo.v;
@@ -321,7 +321,10 @@ export async function provisionalScan(src: JungsiSource, caller: Caller, report:
     for (const it of g.offerings ?? []) {
       const id = it.offering?.offering_id;
       const b = thresholdBandOf(it.reference_band);
-      if (typeof id === "string" && b && b.source === "g") bands[id] = holdIneligibleBand(b, min[id] === "condition");
+      if (typeof id === "string" && b && b.source === "g") {
+        const cuts = yearCutoffsOf(state.report.candidates, id);
+        bands[id] = holdIneligibleBand(cuts ? { ...b, year_cutoffs: cuts } : b, min[id] === "condition");
+      }
     }
   }
   logSettle("p4_scan", { matched: sc.matched, page: sc.offerings.length });
@@ -408,7 +411,7 @@ export async function provisionalBands(src: JungsiSource, caller: Caller, report
   // 2026-11-27 대표님 결정: 같은 리포트·성적·판·학과 묶음·미충족 확정 목록이면 10분 다시 쓴다(이 화면 서버 기억 → 데이터센터 캐시)
   // 묶음 교체 표시(csat-epoch, 대표님 결정 11-27)가 바뀌면 열쇠가 달라져 옛 판정을 쓰지 않는다
   const epoch = await readCsatEpoch();
-  const mk = epoch === null ? null : JSON.stringify(["p4-v2", report.report_id, report.profile_id, report.report_version, targets, eligibilityFingerprint(report), epoch]);
+  const mk = epoch === null ? null : JSON.stringify(["p4-v3", report.report_id, report.profile_id, report.report_version, targets, eligibilityFingerprint(report), epoch]);
   if (mk !== null) {
     const memo = p4Memo.get(mk);
     if (memo && Date.now() - memo.at <= P3_REUSE_TTL_MS) return { ...memo.v, version: report.report_version };
@@ -453,7 +456,10 @@ export async function provisionalBands(src: JungsiSource, caller: Caller, report
     for (const it of g.offerings ?? []) {
       const id = it.offering?.offering_id;
       const b = thresholdBandOf(it.reference_band);
-      if (typeof id === "string" && want.has(id) && b && b.source === "g") bands[id] = holdIneligibleBand(b, min[id] === "condition");
+      if (typeof id === "string" && want.has(id) && b && b.source === "g") {
+        const cuts = yearCutoffsOf(state.report.candidates, id);
+        bands[id] = holdIneligibleBand(cuts ? { ...b, year_cutoffs: cuts } : b, min[id] === "condition");
+      }
     }
   }
   logSettle("p4_csat", { asked: targets.length, judged: Object.keys(bands).length });

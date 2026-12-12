@@ -28,7 +28,7 @@ import { memberName } from "@/lib/member-name";
 import { viewPath } from "@/lib/content-view";
 import { page, type PageRoute } from "@/lib/routes";
 import { ItemShell } from "./item-shell";
-import { PrefetchLater } from "@/components/prefetch-later";
+import { PrefetchLater, PrefetchLink } from "@/components/prefetch-later";
 import { expandUniversityQuery } from "../../../lib/university-alias";
 import { MineBasis, MineCells, MineConds, MineDetail, MineLegend, MineTray, cellOf } from "./mine-parts";
 import { cursorAt, cursorIndex, GROUPS, hrefWith, LIMIT, parseQuery, skipEmptyPages, toSearch, type CatalogDestination, type Query, YEAR } from "./query";
@@ -734,6 +734,17 @@ function ChipRow({ label, cur, destination, k, items }: {
   );
 }
 
+/**
+ * 미리 받을 쪽 순서(2026-12-13 하태성 님 요청): 쪽 번호 줄에서 바로 누를 수 있는 쪽만, 다음 쪽 → 가까운 번호 → 마지막 → 이전·첫 쪽.
+ * 많아야 6쪽. 예) 1/203쪽: 2·3·203, 5/5쪽: 4·3·1
+ */
+export function warmOrder(current: number, total: number, nums: (number | "gap")[]): number[] {
+  const shown = nums.filter((n): n is number => n !== "gap" && n !== current);
+  const near = shown.filter((n) => n !== 1 && n !== total).sort((x, y) => Math.abs(x - current) - Math.abs(y - current) || y - x);
+  const order = [current + 1, ...near, total, current - 1, 1].filter((n) => n >= 1 && n <= total && n !== current);
+  return [...new Set(order)].filter((n) => shown.includes(n) || n === current + 1 || n === current - 1).slice(0, 6);
+}
+
 /** 쪽 번호(2026-11-27 대표님 요청): 이전 · 1 … 앞뒤 두 쪽 … 마지막 · 다음 */
 function PageNumbers({ current, total, href }: { current: number; total: number; href: (n: number) => string }) {
   const nums: (number | "gap")[] = [];
@@ -745,16 +756,16 @@ function PageNumbers({ current, total, href }: { current: number; total: number;
   if (hi < total) nums.push(total);
   return (
     <nav className="pager pnum" aria-label="쪽 번호">
-      {current > 1 ? <Link className="btn" href={href(current - 1)}>이전</Link> : <span className="btn off" aria-hidden>이전</span>}
+      {current > 1 ? <PrefetchLink className="btn" href={href(current - 1)}>이전</PrefetchLink> : <span className="btn off" aria-hidden>이전</span>}
       <span className="nums">
         {nums.map((n, i) => n === "gap"
           ? <span key={`g${i}`} className="gap">…</span>
           : n === current
           ? <span key={n} className="num on" aria-current="page">{n}</span>
-          : <Link key={n} className="num" href={href(n)}>{n}</Link>)}
+          : <PrefetchLink key={n} className="num" href={href(n)}>{n}</PrefetchLink>)}
       </span>
-      {current < total ? <Link className="btn" href={href(current + 1)}>다음</Link> : <span className="btn off" aria-hidden>다음</span>}
-      {current < total && <PrefetchLater hrefs={[href(current + 1)]} />}
+      {current < total ? <PrefetchLink className="btn" href={href(current + 1)}>다음</PrefetchLink> : <span className="btn off" aria-hidden>다음</span>}
+      <PrefetchLater hrefs={warmOrder(current, total, nums).map(href)} />
     </nav>
   );
 }

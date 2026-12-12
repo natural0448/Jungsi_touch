@@ -23,7 +23,7 @@ import { REFERENCE_PERCENTILE_NOTE, REFERENCE_PERCENTILE_TITLE, referencePercent
 import { page } from "@/lib/routes";
 import { SchoolReflectedLine } from "@/components/school-reflected";
 import { IssueItem } from "./recruit-parts";
-import { P1FillLine, P1YearCell } from "./p1-year-cell";
+import { P1FillCell, P1YearCell } from "./p1-year-cell";
 
 /**
  * 펼친 줄: 2027 모집 정보(extras 자리, recruit-parts.tsx) + 환산·학교 누백·지원 판단·유불리 + 근거(assessment).
@@ -792,17 +792,26 @@ function Years({ a, overall, schoolMine = null }: { a: AssessmentDto; overall: O
         <thead>
           <tr>
             <th scope="col">학년도</th>
+            <th scope="col" className="r">충원인원</th>
             <th scope="col">대학 발표 입시결과(최종등록자 기준)</th>
             <th scope="col">합격선 누적 백분위(추정) → 내 위치</th>
           </tr>
         </thead>
         <tbody>
           {all.map((yr) => {
-            const ms = metrics.filter((m) => m.academic_year === yr);
+            // 2026-12-13 하태성 님 요청: 충원인원은 따로 한 열(숫자만). 판정 근거의 충원 지표가 있으면 그 값을 쓴다
+            const isFill = (m: { metric_name: string }) => /충원|추가\s*합격|예비/.test(m.metric_name);
+            const ms = metrics.filter((m) => m.academic_year === yr && !isFill(m));
+            const fillMetric = metrics.find((m) => m.academic_year === yr && isFill(m));
             const lines = cut.find((c) => c.year === yr)?.lines ?? [];
             return (
               <tr key={yr}>
                 <th scope="row" className="num">{yr}</th>
+                <td className="r">
+                  {fillMetric
+                    ? fillMetric.value === null ? <span className="na">미발표</span> : <b className="num">{fillMetric.value}</b>
+                    : <P1FillCell year={yr} />}
+                </td>
                 <td>
                   {ms.length === 0 ? (
                     // 판정 근거가 없으면 1페이지와 같은 대학 발표 성적을 보인다(2026-11-17 대표님 결정 1-가)
@@ -815,8 +824,6 @@ function Years({ a, overall, schoolMine = null }: { a: AssessmentDto; overall: O
                       </span>
                     ))
                   )}
-                  {/* 충원인원(2026-12-11): 1페이지와 같은 값. 판정 근거에 이미 충원 지표가 있으면 겹쳐 적지 않는다 */}
-                  {!ms.some((m) => /충원|추가\s*합격|예비/.test(m.metric_name)) && <P1FillLine year={yr} />}
                 </td>
                 <td>
                   {lines.length === 0 ? (
