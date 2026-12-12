@@ -3,6 +3,7 @@ import { FieldTag } from "@/components/field-tag";
 import { CsatBadge } from "@/components/csat-badge";
 import type { BandCode, ReferenceBandDto } from "@/lib/dto";
 import type { FinalWildcardsDto } from "@/lib/p4-campus-recommendation.dto";
+import { FinalWildcardRest } from "./final-wildcards-rest";
 
 /*
   2026-12-12 실채점 와일드카드(W1, 회신66·회신48). 모양은 기존 '비장의 한 수' 카드 그대로.
@@ -45,13 +46,24 @@ export function FinalWildcardDeck({ value, favs }: { value?: FinalWildcardsDto |
             : "이번 성적으로 조건을 갖춘 와일드카드 학과가 없습니다."}
         </p>
       ) : (
-        <ol className="wd-deck">
-          {cards.map((c, i) => (
-            <li key={c.offering_id} style={{ "--i": i } as React.CSSProperties}>
-              <FinalWildCard c={c} fav={favs ? favs.has(c.offering_id) : null} />
-            </li>
-          ))}
-        </ol>
+        <>
+          <ol className="wd-deck">
+            {cards.slice(0, 1).map((c, i) => (
+              <li key={c.offering_id} style={{ "--i": i } as React.CSSProperties}>
+                <FinalWildCard c={c} fav={favs ? favs.has(c.offering_id) : null} />
+              </li>
+            ))}
+          </ol>
+          {cards.length > 1 && (
+            <FinalWildcardRest count={cards.length - 1}>
+              {cards.slice(1).map((c, i) => (
+                <li key={c.offering_id} style={{ "--i": i + 1 } as React.CSSProperties}>
+                  <FinalWildCard c={c} fav={favs ? favs.has(c.offering_id) : null} />
+                </li>
+              ))}
+            </FinalWildcardRest>
+          )}
+        </>
       )}
       <p className="wd-foot">기본 추천과 같은 실채점 판정·환산 기준. 지원 자격과 전형 조건은 모집요강에서 확인하세요.</p>
     </section>
