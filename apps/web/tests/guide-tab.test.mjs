@@ -29,7 +29,8 @@ test("안내 문구에 금지어가 없다", () => {
   const promo = src("app/guide/wildcard-promo.tsx");
   assert.ok(!promo.includes("참고"), "'참고' 금지");
   assert.match(page, /12\.14 실채점/);
-  assert.match(promo, /12월 14일부터 실채점 성적을 넣으면/);
+  assert.match(promo, /실채점 성적을 넣으면/);
+  assert.match(promo, /비장의 한 수&rsquo;<\/em>가 있습니다/);
   assert.doesNotMatch(page + promo, /무료/);
   assert.match(promo, /12월 14일/);
   assert.ok(!/합격 확률|보장|예측/.test(promo), "확률·보장·예측 표현 금지");

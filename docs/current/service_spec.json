@@ -362495,6 +362495,13 @@
         "REQ-12"
       ],
       "summary": "가채점 무료 안내를 빼고 실채점 공개·이용권 금액을 적는다."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "와일드카드 안내를 비장의 한 수가 있다는 표현과 정의 상자로 바꾼다."
     }
   ],
   "p1_recruitment_score_review_verification": {
