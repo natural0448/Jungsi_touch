@@ -17,7 +17,7 @@ test("정확한 점수는 따로 한 줄(유료로만 보낼 줄)", () => {
   assert.equal(boundaryNote({ label: "적정", better: "하향", worse: "소신", pos: pos(36), final: true }).exact.startsWith("내 환산점수 612.40점"), true);
 });
 test("맨 위·맨 아래 단계와 값 없음", () => {
-  assert.equal(boundaryNote({ label: "안정", better: null, worse: "하향", pos: pos(null, null, "3.00"), final: false }).lead, "가장 좋은 단계입니다.");
-  assert.equal(boundaryNote({ label: "불가", better: "도전", worse: null, pos: pos(null, "1.00", null), final: false }).lead, "가장 낮은 단계입니다.");
+  assert.equal(boundaryNote({ label: "안정", better: null, worse: "하향", pos: pos(null, null, "3.00"), final: false }).lead, "7단계 가운데 가장 위 단계입니다.");
+  assert.equal(boundaryNote({ label: "불가", better: "도전", worse: null, pos: pos(null, "1.00", null), final: false }).lead, "7단계 가운데 가장 아래 단계입니다.");
   assert.equal(run(null), null);
 });

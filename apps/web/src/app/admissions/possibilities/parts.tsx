@@ -108,9 +108,9 @@ const STAGE_ORDER = ["stable", "downward", "target", "aspirational", "upward", "
 /** years: 실채점 상세 아래 연도별 근거·과거 입결(2026-12-12 하태성 님 요청). 리포트의 이 모집단위 분석(year_cutoffs)과 전체 위치 */
 /** 2026-12-13 하태성 님 지적: '합격이 보장되지 않는다'의 이유를 구체적으로 */
 const NOT_GUARANTEED = [
-  "예상 합격선은 지난 입시결과와 올해 수능 성적 분포로 추정한 값. 실제 합격선은 원서 마감 뒤 정해짐.",
-  "올해 지원자 수와 지원 쏠림(같은 군 다른 대학 선택 포함)에 따라 합격선이 오르내림.",
-  "모집인원 변경과 추가 합격 규모에 따라서도 달라짐.",
+  "예상 합격선은 지난 입시결과로 추정한 값입니다. 올해 실제 합격선은 원서 마감 뒤에 정해집니다.",
+  "지원자 수와 지원 쏠림에 따라 합격선이 오르내립니다.",
+  "모집인원과 추가 합격 규모가 바뀌면 합격선도 달라집니다.",
 ];
 export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = null, extras, picked, acts = true, final = false, years = null }: { o: OfferingDto; band: ReferenceBandDto | null; exception?: ExceptionView | null; noJudgment?: NoJudgmentView | null; c1?: C1Score | null; extras: ReactNode; picked: boolean; acts?: boolean; final?: boolean; years?: { a: AssessmentDto | null; overall: OverallResultDto | null } | null }) {
   const EXAM = final ? "실채점" : "가채점";
@@ -339,8 +339,8 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
               {upper && <p>{final ? "대학 환산 기준에 따라" : "가채점 점수 범위에 따라"} {tone.label}부터 {upper.label}까지 나옵니다.</p>}
               {["stable", "downward", "target", "aspirational"].includes(judged.code) && (
                 <>
-                  <p className="sub"><b>합격이 보장되지 않는 이유</b></p>
-                  <ul className="sub">
+                  <b className="rb-sub">합격이 보장되지 않는 이유</b>
+                  <ul className="rb-list">
                     {NOT_GUARANTEED.map((t) => <li key={t}>{t}</li>)}
                   </ul>
                 </>

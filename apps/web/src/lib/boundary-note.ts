@@ -30,9 +30,9 @@ export function boundaryNote(args: {
     else if (share <= NEAR_PCT) parts.push(`${label} 안에서도 아래쪽으로, ${worse} 경계에 가깝습니다.`);
     else parts.push(`${label} 구간의 가운데쯤으로, 위·아래 경계와 거리가 있습니다.`);
   } else if (!better && worse) {
-    parts.push(`가장 좋은 단계입니다.`);
+    parts.push(`7단계 가운데 가장 위 단계입니다.`);
   } else if (better && !worse) {
-    parts.push(`가장 낮은 단계입니다.`);
+    parts.push(`7단계 가운데 가장 아래 단계입니다.`);
   }
   if (!parts.length) return null;
   let exact: string | null = null;
