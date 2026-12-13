@@ -362481,6 +362481,13 @@
         "REQ-12"
       ],
       "summary": "이 결과 읽는 법 띠의 문장과 줄바꿈을 다듬었다."
+    },
+    {
+      "date": "2026-12-12",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "판정 배지 꼬리표를 빼고, 보장 안 됨 문구 대신 단계별 지원 판단을 보인다."
     }
   ],
   "p1_recruitment_score_review_verification": {

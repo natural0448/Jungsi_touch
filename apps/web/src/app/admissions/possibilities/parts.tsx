@@ -1,7 +1,7 @@
 import type { C1Score, NoJudgmentView } from "@/lib/csat-conditions";
 import { generalBasis, needsRegionalEligibility, REGIONAL_ELIGIBILITY_NOTE } from "@/lib/medical-general-basis";
 import { compareWord, HISTORY_CONDITIONAL_NOTE, referenceLabel, HISTORY_NOTE, REFERENCE_NOTE_TEXT, REFERENCE_PAST_NOTE, REFERENCE_FINAL_OFFICIAL_NOTE, FINAL_OFFICIAL_LABEL, REFERENCE_POINT_NOTE, REFERENCE_SCALE_NOTE, referenceScaleDiffers, rangePercentText } from "@/lib/reference-display";
-import { CSAT_SCOPE_BASIS_NOTE, CSAT_SCOPE_TAG, csatScopeBasis } from "@/lib/csat-scope-basis";
+import { CSAT_SCOPE_BASIS_NOTE, csatScopeBasis } from "@/lib/csat-scope-basis";
 import { csatComboNote } from "@/lib/csat-combo";
 import { REPORT_TAB } from "@/lib/routes";
 import { CSAT_GAIN_WORD, CSAT_SCOPE_NOTE, csatGainView } from "@/components/csat-badge";
@@ -106,12 +106,15 @@ const euro = (w: string): string => {
 const STAGE_ORDER = ["stable", "downward", "target", "aspirational", "upward", "challenge", "outside"] as const;
 /** final: 수능 실채점 리포트(12-14 전환 뒤). 같은 화면에 성적표 확정 값이라 범위·추정 문구 대신 확정 문구 */
 /** years: 실채점 상세 아래 연도별 근거·과거 입결(2026-12-12 하태성 님 요청). 리포트의 이 모집단위 분석(year_cutoffs)과 전체 위치 */
-/** 2026-12-13 하태성 님 지적: '합격이 보장되지 않는다'의 이유를 구체적으로 */
-const NOT_GUARANTEED = [
-  "예상 합격선은 지난 입시결과로 추정한 값입니다. 올해 실제 합격선은 원서 마감 뒤에 정해집니다.",
-  "지원자 수와 지원 쏠림에 따라 합격선이 오르내립니다.",
-  "모집인원과 추가 합격 규모가 바뀌면 합격선도 달라집니다.",
-];
+/** 2026-12-13 하태성 님 지적: '보장되지 않는다'만 반복하면 쓸 이유가 없다. 단계마다 이 학과를 어떻게 쓰면 되는지 */
+const HOW_TO_USE: Partial<Record<(typeof STAGE_ORDER)[number], string>> = {
+  stable: "써 볼 만합니다. 이 군을 안정 카드로 두면 다른 군에서 적정·소신을 노릴 여유가 생깁니다.",
+  downward: "써 볼 만합니다. 한 군을 안전하게 채울 때 좋은 자리입니다.",
+  target: "적극적으로 써 볼 만합니다. 지난 학년도와 비슷한 흐름이면 합격권입니다.",
+  aspirational: "노려 볼 만합니다. 합격권 끝자락이라 다른 군에 안정·적정 카드를 함께 두세요.",
+  upward: "한 곳 정도 상향으로 노려 볼 수 있습니다. 추가 합격이 많이 도는 학과일수록 기대해 볼 만합니다.",
+  challenge: "도전 카드입니다. 다른 군을 안정·적정으로 채운 뒤에 검토하세요.",
+};
 export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = null, extras, picked, acts = true, final = false, years = null }: { o: OfferingDto; band: ReferenceBandDto | null; exception?: ExceptionView | null; noJudgment?: NoJudgmentView | null; c1?: C1Score | null; extras: ReactNode; picked: boolean; acts?: boolean; final?: boolean; years?: { a: AssessmentDto | null; overall: OverallResultDto | null } | null }) {
   const EXAM = final ? "실채점" : "가채점";
   // 판정 보류 모집단위(lib/csat-held.ts): 환산점수만 보이고 단계는 내지 않는다
@@ -238,8 +241,6 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
             <>
               <div>
                 <span className={`st ${tone.cls}`} title={tone.desc}>{upper ? `${tone.label}~${upper.label}` : tone.label}</span>
-                {judged.score_scope === "csat_component" && <small className="scope"> · {CSAT_SCOPE_TAG[csatScopeBasis(o.offering_id)]}</small>}
-                {generalBasis(o.offering_id) && <small className="scope"> · {generalBasis(o.offering_id)!.tag}</small>}
               </div>
               <p>{tone.desc}</p>
               {why?.exact && <p className="key num">{why.exact}</p>}
@@ -337,12 +338,10 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
               {why?.exact && <p className="num sub">{why.exact}</p>}
               {!why?.exact && why && freeView && <p className="sub lock-note">정확한 점수 차이는 {FREE_LOCK_NOTE}</p>}
               {upper && <p>{final ? "대학 환산 기준에 따라" : "가채점 점수 범위에 따라"} {tone.label}부터 {upper.label}까지 나옵니다.</p>}
-              {["stable", "downward", "target", "aspirational"].includes(judged.code) && (
+              {HOW_TO_USE[judged.code as keyof typeof HOW_TO_USE] && (
                 <>
-                  <b className="rb-sub">합격이 보장되지 않는 이유</b>
-                  <ul className="rb-list">
-                    {NOT_GUARANTEED.map((t) => <li key={t}>{t}</li>)}
-                  </ul>
+                  <b className="rb-sub">지원 판단</b>
+                  <p>{HOW_TO_USE[judged.code as keyof typeof HOW_TO_USE]}</p>
                 </>
               )}
               {!upper && judged.range_codes && BAND[judged.range_codes.best as keyof typeof BAND] && BAND[judged.range_codes.worst as keyof typeof BAND] && (

@@ -4,9 +4,8 @@ import { BAND } from "@/lib/decision-labels";
 import { csatBandText, csatUpper } from "@/lib/provisional-view";
 import { csatGainTone, type CsatGainTone } from "@/lib/report-pure";
 import { csatComboNote } from "@/lib/csat-combo";
-import { CSAT_SCOPE_BASIS_NOTE, CSAT_SCOPE_TAG, csatScopeBasis } from "@/lib/csat-scope-basis";
+import { CSAT_SCOPE_BASIS_NOTE, csatScopeBasis } from "@/lib/csat-scope-basis";
 import { generalBasis } from "@/lib/medical-general-basis";
-import { compareShort } from "@/lib/reference-display";
 
 /*
   수능 가채점 7단계 배지(3페이지 유리한 대학 찾기·4페이지 가능성 보기 공용, 2026-11-23 4페이지로 옮김).
@@ -47,7 +46,8 @@ export function CsatBadge({ band, id, final = false }: { band?: ReferenceBandDto
   const title = (med ? `${med.note} ` : "") + scope + (upper
     ? `${final ? "대학 환산 기준" : "가채점 점수"}에 따라 ${BAND[band.code].label}부터 ${BAND[upper].label}까지 나옵니다. 지원 자격은 모집요강에서 확인하세요`
     : `${tone.desc} 지원 자격은 모집요강에서 확인하세요`) + (combo ? ` ${combo}` : "");
-  return <span className={`st ${tone.cls}`} title={title}>{csatBandText(band)}{basis && <small className="scope"> · {CSAT_SCOPE_TAG[basis]}</small>}{med && <small className="scope"> · {med.tag}</small>}{band.reference_point?.compare && <small className="scope"> · {compareShort(band.reference_point, band.reference_point.compare)}</small>}</span>;
+  // 2026-12-13 하태성 님 지적: 목록 배지 뒤 근거 꼬리표(수능 기준·유사 학과 기준·일반전형 기준·비교)를 뺀다. 근거는 상세 설명과 마우스 설명에
+  return <span className={`st ${tone.cls}`} title={title}>{csatBandText(band)}</span>;
 }
 
 /** 가채점 환산 유불리 보기 값(서버 dep_r31 school_gain). 보류 모집단위(held)·값 없음이면 null */
