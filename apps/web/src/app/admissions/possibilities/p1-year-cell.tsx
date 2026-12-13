@@ -25,6 +25,7 @@ export function P1YearCell({ year, note = null }: { year: number; note?: History
   if (stats.length === 0) return <span className="na">자료 없음</span>;
   return (
     <>
+      {note ? <span className="m">{note.text}</span> : null}
       {stats.map((s, i) => (
         <span key={i} className="m">
           {s.label} <b className="num">{s.value}{s.unit ?? ""}</b>

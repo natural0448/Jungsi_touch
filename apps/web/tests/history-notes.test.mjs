@@ -11,4 +11,5 @@ test("한기대 과거 입결 출처 표시", () => {
   assert.match(s, /명칭 변경 전 사회계열\(나군\) 입결/);
   const cell = readFileSync(new URL("../src/app/admissions/possibilities/p1-year-cell.tsx", import.meta.url), "utf8");
   assert.match(cell, /stats\.length === 0 && note/);
+  assert.match(cell, /note \? <span className="m">\{note\.text\}<\/span>/, "1페이지 값이 있는 해에도 출처 문구");
 });

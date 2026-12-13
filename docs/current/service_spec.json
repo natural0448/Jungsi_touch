@@ -362537,6 +362537,13 @@
         "REQ-12"
       ],
       "summary": "5페이지 한기대 과거 입결 출처 표시."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "5페이지 한기대 출처 문구를 1페이지 값 있는 해에도."
     }
   ],
   "p1_recruitment_score_review_verification": {
