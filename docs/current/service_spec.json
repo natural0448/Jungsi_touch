@@ -362453,6 +362453,13 @@
         "REQ-12"
       ],
       "summary": "화면 문구의 ~해 드립니다 표현을 짧은 형태로 정리했다."
+    },
+    {
+      "date": "2026-12-12",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "4페이지에서 성적과 무관한 대학 검색 칸을 뺐다."
     }
   ],
   "p1_recruitment_score_review_verification": {
