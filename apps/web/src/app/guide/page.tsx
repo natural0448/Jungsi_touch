@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: GUIDE_TAB.label };
 /*
   1번째 탭 '이용 안내'(대표님 결정 2026-11-25).
   2026-11-26 대표님 지적으로 다시 씀: 카드·아이콘 상자·영문 머리말이 많아 기계가 만든 티가 나고 글씨가 작다,
-  가채점(무료 공개)과 실채점(이용권)을 나눠 써야 한다.
+  2026-12-13 하태성 님: 가채점 공개 기간 홍보·설명은 모두 빼고 실채점 공개와 이용권 금액을 적는다.
   → 입시 안내 책자처럼 번호 매긴 단락과 표로 정리하고, 본문 16px·보조 14px 이상으로 키웠다.
   판정 단계 문구는 decision-labels 를 그대로 쓰고, '7단계 대신 나오는 표시'는 화면 문구(lib/csat-conditions.ts)와 같은 이름을 쓴다.
 */
@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: GUIDE_TAB.label };
 const IMG = "https://edutouch.co.kr/images/jeongsi-intro";
 /** 정시터치로 보는 것(움직이는 화면은 11-24 운영 화면을 예시 성적으로 녹화한 것, 본체 소개 화면과 같은 파일) */
 const SHOW = [
-  { t: "원점수만 넣으면, 과목별 예상 성적과 전국 내 위치", d: "가채점 원점수로 과목별 예상 표준점수·백분위·등급과 전체 응시자 중 내 위치(상위 몇 %)를 범위로 보입니다.", img: "how-1-score.webp", alt: "성적 입력 화면에서 원점수를 넣고 과목별 예상 성적과 상위누백 범위를 보는 움직이는 화면, 예시 성적" },
+  { t: "성적표 성적을 넣으면, 전국 내 위치", d: "수능 성적표의 표준점수·백분위·등급으로 전체 응시자 중 내 위치(상위 몇 %)를 보입니다.", img: "how-1-score.webp", alt: "성적 입력 화면에서 원점수를 넣고 과목별 예상 성적과 상위누백 범위를 보는 움직이는 화면, 예시 성적" },
   { t: "내 성적에 유리한 대학을 먼저 추립니다", d: "대학마다 그 대학 방식으로 계산해 지원해 볼 만한 대학을 도전·핵심·여유로 나누고, 대학 → 계열 → 학과 순서로 펼쳐 봅니다.", img: "how-2-find.webp", alt: "유리한 대학 찾기에서 대학, 계열, 학과 순서로 펼쳐 판정을 보는 움직이는 화면, 예시 성적" },
   { t: "가고 싶은 학과는 직접 찾아 7단계로", d: "대학·학과 이름으로 찾아 학과마다 환산점수, 지원가능성, 대학 안 위치, 환산 유불리를 확인합니다.", img: "how-3-search.webp", alt: "전체 대학·학과 가능성 보기에서 대학 이름으로 검색해 학과를 여는 움직이는 화면, 예시 성적" },
   { t: "가·나·다군 계획을 한 장으로", d: "담은 학과의 판정과 환산점수, 대학 안 위치, 유불리를 리포트 한 장에 모아 상담에 씁니다.", img: "how-4-report.webp", alt: "담은 학과를 리포트에서 한 장으로 보는 움직이는 화면, 예시 성적" },
@@ -58,7 +58,7 @@ export default function GuidePage() {
       <section className="g-hero">
         <div className="wrap g-hero-in">
           <div className="g-hero-text">
-            <p className="g-hero-tag"><span className="g-free">가채점 무료 공개</span> 11월 27일 ~ 12월 13일</p>
+            <p className="g-hero-tag"><span className="g-paid">실채점 공개</span> 12월 14일 0시부터 · 이용권 <s>55,000원</s> <b>33,000원</b></p>
             <h1>내 점수, 대학마다<br /><em>그 대학 방식</em>으로 계산합니다</h1>
             <p className="g-hero-sub">&ldquo;이 등급이면 여기&rdquo;가 아니라, 대학마다 다른 반영 비율과 계산식으로 내 환산점수를 내고 학과마다 지난 입시결과와 견줍니다.</p>
             <div className="g-cta">
@@ -69,7 +69,7 @@ export default function GuidePage() {
             <a className="g-wild" href="#wildcard"><b>12.14 실채점</b><span>와일드카드 &lsquo;비장의 한 수&rsquo;가 열립니다</span><i aria-hidden="true">↓</i></a>
           </div>
           <figure className="g-hero-shot">
-            <img src={`${IMG}/find-pc.webp`} width={1400} height={695} alt="유리한 대학 찾기 화면: 가채점 성적으로 대학과 계열·학과별 판정을 보여 줌(예시 성적)" />
+            <img src={`${IMG}/find-pc.webp`} width={1400} height={695} alt="유리한 대학 찾기 화면: 수능 성적으로 대학과 계열·학과별 판정을 보여 줌(예시 성적)" />
             <figcaption>유리한 대학 찾기 · 예시 성적</figcaption>
           </figure>
         </div>
@@ -103,18 +103,15 @@ export default function GuidePage() {
         </section>
 
         <section className="g-sec" aria-labelledby="g-plan">
-          <h2 id="g-plan">가채점은 무료, 실채점은 이용권</h2>
+          <h2 id="g-plan">실채점 분석 이용권</h2>
           <div className="g-table-wrap">
             <table className="g-plan">
-              <thead>
-                <tr><td /><th scope="col"><span className="g-free">무료 공개</span><br />수능 가채점</th><th scope="col"><span className="g-paid">이용권</span><br />수능 실채점</th></tr>
-              </thead>
               <tbody>
-                <tr><th scope="row">기간</th><td><b>11월 27일 ~ 12월 13일</b></td><td><b>12월 14일부터</b></td></tr>
-                <tr><th scope="row">이용</th><td>회원가입만 하면 이용권 없이 씁니다</td><td>이용권이 있어야 씁니다</td></tr>
-                <tr><th scope="row">넣는 성적</th><td>시험지에 적어 온 원점수</td><td>12월 11일 받는 성적표의 표준점수·백분위·등급</td></tr>
-                <tr><th scope="row">와일드카드</th><td>보이지 않습니다</td><td><a href="#wildcard"><b>&lsquo;비장의 한 수&rsquo;</b></a> 최대 4장이 열립니다</td></tr>
-                <tr><th scope="row">결과</th><td>점수가 추정이라 낮게~높게 <b>범위</b>로 나옵니다. 유리한 대학은 묶음마다 10곳까지 보입니다.</td><td>확정 성적이라 <b>한 값</b>으로 나옵니다. 대학 안 정확한 위치, 유불리 수치, 경계까지의 점수 차이, 지난 입시결과와의 비교까지 봅니다.</td></tr>
+                <tr><th scope="row">공개</th><td><b>12월 14일 0시부터</b></td></tr>
+                <tr><th scope="row">금액</th><td>정상가 <s>55,000원</s> → <b>33,000원</b></td></tr>
+                <tr><th scope="row">넣는 성적</th><td>12월 11일 받은 수능 성적표의 표준점수·백분위·등급</td></tr>
+                <tr><th scope="row">결과</th><td>확정 성적이라 <b>한 값</b>으로 나옵니다. 대학 안 정확한 위치, 유불리 수치, 경계까지의 점수 차이, 지난 입시결과와의 비교까지 봅니다.</td></tr>
+                <tr><th scope="row">와일드카드</th><td><a href="#wildcard"><b>&lsquo;비장의 한 수&rsquo;</b></a> 최대 4장</td></tr>
               </tbody>
             </table>
           </div>
@@ -212,27 +209,27 @@ export default function GuidePage() {
         </section>
 
         <section className="g-sec" aria-labelledby="g-final">
-          <h2 id="g-final">가채점에서 실채점으로</h2>
+          <h2 id="g-final">일정</h2>
           <ol className="g-time">
-            <li>
-              <span className="g-date">11.27 ~ 12.13</span>
-              <div>
-                <h3>가채점 분석 <span className="g-free">무료 공개</span></h3>
-                <p>원점수로 표준점수·백분위·등급을 <b>추정</b>해 계산합니다. 결과가 범위로 나오고, 범위 안에서 답이 갈리는 곳(수능 최저 충족 여부, 탐구 환산 범위 등)은 결론을 미룹니다.</p>
-              </div>
-            </li>
             <li>
               <span className="g-date">12.11</span>
               <div>
                 <h3>수능 성적표 배부</h3>
-                <p>성적표를 받으면 표준점수·백분위·등급을 확인해 두세요.</p>
+                <p>성적표의 표준점수·백분위·등급을 확인해 두세요.</p>
               </div>
             </li>
             <li>
               <span className="g-date">12.14 ~</span>
               <div>
-                <h3>실채점 분석 <span className="g-paid">이용권</span></h3>
-                <p>성적표 성적을 넣으면 범위로 나오던 값이 한 값으로 정해집니다. 가채점 때 미뤘던 수능 최저 충족 여부와 범위 판정도 이때 정해집니다.</p>
+                <h3>실채점 분석 공개 <span className="g-paid">이용권 33,000원</span></h3>
+                <p>성적표 성적을 넣으면 대학마다 환산점수, 지원가능성 7단계, 대학 안 위치, 환산 유불리가 한 값으로 나옵니다.</p>
+              </div>
+            </li>
+            <li>
+              <span className="g-date">1.4 ~ 1.7</span>
+              <div>
+                <h3>정시 원서접수</h3>
+                <p>대학마다 3일 이상 접수합니다. 대학별 접수 기간은 모집요강에서 확인하세요.</p>
               </div>
             </li>
           </ol>
@@ -244,8 +241,8 @@ export default function GuidePage() {
       <section className="g-end">
         <div className="wrap g-end-in">
           <div>
-            <h2>가채점 원점수만 있으면 됩니다</h2>
-            <p>12월 13일까지는 가입만 하면 무료입니다. 대학마다 내 자리가 어디쯤인지 확인해 보세요.</p>
+            <h2>수능 성적표만 있으면 됩니다</h2>
+            <p>12월 14일 0시 실채점 공개. 이용권 정상가 <s>55,000원</s> → <b>33,000원</b>.</p>
           </div>
           <Link className="g-btn p" href={input.path}>내 성적 넣고 시작하기</Link>
         </div>

@@ -41,7 +41,7 @@ export function WildcardPromo({ favorableHref, favorableLabel }: { favorableHref
             ))}
           </ol>
           <p className="gw-foot">
-            가채점 기간에는 보이지 않습니다. 12월 14일부터 실채점 성적을 넣으면 <Link href={favorableHref}>{favorableLabel}</Link> 화면에서 카드로 열립니다(이용권).
+            12월 14일부터 실채점 성적을 넣으면 <Link href={favorableHref}>{favorableLabel}</Link> 화면에서 카드로 열립니다(이용권).
           </p>
         </div>
         <div className="gw-table" aria-hidden="true">
