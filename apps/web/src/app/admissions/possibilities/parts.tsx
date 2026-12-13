@@ -24,6 +24,7 @@ import { page } from "@/lib/routes";
 import { SchoolReflectedLine } from "@/components/school-reflected";
 import { IssueItem } from "./recruit-parts";
 import { P1FillCell, P1YearCell } from "./p1-year-cell";
+import { historyNote } from "@/lib/history-notes";
 
 /**
  * 펼친 줄: 2027 모집 정보(extras 자리, recruit-parts.tsx) + 환산·학교 누백·지원 판단·유불리 + 근거(assessment).
@@ -828,7 +829,7 @@ function Years({ a, overall, schoolMine = null }: { a: AssessmentDto; overall: O
                 <td>
                   {ms.length === 0 ? (
                     // 판정 근거가 없으면 1페이지와 같은 대학 발표 성적을 보인다(2026-11-17 대표님 결정 1-가)
-                    <P1YearCell year={yr} />
+                    <P1YearCell year={yr} note={historyNote(a.offering_id, yr)} />
                   ) : (
                     ms.map((m) => (
                       <span key={m.metric_name} className="m">
