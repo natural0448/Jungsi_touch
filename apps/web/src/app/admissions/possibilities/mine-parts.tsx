@@ -62,6 +62,7 @@ function comboLine(band: ReferenceBandDto | null | undefined) {
 export function MineCells({ report, id, single = false }: { report: ReportDto | null; id: string; single?: boolean }) {
   const a = cellOf(report, id);
   if (report && csatJudged(report)) {
+    const final = csatFinalOnly(report);
     // 서버 dep_r29(2026-11-23): 이 모집단위의 학교별 가채점 판정이 붙었으면 7단계 배지, 없으면 '가채점 판정 준비 중'
     const ineligible = isConfirmedIneligible(report, id);
     const raw = holdIneligibleBand(heldBand(id, report.provisional_bands?.[id]), ineligible);
@@ -71,7 +72,7 @@ export function MineCells({ report, id, single = false }: { report: ReportDto | 
     const c1Base = band ? null : csatC1Score(id, report.overall);
     const c1 = single ? personalCsatScore(c1Base) : c1Base;
     if (ex) return <><span className="c-score r">{c1 ? <span className="score" title={c1.label}><b className="num">{c1.central ?? `${c1.low}~${c1.high}`}</b>{c1.central !== null && c1.low !== c1.high && <small>{c1.low}~{c1.high}</small>}</span> : DASH}</span><span className="c-st"><span className={`st ${exceptionCls(ex)}`} title={ex.desc}>{ex.label}</span></span><span className="c-adv r">{DASH}</span><span className="c-pick"><PickButton id={id} on={pickedIds(report).has(id)} /></span></>;
-    return <><span className="c-score r">{band?.school_score ? <CsatScore band={band} /> : c1 ? <span className="score" title={c1.label}><b className="num">{c1.central ?? `${c1.low}~${c1.high}`}</b>{c1.central !== null && c1.low !== c1.high && <small>{c1.low}~{c1.high}</small>}</span> : DASH}</span><span className="c-st">{ineligible ? noJudgmentBadge(INELIGIBLE_CANDIDATE_NOTICE) : band ? <CsatBadge band={band} id={id} final={csatFinalOnly(report)} /> : noJudgmentBadge(csatNoJudgmentView(id, report.overall, report.provisional_min?.[id]), csatFinalOnly(report))}</span><span className="c-adv r">{csatGainView(band) ? <CsatAdvantage band={band} /> : DASH}</span><span className="c-pick"><PickButton id={id} on={pickedIds(report).has(id)} /></span>{comboLine(band)}</>;
+    return <><span className="c-score r">{band?.school_score ? <CsatScore band={band} final={final} /> : c1 ? <span className="score" title={c1.label}><b className="num">{c1.central ?? `${c1.low}~${c1.high}`}</b>{c1.central !== null && c1.low !== c1.high && <small>{c1.low}~{c1.high}</small>}</span> : DASH}</span><span className="c-st">{ineligible ? noJudgmentBadge(INELIGIBLE_CANDIDATE_NOTICE) : band ? <CsatBadge band={band} id={id} final={final} /> : noJudgmentBadge(csatNoJudgmentView(id, report.overall, report.provisional_min?.[id]), final)}</span><span className="c-adv r">{csatGainView(band) ? <CsatAdvantage band={band} final={final} /> : DASH}</span><span className="c-pick"><PickButton id={id} on={pickedIds(report).has(id)} /></span>{comboLine(band)}</>;
   }
   if (a === null) {
     return <><span className="c-score r">{NO_DATA}</span><span className="c-st">{NO_DATA}</span><span className="c-adv r">{NO_DATA}</span><span className="c-pick">{report && <PickButton id={id} on={pickedIds(report).has(id)} />}</span></>;

@@ -13,12 +13,15 @@ import { compareShort } from "@/lib/reference-display";
   한 단계면 '적정', 중앙 추정이 없어 범위면 '적정~소신'(색은 좋은 끝 단계). 서버 판정(source g)을 그대로 보인다.
   서버 전용 모듈을 import 하지 않는다(4페이지 펼친 상세는 브라우저 화면도 쓴다).
 */
-/** 가채점 '내 환산점수' 칸(4페이지). 가운데 추정 점수가 있으면 그 값 + 범위, 없으면 범위만. 점수가 없으면 null */
-export function CsatScore({ band }: { band?: ReferenceBandDto | null }) {
+/** '내 환산점수' 칸. 현재 리포트의 시험판에 맞춰 점수의 출처를 설명한다. */
+export function CsatScore({ band, final = false }: { band?: ReferenceBandDto | null; final?: boolean }) {
   const s = band?.school_score;
   if (!s) return null;
   const range = s.low === s.high ? s.low : `${s.low}~${s.high}`;
-  const title = `가채점 원점수로 추정한 이 대학 방식 환산점수입니다. 표준점수 범위에 따라 ${range} 사이로 계산됩니다`;
+  const source = final
+    ? "2027학년도 수능 성적표의 성적을 이 대학 환산 기준에 적용한 점수입니다."
+    : "가채점 원점수에서 추정한 성적을 이 대학 환산 기준에 적용한 점수입니다.";
+  const title = s.low === s.high ? source : `${source} 환산점수 범위는 ${range}점입니다.`;
   return (
     <span className="score" title={title}>
       <b className="num">{s.central ?? range}</b>
@@ -42,7 +45,7 @@ export function CsatBadge({ band, id, final = false }: { band?: ReferenceBandDto
   // 2026-11-25: 유불리와 합친 한 줄 해석('하향인데 불리' 같은 조합이 모순으로 읽히지 않게)
   const combo = csatComboNote(band.code, band.upper_code, csatGainView(band)?.tone);
   const title = (med ? `${med.note} ` : "") + scope + (upper
-    ? `가채점 점수 범위에 따라 ${BAND[band.code].label}부터 ${BAND[upper].label}까지 나옵니다. 지원 자격은 모집요강에서 확인하세요`
+    ? `${final ? "대학 환산 기준" : "가채점 점수"}에 따라 ${BAND[band.code].label}부터 ${BAND[upper].label}까지 나옵니다. 지원 자격은 모집요강에서 확인하세요`
     : `${tone.desc} 지원 자격은 모집요강에서 확인하세요`) + (combo ? ` ${combo}` : "");
   return <span className={`st ${tone.cls}`} title={title}>{csatBandText(band)}{basis && <small className="scope"> · {CSAT_SCOPE_TAG[basis]}</small>}{med && <small className="scope"> · {med.tag}</small>}{band.reference_point?.compare && <small className="scope"> · {compareShort(band.reference_point, band.reference_point.compare)}</small>}</span>;
 }
@@ -64,15 +67,15 @@ export function csatGainView(band?: ReferenceBandDto | null): { tone: CsatGainTo
   return { tone, text: main ?? range ?? g.low, range: main !== null ? range : null };
 }
 /** 4페이지 목록의 '환산 유불리' 칸(가채점). 9월 칸과 같은 모양 */
-export function CsatAdvantage({ band }: { band?: ReferenceBandDto | null }) {
+export function CsatAdvantage({ band, final = false }: { band?: ReferenceBandDto | null; final?: boolean }) {
   const v = csatGainView(band);
   if (!v) return null;
   const width = v.locked ? 0 : Math.min(50, (Math.abs(Number(v.text.split("~")[0])) / 0.6) * 50);
   return (
-    <span className="adv" title={[csatComboNote(band?.code, band?.upper_code, v.tone), v.range ? `가채점 범위에 따라 ${v.range}%p` : null].filter(Boolean).join(" ") || undefined}>
+    <span className="adv" title={[csatComboNote(band?.code, band?.upper_code, v.tone), v.range ? `${final ? "환산 기준별 유불리" : "가채점 범위에 따른 유불리"} ${v.range}%p` : null].filter(Boolean).join(" ") || undefined}>
       {/* 갈림이면 0 을 가운데 둔 막대가 뜻이 없어 틀째 숨긴다(자리는 남겨 줄 맞춤 유지, 11-24 대표님 지적) */}
       <span className="bar" aria-hidden="true" style={v.tone === "split" ? { visibility: "hidden" } : undefined}>{(v.tone === "up" || v.tone === "down") && <i className={v.tone} style={{ width: `${width}%` }} />}</span>
-      <span className={`v num ${v.tone}`}><b className="advw">{CSAT_GAIN_WORD[v.tone]}</b>{v.locked ? null : <> {v.text}%p</>}</span>
+      <span className={`v num ${v.tone}`}><b className="advw">{v.tone === "split" && final ? "환산 기준에 따라 갈림" : CSAT_GAIN_WORD[v.tone]}</b>{v.locked ? null : <> {v.text}%p</>}</span>
     </span>
   );
 }

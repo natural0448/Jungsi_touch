@@ -35,7 +35,7 @@ import { ReferenceWildcardDeck, WildcardDeck } from "./wildcard";
 import { ReferenceGroups } from "./reference-groups";
 import { CsatGroups } from "./csat-groups";
 import { CsatCandidates } from "./csat-candidates";
-import { CampusRecommendationPanel } from "./campus-recommendation-panel";
+import { CampusRecommendationPanel, IndependentCampusSearch } from "./campus-recommendation-panel";
 import { FinalWildcardDeck } from "./final-wildcards";
 import { currentCampusRecommendation } from "@/lib/p4-campus-recommendation.dto";
 import { csatView } from "@/lib/provisional-view";
@@ -150,6 +150,7 @@ async function Body({ src, caller, sp }: { src: JungsiSource; caller: Caller; sp
     const campus = currentCampusRecommendation(report.candidates?.campus_recommendation);
     // 2026-12-12 실채점 와일드카드(W1): 추천과 같은 응답으로 온다. 자리는 기존처럼 오른쪽 칸(좁은 화면은 아래)
     const finalWild = csatFinalOnly(report) ? campus?.wildcards ?? null : null;
+    const campusSearch = csatFinalOnly(report) ? campus?.reference_campuses : undefined;
     let csat: ReturnType<typeof csatView> = { universities: [], outsideBand: 0, judged: 0 };
     try {
       csat = csatView(report.candidates, !csatFinalOnly(report));
@@ -176,6 +177,7 @@ async function Body({ src, caller, sp }: { src: JungsiSource; caller: Caller; sp
           ) : (
             <ProvisionalPendingGate catalogHref={`${route.path}?view=catalog`} final={csatFinalOnly(report)} />
           )}
+          <IndependentCampusSearch value={campusSearch} />
         </div>
       );
     }
@@ -207,6 +209,7 @@ async function Body({ src, caller, sp }: { src: JungsiSource; caller: Caller; sp
             </aside>
           )}
           </div>
+          <IndependentCampusSearch value={campusSearch} />
         </div>
         <Suspense key={hrefWith(cur, {})} fallback={null}>
           <StreamTray report={report} known={known} src={src} caller={caller} other="PAGE-03" />

@@ -237,7 +237,7 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
               </div>
               <p>{tone.desc}</p>
               {why?.exact && <p className="key num">{why.exact}</p>}
-              {upper && <p>가채점 점수 범위에 따라 {tone.label}부터 {upper.label}까지 나옵니다.</p>}
+              {upper && <p>{final ? "대학 환산 기준에 따라" : "가채점 점수 범위에 따라"} {tone.label}부터 {upper.label}까지 나옵니다.</p>}
             </>
           ) : ex ? (
             <>
@@ -255,10 +255,10 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
           <h3>환산 유불리</h3>
           {gain ? (
             <>
-              <div className={`big num ${gain.tone}`}><span className="advw">{CSAT_GAIN_WORD[gain.tone]}</span>{gain.locked ? null : <> {gain.text}<small>%p</small></>}</div>
+              <div className={`big num ${gain.tone}`}><span className="advw">{gain.tone === "split" && final ? "환산 기준에 따라 갈림" : CSAT_GAIN_WORD[gain.tone]}</span>{gain.locked ? null : <> {gain.text}<small>%p</small></>}</div>
               {gain.locked && <p className="lock-note">유불리 크기(%p)와 비교 근거는 {FREE_LOCK_NOTE}</p>}
               <p>
-                {gain.tone === "split" ? <>가채점 결과에 따라 이 대학 방식이 유리할 수도, 불리할 수도 있는 범위입니다. 성적표가 나오면 한쪽으로 정해집니다.</> : gain.range && <>범위 {gain.range}%p</>}
+                {gain.tone === "split" ? (final ? "적용 가능한 대학 환산 기준에 따라 유불리가 달라집니다." : "가채점 결과에 따라 이 대학 방식이 유리할 수도, 불리할 수도 있습니다. 성적표가 나오면 한쪽으로 정해집니다.") : gain.range && <>범위 {gain.range}%p</>}
               </p>
               {gain.tone !== "split" && <p>{gain.tone === "up" ? "이 대학 계산 방식이 내게 유리합니다." : gain.tone === "down" ? "이 대학 계산 방식이 내게 불리합니다." : "이 대학 계산 방식의 득실이 거의 없습니다."}</p>}
             </>
@@ -330,9 +330,9 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
               {why ? <p>{why.lead}</p> : null}
               {why?.exact && <p className="num sub">{why.exact}</p>}
               {!why?.exact && why && freeView && <p className="sub lock-note">정확한 점수 차이는 {FREE_LOCK_NOTE}</p>}
-              {upper && <p>가채점 점수 범위에 따라 {tone.label}부터 {upper.label}까지 나옵니다.</p>}
+              {upper && <p>{final ? "대학 환산 기준에 따라" : "가채점 점수 범위에 따라"} {tone.label}부터 {upper.label}까지 나옵니다.</p>}
               {!upper && judged.range_codes && BAND[judged.range_codes.best as keyof typeof BAND] && BAND[judged.range_codes.worst as keyof typeof BAND] && (
-                <p className="sub">가운데 추정 점수로 본 판정입니다. 가채점 점수 범위 안에서는 {BAND[judged.range_codes.best as keyof typeof BAND].label}부터 {BAND[judged.range_codes.worst as keyof typeof BAND].label}까지 나올 수 있습니다.</p>
+                <p className="sub">{final ? "대학 환산 기준에 따른 판정 범위는" : "가운데 추정 점수로 본 판정입니다. 가채점 점수 범위 안에서는"} {BAND[judged.range_codes.best as keyof typeof BAND].label}부터 {BAND[judged.range_codes.worst as keyof typeof BAND].label}까지 나올 수 있습니다.</p>
               )}
               {judged.score_scope === "csat_component" && <p className="sub">{CSAT_SCOPE_NOTE} {CSAT_SCOPE_BASIS_NOTE[csatScopeBasis(o.offering_id)]}</p>}
               {generalBasis(o.offering_id) && <p className="sub">{generalBasis(o.offering_id)!.note}</p>}

@@ -53,7 +53,6 @@ function campusFields(item: Item) {
 export function CampusRecommendationPanel({ value, catalogHref, favs, final = false }: { value?: CampusRecommendationDto | null; catalogHref: string; favs: Set<string> | null; final?: boolean }) {
   if (!value) return null;
   return (
-    <>
     <section className="fv-ref" aria-labelledby="fv-campus-recommendation-heading">
       <div className="fv-sec-hd">
         <h2 id="fv-campus-recommendation-heading">
@@ -85,7 +84,7 @@ export function CampusRecommendationPanel({ value, catalogHref, favs, final = fa
                     {item.campus_name}
                     <small>{meanLabel(item)} 평균 입결 상위 {pp(item.mean_top_percent)}%</small>
                   </h3>
-                  <CsatBadge band={u.bestBand} />
+                  <CsatBadge band={u.bestBand} final={final} />
                 </header>
                 {/* 순위 근거(환산 이득이 가장 큰 일반 학과)는 지원 대상 학과와 따로 한 줄로 */}
                 <p className="rf-why" data-offering-id={item.offering_id}>
@@ -101,7 +100,7 @@ export function CampusRecommendationPanel({ value, catalogHref, favs, final = fa
                       <>
                         <b>{f.label}</b>
                         <span className="num">{f.items.length}개 학과</span>
-                        <span className="rf-best"><CsatBadge band={f.bestBand} /></span>
+                        <span className="rf-best"><CsatBadge band={f.bestBand} final={final} /></span>
                       </>
                     }
                   >
@@ -127,11 +126,9 @@ export function CampusRecommendationPanel({ value, catalogHref, favs, final = fa
         {final ? "합격 가능성 판정이 아니며, 올해 모집인원과 지원자에 따라 달라질 수 있습니다." : "합격 가능성 판정이 아니며, 실채점 성적과 올해 모집인원, 지원자에 따라 달라질 수 있습니다."}{" "}
         <Link prefetch={false} href={catalogHref}>학과별 전체 판정은 전국 대학·학과 보기 →</Link>
       </p>
+      {/* 4페이지를 다 그린 뒤 5페이지 첫 쪽을 미리 받아 둔다(위 탭·아래 링크 어느 쪽으로 가도 바로 열린다) */}
+      <PrefetchLater hrefs={[page("PAGE-03").path]} delayMs={1500} />
     </section>
-    <ReferenceCampuses value={value.reference_campuses} />
-    {/* 4페이지를 다 그린 뒤 5페이지 첫 쪽을 미리 받아 둔다(위 탭·아래 링크 어느 쪽으로 가도 바로 열린다) */}
-    <PrefetchLater hrefs={[page("PAGE-03").path]} delayMs={1500} />
-    </>
   );
 }
 
@@ -142,22 +139,32 @@ const schoolOnly = (name: string) => name.replace(/\s*\(.*\)$/, "").replace(/\s+
  * 2026-12-13 대표 승인(담당자 eq3 추천 분리): 공통 모집단으로 평균·추천 범위를 맞춰 볼 수 없는 일반 캠퍼스는
  * 추천·순위·성적 범위 거르기에 넣지 않고 이름만 가나다순으로 보인다. 누르면 전국 대학·학과 보기 학교 검색.
  */
-function ReferenceCampuses({ value }: { value?: { campus_key: string; campus_name: string }[] }) {
-  const rows = Array.isArray(value) ? value.filter((r) => r && typeof r.campus_key === "string" && typeof r.campus_name === "string" && r.campus_name) : [];
-  if (rows.length === 0) return null;
+export function IndependentCampusSearch({ value }: { value?: { campus_key: string; campus_name: string; search_department?: string }[] }) {
   const p3 = page("PAGE-03").path;
+  const hrefOf = (r: { campus_name: string; search_department?: string }) =>
+    `${p3}?university=${encodeURIComponent(schoolOnly(r.campus_name))}${r.search_department ? `&unit=${encodeURIComponent(r.search_department)}` : ""}`;
+  // 2026-12-13 eq5 24그룹 검색 전환: 같은 이름·같은 검색으로 이어지는 묶음(전남대학교 2묶음 등)은 한 번만
+  const seen = new Set<string>();
+  const rows = (Array.isArray(value) ? value : []).filter((r) => {
+    if (!r || typeof r.campus_key !== "string" || typeof r.campus_name !== "string" || !r.campus_name) return false;
+    const k = r.campus_name + "\u0000" + hrefOf(r);
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  if (rows.length === 0) return null;
   return (
     <section className="fv-refcamp" aria-labelledby="fv-refcamp-heading">
       <div className="fv-sec-hd">
         <h2 id="fv-refcamp-heading">
-          학교별 기준으로 산출한 대학 <span className="num">{rows.length}</span>
+          성적과 무관한 대학 검색 <span className="num">{rows.length}</span>
         </h2>
-        <span>위 추천과 다른 기준으로 평균을 낸 대학입니다. 내 성적 범위로 거르거나 순위를 매기지 않았습니다. 학과별 판정은 학교 이름을 눌러 확인하세요.</span>
+        <span>학교 이름을 누르면 학과별 지원가능성을 확인할 수 있습니다. 목록은 가나다순입니다.</span>
       </div>
       <ul className="fv-refcamp-list">
         {rows.map((r) => (
           <li key={r.campus_key}>
-            <Link prefetch={false} href={`${p3}?university=${encodeURIComponent(schoolOnly(r.campus_name))}`}>{r.campus_name}</Link>
+            <Link prefetch={false} href={hrefOf(r)}>{r.campus_name}</Link>
           </li>
         ))}
       </ul>
