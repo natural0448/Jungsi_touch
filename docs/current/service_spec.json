@@ -362460,6 +362460,13 @@
         "REQ-12"
       ],
       "summary": "4페이지에서 성적과 무관한 대학 검색 칸을 뺐다."
+    },
+    {
+      "date": "2026-12-12",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "리포트 학교별 상세에 연도별 근거, 왜 이 단계인지, 합격이 보장되지 않는 이유를 넣었다."
     }
   ],
   "p1_recruitment_score_review_verification": {

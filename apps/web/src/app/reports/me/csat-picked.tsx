@@ -5,7 +5,7 @@ import { CsatAdvantage, CsatBadge, CsatScore, csatGainView } from "@/components/
 import { heldBand } from "@/lib/csat-held";
 import { personalCsatPoint, personalCsatScore } from "@/lib/personal-csat-point";
 import { csatExceptionView, exceptionCls } from "@/lib/csat-exceptions";
-import { isCsatFinalOverall, isProvisionalOverall, type CsatMinimum, type OverallAnalysisDto, type ReferenceBandDto } from "@/lib/dto";
+import { isCsatFinalOverall, isProvisionalOverall, type AssessmentDto, type CsatMinimum, type OverallAnalysisDto, type ReferenceBandDto } from "@/lib/dto";
 import type { PickedItem } from "@/lib/shortlist";
 import { POSITION_NONE_DESC, positionNoneLabel } from "@/lib/position-note";
 import { page } from "@/lib/routes";
@@ -105,7 +105,11 @@ export function csatDetailOf(it: PickedItem, bands: Record<string, ReferenceBand
   const point = single && isProvisionalOverall(a);
   const band = (point ? personalCsatPoint(raw) : raw) ?? null;
   const c1 = csatC1Score(it.offering_id, a);
-  return <CsatDetail o={it.offering} band={band} exception={ineligible ? null : csatExceptionView(it.offering_id, a)} noJudgment={ineligible ? INELIGIBLE_CANDIDATE_NOTICE : csatNoJudgmentView(it.offering_id, a, min[it.offering_id])} c1={point ? personalCsatScore(c1) : c1} extras={null} picked acts={false} final={isCsatFinalOverall(a)} />;
+  // 2026-12-13 하태성 님 지적: 리포트 상세에도 5페이지와 같은 연도별 근거·과거 입결
+  const final = isCsatFinalOverall(a);
+  const cuts = raw?.year_cutoffs ?? a.provisional_school_display?.[it.offering_id]?.year_cutoffs;
+  const yearsA = cuts ? ({ offering_id: it.offering_id, year_cutoffs: cuts } as AssessmentDto) : null;
+  return <CsatDetail years={final ? { a: yearsA, overall: a.overall ?? null } : null} o={it.offering} band={band} exception={ineligible ? null : csatExceptionView(it.offering_id, a)} noJudgment={ineligible ? INELIGIBLE_CANDIDATE_NOTICE : csatNoJudgmentView(it.offering_id, a, min[it.offering_id])} c1={point ? personalCsatScore(c1) : c1} extras={null} picked acts={false} final={isCsatFinalOverall(a)} />;
 }
 
 /**
