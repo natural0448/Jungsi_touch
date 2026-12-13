@@ -69,7 +69,7 @@ export default function GuidePage() {
             <a className="g-wild" href="#wildcard"><b>실채점 공개</b><span>와일드카드 &lsquo;비장의 한 수&rsquo;가 있습니다</span><i aria-hidden="true">↓</i></a>
           </div>
           <figure className="g-hero-shot">
-            <img src={`${IMG}/find-pc.webp`} width={1400} height={695} alt="유리한 대학 찾기 화면: 수능 성적으로 대학과 계열·학과별 판정을 보여 줌(예시 성적)" />
+            <img src={`${IMG}/find-pc-1214.webp`} width={1400} height={695} alt="유리한 대학 찾기 화면: 실채점 성적으로 내 과목 조합에 유리한 대학과 와일드카드를 보여 줌(예시 성적)" />
             <figcaption>유리한 대학 찾기 · 예시 성적</figcaption>
           </figure>
         </div>

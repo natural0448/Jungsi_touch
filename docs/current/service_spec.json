@@ -362523,6 +362523,13 @@
         "REQ-12"
       ],
       "summary": "이용 안내 첫 화면 띠를 '있습니다'로, 33,000원을 흰 글자로."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "유리한 대학 목록 제목·안내를 실채점으로, 이용 안내 첫 사진을 실채점 화면으로."
     }
   ],
   "p1_recruitment_score_review_verification": {
