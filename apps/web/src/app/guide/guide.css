@@ -12,6 +12,9 @@
   #0A1736; }
 .guide .g-hero-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 48px; align-items: center; padding-block: 56px 36px; }
 .guide .g-hero-tag { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 15px; font-weight: 800; color: #FFB59E; }
+/* 2026-12-14: .guide b 의 어두운 글자색이 남색 바탕에서 33,000원을 가리던 것 */
+.guide .g-hero-tag b { color: #fff; font-size: 17px; }
+.guide .g-hero-tag s { color: #FFB59E; opacity: .8; }
 .guide .g-hero h1 { margin: 16px 0 0; font-size: 44px; line-height: 1.25; font-weight: 900; letter-spacing: -1.6px; text-wrap: balance; }
 .guide .g-hero h1 em { font-style: normal; color: var(--touch); }
 .guide .g-hero-sub { margin: 18px 0 0; font-size: 17px; line-height: 1.75; color: rgba(255, 255, 255, .82); max-width: 32em; }

@@ -28,7 +28,9 @@ test("안내 문구에 금지어가 없다", () => {
   // 2026-11-29 대표님: 와일드카드를 이용 안내에서 홍보한다. 다만 가채점에서는 안 보이고 12월 14일 실채점과 함께 열린다고 꼭 적는다
   const promo = src("app/guide/wildcard-promo.tsx");
   assert.ok(!promo.includes("참고"), "'참고' 금지");
-  assert.match(page, /12\.14 실채점/);
+  // 2026-12-14 실채점 공개 뒤: 머리 띠는 '실채점 공개 … 있습니다'
+  assert.match(page, /실채점 공개<\/b><span>와일드카드 &lsquo;비장의 한 수&rsquo;가 있습니다/);
+  assert.doesNotMatch(page, /열립니다/);
   assert.match(promo, /실채점 성적을 넣으면/);
   assert.match(promo, /비장의 한 수&rsquo;<\/em>가 있습니다/);
   assert.doesNotMatch(page + promo, /무료/);

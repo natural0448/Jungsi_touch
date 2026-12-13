@@ -362516,6 +362516,13 @@
         "REQ-12"
       ],
       "summary": "실채점이 열린 뒤 성적 입력 단계 안내를 지금 입력으로 바꾼다."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "이용 안내 첫 화면 띠를 '있습니다'로, 33,000원을 흰 글자로."
     }
   ],
   "p1_recruitment_score_review_verification": {

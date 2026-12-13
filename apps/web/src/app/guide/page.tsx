@@ -66,7 +66,7 @@ export default function GuidePage() {
               <Link className="g-btn ghost" href={favorable.path}>{favorable.label}</Link>
             </div>
             {/* 2026-11-29 대표님: 실채점 와일드카드 홍보 — 아래 구역으로 잇는 띠 */}
-            <a className="g-wild" href="#wildcard"><b>12.14 실채점</b><span>와일드카드 &lsquo;비장의 한 수&rsquo;가 열립니다</span><i aria-hidden="true">↓</i></a>
+            <a className="g-wild" href="#wildcard"><b>실채점 공개</b><span>와일드카드 &lsquo;비장의 한 수&rsquo;가 있습니다</span><i aria-hidden="true">↓</i></a>
           </div>
           <figure className="g-hero-shot">
             <img src={`${IMG}/find-pc.webp`} width={1400} height={695} alt="유리한 대학 찾기 화면: 수능 성적으로 대학과 계열·학과별 판정을 보여 줌(예시 성적)" />
