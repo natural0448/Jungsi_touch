@@ -68,7 +68,7 @@ export function QuotaRequest({ orgId, req }: { orgId: number; req: MyQuotaReques
       {state?.error && <p className="err" role="alert">{state.error}</p>}
       {cState?.ok && <p className="ok" role="status">{cState.ok}</p>}
       {cState?.error && <p className="err" role="alert">{cState.error}</p>}
-      <p className="pro-note">요청하면 기관 관리자에게 알림이 갑니다. 기관 관리자가 수락하면 받은 학생 수가 요청한 만큼 늘어나고, 결과는 알림으로 알려 드립니다.</p>
+      <p className="pro-note">요청하면 기관 관리자에게 알림이 갑니다. 기관 관리자가 수락하면 받은 학생 수가 요청한 만큼 늘어나고, 결과는 알림으로 알립니다.</p>
     </div>
   );
 }

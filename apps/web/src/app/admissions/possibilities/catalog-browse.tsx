@@ -136,7 +136,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
           <div className="wrap pg-body ps">
             <section className="gate flat">
               <h2>다음 목록을 여는 시간이 지났습니다</h2>
-              <p>검색 결과의 다음 쪽은 잠시 동안만 열 수 있습니다. 같은 조건으로 처음부터 다시 보여 드립니다.</p>
+              <p>검색 결과의 다음 쪽은 잠시 동안만 열 수 있습니다. 같은 조건으로 처음부터 다시 보입니다.</p>
               <div className="acts"><Link className="btn p" href={link({ cursor: undefined, open: undefined })}>처음부터 다시 보기</Link></div>
             </section>
           </div>

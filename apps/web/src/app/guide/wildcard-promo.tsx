@@ -18,8 +18,8 @@ const SUITS = [
 
 export function WildcardPromo({ favorableHref, favorableLabel }: { favorableHref: string; favorableLabel: string }) {
   const points = [
-    { t: "놓치기 쉬운 계열을 따로", d: `${GROUPS}처럼 졸업 뒤 진로가 분명한 계열에서, 내 실채점 성적으로 지원 검토 범위(도전·핵심·여유)에 드는 학과를 골라 드립니다.` },
-    { t: `최대 ${MAX_SELECTED}장, 순서까지`, d: `여유 → 핵심 → 도전 순서로 최대 ${MAX_SELECTED}장을 보여 드립니다. 앞 3장은 되도록 서로 다른 계열로 고릅니다.` },
+    { t: "놓치기 쉬운 계열을 따로", d: `${GROUPS}처럼 졸업 뒤 진로가 분명한 계열에서, 내 실채점 성적으로 지원 검토 범위(도전·핵심·여유)에 드는 학과를 고릅니다.` },
+    { t: `최대 ${MAX_SELECTED}장, 순서까지`, d: `여유 → 핵심 → 도전 순서로 최대 ${MAX_SELECTED}장을 보입니다. 앞 3장은 되도록 서로 다른 계열로 고릅니다.` },
     { t: "수능 밖 조건도 카드에", d: "선원건강진단, 철도운전 신체·적성검사, 수능 최저기준처럼 점수만으로는 알 수 없는 조건을 카드에 함께 적습니다." },
   ];
   return (
@@ -30,7 +30,7 @@ export function WildcardPromo({ favorableHref, favorableLabel }: { favorableHref
           <h2 id="gw-t">실채점에는<br /><em>&lsquo;비장의 한 수&rsquo;</em>가 열립니다</h2>
           <p className="gw-lead">
             성적표가 나오면 <b>와일드카드</b>가 열립니다. 점수 순서만 보고 대학을 고르면 지나치기 쉬운 계열에서,
-            내 성적으로 지원해 볼 만한 학과를 카드로 따로 모아 보여 드립니다.
+            내 성적으로 지원해 볼 만한 학과를 카드로 따로 모은 목록.
           </p>
           <ol className="gw-points">
             {points.map((p, i) => (

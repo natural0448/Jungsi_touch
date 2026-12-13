@@ -725,7 +725,7 @@ function RangeEvidence({ a }: { a: AssessmentDto }) {
   return (
     <div className="range-ev">
       <p>
-        과거 발표값과 그해 기준 내 환산점수를 나란히 보여 드립니다. 만점({officialMax}점)이 같은
+        과거 발표값과 그해 기준 내 환산점수를 나란히 보입니다. 만점({officialMax}점)이 같은
         발표값만 골랐지만, 해마다 산식과 단위, 비교 집단까지 같다는 뜻은 아닙니다.
       </p>
       <ul>

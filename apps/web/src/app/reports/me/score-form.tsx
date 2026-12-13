@@ -344,7 +344,7 @@ export function ScoreForm({
 
       <ul className="sf-legend">
         <li><i className="k in" />넣는 칸 · 국어·수학 선택과목과 표준점수, 탐구 과목과 표준점수, 영어·한국사 등급(모두 필수){second && ", 제2외국어/한문 과목·등급(필수, 응시하지 않았으면 '미응시'를 골라 주세요)"}</li>
-        <li><i className="k calc" />국어·수학·탐구의 백분위와 등급은 저장하면 시험 자료로 계산해 리포트에 보여 드립니다.</li>
+        <li><i className="k calc" />국어·수학·탐구의 백분위와 등급은 저장하면 시험 자료로 계산해 리포트에 보입니다.</li>
         <li><i className="k na" />영어·한국사{second && "·제2외국어/한문"}은 절대평가라 등급만 넣고, 전체 위치를 내는 총점(국·수·탐2 표준점수 합)에는 넣지 않습니다.</li>
       </ul>
 
@@ -358,7 +358,7 @@ export function ScoreForm({
       <input ref={confirmRef} type="hidden" name="confirm" defaultValue="" />
       <input ref={ackRef} type="hidden" name="ack_unattainable" defaultValue="" />
       <div className="sf-foot">
-        <p className="sf-confirm-note">저장하기 전에 넣은 점수를 한 번 더 보여 드립니다.</p>
+        <p className="sf-confirm-note">저장하기 전에 넣은 점수를 한 번 더 보입니다.</p>
         <div className="sf-acts">
           <button className="btn p" type="button" disabled={pending} onClick={openReview}>
             {pending ? "저장하는 중" : subject ? `${subject} 학생 성적 저장하고 전체 위치 보기` : update ? "새 성적으로 리포트 갱신" : "성적 저장하고 전체 위치 보기"}

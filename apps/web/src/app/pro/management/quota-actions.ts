@@ -49,7 +49,7 @@ export async function requestQuotaAction(_prev: QuotaState, fd: FormData): Promi
   const { error } = await supabase.rpc("org_request_quota", { p_org: org, p_extra: extra, p_note: note || null });
   if (error) return { error: rpcError(error, "요청을 보내지 못했습니다. 잠시 후 다시 해 주세요.") };
   revalidatePath("/pro");
-  return { ok: `기관 관리자에게 학생 ${extra}명을 요청했습니다. 수락·거절되면 알림으로 알려 드립니다.` };
+  return { ok: `기관 관리자에게 학생 ${extra}명을 요청했습니다. 수락·거절되면 알림으로 알립니다.` };
 }
 
 /** 교사·강사: 처리 전 요청 취소 */

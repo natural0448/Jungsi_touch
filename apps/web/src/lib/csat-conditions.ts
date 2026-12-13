@@ -76,7 +76,7 @@ export function csatNoJudgmentView(offeringId: string, a: OverallAnalysisDto | n
   }
   if (display?.reason === "non_csat_components_missing") {
     // 대표님 2026-11-24: 정시터치는 학생부를 받지 않는다 — 학생부 등 반영 전형은 환산점수만 공개하고, 다른 영역은 이 점수를 바탕으로 검토하도록 안내
-    return { label: "환산점수만 제공", cls: "check", desc: "이 전형은 수능 외에 학생부 등 다른 영역도 반영합니다. 정시터치는 학생부 성적을 받지 않아 지원가능성 판정 없이 수능 환산점수만 보여 드립니다. 다른 반영 영역은 이 환산점수를 바탕으로 직접 검토해 주세요." };
+    return { label: "환산점수만 제공", cls: "check", desc: "이 전형은 수능 외에 학생부 등 다른 영역도 반영합니다. 정시터치는 학생부 성적을 받지 않아 지원가능성 판정 없이 수능 환산점수만 보입니다. 다른 반영 영역은 이 환산점수를 바탕으로 직접 검토해 주세요." };
   }
   if (display?.reason === "final_cutoffs_pending") {
     // 실채점 전환(대표님 11-24): 실채점 판정 자료가 붙기 전에는 확정 성적으로 계산한 대학별 환산점수만 공개
@@ -87,7 +87,7 @@ export function csatNoJudgmentView(offeringId: string, a: OverallAnalysisDto | n
   }
   if (display?.reason === "comparison_axis_unverified") {
     return { label: "비교 기준 확인 필요", cls: "check", desc: display.central_rank
-      ? "환산점수와 대학 안 위치를 먼저 보여 드립니다. 과거 입결과 올해 성적을 같은 기준(감점 방식·만점 기준 등)으로 견줄 수 있는지 확인 중이라 7단계 판정은 내지 않습니다."
+      ? "환산점수와 대학 안 위치를 먼저 보입니다. 과거 입결과 올해 성적을 같은 기준(감점 방식·만점 기준 등)으로 견줄 수 있는지 확인 중이라 7단계 판정은 내지 않습니다."
       : "이 모집단위의 과거 입결과 올해 성적을 같은 기준에서 비교할 수 있는지 확인 중입니다." };
   }
   const by = new Map(a.subjects.map((s) => [s.area, s]));
@@ -114,7 +114,7 @@ export function csatNoJudgmentView(offeringId: string, a: OverallAnalysisDto | n
   }
   if (SNU_TYPE1.has(offeringId) && !a.second_language) {
     // 2026-11-27 담당자 R27: 제2외국어/한문 등급이 없으면 '확인 안내'(미응시 확정이 아니라 입력이 없을 수 있다)
-    return { label: "제2외국어/한문 확인 필요", cls: "check", desc: "서울대 이 모집단위는 과탐 2과목·미적분/기하(유형Ⅱ-2)가 아니면 유형Ⅰ로 지원하며, 유형Ⅰ은 제2외국어/한문 응시가 필요합니다. 응시했다면 성적 입력에 제2외국어/한문 등급을 넣어 주세요. 유형Ⅰ 수능 반영분 점수를 계산해 보여 드립니다." };
+    return { label: "제2외국어/한문 확인 필요", cls: "check", desc: "서울대 이 모집단위는 과탐 2과목·미적분/기하(유형Ⅱ-2)가 아니면 유형Ⅰ로 지원하며, 유형Ⅰ은 제2외국어/한문 응시가 필요합니다. 응시했다면 성적 입력에 제2외국어/한문 등급을 넣어 주세요. 유형Ⅰ 수능 반영분 점수를 계산해 보입니다." };
   }
   if (PNU_SCIENCE_1.has(offeringId) && scienceCount < 1) {
     return { label: "지원 조건 미충족", cls: "inel", desc: "이 모집단위는 2027 모집요강에서 사회/과학탐구 2과목 중 과학탐구(과목 I 이상) 1과목 이상을 필수로 합니다." };

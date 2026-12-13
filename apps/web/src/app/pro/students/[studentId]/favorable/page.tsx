@@ -66,7 +66,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <div className="wrap pg-body fv">
           <ScoreBasis overall={null} emptyText="유리한 대학 찾기는 저장한 성적으로 계산합니다." />
           <section className="gate flat">
-            <h2>성적을 넣으면 유리한 학교를 찾아 드립니다</h2>
+            <h2>성적 입력 뒤 유리한 학교 찾기</h2>
             <p>① 성적 입력에서 이 학생의 성적을 먼저 저장해 주세요. 성적 없이 대학·학과를 둘러보려면 {p3.label}에서 검색하세요.</p>
             <div className="acts">
               <Link className="btn p" href={proTabHref(v.svc.org_id, v.student.student_id, "")}>성적 입력하기</Link>

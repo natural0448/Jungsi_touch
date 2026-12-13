@@ -91,7 +91,7 @@ export default async function Page({ searchParams }: PageProps<"/admissions/resu
           <ChipRow label="지역" cur={cur} k="region" items={REGIONS} />
           <ChipRow label="모집군" cur={cur} k="group" items={[...GROUPS]} suffix="군" />
           <p className="hint">
-            대학이 발표한 2024~2026학년도 결과를 학년도별로 보여 드립니다. 최종등록자 기준을 먼저 쓰고, 대학마다 발표 방식이 달라 학교마다 보이는 통계가 다를 수 있습니다.
+            대학이 발표한 2024~2026학년도 결과를 학년도별로 보입니다. 최종등록자 기준을 먼저 쓰고, 대학마다 발표 방식이 달라 학교마다 보이는 통계가 다를 수 있습니다.
             <br />① 칸: 합격자 가운데쯤 점수(50%컷, 없으면 평균)
             <br />② 칸: 합격자 70% 지점 점수(70%컷, 없으면 75%·80%컷 등)
           </p>
@@ -160,7 +160,7 @@ export default async function Page({ searchParams }: PageProps<"/admissions/resu
             )}
           </>
         )}
-        <p className="rs-foot">대학 발표 자료를 보여 드립니다. 충원인원은 추가 합격 인원(최종 합격 예비번호와 같은 뜻)이며 숫자만 적었습니다. 추정 총 지원자(모집인원×경쟁률)와 추정 탈락자(추정 총 지원자−모집인원−실제 충원 인원)는 계산값입니다. 실제 충원 인원이 발표된 경우에만 추정 탈락자를 표시합니다. 내 성적과 견주어 보려면 {p3.label}를 이용하세요.</p>
+        <p className="rs-foot">대학 발표 자료를 보입니다. 충원인원은 추가 합격 인원(최종 합격 예비번호와 같은 뜻)이며 숫자만 적었습니다. 추정 총 지원자(모집인원×경쟁률)와 추정 탈락자(추정 총 지원자−모집인원−실제 충원 인원)는 계산값입니다. 실제 충원 인원이 발표된 경우에만 추정 탈락자를 표시합니다. 내 성적과 견주어 보려면 {p3.label}를 이용하세요.</p>
       </div>
     </>
   );

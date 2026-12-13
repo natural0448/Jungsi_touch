@@ -28,7 +28,7 @@ export const tipTitle = (c: Category) => `${CAT_TITLE[c]} 본 이유`;
 export function tipLine(r: ProReason): TipLine | null {
   if (r.status === "pending") {
     if (r.code === "comparable_historical_cut_delta")
-      return { text: "작년 컷과 이 학생 점수를 같은 기준으로 견주는 비교는, 학년도 사이 점수 보정(동등화)이 끝나면 보여 드립니다. 올해 점수를 작년 규칙에 그대로 넣어 비교하지 않습니다." };
+      return { text: "작년 컷과 이 학생 점수를 같은 기준으로 견주는 비교는, 학년도 사이 점수 보정(동등화)이 끝나면 보입니다. 올해 점수를 작년 규칙에 그대로 넣어 비교하지 않습니다." };
     return null;
   }
   switch (r.code) {
