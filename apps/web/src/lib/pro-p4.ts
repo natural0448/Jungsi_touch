@@ -3,8 +3,9 @@ import { blockedCandidateIds, confirmedIneligibleIds, holdIneligibleBand, withCa
 import "server-only";
 import { AccessDenied, ConnectionError, type Caller } from "@/lib/api";
 import { proSource, validId } from "@/lib/api/pro-source";
+import { isProvisionalOverall } from "@/lib/dto";
 import type { CandidatesDto, CatalogSearchDto, CsatMinimum, OfferingDto, OverallAnalysisDto, ReferenceBandDto, ReferenceUniversityGroupDto, ReportDto } from "@/lib/dto";
-import { EXAM, stageOf, type InputStage } from "@/lib/exam";
+import { EXAM, provisionalReportsLocked, stageOf, type InputStage } from "@/lib/exam";
 import type { ProOrganization, ProP4Search, ProScoreStatusDto, ProStudentDto, ProStudentReportDto } from "@/lib/pro-dto";
 import { proAccess, type ProOrg } from "@/lib/pro-access";
 import { currentStage } from "@/lib/pro-stage";
@@ -53,9 +54,10 @@ export async function loadProStudent(caller: Caller, orgParam: string, studentId
       stage ? src.scoreStatus(caller, svc.org_id, studentId, EXAM.exam_id, EXAM.pack_version, stage) : Promise.resolve(null),
       src.listReports(caller, svc.org_id, studentId),
     ]);
-    const reports = list.items;
+    const reports = list.items.filter(proReportVisible);
     const want = reportParam && validId(reportParam) ? reportParam : (status?.current_report_id ?? reports[0]?.report_id);
-    const shown = want ? ((await src.readReport(caller, svc.org_id, studentId, want)) ?? reports.find((r) => r.report_id === want) ?? null) : null;
+    const read = want ? ((await src.readReport(caller, svc.org_id, studentId, want)) ?? reports.find((r) => r.report_id === want) ?? null) : null;
+    const shown = read && proReportVisible(read) ? read : null;
     const report = shown ? reportOf(shown) : null;
     return { kind: "ok", view: { org, svc, student, stage, status, reports, shown, report, canEdit: (svc.role === "teacher" || svc.role === "org_admin") && !student.archived } };
   } catch (e) {
@@ -69,6 +71,11 @@ export async function loadProStudent(caller: Caller, orgParam: string, studentId
  * 담기·별표 버튼용 가벼운 읽기(2026-11-23: 담기 응답이 14초 — 입력 단계·리포트 목록까지 읽었다).
  * 기관·학생(담당·보관 여부)과 버튼이 보낸 리포트 하나만 읽는다. 리포트는 지금 담은 값이 붙은 pro.report.read.
  */
+/** 2026-12-13 하태성 님 결정: 실채점이 열리면 학생의 가채점 리포트는 전문가용에서도 보이지 않는다 */
+export function proReportVisible(r: { stage?: string | null; published_result?: { overall?: unknown } | null }): boolean {
+  if (!provisionalReportsLocked()) return true;
+  return r.stage !== "provisional" && !isProvisionalOverall((r.published_result?.overall ?? null) as Parameters<typeof isProvisionalOverall>[0]);
+}
 export async function loadProForAction(caller: Caller, orgParam: string, studentId: string, reportId: string): Promise<ProStudentLoad> {
   const orgs = await proAccess();
   const org = orgs?.find((o) => String(o.org_id) === orgParam);
@@ -78,7 +85,8 @@ export async function loadProForAction(caller: Caller, orgParam: string, student
     const [session, student] = await Promise.all([src.session(caller), src.readStudent(caller, String(org.org_id), studentId)]);
     const svc = session.organizations.find((o) => o.org_id === String(org.org_id));
     if (!svc || !student) return { kind: "not_found" };
-    const shown = await src.readReport(caller, svc.org_id, studentId, reportId);
+    const read = await src.readReport(caller, svc.org_id, studentId, reportId);
+    const shown = read && proReportVisible(read) ? read : null;
     const report = shown ? reportOf(shown) : null;
     return { kind: "ok", view: { org, svc, student, stage: null, status: null, reports: shown ? [shown] : [], shown, report, canEdit: (svc.role === "teacher" || svc.role === "org_admin") && !student.archived } };
   } catch (e) {

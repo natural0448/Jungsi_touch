@@ -18,7 +18,7 @@ import { MOCK_EXAM } from "@/lib/exam";
 const EXAM_MOCK_ID = () => MOCK_EXAM.exam_id;
 import { ComboScores, OverallCard, PositionChart, ProvisionalComboScores, ProvisionalOverallCard, ProvisionalPositionChart, ProvisionalSubjectsSheet, SubjectsSheet } from "../../../reports/me/report-view";
 import { StudentBar, StudentTabs } from "./student-frame";
-import { proP4, proTabHref } from "@/lib/pro-p4";
+import { proP4, proReportVisible, proTabHref } from "@/lib/pro-p4";
 import { withSchoolDisplay } from "@/lib/report-pure";
 import { ProvisionalForm } from "../../../reports/me/provisional-form";
 import { ScoreForm } from "../../../reports/me/score-form";
@@ -83,11 +83,13 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
           src.listReports(caller, sv.org_id, studentId),
         ]);
         status = st;
-        reports = list.items;
+        // 2026-12-13 하태성 님 결정: 실채점이 열리면 학생의 가채점 리포트는 목록·열기 모두 막는다
+        reports = list.items.filter(proReportVisible);
         // 고른 리포트가 없으면 지금 단계의 현재 성적 리포트, 없으면 가장 최근 리포트(전환 뒤 9월 리포트는 지난 기록으로 남는다)
         const want = reportParam && validId(reportParam) ? reportParam : (status?.current_report_id ?? reports[0]?.report_id);
         // 담은 학교(shortlist)는 리포트 읽기(pro.report.read)에만 지금 값이 붙는다. 목록 항목은 저장 당시 값이라 담기가 보이지 않았다(2026-11-23)
         shown = want ? ((await src.readReport(caller, svc.org_id, studentId, want)) ?? reports.find((r) => r.report_id === want) ?? null) : null;
+        if (shown && !proReportVisible(shown)) shown = null;
       }
     }
   } catch (e) {
@@ -199,7 +201,7 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
             <ScoreForm
               examLabel={title}
               kicker={stage === "final" ? "성적 입력 · 수능 실채점" : "성적 입력"}
-              banner={stage === "final" ? "가채점 성적이 있으면 실채점 성적을 저장할 때 리포트가 실채점 기준으로 바뀝니다. 가채점 기록은 그대로 남습니다." : undefined}
+              banner={stage === "final" ? "실채점 성적을 저장하면 리포트가 실채점 기준으로 만들어집니다. 가채점 리포트는 실채점이 열리면 볼 수 없습니다." : undefined}
               idem={crypto.randomUUID()}
               defaults={{}}
               submit={submitStudentScores}

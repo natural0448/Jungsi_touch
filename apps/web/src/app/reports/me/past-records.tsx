@@ -28,6 +28,7 @@ const PAST: Record<PastKind, { exam: () => string; label: string; short: string;
   csat: { exam: () => CSAT_EXAM.exam_id, label: CSAT_EXAM.label, short: "수능 가채점", q: "csat", note: "수능 가채점 입력은 실채점 전환과 함께 끝났습니다. 저장한 가채점 리포트는 여기서 그대로 볼 수 있으며, 고치거나 새로 입력할 수 없습니다.", empty: "저장한 수능 가채점 리포트가 없습니다.", tag: "마지막 가채점 성적" },
 };
 export const pastKindOf = (v: unknown): PastKind | null => (v === "1" ? "mock" : v === "csat" ? "csat" : null);
+// 2026-12-13: 실채점이 열리면 가채점 지난 기록은 쓰지 않는다(page.tsx 가 ?past=csat 를 지금 리포트로 돌려보낸다)
 export const pastHref = (reportId?: string, kind: PastKind = "mock") => (reportId ? `${PAGE}?past=${PAST[kind].q}&report=${encodeURIComponent(reportId)}` : `${PAGE}?past=${PAST[kind].q}`);
 /** 지난 리포트 하나의 인쇄용 화면(print/page.tsx 가 ?report= 를 받는다) */
 export const printHref = (reportId: string) => `${PAGE}/print?report=${encodeURIComponent(reportId)}`;

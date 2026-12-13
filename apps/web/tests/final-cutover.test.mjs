@@ -62,7 +62,9 @@ test("inputs: standard-score save reopens and 가채점 saves close after the fi
 test("past records: 가채점 reports become 지난 기록 only after the final switch", () => {
   const page = readFileSync(new URL("../src/app/reports/me/page.tsx", import.meta.url), "utf8");
   assert.match(page, /if \(csat && pastKind && \(pastKind === "mock" \|\| fin\)\)/);
-  assert.match(page, /fin \? await hasPastMock\(src, caller, "csat"\) : false/);
+  // 2026-12-13 하태성 님 결정: 실채점이 열리면 회원·전문가용은 가채점 리포트를 보지 못한다(관리자 미리보기만 예외)
+  assert.match(page, /fin && !provisionalReportsLocked\(\) \? await hasPastMock\(src, caller, "csat"\) : false/);
+  assert.match(page, /if \(pastKind === "csat" && provisionalReportsLocked\(\)\) redirect\(route\.path\);/);
   const past = readFileSync(new URL("../src/app/reports/me/past-records.tsx", import.meta.url), "utf8");
   assert.match(past, /isProvisionalOverall\(report\.overall\) !== \(kind === "csat"\)/);
 });
@@ -83,5 +85,25 @@ test("관리자 실채점 미리보기: 스위치·저장소 표시가 있을 �
     store.run({ finalPreview: false }, () => { exam.markFinalAdminPreview(); assert.equal(exam.finalOpen(now), false); }); // 스위치 꺼짐
   } finally {
     for (const k of ["JUNGSI_FINAL_ENABLED", "JUNGSI_FINAL_ADMIN_PREVIEW"]) { if (k in keep) process.env[k] = keep[k]; else delete process.env[k]; }
+  }
+});
+
+test("실채점 뒤 가채점 리포트 잠금: 회원은 잠기고 관리자 미리보기는 열린다", async () => {
+  const { AsyncLocalStorage } = await import("node:async_hooks");
+  const store = (globalThis.__jtRequestStore ??= new AsyncLocalStorage());
+  const exam = await import("../src/lib/exam.ts");
+  const keep = { ...process.env };
+  try {
+    process.env.JUNGSI_FINAL_ENABLED = "1";
+    process.env.JUNGSI_FINAL_ADMIN_PREVIEW = "1";
+    process.env.JUNGSI_CSAT_OPENS_AT = "2026-11-21T12:00:00Z";
+    delete process.env.JUNGSI_FINAL_OPENS_AT;
+    assert.equal(exam.provisionalReportsLocked(new Date("2026-12-13T14:59:00Z")), false);
+    assert.equal(exam.provisionalReportsLocked(new Date("2026-12-13T15:00:00Z")), true);
+    await store.run({ finalPreview: true }, async () => {
+      assert.equal(exam.provisionalReportsLocked(new Date("2026-12-13T15:00:00Z")), false);
+    });
+  } finally {
+    process.env = keep;
   }
 });

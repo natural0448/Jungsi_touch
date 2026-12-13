@@ -8,7 +8,7 @@ import { LockIcon } from "@/components/icons";
 import { PageHead } from "@/components/page-head";
 import { AccessDenied, ConnectionError, getCaller, sessionOrDown, source } from "@/lib/api";
 import type { ReportDto, ScoreInputStatusDto } from "@/lib/dto";
-import { EXAM, MOCK_EXAM, csatOpen, examTitle, examTypeLabel, finalOpen, stageOf } from "@/lib/exam";
+import { EXAM, MOCK_EXAM, csatOpen, examTitle, examTypeLabel, finalOpen, stageOf, provisionalReportsLocked } from "@/lib/exam";
 import { isProvisionalReport, provisionalDefaults } from "@/lib/provisional-report";
 import { AutoReopen } from "@/components/auto-reopen";
 import { seoulDateTime } from "@/lib/format";
@@ -44,8 +44,8 @@ const FEATURES = ["수능(모의평가) 성적을 넣으면 전체 응시자 중
 const CSAT_FEATURES = ["수능 가채점 원점수를 넣으면 전체 응시자 중 내 예상 위치(범위)", "과목별 예상 표준점수, 백분위, 등급 범위", "저장한 9월 모의평가 리포트는 지난 기록으로 그대로"];
 const DESC = "수능(모의평가) 성적을 넣으면 전체 응시자 중 내 위치를 보여 드립니다. 이용권이 있으면 담아 둔 학교의 분석까지 한 장으로 정리합니다.";
 // 2026-11-30 실채점 리허설: 실채점 전환 뒤(finalOpen) 문구
-const FINAL_FEATURES = ["성적표 표준점수를 넣으면 과목별 백분위와 등급, 전체 응시자 중 내 위치", "담아 둔 학교마다 성적표 성적으로 계산한 내 환산점수", "저장한 가채점·9월 모의평가 리포트는 지난 기록으로 그대로"];
-const FINAL_DESC = "수능 성적표의 표준점수를 넣으면 과목별 백분위·등급과 학교별 내 환산점수를 보여 드립니다. 저장한 가채점·9월 모의평가 리포트는 지난 기록에서 볼 수 있습니다.";
+const FINAL_FEATURES = ["성적표 표준점수를 넣으면 과목별 백분위와 등급, 전체 응시자 중 내 위치", "담아 둔 학교마다 성적표 성적으로 계산한 내 환산점수", "저장한 9월 모의평가 리포트는 지난 기록으로 그대로"];
+const FINAL_DESC = "수능 성적표의 표준점수를 넣으면 과목별 백분위·등급과 학교별 내 환산점수를 보여 드립니다. 저장한 9월 모의평가 리포트는 지난 기록에서 볼 수 있습니다.";
 const CSAT_DESC = "수능 가채점 원점수를 넣으면 예상 표준점수 합과 가채점 모형 기준 추정 상위누백을 보여 드립니다. 저장한 9월 모의평가 리포트는 지난 기록에서 볼 수 있습니다.";
 export const metadata: Metadata = { title: route.label };
 
@@ -83,6 +83,8 @@ export default async function Page({ searchParams }: PageProps<"/reports/me">) {
   // 2026-11-25: 실채점 전환 뒤에는 수능 가채점 리포트도 지난 기록(?past=csat)
   const pastKind = pastKindOf(sp.past);
   const fin = finalOpen();
+  // 2026-12-13 하태성 님 결정: 실채점이 열리면 가채점 지난 기록은 열지 않는다(주소로 와도 지금 리포트로)
+  if (pastKind === "csat" && provisionalReportsLocked()) redirect(route.path);
   if (csat && pastKind && (pastKind === "mock" || fin)) {
     // 그 시험 리포트를 저장한 적이 없으면 지난 기록을 열지 않고 지금 리포트 화면으로 돌려보낸다(2026-11-22 대표님 요청)
     if (!(await hasPastMock(src, caller, pastKind))) redirect(route.path);
@@ -129,7 +131,7 @@ export default async function Page({ searchParams }: PageProps<"/reports/me">) {
     status = await src.readScoreInputStatus(caller, EXAM.exam_id);
     pastP = (async (): Promise<[boolean, boolean]> => {
       const mock = csat ? await hasPastMock(src, caller) : false;
-      const pastCsat = fin ? await hasPastMock(src, caller, "csat") : false;
+      const pastCsat = fin && !provisionalReportsLocked() ? await hasPastMock(src, caller, "csat") : false;
       return [mock, pastCsat];
     })();
     // 입력 상태만 있으면 되는 배부일·정정 요청 조회(에듀터치 DB)는 리포트를 기다리지 않고 함께 보낸다(2026-11-10 나눠 그리기)
@@ -297,7 +299,7 @@ export default async function Page({ searchParams }: PageProps<"/reports/me">) {
               <ScoreForm
                 examLabel={title}
                 kicker={stage === "final" ? "성적 입력 · 수능 실채점" : "성적 입력"}
-                banner={stage === "final" ? "가채점 성적이 있으면 실채점 성적을 저장할 때 리포트가 실채점 기준으로 바뀝니다. 가채점 기록은 그대로 남습니다." : undefined}
+                banner={stage === "final" ? "실채점 성적을 저장하면 리포트가 실채점 기준으로 만들어집니다. 가채점 리포트는 실채점이 열리면 볼 수 없습니다." : undefined}
                 idem={idem} name={name} defaults={report ? defaultsFrom(report) : {}} update={report ? { reportId: report.report_id, version: report.report_version } : undefined} />
             </>
           ) : (

@@ -49,6 +49,14 @@ export function finalOpensAt(): Date {
   const d = v ? new Date(v) : null;
   return d && Number.isFinite(d.getTime()) ? d : new Date(FINAL_OPENS_AT_DEFAULT);
 }
+/**
+ * 2026-12-13 하태성 님 결정: 실채점이 열리면 가채점 리포트는 지난 기록으로도 보이지 않는다(성적을 가채점 때와 견주지 못하게).
+ * 개인용 지난 기록·전문가용 학생 리포트 목록·열기 모두 이 값으로 막는다
+ */
+export function provisionalReportsLocked(now: Date = new Date()): boolean {
+  // 관리자 미리보기(에듀터치 관리자)는 지금처럼 가채점·실채점 리포트를 바꿔 열어 볼 수 있다. 일반 회원·전문가용만 막는다
+  return finalOpen(now) && !finalAdminPreview();
+}
 /** 수능 실채점으로 전환됐는가(켜기 스위치 + 전환 시각, 가채점 전환이 먼저여야 한다) */
 export function finalOpen(now: Date = new Date()): boolean {
   if (process.env.JUNGSI_FINAL_ENABLED === "1" && csatOpen(now) && now.getTime() >= finalOpensAt().getTime()) return true;
