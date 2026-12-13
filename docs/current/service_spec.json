@@ -362509,6 +362509,13 @@
         "REQ-12"
       ],
       "summary": "와일드카드 안내에 8개 계열을 칩으로 크게 보인다."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "실채점이 열린 뒤 성적 입력 단계 안내를 지금 입력으로 바꾼다."
     }
   ],
   "p1_recruitment_score_review_verification": {
