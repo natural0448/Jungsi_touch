@@ -362502,6 +362502,13 @@
         "REQ-12"
       ],
       "summary": "와일드카드 안내를 비장의 한 수가 있다는 표현과 정의 상자로 바꾼다."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "와일드카드 안내에 8개 계열을 칩으로 크게 보인다."
     }
   ],
   "p1_recruitment_score_review_verification": {

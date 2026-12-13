@@ -182,6 +182,10 @@
 .guide .gw-def-v { margin: 8px 0 0; font-size: 19px; line-height: 1.6; font-weight: 700; color: #fff; }
 .guide .gw-def-v b { color: var(--gw-gold); font-weight: 900; }
 .guide .gw-def-s { margin: 10px 0 0; font-size: 14px; font-weight: 800; color: rgba(255, 255, 255, .75); font-variant-numeric: tabular-nums; }
+.guide .gw-groups { margin: 20px 0 0; max-width: 34em; }
+.guide .gw-groups-k { margin: 0; font-size: 14px; font-weight: 900; color: var(--gw-gold); }
+.guide .gw-groups ul { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.guide .gw-groups li { padding: 8px 16px; border-radius: 999px; background: var(--gw-gold); color: var(--gw-board); font-size: 17px; font-weight: 900; letter-spacing: -.3px; }
 .guide .gw-lead { margin: 20px 0 0; max-width: 34em; font-size: 17px; line-height: 1.75; color: rgba(255, 255, 255, .82); }
 .guide .gw b { color: #fff; }
 .guide .gw-points { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 14px; }
@@ -219,6 +223,7 @@
   .guide .gw h2 { font-size: 30px; letter-spacing: -1px; }
   .guide .gw-lead { font-size: 16px; }
   .guide .gw-def-v { font-size: 17px; }
+  .guide .gw-groups li { font-size: 15px; padding: 7px 13px; }
   .guide .gw-deck { height: 250px; max-width: 340px; }
   .guide .gw-card { width: 112px; height: 168px; margin-left: -56px; transform: translateX(calc((var(--i) - 1.5) * 46px)) rotate(var(--rot)); }
   .guide .gw-corner b { font-size: 19px; }

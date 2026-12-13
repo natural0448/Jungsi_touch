@@ -8,7 +8,6 @@ import { WILDCARD_GROUP_LABEL, MAX_SELECTED } from "@/lib/wildcard-layout";
   카드 그림에 대학·학과 이름이나 점수를 넣지 않는다. 확률·약속처럼 들리는 표현은 쓰지 않는다(금지어 목록은 tests/guide-tab).
 */
 
-const GROUPS = Object.values(WILDCARD_GROUP_LABEL).join("·");
 const GROUP_COUNT = Object.keys(WILDCARD_GROUP_LABEL).length;
 const SUITS = [
   { mark: "N", label: WILDCARD_GROUP_LABEL.nursing, tone: "a" },
@@ -37,8 +36,14 @@ export function WildcardPromo({ favorableHref, favorableLabel }: { favorableHref
             </p>
             <p className="gw-def-s">{GROUP_COUNT}개 계열 · 최대 {MAX_SELECTED}장 · 내 성적표 성적 기준</p>
           </div>
+          <div className="gw-groups">
+            <p className="gw-groups-k">와일드카드가 찾는 {GROUP_COUNT}개 계열</p>
+            <ul>
+              {Object.values(WILDCARD_GROUP_LABEL).map((g) => <li key={g}>{g}</li>)}
+            </ul>
+          </div>
           <p className="gw-lead">
-            {GROUPS}처럼 졸업 뒤 진로가 분명한 계열은 점수 순서 목록에서 지나치기 쉽습니다.
+            졸업 뒤 진로가 분명한 계열이지만 점수 순서 목록에서는 지나치기 쉽습니다.
             정시터치가 이 계열에서 내 성적에 맞는 학과를 따로 찾아 카드로 보여 줍니다.
           </p>
           <ol className="gw-points">
