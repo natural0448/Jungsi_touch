@@ -362467,6 +362467,13 @@
         "REQ-12"
       ],
       "summary": "리포트 학교별 상세에 연도별 근거, 왜 이 단계인지, 합격이 보장되지 않는 이유를 넣었다."
+    },
+    {
+      "date": "2026-12-12",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "리포트 연도별 근거 표에 1페이지 대학 발표 성적과 충원인원을 채웠다."
     }
   ],
   "p1_recruitment_score_review_verification": {

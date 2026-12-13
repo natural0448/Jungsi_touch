@@ -1,4 +1,5 @@
 import { csatC1Score, csatNoJudgmentView } from "@/lib/csat-conditions";
+import { P1YearsLoader } from "./p1-years-loader";
 import { holdIneligibleBand, INELIGIBLE_CANDIDATE_NOTICE, isIneligibleAssessment } from "@/lib/candidate-eligibility";
 import Link from "@/components/link";
 import { CsatAdvantage, CsatBadge, CsatScore, csatGainView } from "@/components/csat-badge";
@@ -125,7 +126,7 @@ export function CsatPickedDetails({ items, bands, a, print = false, wrap, min = 
       {rows.map((it) => {
         const o = it.offering!;
         const title = <><b>{o.university_name}</b> {o.department}{o.track && <small> · {o.track}</small>}{o.group && <small> · {o.group}군</small>}</>;
-        const body = wrap ? wrap(it, csatDetailOf(it, bands, a, min, single)) : <div className="ps rp-ps"><div className="detail">{csatDetailOf(it, bands, a, min, single)}</div></div>;
+        const body = wrap ? wrap(it, csatDetailOf(it, bands, a, min, single)) : <div className="ps rp-ps"><div className="detail"><P1YearsLoader offering={it.offering_id} university={o.university_name}>{csatDetailOf(it, bands, a, min, single)}</P1YearsLoader></div></div>;
         return print ? (
           <section key={it.offering_id} className="rp-cpd-i" aria-label={`${o.university_name} ${o.department} 상세`}>
             <h4>{title}</h4>
