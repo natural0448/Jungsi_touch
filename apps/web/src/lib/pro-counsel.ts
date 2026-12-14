@@ -228,8 +228,8 @@ export function schoolCounsel(s: CounselSchool): SchoolCounsel {
     for (const list of byName.values()) {
       let t = `대학 발표 ${list[0].label}: ${list.map((c) => `${c.year} ${c.value}${c.unit ?? ""}`).join(" · ")}.`;
       const vals = list.map((c) => Number(c.value)).filter((x) => Number.isFinite(x));
-      // 2026-12-15: 같은 이름이어도 해마다 척도가 다를 수 있다(서울과기대 70%컷 2024 881.79 · 2026 85.17) — 크게 다르면 차이를 적지 않는다
-      const sameScale = vals.length >= 2 && Math.min(...vals) > 0 && Math.max(...vals) / Math.min(...vals) <= 1.5;
+      // 2026-12-15: 같은 이름이어도 해마다 척도가 다를 수 있다(서울과기대 70%컷 2024 881.79 · 2026 85.17, 경희대 548.89 · 382.53) — 1.2배 넘게 다르면 차이를 적지 않는다(실제 해마다 움직임은 몇 % 안쪽)
+      const sameScale = vals.length >= 2 && Math.min(...vals) > 0 && Math.max(...vals) / Math.min(...vals) <= 1.2;
       if (vals.length >= 2 && vals.length === list.length && !sameScale) t += " 학년도마다 점수 척도가 달라 차이는 적지 않습니다.";
       if (vals.length >= 2 && vals.length === list.length && sameScale) {
         const spread = Math.max(...vals) - Math.min(...vals);
