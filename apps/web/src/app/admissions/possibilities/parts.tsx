@@ -23,7 +23,7 @@ import { REFERENCE_PERCENTILE_NOTE, REFERENCE_PERCENTILE_TITLE, referencePercent
 import { page } from "@/lib/routes";
 import { SchoolReflectedLine } from "@/components/school-reflected";
 import { IssueItem } from "./recruit-parts";
-import { P1FillCell, PublishedCut, PublishedHistory } from "./p1-year-cell";
+import { YearEvidence } from "./p1-year-cell";
 import { historyNote } from "@/lib/history-notes";
 
 /**
@@ -812,56 +812,40 @@ function Years({ a, overall, final = false, schoolMine = null }: { final?: boole
   const all = Array.from(new Set([2026, 2025, 2024, ...metrics.map((m) => m.academic_year).filter(past), ...cut.map((c) => c.year)])).sort((x, y) => y - x);
   return (
     <div className="years">
-      <table>
+      <table className="yt">
         {/* 2026-11-29 담당자 회신(관동대 905점): 이 표의 값은 과거 입결이라 2027 내 점수와 성격이 다르다는 것을 표 이름에 적는다 */}
         <caption>연도별 근거 · 과거 입결</caption>
         <thead>
           <tr>
             <th scope="col">학년도</th>
+            <th scope="col" className="r">모집인원</th>
+            <th scope="col" className="r">경쟁률</th>
             <th scope="col" className="r">충원인원</th>
             <th scope="col">대학 발표 입시결과</th>
-            <th scope="col">합격선 누적 백분위(추정) · 내 위치 → 차이</th>
+            <th scope="col" className="r">발표 성적 위치</th>
+            <th scope="col" className="r">내 위치</th>
+            <th scope="col">차이</th>
           </tr>
         </thead>
-        <tbody>
-          {all.map((yr) => {
-            // 2026-12-13 하태성 님 요청: 충원인원은 따로 한 열(숫자만). 판정 근거의 충원 지표가 있으면 그 값을 쓴다
-            const isFill = (m: { metric_name: string }) => /충원|추가\s*합격|예비/.test(m.metric_name);
-            const ms = metrics.filter((m) => m.academic_year === yr && !isFill(m));
-            const fillMetric = metrics.find((m) => m.academic_year === yr && isFill(m));
-            const lines = cut.find((c) => c.year === yr)?.lines ?? [];
-            return (
-              <tr key={yr}>
-                <th scope="row" className="num">{yr}</th>
-                <td className="r">
-                  {fillMetric
-                    ? fillMetric.value === null ? <span className="na">미발표</span> : <b className="num">{fillMetric.value}</b>
-                    : <P1FillCell year={yr} />}
-                </td>
-                <td>
-                  <PublishedHistory pk={a.offering_id} year={yr} metrics={ms} note={historyNote(a.offering_id, yr)} />
-                </td>
-                <td>
-                  {lines.length === 0 ? (
-                    <span className="na">자료 없음</span>
-                  ) : (
-                    // 합격선 하나와 그 합격선 대비 내 위치를 한 줄로 짝지어 보인다(2026-11-16 대표님 요청)
-                    <ul className="cl">
-                      {lines.map((l, i) => (
-                        <li key={i}>
-                          <PublishedCut pk={a.offering_id} year={yr} line={l} final={final} />
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
+        {all.map((yr) => {
+          // 2026-12-13 하태성 님 요청: 충원인원은 따로 한 열(숫자만). 판정 근거의 충원 지표가 있으면 그 값을 쓴다
+          const isFill = (m: { metric_name: string }) => /충원|추가\s*합격|예비/.test(m.metric_name);
+          return (
+            <YearEvidence
+              key={yr}
+              pk={a.offering_id}
+              year={yr}
+              metrics={metrics.filter((m) => m.academic_year === yr && !isFill(m))}
+              fillMetric={metrics.find((m) => m.academic_year === yr && isFill(m)) ?? null}
+              lines={cut.find((c) => c.year === yr)?.lines ?? []}
+              final={final}
+              note={historyNote(a.offering_id, yr)}
+            />
+          );
+        })}
       </table>
       <span className="note">
-        합격선 누적 백분위는 발표된 입결을 해당 학년도의 분포에 대입한 위치입니다. 과목평균과 대학 환산점수는 산출 기준이 다릅니다. 별도 지표의 순위는 표시된 집단을 기준으로 하며 지원 판정이나 추천에 사용하지 않습니다.
+        발표 성적 위치는 대학이 발표한 입결을 그해 수능 분포에 대입한 누적 백분위(추정)입니다. 내 위치는 2027 성적의 누적 백분위이며, 학교 환산 기준이 없으면 전체 성적 기준입니다. 백분위·등급 지표는 점수 축이 달라 위치로 바꾸지 않습니다.
       </span>
     </div>
   );

@@ -154,7 +154,7 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
   const years = shown && pickedList.length
     ? await counselYears(pickedList.flatMap((id) => (known.get(id) ? [{ offering_id: id, university_name: known.get(id)!.university_name }] : []))).catch(() => ({}))
     : {};
-  const counsel = shown && pub ? counselSchools(pub, provisional, pickedList, years, {}, csatJudged) : [];
+  const counsel = shown && pub ? counselSchools(pub, provisional, pickedList, years, {}, csatJudged, detailBands) : [];
   const guide = guideOf(counsel);
   const printHref = shown ? `/pro/students/${encodeURIComponent(student.student_id)}/print?org=${encodeURIComponent(svc.org_id)}&report=${encodeURIComponent(shown.report_id)}&rev=${shown.revision_id}` : "";
   const names = new Map(

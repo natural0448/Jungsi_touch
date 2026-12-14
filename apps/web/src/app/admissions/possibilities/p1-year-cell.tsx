@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext } from "react";
+import { createContext, useContext, type ReactNode } from "react";
+import { ratioText } from "@/lib/format";
 import type { P1Year } from "./extras-actions";
 import type { HistoricalMetricDto } from "@/lib/dto";
 import type { CutoffLine } from "@/lib/year-cutoffs";
@@ -101,4 +102,121 @@ export function PublishedCut({ pk, year, line, final }: {
     {!suppress && <span className={"cl-g " + (line.side ?? "")}>{line.gap ? `· ${line.basis === "overall" ? "나(전체 성적)" : "나"} 상위 ${line.mine ?? "─"}% → ${line.gap}` : <span className="na">내 누적 백분위 없음</span>}</span>}
     {!suppress && line.basis === "overall" && <span className="cl-s"> · 국·수·탐 표준점수 합 기준</span>}
   </>;
+}
+
+/**
+ * 2026-12-14 하태성 님 지적(국민대 건축학부): 연도별 근거 한 해 = 발표 지표 하나당 한 줄.
+ * 학년도·모집인원·경쟁률·충원인원은 1페이지와 같은 값(P1YearsContext), 줄마다 대학 발표 값 · 그 값의 누적 백분위 · 내 위치 · 차이.
+ * 발표 값만 있고 위치가 없으면 이유를, 위치만 있고 점수가 없으면 지표 이름을 적는다('자료 없음'과 위치가 한 줄에 같이 나오지 않게).
+ */
+type Pub = { label: string; value: string | null; unit: string | null };
+const squash = (s: string) => s.replace(/\s/g, "");
+const sameMetric = (a: string, b: string) => {
+  const x = squash(a), y = squash(b);
+  return x.length > 0 && y.length > 0 && (x === y || x.endsWith(y) || y.endsWith(x));
+};
+/** 위치로 바꾸지 않은 까닭: 지표 이름으로만 판단한다(값을 보고 짐작하지 않음) */
+export function noPositionReason(label: string): string {
+  if (/백분위/.test(label)) return "백분위 지표라 위치로 바꾸지 않음";
+  if (/등급/.test(label)) return "등급 지표라 위치로 바꾸지 않음";
+  return "위치 자료 없음";
+}
+type Line = { pub: ReactNode; cut: string | null; mine: string | null; gap: string | null; side: CutoffLine["side"]; reason: string | null };
+
+export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note }: {
+  pk: string; year: number; metrics: HistoricalMetricDto[]; fillMetric: HistoricalMetricDto | null; lines: CutoffLine[]; final: boolean; note?: HistoryNote | null;
+}) {
+  const all = useContext(P1YearsContext);
+  const source = useExtra(pk, year);
+  const rows = (all ?? []).filter((y) => y.year === year);
+  const loading = all === undefined;
+  // 대학 발표 값: 판정 근거 지표가 있으면 그것, 없으면 1페이지 ①②, 둘 다 없으면 분리·명칭 변경 전 공통 입결(history-notes)
+  let pubs: Pub[] = metrics.length
+    ? metrics.map((m) => ({ label: m.metric_name, value: m.value === null ? null : String(m.value), unit: m.unit }))
+    : rows.flatMap((y) => y.stats.map((s) => ({ label: s.label, value: s.value, unit: s.unit })));
+  const notes: ReactNode[] = [];
+  if (pubs.length === 0 && note) pubs = note.stats.map(([label, value]) => ({ label, value, unit: null }));
+  if (note) notes.push(<span key="n" className="m">{note.text}</span>);
+  const primary = source?.extra.find((x) => x.alt != null);
+  const conv = source?.conversion;
+  for (const [i, x] of (source?.extra ?? []).entries()) {
+    notes.push(<span key={`x${i}`} className="m"><b>{x.text}</b>{x.alt && <span className="m">출처 비교 · {x.alt}</span>}</span>);
+  }
+  pubs = pubs.filter((s) => {
+    const seventy = /70\s*%?\s*(컷|cut)/i.test(s.label) && !/최초|전체합격|평균점수/.test(s.label);
+    return !(primary?.compared && seventy && (equalStat(s.value, primary.compared) || equalStat(s.value, primary.value)));
+  });
+  const pubText = (s: Pub) => {
+    const seventy = /70\s*%?\s*(컷|cut)/i.test(s.label) && !/최초|전체합격|평균점수/.test(s.label);
+    const avg = !!conv && seventy && equalStat(s.value, conv.average);
+    return <>{avg ? "과목평균 백분위 70%컷" : s.label} {s.value === null ? <span className="na">미발표</span> : <b className="num">{avg && conv ? conv.average : s.value}{s.unit ?? ""}</b>}</>;
+  };
+  const used = new Set<number>();
+  const out: Line[] = [];
+  for (const l of lines) {
+    const name = l.publishedMetric ?? l.metric;
+    const at = pubs.findIndex((s, i) => !used.has(i) && sameMetric(s.label, name));
+    if (at >= 0) used.add(at);
+    const special = !!conv && sameMetric(name, conv.metric) && equalStat(l.sourcePercent, conv.rank) && !l.scope;
+    const suppress = special || (final && (l.basis === "overall" || l.metric.includes("전형 총점")));
+    const pub = special && conv
+      ? <>최종등록자 수능 70%컷 · 대학 환산 <b className="num">{conv.converted}</b>점 기준</>
+      : at >= 0 ? pubText(pubs[at])
+      : <>{l.metric}{l.publishedValue ? <> <b className="num">{l.publishedValue}</b></> : null}</>;
+    out.push({
+      pub: <>{pub}{l.scope && <span className="cl-s"> · {l.scope}</span>}</>,
+      cut: `상위 ${l.cutoff}%`,
+      mine: suppress || !l.gap ? null : `상위 ${l.mine ?? "─"}%${l.basis === "overall" ? " (전체 성적)" : ""}`,
+      gap: suppress ? null : l.gap,
+      side: suppress ? null : l.side,
+      reason: null,
+    });
+  }
+  pubs.forEach((s, i) => {
+    if (!used.has(i)) out.push({ pub: pubText(s), cut: null, mine: null, gap: null, side: null, reason: s.value === null ? "─" : noPositionReason(s.label) });
+  });
+  // 모집·경쟁·충원(1페이지와 같은 값). 0 과 미발표(─) 를 나눈다
+  const quota = rows.map((y) => y.quota ?? null).find((v) => v !== null) ?? null;
+  const ratio = rows.map((y) => y.ratio ?? null).find((v) => v !== null) ?? null;
+  const span = Math.max(out.length, 1);
+  const head = (
+    <>
+      <th scope="row" className="num" rowSpan={span}>{year}</th>
+      <td className="r num" rowSpan={span}>{loading ? <span className="na sk" aria-busy="true" /> : quota ?? <span className="na">─</span>}</td>
+      <td className="r num" rowSpan={span}>{loading ? <span className="na sk" aria-busy="true" /> : ratio ? `${ratioText(ratio)}:1` : <span className="na">─</span>}</td>
+      <td className="r" rowSpan={span}>
+        {fillMetric ? (fillMetric.value === null ? <span className="na">미발표</span> : <b className="num">{fillMetric.value}</b>) : <P1FillCell year={year} />}
+      </td>
+    </>
+  );
+  const extra = notes.length ? <span className="yt-n">{notes}</span> : null;
+  if (out.length === 0) {
+    return (
+      <tbody>
+        <tr>
+          {head}
+          <td colSpan={4}>{loading ? <span className="na sk" aria-busy="true" /> : <>{extra}<span className="na">자료 없음</span></>}</td>
+        </tr>
+      </tbody>
+    );
+  }
+  return (
+    <tbody>
+      {out.map((l, i) => (
+        <tr key={i}>
+          {i === 0 && head}
+          <td>{i === 0 && extra}{l.pub}</td>
+          {l.reason !== null ? (
+            <td colSpan={3} className="na">{l.reason}</td>
+          ) : (
+            <>
+              <td className="r num">{l.cut}</td>
+              <td className="r num">{l.mine ?? <span className="na">─</span>}</td>
+              <td className={"cl-g " + (l.side ?? "")}>{l.gap ?? <span className="na">─</span>}</td>
+            </>
+          )}
+        </tr>
+      ))}
+    </tbody>
+  );
 }

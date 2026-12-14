@@ -117,7 +117,7 @@ export function PrintSheet({ fields, teacher = false, logoUrl = null }: { fields
   const csatA = withSchoolDisplay(a, state.csat?.display ?? null);
   const more = new Map((state.csat?.offerings ?? []).map((o) => [o.offering_id, o]));
   const pickedList: PickedItem[] = shortlist.map((id) => ({ offering: names.get(id) ?? more.get(id) ?? null, offering_id: id, entry: snapshot.report.shortlist![id], assessment: snapshot.report.analyses?.[id] ?? null }));
-  const counsel = teacher ? counselSchools(report, provisional, shortlist, state.counsel?.years ?? {}, state.counsel?.quotas ?? {}, csatJudgedA) : [];
+  const counsel = teacher ? counselSchools(report, provisional, shortlist, state.counsel?.years ?? {}, state.counsel?.quotas ?? {}, csatJudgedA, state.csat?.bands ?? {}) : [];
   const guide = teacher ? guideOf(counsel) : null;
   return (
     <>

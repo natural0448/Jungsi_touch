@@ -330,6 +330,8 @@ export interface YearCutoffDto {
   published_scope?: "combined_tracks";
   /** 평균의 점수 성분: 수능 환산점수 평균 / 전형 총점 평균 */
   score_component?: "csat_converted" | "selection_total";
+  /** 그 합격선의 대학 발표 점수(서버 연도별 합격선 자료). 없으면 지표 이름만 적는다(2026-12-14) */
+  published_value?: string | null;
 }
 
 /** assessment — 모집단위 하나의 개인 분석 (report.analyses[offering_id]) */

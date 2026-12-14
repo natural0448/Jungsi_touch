@@ -81,6 +81,8 @@ export function counselSchools(
   quotas: Record<string, number | null> = {},
   /** 수능 판정 성적(가채점·실채점). 생략하면 provisional 과 같다 */
   csatJudged: boolean = provisional,
+  /** 2026-12-14: 학교별 상세 판정(proP4). 저장된 ② 후보에는 school_rank·school_gain 이 없어 여기서 읽는다 */
+  detail: Record<string, ReferenceBandDto> = {},
 ): CounselSchool[] {
   const names = offeringIndex(report.candidates);
   const csat = new Map(csatRows(report.candidates, report).map((r) => [r.offering.offering_id, r.band]));
@@ -101,8 +103,9 @@ export function counselSchools(
         pos = band.upper ? null : position(b);
         // 실채점 한 값 판정: 대학 안 위치·환산 유불리(서버 school_rank·school_gain 가운데 값). 보류 행·범위 판정은 넣지 않는다
         if (!band.upper && !b.held && !provisional) {
-          rank = b.school_rank?.central ?? null;
-          const g = b.school_gain?.central ?? null;
+          const d = detail[id];
+          rank = d?.school_rank?.central ?? b.school_rank?.central ?? null;
+          const g = d?.school_gain?.central ?? b.school_gain?.central ?? null;
           const n = g === null ? NaN : Number(g);
           if (Number.isFinite(n)) advantage = { delta_pp: g!, status: n > 0 ? "favorable" : n < 0 ? "unfavorable" : "neutral" };
         }

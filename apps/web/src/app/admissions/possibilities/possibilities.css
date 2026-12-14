@@ -146,6 +146,10 @@
 .et .ps .years .m b{color:var(--ink)}
 .et .ps .years .na{color:var(--muted)}
 .et .ps .years .note{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
+.et .ps .years table.yt{min-width:680px}
+.et .ps .years .yt td.r,.et .ps .years .yt th.num{white-space:nowrap}
+.et .ps .years .yt tbody{border-top:1px solid var(--line)}
+.et .ps .years .yt-n{display:block;margin-bottom:2px}
 .et .ps .hist{display:grid;gap:4px}
 .et .ps .hist .h{display:grid;grid-template-columns:40px 1fr 66px;gap:8px;align-items:center;font-size:12px;color:var(--ink-2)}
 .et .ps .hist .track{position:relative;height:10px;background:var(--sub-2);border-radius:5px}
