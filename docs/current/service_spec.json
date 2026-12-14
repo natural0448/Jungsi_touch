@@ -362733,6 +362733,13 @@
         "REQ-12"
       ],
       "summary": "1페이지 미발표 표시·채움 표 v2 모집인원·경쟁률, 한쪽만 있는 학년도 안내, CAMPUS_RULES 4."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "서울대 유형Ⅰ: 실채점 성적에서 제2외국어/한문 미응시면 지원 조건 미충족(하태성 님 결정 12-15), 이용 안내 문구."
     }
   ],
   "p1_recruitment_score_review_verification": {

@@ -112,6 +112,11 @@ export function csatNoJudgmentView(offeringId: string, a: OverallAnalysisDto | n
   if (SNU_TYPE1.has(offeringId) && a.second_language) {
     return { label: "유형Ⅰ 점수만 계산", cls: "check", desc: "서울대 유형Ⅰ(사탐·확통 등) 수능 반영분 점수만 계산했습니다. 유형Ⅰ 지원자끼리의 위치와 7단계 판정은 대학 자료가 연결된 뒤 보입니다." };
   }
+  if (SNU_TYPE1.has(offeringId) && !a.second_language && a.score_basis === "actual_csat") {
+    // 2026-12-15 하태성 님 결정: 11-22부터 제2외국어/한문은 '미응시'를 직접 골라야 저장된다(lib/second-language.ts).
+    // 실채점 성적에서 등급이 없으면 미응시 확정 → 지원 조건 미충족. 선택 필수 전 저장분(가채점 등)은 아래 '확인 필요' 그대로
+    return { label: "지원 조건 미충족", cls: "inel", desc: "서울대 이 모집단위는 과탐 2과목·미적분/기하(유형Ⅱ-2)가 아니면 유형Ⅰ로 지원하며, 유형Ⅰ은 제2외국어/한문 응시가 필요합니다. 성적 입력에서 제2외국어/한문을 '미응시'로 고르셨습니다." };
+  }
   if (SNU_TYPE1.has(offeringId) && !a.second_language) {
     // 2026-11-27 담당자 R27: 제2외국어/한문 등급이 없으면 '확인 안내'(미응시 확정이 아니라 입력이 없을 수 있다)
     return { label: "제2외국어/한문 확인 필요", cls: "check", desc: "서울대 이 모집단위는 과탐 2과목·미적분/기하(유형Ⅱ-2)가 아니면 유형Ⅰ로 지원하며, 유형Ⅰ은 제2외국어/한문 응시가 필요합니다. 응시했다면 성적 입력에 제2외국어/한문 등급을 넣어 주세요. 유형Ⅰ 수능 반영분 점수를 계산해 보입니다." };

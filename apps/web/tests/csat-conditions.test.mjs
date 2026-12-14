@@ -68,6 +68,11 @@ test("SNU type I (담당자 R4): second language required, score = 국1.0+수1.2
   // 서버가 '조건'으로 알려도(유형Ⅱ-2 경로가 받지 않음) 유형Ⅰ 안내가 먼저다(11-27 dep_r52 뒤 가려지던 것)
   assert.equal(csatNoJudgmentView("2027:1000000747", with2, "condition").label, "유형Ⅰ 점수만 계산");
   assert.equal(csatNoJudgmentView("2027:1000000747", { ...base, second_language: null }, "condition").label, "제2외국어/한문 확인 필요");
+  // 2026-12-15 하태성 님 결정: 실채점 성적은 등급 없음 = 미응시 확정 → 지원 조건 미충족(4페이지 '지원 조건 미충족' 거르기)
+  const fin = csatNoJudgmentView("2027:1000000747", { ...base, score_basis: "actual_csat", second_language: null });
+  assert.equal(fin.label, "지원 조건 미충족");
+  assert.equal(fin.cls, "inel");
+  assert.equal(csatNoJudgmentView("2027:1000000747", { ...with2, score_basis: "actual_csat" }).label, "유형Ⅰ 점수만 계산");
 });
 
 test("R27 정확한 128개 조합만 지원 조건 미충족(서버가 조건으로 알린 경우)", () => {
