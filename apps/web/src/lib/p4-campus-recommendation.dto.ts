@@ -65,7 +65,7 @@ export type CampusRecommendationDto = {
  * 칸이 아예 없으면(스위치 꺼짐) null — 화면은 지금까지의 목록 그대로.
  */
 /** 화면이 아는 지금 규칙 판. 저장된 결과가 이보다 옛 판이면 전문가용 ②가 한 번 다시 찾는다 */
-export const CAMPUS_RULES = 2;
+export const CAMPUS_RULES = 3;
 
 export function currentCampusRecommendation(value: CampusRecommendationDto | null | undefined): CampusRecommendationDto | null {
   if (value === undefined || value === null) return null;

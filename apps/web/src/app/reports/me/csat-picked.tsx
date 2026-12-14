@@ -126,14 +126,16 @@ export function CsatPickedDetails({ items, bands, a, print = false, wrap, min = 
       {rows.map((it) => {
         const o = it.offering!;
         const title = <><b>{o.university_name}</b> {o.department}{o.track && <small> · {o.track}</small>}{o.group && <small> · {o.group}군</small>}</>;
-        const body = wrap ? wrap(it, csatDetailOf(it, bands, a, min, single)) : <div className="ps rp-ps"><div className="detail"><P1YearsLoader offering={it.offering_id} university={o.university_name}>{csatDetailOf(it, bands, a, min, single, true)}</P1YearsLoader></div></div>;
+        // 2026-12-14 하태성 님 지적: 인쇄본(wrap)에도 연도별 근거·과거 입결 표. 1페이지 값은 PrintDetail 의 받은 자료(extras.p1)로 채운다
+        const body = wrap ? wrap(it, csatDetailOf(it, bands, a, min, single, true)) : <div className="ps rp-ps"><div className="detail"><P1YearsLoader offering={it.offering_id} university={o.university_name}>{csatDetailOf(it, bands, a, min, single, true)}</P1YearsLoader></div></div>;
         return print ? (
           <section key={it.offering_id} className="rp-cpd-i" aria-label={`${o.university_name} ${o.department} 상세`}>
             <h4>{title}</h4>
             {body}
           </section>
         ) : (
-          <details key={it.offering_id} className="rp-cpd-i">
+          // 2026-12-14: 접혀 있어 연도별 근거가 빠진 것처럼 보였다. 처음부터 펼쳐 둔다(접기는 그대로 가능)
+          <details key={it.offering_id} className="rp-cpd-i" open>
             <summary>{title}</summary>
             {body}
           </details>

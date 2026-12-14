@@ -25,6 +25,8 @@ import { ScoreForm } from "../../../reports/me/score-form";
 import { StageSteps } from "../../../reports/me/stage-steps";
 import { submitStudentProvisional, submitStudentScores } from "../../actions";
 import { PickedList } from "../../candidates-view";
+import { CsatPickedDetails } from "../../../reports/me/csat-picked";
+import type { CsatMinimum, OfferingDto, ReferenceBandDto } from "@/lib/dto";
 import { ProfileView } from "../../profile-view";
 import { ChoiceGuideView, CounselPicked, guideOf } from "../../counsel-view";
 import { counselSchools, offeringIndex, pickedIds } from "@/lib/pro-counsel-view";
@@ -122,18 +124,30 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
   const pickedList = shown ? pickedIds(shown.published_result.shortlist) : [];
   // ④: ③에서 담은 곳이 ②의 추천 목록(저장된 후보)에 없으면 이름·판정·위치를 전문가용 서버에서 받아 채운다(2026-11-23)
   let pub = shown?.published_result;
-  if (tab === "report" && shown && pub && csatJudged) {
+  // 2026-12-14: 학교별 상세(연도별 근거)는 담은 학교 전부의 판정(연도별 합격선 누백 포함)을 ③과 같은 서버 판정으로 받는다
+  let detailBands: Record<string, ReferenceBandDto> = {};
+  let detailMin: Record<string, CsatMinimum> = {};
+  const moreOfferings = new Map<string, OfferingDto>();
+  if (tab === "report" && shown && pub && csatJudged && pickedList.length) {
     const listed = offeringIndex(pub.candidates);
     const missing = pickedList.filter((id) => !listed.has(id)).slice(0, 30);
-    if (missing.length) {
-      const extra = await proP4(caller, { org, svc, student, stage, status, reports, shown, report: null, canEdit: false }, { offering_ids: missing });
+    const extra = await proP4(caller, { org, svc, student, stage, status, reports, shown, report: null, canEdit: false }, { offering_ids: pickedList.slice(0, 30) }).catch(() => null);
+    if (extra) {
+      detailBands = extra.bands;
+      detailMin = extra.min;
+      for (const o of extra.search?.items ?? []) moreOfferings.set(o.offering_id, o);
+      for (const g of extra.groups) for (const it of g.offerings ?? []) if (it.offering) moreOfferings.set(it.offering.offering_id, it.offering);
+    }
+    if (extra && missing.length) {
+      const miss = new Set(missing);
+      extra.groups = extra.groups.map((g) => ({ ...g, offerings: (g.offerings ?? []).filter((it) => it.offering && miss.has(it.offering.offering_id)) })).filter((g) => g.offerings.length);
       if (extra.groups.length) {
         const base = pub.candidates ?? { status: "pending", reason_code: null, basic_university_groups: [], wildcards: [], pending_offerings: [], outside_offerings: [], ineligible_offerings: [], catalog_version: null };
         pub = { ...pub, candidates: { ...base, reference_university_groups: [...(base.reference_university_groups ?? []), ...extra.groups] } };
       }
-      // 서버가 7단계를 내지 않은 모집단위의 환산점수·사유(담당자 v3, 서버 dep_pro_r39)
-      if (pub && Object.keys(extra.display).length) pub = { ...pub, overall: withSchoolDisplay(pub.overall, extra.display) };
     }
+    // 서버가 7단계를 내지 않은 모집단위의 환산점수·사유(담당자 v3, 서버 dep_pro_r39). 학교별 상세도 같은 값을 쓴다
+    if (extra && pub && Object.keys(extra.display).length) pub = { ...pub, overall: withSchoolDisplay(pub.overall, extra.display) };
   }
   const known = offeringIndex(pub?.candidates);
   // 상담 팁의 지난 학년도 문장(1페이지 정리본, 서비스 API 를 부르지 않는다). 읽지 못하면 그 문장만 빠진다
@@ -285,6 +299,15 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
           <section className="pro-sec" aria-labelledby="picked-h">
             <h2 id="picked-h">담은 학교 <small className="pro-note">줄 아래 &lsquo;상담 팁&rsquo;을 펼치면 학교별 안내가 보입니다</small></h2>
             <CounselPicked schools={counsel} missing={pickedList.filter((id) => !known.has(id))} fields={(svc.role === "teacher" || svc.role === "org_admin") && !student.archived ? { org_id: svc.org_id, student_id: student.student_id, report_id: shown.report_id } : null} />
+            {/* 2026-12-14 하태성 님 지적: 3·5페이지 상세의 연도별 근거·과거 입결 표가 리포트에 없었다. 개인용 리포트와 같은 학교별 상세 */}
+            {pub?.overall && (
+              <CsatPickedDetails
+                items={pickedList.map((id) => ({ offering: known.get(id) ?? moreOfferings.get(id) ?? null, offering_id: id, entry: shown.published_result.shortlist![id], assessment: shown.published_result.analyses?.[id] ?? null }))}
+                bands={detailBands}
+                a={pub.overall}
+                min={detailMin}
+              />
+            )}
           </section>
         )}
 

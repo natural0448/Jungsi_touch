@@ -362593,6 +362593,13 @@
         "REQ-12"
       ],
       "summary": "전문가용 리포트 담은 학교 환산점수·유불리, 추천 이유 보강."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "리포트·인쇄본 연도별 근거 표, 캠퍼스 추천 규칙 판 3."
     }
   ],
   "p1_recruitment_score_review_verification": {

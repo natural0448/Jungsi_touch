@@ -50,7 +50,8 @@ async function exportWithDetails(prev: SheetState, fd: FormData): Promise<SheetS
     return o ? [{ offering_id: id, university_name: o.university_name }] : [];
   });
   // 선생님용 수능(가채점·실채점)은 상세 대신 학년도별 표(CounselYearsTable)를 쓴다
-  const extras = items.length && !(csatJudged && teacher) ? await loadProPrintExtras(items).catch(() => ({})) : {};
+  // 2026-12-14: 선생님용 수능 판정 인쇄본에도 학교별 상세(연도별 근거·과거 입결)를 붙이므로 모집 정보·1페이지 값을 같이 받는다
+  const extras = items.length ? await loadProPrintExtras(items).catch(() => ({})) : {};
   // 선생님용: 상담 팁의 학년도 값·2027 모집인원(9월은 위 extras 의 모집 정보를 쓴다)
   let counsel: Counsel | null = null;
   if (teacher && items.length) {
@@ -231,6 +232,10 @@ export function PrintSheet({ fields, teacher = false, logoUrl = null }: { fields
               );
             })}
           </table>
+        )}
+        {/* 2026-12-14 하태성 님 지적: 선생님용 수능 판정 인쇄본에 연도별 근거·과거 입결 표가 없었다. 학생용과 같은 학교별 상세 */}
+        {teacher && csatJudgedA && pickedList.length > 0 && (
+          <CsatPickedDetails items={pickedList} bands={state.csat?.bands ?? {}} a={csatA} print min={state.csat?.min ?? {}} wrap={(s, detail) => <PrintDetail o={s.offering!} a={s.assessment} extras={state.extras[s.offering_id]} csat={detail} />} />
         )}
         {showRef && <p className="rp-foot">{REFERENCE_PERCENTILE_TITLE}: {REFERENCE_PERCENTILE_NOTE}</p>}
         {shortlist.some((id) => tips.has(id)) && (
