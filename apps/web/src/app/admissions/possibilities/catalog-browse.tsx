@@ -416,13 +416,18 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
     }
   }
 
-  // 같은 대학끼리 묶는다(받은 순서를 지킨다)
+  // 같은 캠퍼스끼리 묶는다. 2026-12-14: 대학 코드 하나에 본교·분교가 같이 있고(동국대 055 = 서울·WISE),
+  // 지원가능성 필터 결과는 학교 순서가 섞여 온다 → 연달아 올 때만 묶으면 같은 학교 카드가 여러 개, 첫 행 이름이 다른 캠퍼스 행에 붙었다.
+  // 키는 대학 코드 + 모집행의 학교 이름 + 캠퍼스, 카드는 학교 이름 가나다(본교가 '(분교)'보다 앞), 카드 안 학과 순서는 받은 그대로.
   const groups: { id: string; name: string; rows: OfferingDto[] }[] = [];
+  const byKey = new Map<string, { id: string; name: string; rows: OfferingDto[] }>();
   for (const o of shown) {
-    const last = groups[groups.length - 1];
-    if (last && last.id === o.university_id) last.rows.push(o);
-    else groups.push({ id: o.university_id, name: o.university_name, rows: [o] });
+    const key = `${o.university_id}|${o.university_name}|${o.campus ?? ""}`;
+    const g = byKey.get(key);
+    if (g) g.rows.push(o);
+    else { const n = { id: key, name: o.university_name, rows: [o] }; byKey.set(key, n); groups.push(n); }
   }
+  groups.sort((x, y) => x.name.localeCompare(y.name, "ko") || (x.rows[0].campus ?? "").localeCompare(y.rows[0].campus ?? "", "ko"));
   // 2026-11-28 대표님 결정(A안): 이 쪽 안에서 가채점 판정이 나온 학과가 있는 학교를 먼저(받은 순서는 그대로 유지). 지원가능성 필터를 고르면 그대로
   if (provisional && report && !cur.st) {
     const hasReady = (g: { rows: OfferingDto[] }) => g.rows.some((o) => keyOf(report?.provisional_bands, o.offering_id) !== "none");
