@@ -208,3 +208,22 @@ test("충원인원은 1페이지와 같은 숫자 하나(예비번호와 같은 
   assert.ok(c.watch.some((x) => x.includes("2025학년도 충원인원 29명과 견주어")));
   assert.ok(!all(c).includes("예비번호") && !all(c).includes("번("));
 });
+
+test("실채점 추천 이유: 대학 안 위치·환산 유불리를 함께 적는다(2026-12-14)", () => {
+  const off = { offering_id: "2027:7", academic_year: 2027, university_id: "U", university_name: "나대학교", campus: null, department: "건축학부", track: null, group: "다", region: null, wildcard_group: null };
+  const band = { basis: "reference_threshold", code: "downward", label: "하향", source: "g", school_rank: { central: "3.21", best: "3.21", worst: "3.21" }, school_gain: { central: "+1.21", low: "+1.21", high: "+1.21" }, position: { score: "677.15", better_gap: "1.35", worse_gap: "2.00", share_pct: 22 } };
+  const candidates = { status: "ready", reason_code: null, basic_university_groups: [], wildcards: [], pending_offerings: [], catalog_version: "v", reference_university_groups: [{ university_id: "U", university_name: "나대학교", offerings: [{ offering: off, reference_band: band }] }] };
+  const shortlist = { "2027:7": { selected: true } };
+  const [f] = counselSchools({ candidates, shortlist }, false, undefined, {}, {}, true);
+  assert.equal(f.rank, "3.21"); assert.equal(f.advantage.status, "favorable");
+  const why = schoolCounsel(f).why.join("\n");
+  assert.ok(why.includes("하향 단계입니다"));
+  assert.ok(why.includes("상위 3.21% 위치입니다"));
+  assert.ok(why.includes("유리합니다(환산 유불리 +1.21%p)"));
+  // 불리
+  const [u] = counselSchools({ candidates: { ...candidates, reference_university_groups: [{ ...candidates.reference_university_groups[0], offerings: [{ offering: off, reference_band: { ...band, school_gain: { central: "-0.40", low: "-0.40", high: "-0.40" } } }] }] }, shortlist }, false, undefined, {}, {}, true);
+  assert.ok(schoolCounsel(u).why.join("\n").includes("불리합니다(환산 유불리 -0.40%p)"));
+  // 가채점 범위 판정에는 넣지 않는다
+  const [p] = counselSchools({ candidates, shortlist }, true);
+  assert.equal(p.rank, null); assert.equal(p.advantage, null);
+});

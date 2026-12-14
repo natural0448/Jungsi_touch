@@ -17,6 +17,7 @@ import { loadProCounselData, loadProPrintBands, loadProPrintExtras } from "./pri
 import type { CounselYear } from "@/lib/pro-counsel";
 import { counselSchools, csatRows } from "@/lib/pro-counsel-view";
 import { confirmedIneligibleIds } from "@/lib/candidate-eligibility";
+import { CsatAdvantage, CsatScore, csatGainView } from "@/components/csat-badge";
 import { ChoiceGuideView, CounselCommonView, CounselTips, CounselYearsTable, CsatBadge, guideOf } from "../../../counsel-view";
 
 type Counsel = { years: Record<string, CounselYear[] | null>; quotas: Record<string, number | null> };
@@ -205,8 +206,18 @@ export function PrintSheet({ fields, teacher = false, logoUrl = null }: { fields
                   <tr>
                     <td>{ineligible.has(id) ? "지원 조건 미충족" : csatJudgedA ? (csat.get(id) ? <CsatBadge code={csat.get(id)!.code} upper={csat.get(id)!.upper_code} scope={csat.get(id)!.score_scope} /> : "판정 없음") : x ? CATEGORY[x.category].label : "판단 보류"}</td>
                     <th scope="row">{o ? `${o.university_name} ${o.department}` : id}</th>
-                    <td className="r num">{x?.converted_score ?? "─"}</td>
-                    <td className="r num">{x?.advantage ? `${x.advantage.delta_pp}%p` : "─"}</td>
+                    {/* 2026-12-14 하태성 님 지적: 수능 판정 성적은 옛 분석 칸(analyses)이 비어 있어 '─'만 보였다. 학교 판정 행의 환산점수·유불리를 쓴다 */}
+                    {csatJudgedA ? (
+                      <>
+                        <td className="r num">{csat.get(id)?.school_score && !ineligible.has(id) ? <CsatScore band={csat.get(id)} final={isCsatFinalOverall(a)} /> : "─"}</td>
+                        <td className="r num">{csatGainView(csat.get(id)) && !ineligible.has(id) ? <CsatAdvantage band={csat.get(id)} final={isCsatFinalOverall(a)} /> : "─"}</td>
+                      </>
+                    ) : (
+                      <>
+                        <td className="r num">{x?.converted_score ?? "─"}</td>
+                        <td className="r num">{x?.advantage ? `${x.advantage.delta_pp}%p` : "─"}</td>
+                      </>
+                    )}
                     {showRef && <td className="r num">{refOf(id) ? `상위 ${refOf(id)}%` : "─"}</td>}
                   </tr>
                   {o && !isProvisionalOverall(a) && !teacher && (

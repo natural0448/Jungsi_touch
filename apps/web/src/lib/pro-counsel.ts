@@ -53,8 +53,10 @@ export interface CounselSchool {
   /** 가채점 판정이면 true(문장에 '가채점 추정'을 붙인다) */
   provisional: boolean;
   position?: CounselPosition | null;
-  /** 9월 정식 판정의 환산 유불리(가채점에는 없다) */
+  /** 환산 유불리(9월 정식 판정, 실채점은 학교 판정의 school_gain 가운데 값). 가채점 범위 판정에는 없다 */
   advantage?: { delta_pp: string; status: "favorable" | "unfavorable" | "neutral" } | null;
+  /** 실채점: 이 대학 환산점수로 본 동점 포함 상위누백(%, 서버 school_rank 가운데 값). 없으면 null */
+  rank?: string | null;
   /** 2027 최종 모집인원(모집 정보). 없으면 null */
   quota2027?: number | null;
   /** 1페이지 2024~2026 행(같은 학년도 여러 행이면 첫 행만 쓴다). null = 받지 못함 */
@@ -135,8 +137,10 @@ export function schoolCounsel(s: CounselSchool): SchoolCounsel {
   } else {
     why.push(`${s.group}군 ${eun(name)} 아직 판정이 없습니다. 판정이 나오면 이 칸을 채웁니다.`);
   }
-  if (s.advantage && /^-?\d+(\.\d+)?$/.test(s.advantage.delta_pp)) {
-    const d = s.advantage.delta_pp.replace(/^-/, "");
+  // 2026-12-14 하태성 님 지적(추천 이유가 단계 한 줄뿐): 실채점은 대학 안 위치·환산 유불리를 함께 적는다
+  if (b && !upper && s.rank && /^\d+(\.\d+)?$/.test(s.rank)) why.push(`이 대학 환산 방식으로 보면 전체 응시자 중 상위 ${s.rank}% 위치입니다.`);
+  if (s.advantage && /^[+-]?\d+(\.\d+)?$/.test(s.advantage.delta_pp)) {
+    const d = s.advantage.delta_pp.replace(/^[+-]/, "");
     if (s.advantage.status === "favorable") why.push(`이 대학 반영 방식이 이 학생에게 유리합니다(환산 유불리 +${d}%p).`);
     else if (s.advantage.status === "unfavorable") why.push(`이 대학 반영 방식은 이 학생에게 불리합니다(환산 유불리 -${d}%p).`);
   }

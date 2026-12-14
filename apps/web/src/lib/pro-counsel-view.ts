@@ -92,12 +92,20 @@ export function counselSchools(
     let band: CounselSchool["band"] = null;
     let pos: CounselSchool["position"] = null;
     let advantage: CounselSchool["advantage"] = null;
+    let rank: string | null = null;
     if (provisional || csatJudged) {
       const b = csat.get(id);
       const c = code(b?.code);
       if (b && c) {
         band = { code: c, upper: code(b.upper_code) };
         pos = band.upper ? null : position(b);
+        // 실채점 한 값 판정: 대학 안 위치·환산 유불리(서버 school_rank·school_gain 가운데 값). 보류 행·범위 판정은 넣지 않는다
+        if (!band.upper && !b.held && !provisional) {
+          rank = b.school_rank?.central ?? null;
+          const g = b.school_gain?.central ?? null;
+          const n = g === null ? NaN : Number(g);
+          if (Number.isFinite(n)) advantage = { delta_pp: g!, status: n > 0 ? "favorable" : n < 0 ? "unfavorable" : "neutral" };
+        }
       }
     } else {
       const a = report.analyses?.[id];
@@ -118,6 +126,7 @@ export function counselSchools(
       provisional,
       position: pos,
       advantage,
+      rank,
       quota2027: quotas[id] ?? null,
       years: years[id] ?? null,
       ref: refs.get(id) ?? null,
