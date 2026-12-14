@@ -6,7 +6,7 @@ import { REFERENCE_PERCENTILE_NOTE, REFERENCE_PERCENTILE_TITLE, referencePercent
 import { GRADE_RUMOR_NOTE, tipLine, tipsByOffering, tipTitle } from "@/lib/pro-tips";
 import { isCsatFinalOverall, isCsatJudgedOverall, isProvisionalOverall, type CsatMinimum, type OfferingDto, type OverallAnalysisDto, type ReferenceBandDto, type ReferenceUniversityGroupDto } from "@/lib/dto";
 import { OverallCard, PositionChart, ProvisionalComboScores, ProvisionalOverallCard, ProvisionalPositionChart, ProvisionalSubjectsSheet, SubjectsSheet } from "../../../../reports/me/report-view";
-import { CsatPickedDetails, CsatPickedTable } from "../../../../reports/me/csat-picked";
+import { CsatPickedDetails, CsatPickedTable, csatDetailOf } from "../../../../reports/me/csat-picked";
 import { withSchoolDisplay } from "@/lib/report-pure";
 import type { PickedItem } from "@/lib/shortlist";
 import { PrintButton } from "../../../../reports/me/print/print-button";
@@ -233,10 +233,7 @@ export function PrintSheet({ fields, teacher = false, logoUrl = null }: { fields
             })}
           </table>
         )}
-        {/* 2026-12-14 하태성 님 지적: 선생님용 수능 판정 인쇄본에 연도별 근거·과거 입결 표가 없었다. 학생용과 같은 학교별 상세 */}
-        {teacher && csatJudgedA && pickedList.length > 0 && (
-          <CsatPickedDetails items={pickedList} bands={state.csat?.bands ?? {}} a={csatA} print min={state.csat?.min ?? {}} wrap={(s, detail) => <PrintDetail o={s.offering!} a={s.assessment} extras={state.extras[s.offering_id]} csat={detail} />} />
-        )}
+
         {showRef && <p className="rp-foot">{REFERENCE_PERCENTILE_TITLE}: {REFERENCE_PERCENTILE_NOTE}</p>}
         {shortlist.some((id) => tips.has(id)) && (
           <>
@@ -287,7 +284,10 @@ export function PrintSheet({ fields, teacher = false, logoUrl = null }: { fields
                 {s.band ? <CsatBadge code={s.band.code} upper={s.band.upper} /> : <span className="cat">{s.ref ? "판정 보류" : "판정 없음"}</span>}
               </h2>
               <CounselTips s={s} open />
-              {csatJudgedA || !o ? (
+              {/* 2026-12-14 하태성 님 지적: 수능 판정은 옛 1페이지식 학년도 표 대신 3·5페이지 상세와 같은 연도별 근거·과거 입결 표(합격선 누백 → 내 위치) */}
+              {csatJudgedA && o ? (
+                <PrintDetail o={o} a={x ?? null} extras={state.extras[s.offering_id]} csat={csatDetailOf(pickedList.find((p) => p.offering_id === s.offering_id) ?? { offering: o, offering_id: s.offering_id, entry: snapshot.report.shortlist![s.offering_id], assessment: x ?? null }, state.csat?.bands ?? {}, csatA, state.csat?.min ?? {}, false, true)} />
+              ) : csatJudgedA || !o ? (
                 <CounselYearsTable s={s} />
               ) : (
                 <PrintDetail o={o} a={x ?? null} extras={state.extras[s.offering_id]} subjects={a.subjects} overall={a.overall} examType={a.exam?.exam_type ?? null} />

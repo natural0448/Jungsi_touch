@@ -362600,6 +362600,13 @@
         "REQ-12"
       ],
       "summary": "리포트·인쇄본 연도별 근거 표, 캠퍼스 추천 규칙 판 3."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "선생님용 인쇄본 학교별 표를 연도별 근거로 통일."
     }
   ],
   "p1_recruitment_score_review_verification": {
