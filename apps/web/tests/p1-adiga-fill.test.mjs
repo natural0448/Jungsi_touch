@@ -170,3 +170,19 @@ test("PK 없는 관측 행: observation 키로 충원인원을 채우고, 형식
   assert.equal(linked.ad.v, null);
   assert.equal(parseAdigaFill(JSON.stringify({ format: ADIGA_FILL_FORMAT, cells: { "2026|1|50%컷": "1" }, observed: { "2024|observation:xyz": "1" } })), null);
 });
+
+test("채움 표 v2 recruit: 빈 모집인원·경쟁률만 채우고 'undisclosed'는 값 없이 미발표 사유, 형식이 틀리면 표 전체를 버린다 (2026-12-15)", async () => {
+  const { RECRUIT_UNDISCLOSED } = await import("../src/lib/p1-adiga-fill.ts");
+  const k = "2025|1000000777|수능(일반전형)|다", k2 = "2025|1000000778|수능(일반전형)|다";
+  const fill = parseAdigaFill(JSON.stringify({ format: ADIGA_FILL_FORMAT, cells: { "2026|1|50%컷": "600" }, recruit: { [k]: { rc: "12", cr: "5.31" }, [k2]: { rc: "undisclosed", cr: "undisclosed" } } }));
+  const [a, b, c] = applyAdigaFill([row(2025, "1000000777"), row(2025, "1000000778"), row(2025, "1000000777", { rc: { v: "9", s: "verified_official", r: null, u: "명", l: null } })], fill);
+  assert.equal(a.rc.v, "12"); assert.equal(a.rc.u, "명"); assert.equal(a.cr.v, "5.31");
+  assert.equal(b.rc.v, null); assert.equal(b.rc.r, RECRUIT_UNDISCLOSED); assert.equal(b.cr.r, RECRUIT_UNDISCLOSED);
+  assert.equal(c.rc.v, "9");
+  const off = applyAdigaFill([row(2025, "1000000777", { rc: { v: null, s: "not_published", r: null, u: null, l: null } })], fill)[0];
+  assert.equal(off.rc.v, null); assert.equal(off.rc.r, null);
+  for (const bad of [{ [k]: { rc: "-1" } }, { [k]: { cr: "5:1" } }, { [k]: {} }, { [k]: { rc: "3", x: "1" } }, { "2025|1|x": { rc: "3" } }])
+    assert.equal(parseAdigaFill(JSON.stringify({ format: ADIGA_FILL_FORMAT, cells: { "2026|1|50%컷": "600" }, recruit: bad })), null);
+  // 모르는 최상위 키는 무시한다(옛 화면 호환)
+  assert.ok(parseAdigaFill(JSON.stringify({ format: ADIGA_FILL_FORMAT, cells: { "2026|1|50%컷": "600" }, future: { a: 1 } })));
+});

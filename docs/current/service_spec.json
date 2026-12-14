@@ -362726,6 +362726,13 @@
         "REQ-12"
       ],
       "summary": "상담 팁 척도 기준 1.1배, 지난 학년도 자료 한도 넘으면 불러오는 중 안내·뒤에서 마저 읽기, 인쇄본 12초 대기."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "1페이지 미발표 표시·채움 표 v2 모집인원·경쟁률, 한쪽만 있는 학년도 안내, CAMPUS_RULES 4."
     }
   ],
   "p1_recruitment_score_review_verification": {

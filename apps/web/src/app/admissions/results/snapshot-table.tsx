@@ -1,6 +1,6 @@
 import { TERM } from "@/lib/terms";
 import { asOfDate, ratioText } from "@/lib/format";
-import { FILL_UNDISCLOSED, noRecruit, OFFICIAL_NOT_PUBLISHED, STATS_CODE_TEXT, STATS_LE3 } from "@/lib/p1-adiga-fill";
+import { FILL_UNDISCLOSED, noRecruit, OFFICIAL_NOT_PUBLISHED, RECRUIT_UNDISCLOSED, STATS_CODE_TEXT, STATS_LE3 } from "@/lib/p1-adiga-fill";
 import { derived, fillNumber } from "@/lib/p1-derived";
 import { publishedStats, type PublishedStat } from "@/lib/p1-published-stats";
 import { historicalConditionLabel, unitKey, type Cell, type Row } from "@/lib/p1-shape";
@@ -85,6 +85,11 @@ export function YearTable({ rows: all, schoolName }: { rows: Row[]; schoolName: 
   const years = [...byYear.keys()].sort((a, b) => b - a);
   // 모집인원 단계·대상 집단 꼬리표는 보이지 않는다(2026-10-24 사용자 결정). 정리본 자료는 그대로 보존한다
   const pending = latest.pk === null;
+  // 2026-12-15 하태성 님 지적: 한쪽(모집·경쟁률 / 입시결과)만 있는 줄. 대학 미발표가 원문 대조로 확인된 학년도만 표 아래에 한 줄로 적는다
+  const statsCode = (r: Row) => ((r.c50.r ?? "").startsWith(`${STATS_LE3}:`) ? (r.c50.r ?? "").slice(STATS_LE3.length + 1) : null);
+  const has = (c: Row["rc"]) => c.v !== null && c.v.trim() !== "";
+  const noResultYears = [...new Set(rows.filter((r) => !noRecruit(r) && (statsCode(r) === "undisclosed" || statsCode(r) === "le3") && !publishedStats(r)[0] && !publishedStats(r)[1] && (has(r.rc) || has(r.cr))).map((r) => r.y))].sort((a, b) => b - a);
+  const noRecruitYears = [...new Set(rows.filter((r) => (r.rc.r === RECRUIT_UNDISCLOSED || r.cr.r === RECRUIT_UNDISCLOSED) && (publishedStats(r)[0] || publishedStats(r)[1])).map((r) => r.y))].sort((a, b) => b - a);
   // 과거 입결 참고 관측: 서버가 이 모집단위에 실제로 붙인 행이 있을 때만 열을 보인다. 대학 발표값·합격 판정이 아니다
   // 추정 상위 누백(참고)은 1페이지에 보이지 않는다(2026-11-16 대표님 결정). 정리본 자료(hr)는 보존한다
   // 표기 변형('같은 모집단위인지 확인 중') 안내는 보이지 않는다(2026-11-05 사용자 결정). 다른 이름의 행에는 발표명을 계속 적는다
@@ -125,8 +130,8 @@ export function YearTable({ rows: all, schoolName }: { rows: Row[]; schoolName: 
                       {renamedDept && <small>당시 {renamedDept}</small>}
                       {historicalConditions && <small>{historicalConditions}</small>}
                     </th>
-                    <td className="r">{none ? <small className="rs-bs">모집 없음</small> : <Value c={r.rc} />}</td>
-                    <td className="r">{none ? null : <Value c={r.cr.v === null || r.cr.v.trim() === "" ? r.cr : { ...r.cr, v: ratioText(r.cr.v) }} />}</td>
+                    <td className="r">{none ? <small className="rs-bs">모집 없음</small> : r.rc.r === RECRUIT_UNDISCLOSED && !has(r.rc) ? <small className="rs-bs">미발표</small> : <Value c={r.rc} />}</td>
+                    <td className="r">{none ? null : r.cr.r === RECRUIT_UNDISCLOSED && !has(r.cr) ? <small className="rs-bs">미발표</small> : <Value c={r.cr.v === null || r.cr.v.trim() === "" ? r.cr : { ...r.cr, v: ratioText(r.cr.v) }} />}</td>
                     <td className="r derived">
                       {dv.applicants === null ? null : <><b className="num">{dv.applicants}</b><small> 명</small></>}
                     </td>
@@ -146,6 +151,8 @@ export function YearTable({ rows: all, schoolName }: { rows: Row[]; schoolName: 
           </tbody>
         </table>
       </ScrollHint>
+      {noResultYears.length > 0 && <p className="rs-idnote">{noResultYears.join("·")}학년도 입시결과는 대학이 발표하지 않았습니다.</p>}
+      {noRecruitYears.length > 0 && <p className="rs-idnote">{noRecruitYears.join("·")}학년도 모집인원·경쟁률은 대학이 발표하지 않았습니다.</p>}
     </div>
   );
 }

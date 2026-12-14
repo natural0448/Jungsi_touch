@@ -21,6 +21,10 @@ const FILL_VALUE = /^(?:0|[1-9][0-9]{0,5}|undisclosed|unavailable)$/;
 const OBS_KEY = /^(2024|2025|2026)\|observation:[0-9a-f]{64}$/;
 /** 충원 칸 사유 코드(2026-11-19 대표님: 빈칸 없음, 발표 안 함·자료 없음은 '미발표') */
 export const FILL_UNDISCLOSED = "fill_undisclosed";
+/** 모집인원·경쟁률 칸 사유 코드: 대학어디가 원문 대조로 대학이 발표하지 않은 것이 확인됨(2026-12-15 화면팀 채움 표 v2) */
+export const RECRUIT_UNDISCLOSED = "recruit_undisclosed";
+const RC_VALUE = /^(?:0|[1-9][0-9]{0,5}|undisclosed)$/;
+const CR_VALUE = /^(?:[0-9]{1,4}(?:\.[0-9]{1,4})?|undisclosed)$/;
 /** 성적 칸 사유 코드: 3인 이하라 대학이 성적을 발표하지 않음 */
 export const STATS_LE3 = "stats_le3_undisclosed";
 /** 정본이 출처로 확인한 공식 미발표 상태(current_public_catalog 의 publication_status) */
@@ -123,6 +127,23 @@ export function parseAdigaFill(text: string | null): AdigaFill | null {
       out.set(`O|${k}`, v);
     }
   }
+  // 2026-12-15 화면팀 채움 표 v2: 모집인원(rc)·경쟁률(cr). 키: 학년도|PK|전형|군, 값 {"rc"?, "cr"?}. 'undisclosed'는 대학 미발표(원문 대조 확인)
+  const { recruit } = doc as { recruit?: unknown };
+  if (recruit !== undefined) {
+    if (!recruit || typeof recruit !== "object" || Array.isArray(recruit)) return null;
+    const es = Object.entries(recruit as Record<string, unknown>);
+    if (es.length > MAX) return null;
+    for (const [k, v] of es) {
+      if (!RANK_KEY.test(k) || !v || typeof v !== "object" || Array.isArray(v)) return null;
+      const o = v as Record<string, unknown>;
+      const keys = Object.keys(o);
+      if (keys.length === 0 || keys.some((x) => x !== "rc" && x !== "cr")) return null;
+      if (o.rc !== undefined && (typeof o.rc !== "string" || !RC_VALUE.test(o.rc))) return null;
+      if (o.cr !== undefined && (typeof o.cr !== "string" || !CR_VALUE.test(o.cr))) return null;
+      if (typeof o.rc === "string") out.set(`RC|${k}`, o.rc);
+      if (typeof o.cr === "string") out.set(`CR|${k}`, o.cr);
+    }
+  }
   return out;
 }
 
@@ -158,6 +179,15 @@ export function applyAdigaFill(rows: Row[], fill: AdigaFill | null): Row[] {
     if (r.ad.s !== OFFICIAL_NOT_PUBLISHED && (r.ad.v ?? "").trim() === "" && people !== undefined) {
       const missing = people === "undisclosed" || people === "unavailable";
       next = { ...(next ?? r), ad: { v: missing ? null : people, s: ADIGA_FILL_STATUS, r: missing ? FILL_UNDISCLOSED : null, u: missing ? null : "명", l: "충원인원", at: null, ctx: null } };
+    }
+    // 모집인원·경쟁률(2026-12-15): 빈 칸만, 정본 not_published 는 덮지 않는다. 미발표는 값 없이 사유 코드만
+    for (const [slot, tag] of [["rc", "RC"], ["cr", "CR"]] as const) {
+      const v = fill.get(`${tag}|${key}`);
+      const cur = (next ?? r)[slot];
+      if (v === undefined || cur.s === OFFICIAL_NOT_PUBLISHED || (cur.v ?? "").trim() !== "") continue;
+      next = { ...(next ?? r), [slot]: v === "undisclosed"
+        ? { ...cur, v: null, s: ADIGA_FILL_STATUS, r: RECRUIT_UNDISCLOSED }
+        : { ...cur, v, s: ADIGA_FILL_STATUS, r: null, u: slot === "rc" ? "명" : cur.u } };
     }
     const code = fill.get(`S|${key}`);
     let addedStats = false;
