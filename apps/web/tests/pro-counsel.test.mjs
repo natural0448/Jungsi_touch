@@ -227,3 +227,11 @@ test("실채점 추천 이유: 대학 안 위치·환산 유불리를 함께 적
   const [p] = counselSchools({ candidates, shortlist }, true);
   assert.equal(p.rank, null); assert.equal(p.advantage, null);
 });
+
+test("published cut history: no spread when the scale changes between years (2026-12-15)", () => {
+  const years = [2024, 2025, 2026].map((year, i) => ({ year, quota: 20, ratio: null, fill: null, first: null, second: { label: "70%컷", value: ["881.79", "911.16", "85.17"][i], unit: "" } }));
+  const t = all(schoolCounsel(school({ band: { code: "upward" }, years })));
+  assert.ok(t.includes("2024 881.79 · 2025 911.16 · 2026 85.17."));
+  assert.ok(!t.includes("해마다 최대"));
+  assert.ok(t.includes("척도가 달라 차이는 적지 않습니다"));
+});

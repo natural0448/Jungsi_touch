@@ -14,7 +14,7 @@ import { proCsatEnabled } from "@/lib/exam";
 import { csatView } from "@/lib/provisional-view";
 import { csatFinalOnly, csatJudged } from "@/lib/report-pure";
 import { proFavorites } from "@/lib/pro-favorites";
-import { loadProStudent, proTabHref } from "@/lib/pro-p4";
+import { loadProStudent, proP4, proTabHref } from "@/lib/pro-p4";
 import { page } from "@/lib/routes";
 import { CsatGroups } from "../../../../admissions/favorable/csat-groups";
 import { CsatCandidates } from "../../../../admissions/favorable/csat-candidates";
@@ -155,7 +155,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           )}
         </div>
         <Suspense fallback={null}>
-          <StreamTray report={report} known={known} src={source()} caller={caller} other="PAGE-03" links={tray} />
+          <StreamTray report={report} known={known} src={source()} caller={caller} other="PAGE-03" links={tray} fetchMissing={(ids) => proP4(caller, v, { offering_ids: ids.slice(0, 30) }).then((r) => r.search?.items ?? [])} />
         </Suspense>
       </ProScopeProvider>
     </>

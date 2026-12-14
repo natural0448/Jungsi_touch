@@ -362705,6 +362705,13 @@
         "REQ-12"
       ],
       "summary": "4페이지 카드: 지역이 빈 학과가 따로 카드로 나뉘던 것(ship286) 수정."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "상담 팁 70%컷 척도 다르면 차이 안 적음, 전문가용 3페이지 핵심 지원 학교 띠 이름을 전문가용 서버로 받음."
     }
   ],
   "p1_recruitment_score_review_verification": {

@@ -10,14 +10,20 @@ import type { PickedItem } from "@/lib/shortlist";
   모집군이 필요해(대표님 요청 2026-11-22) 이름과 함께 모두 받은 뒤 띠를 한 번에 그린다. 부르는 쪽은 Suspense(fallback 없음)로 감싸
   목록은 띠를 기다리지 않는다. 받지 못한 곳은 '지금 목록에서 찾을 수 없는 모집단위'로 두고 전체 수에만 센다.
 */
-export async function StreamTray({ report, known, src, caller, other, links }: { report: ReportDto; known: OfferingDto[]; src: JungsiSource; caller: Caller; other: "PAGE-03" | "PAGE-04"; links?: { other: string; report: string; reportLabel?: string } }) {
+export async function StreamTray({ report, known, src, caller, other, links, fetchMissing }: { report: ReportDto; known: OfferingDto[]; src: JungsiSource; caller: Caller; other: "PAGE-03" | "PAGE-04"; links?: { other: string; report: string; reportLabel?: string }; fetchMissing?: (ids: string[]) => Promise<OfferingDto[]> }) {
   const byId = new Map(known.map((o) => [o.offering_id, o]));
   const entries = Object.entries(report.shortlist ?? {}).filter(([, e]) => e && typeof e === "object" && e.selected);
+  // 2026-12-15: 전문가용은 교사 계정이라 개인용 offering.read로 이름을 못 읽는다 — 전문가용 서버로 한 번에 받는다
+  if (fetchMissing) {
+    const missing = entries.map(([id]) => id).filter((id) => !byId.has(id));
+    if (missing.length) for (const o of await fetchMissing(missing).catch(() => [] as OfferingDto[])) if (!byId.has(o.offering_id)) byId.set(o.offering_id, o);
+  }
   const item = (id: string, entry: ShortlistEntryDto, offering: OfferingDto | null): PickedItem => ({ offering, offering_id: id, entry, assessment: report.analyses?.[id] ?? null });
   const items = await Promise.all(
     entries.map(async ([id, e]) => {
       const hit = byId.get(id);
       if (hit) return item(id, e, hit);
+      if (fetchMissing) return item(id, e, null);
       try {
         return item(id, e, (await src.readOffering(caller, id))?.offering ?? null);
       } catch (err) {
