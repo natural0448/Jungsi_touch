@@ -11,7 +11,8 @@ export const autoFindKey = (profileId: string) => `pro-autofind:${profileId}`;
  * 2026-11-24 대표님 결정: ② 유리한 대학 찾기에 결과가 아예 없으면(성적 저장 때 자동 찾기 실패) 화면을 열 때 한 번 알아서 찾는다.
  * 찾는 동안 안내를 보이고, 끝나면 화면을 새로 받아 목록을 그린다. 실패하면 사유와 함께 아래 찾기 버튼이 그대로 남는다
  */
-export function AutoFind({ act, fields, children }: { act: (prev: ProActionState, fd: FormData) => Promise<ProActionState>; fields: Record<string, string>; children: React.ReactNode }) {
+/** keySuffix: 같은 성적이라도 다른 까닭으로 한 번 더 찾을 때(2026-12-14 실채점 캠퍼스 추천이 없는 옛 결과) */
+export function AutoFind({ act, fields, children, keySuffix = "" }: { act: (prev: ProActionState, fd: FormData) => Promise<ProActionState>; fields: Record<string, string>; children: React.ReactNode; keySuffix?: string }) {
   const [state, action, pending] = useActionState<ProActionState, FormData>(act, null);
   const [, start] = useTransition();
   const [refreshing, startRefresh] = useTransition();
@@ -22,7 +23,7 @@ export function AutoFind({ act, fields, children }: { act: (prev: ProActionState
   useEffect(() => {
     if (fired.current) return;
     fired.current = true;
-    const k = autoFindKey(fields.profile_id ?? "");
+    const k = autoFindKey(fields.profile_id ?? "") + keySuffix;
     try {
       if (sessionStorage.getItem(k)) {
         setSkipped(true);
@@ -35,7 +36,7 @@ export function AutoFind({ act, fields, children }: { act: (prev: ProActionState
     const fd = new FormData();
     for (const [n, v] of Object.entries(fields)) fd.set(n, v);
     start(() => action(fd));
-  }, [action, fields]);
+  }, [action, fields, keySuffix]);
   useEffect(() => {
     if (!state?.done) return;
     refreshStarted.current = true;

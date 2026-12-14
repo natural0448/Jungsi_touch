@@ -18,6 +18,9 @@ import { loadProStudent, proTabHref } from "@/lib/pro-p4";
 import { page } from "@/lib/routes";
 import { CsatGroups } from "../../../../admissions/favorable/csat-groups";
 import { CsatCandidates } from "../../../../admissions/favorable/csat-candidates";
+import { CampusRecommendationPanel } from "../../../../admissions/favorable/campus-recommendation-panel";
+import { FinalWildcardDeck } from "../../../../admissions/favorable/final-wildcards";
+import { currentCampusRecommendation } from "@/lib/p4-campus-recommendation.dto";
 import { autoFindCandidates, findCandidates } from "../../../actions";
 import { ActionButton } from "../../../action-button";
 import { AutoFind } from "../../../auto-find";
@@ -80,6 +83,16 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const final = csatFinalOnly(report);
   const csat = csatJudged(report) ? csatView(report.candidates, !final) : { universities: [], outsideBand: 0, judged: 0 };
   const favs = (await proFavorites(v.svc.org_id, v.student.student_id))?.ids ?? null;
+  // 실채점 캠퍼스 추천(서버 dep_pro_r79). 없으면(옛 리포트·가채점) 기존 도전·핵심·여유 목록
+  const campus = final ? currentCampusRecommendation(report.candidates?.campus_recommendation) : null;
+  const finalWild = campus?.wildcards ?? null;
+  const refind = final && !campus && v.canEdit && proCsatEnabled() && !!report.candidates?.reference_threshold_summary;
+  const lists = (
+    <section className="fv-main fv-refmode" aria-label="유리한 대학">
+      <CsatCandidates pointBased={!final} final={final} c={report.candidates} favs={favs} p3Label={p3.label} allHref={(st) => proTabHref(orgParam, studentId, "possibilities", `st=${st}`)} />
+      <CsatGroups pointBased={!final} universities={csat.universities} favs={favs} outsideBand={csat.outsideBand} p3Label={p3.label} />
+    </section>
+  );
   const known = csat.universities.flatMap((u) => u.fields.flatMap((f) => f.items.map((x) => x.offering)));
   const scope = { org_id: v.svc.org_id, student_id: v.student.student_id, report_id: v.shown.report_id };
   const tray = { other: proTabHref(v.svc.org_id, v.student.student_id, "possibilities"), report: proTabHref(v.svc.org_id, v.student.student_id, "report"), reportLabel: "정시 리포트에서 정리" };
@@ -89,11 +102,25 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       <ProScopeProvider scope={scope}>
         <div className="wrap pg-body fv">
           <ScoreBasis overall={report.overall} emptyText="" />
-          {csat.universities.length > 0 ? (
-            <section className="fv-main fv-refmode" aria-label="유리한 대학">
-              <CsatCandidates pointBased={!final} final={final} c={report.candidates} favs={favs} p3Label={p3.label} allHref={(st) => proTabHref(orgParam, studentId, "possibilities", `st=${st}`)} />
-              <CsatGroups pointBased={!final} universities={csat.universities} favs={favs} outsideBand={csat.outsideBand} p3Label={p3.label} />
-            </section>
+          {campus ? (
+            // 2026-12-14 서버 dep_pro_r79: 개인용과 같은 실채점 캠퍼스 추천·와일드카드(비장의 한 수)
+            <div className={finalWild ? "fv-grid" : undefined}>
+              <section className="fv-main fv-refmode" aria-label="유리한 대학">
+                <CampusRecommendationPanel value={campus} catalogHref={proTabHref(orgParam, studentId, "possibilities")} favs={favs} final prefetch={false} />
+              </section>
+              {finalWild && (
+                <aside className="fv-side" aria-label="와일드카드">
+                  <FinalWildcardDeck value={finalWild} favs={favs} />
+                </aside>
+              )}
+            </div>
+          ) : csat.universities.length > 0 ? (
+            refind ? (
+              // 실채점 결과가 캠퍼스 추천 이전(dep_pro_r79 전)에 만들어졌으면 담당 교사가 열 때 한 번 다시 찾는다
+              <AutoFind act={autoFindCandidates} keySuffix=":campus" fields={{ org_id: v.svc.org_id, student_id: v.student.student_id, profile_id: v.shown.profile_id, profile_version: v.shown.profile_id, idem: crypto.randomUUID() }}>
+                {lists}
+              </AutoFind>
+            ) : lists
           ) : (
             <>
               {/* 성적 저장 때 자동으로 한 번 찾는다. 결과가 없을 때만 찾기 버튼(담당 교사) */}

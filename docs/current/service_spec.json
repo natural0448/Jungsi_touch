@@ -362551,6 +362551,13 @@
         "REQ-12"
       ],
       "summary": "전문가용 ③ 지난 학년도 합격선 누백 표시."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "전문가용 ② 캠퍼스 추천·와일드카드."
     }
   ],
   "p1_recruitment_score_review_verification": {

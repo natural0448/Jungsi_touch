@@ -50,7 +50,7 @@ function campusFields(item: Item) {
   return referenceUniversities({ items, below: 0, noCutoff: 0, ineligible: 0, outsideBand: 0 })[0] ?? null;
 }
 
-export function CampusRecommendationPanel({ value, catalogHref, favs, final = false }: { value?: CampusRecommendationDto | null; catalogHref: string; favs: Set<string> | null; final?: boolean }) {
+export function CampusRecommendationPanel({ value, catalogHref, favs, final = false, prefetch = true }: { value?: CampusRecommendationDto | null; catalogHref: string; favs: Set<string> | null; final?: boolean; prefetch?: boolean }) {
   if (!value) return null;
   return (
     <section className="fv-ref" aria-labelledby="fv-campus-recommendation-heading">
@@ -127,7 +127,7 @@ export function CampusRecommendationPanel({ value, catalogHref, favs, final = fa
         <Link prefetch={false} href={catalogHref}>학과별 전체 판정은 전국 대학·학과 보기 →</Link>
       </p>
       {/* 4페이지를 다 그린 뒤 5페이지 첫 쪽을 미리 받아 둔다(위 탭·아래 링크 어느 쪽으로 가도 바로 열린다) */}
-      <PrefetchLater hrefs={[page("PAGE-03").path]} delayMs={1500} />
+      {prefetch && <PrefetchLater hrefs={[page("PAGE-03").path]} delayMs={1500} />}
     </section>
   );
 }
