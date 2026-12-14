@@ -820,7 +820,7 @@ function Years({ a, overall, final = false, schoolMine = null }: { final?: boole
             <th scope="col">학년도</th>
             <th scope="col" className="r">충원인원</th>
             <th scope="col">대학 발표 입시결과</th>
-            <th scope="col">합격선 누적 백분위(추정) → 내 위치</th>
+            <th scope="col">합격선 누적 백분위(추정) · 내 위치 → 차이</th>
           </tr>
         </thead>
         <tbody>

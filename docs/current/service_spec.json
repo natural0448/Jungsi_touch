@@ -362607,6 +362607,13 @@
         "REQ-12"
       ],
       "summary": "선생님용 인쇄본 학교별 표를 연도별 근거로 통일."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "연도별 근거 표에 내 누적 백분위 함께 표시."
     }
   ],
   "p1_recruitment_score_review_verification": {

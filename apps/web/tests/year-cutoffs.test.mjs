@@ -15,8 +15,10 @@ const O = "observation:" + "a".repeat(64);
 const c = (year, v, metric = "최종등록자 70%컷") => ({ academic_year: year, published_metric: metric, cutoff_top_percent: v, observation_id: O });
 
 test("gap uses exact decimals: smaller top percent means above the cutoff", () => {
-  assert.deepEqual(cutoffLine(c(2026, "8.25"), "5.70"), { metric: "최종등록자 70%컷", scope: null, cutoff: "8.3", gap: "내가 2.6%p 위", side: "above" });
-  assert.deepEqual(cutoffLine(c(2026, "3.1"), "5.7"), { metric: "최종등록자 70%컷", scope: null, cutoff: "3.1", gap: "내가 2.6%p 아래", side: "below" });
+  assert.deepEqual(cutoffLine(c(2026, "8.25"), "5.70"), { metric: "최종등록자 70%컷", scope: null, cutoff: "8.3", gap: "내가 2.6%p 위", side: "above", mine: "5.7" });
+  // 2026-12-14: 내 값 범위는 하한~상한으로 함께 적는다
+  assert.equal(cutoffLine(c(2026, "8.25"), "0.1", "0.3").mine, "0.1~0.3");
+  assert.deepEqual(cutoffLine(c(2026, "3.1"), "5.7"), { metric: "최종등록자 70%컷", scope: null, cutoff: "3.1", gap: "내가 2.6%p 아래", side: "below", mine: "5.7" });
   assert.equal(cutoffLine(c(2026, "5.72"), "5.7").side, "same");
   assert.equal(cutoffLine(c(2026, "0.1"), "0.3").gap, "내가 0.2%p 아래");
 });

@@ -98,7 +98,7 @@ export function PublishedCut({ pk, year, line, final }: {
     <span className="cl-m">{special && conv ? "최종등록자 수능 70%컷 · 대학 환산 " + conv.converted + "점 기준" : line.metric}
       {line.scope && <span className="cl-s"> · {line.scope}</span>}</span>
     <b className="num cl-v">상위 {line.cutoff}%</b>
-    {!suppress && <span className={"cl-g " + (line.side ?? "")}>{line.gap ? "→ " + line.gap : <span className="na">내 누적 백분위 없음</span>}</span>}
+    {!suppress && <span className={"cl-g " + (line.side ?? "")}>{line.gap ? `· ${line.basis === "overall" ? "나(전체 성적)" : "나"} 상위 ${line.mine ?? "─"}% → ${line.gap}` : <span className="na">내 누적 백분위 없음</span>}</span>}
     {!suppress && line.basis === "overall" && <span className="cl-s"> · 국·수·탐 표준점수 합 기준</span>}
   </>;
 }

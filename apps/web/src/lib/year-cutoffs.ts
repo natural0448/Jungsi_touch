@@ -37,6 +37,8 @@ export interface CutoffLine {
   cutoff: string; // 소수 첫째 자리
   /** 내 누적 백분위와의 차이 문장. 내 값이 없으면 null */
   gap: string | null;
+  /** 2026-12-14 하태성 님 요청: 견준 내 누적 백분위(소수 첫째 자리, 범위면 '하한~상한'). 내 값이 없으면 없음 */
+  mine?: string;
   side: "above" | "below" | "same" | null;
   /** 내 위치의 잣대. school = 이 학과 환산 기준, overall = 국·수·탐 표준점수 합 전체 위치(참고, 대표님 결정 2026-11-17 2-나) */
   basis?: "school" | "overall";
@@ -54,18 +56,20 @@ export function cutoffLine(c: YearCutoffDto, mine: string | null, mineUpper: str
   if (me === null) return { ...base, gap: null, side: null };
   const up = micro(mineUpper);
   const hi = up !== null && up > me ? up : me;
+  const mineText = round1(hi) === round1(me) ? round1(me) : `${round1(me)}~${round1(hi)}`;
+  const withMine = (l: CutoffLine): CutoffLine => ({ ...l, mine: mineText });
   // 차이 = 합격선 - 내 값. 내 값이 클수록(아래쪽) 차이가 작다
   const far = cut - me, near = cut - hi;
   const abs = (v: bigint) => (v < ZERO ? -v : v);
   if (near > ZERO || far < ZERO) {
     const above = near > ZERO;
     const a = round1(above ? near : abs(far)), b = round1(above ? far : abs(near));
-    if (a === "0.0" && b === "0.0") return { ...base, gap: "합격선과 같은 위치", side: "same" };
+    if (a === "0.0" && b === "0.0") return withMine({ ...base, gap: "합격선과 같은 위치", side: "same" });
     const text = a === b ? a : `${a}~${b}`;
-    return { ...base, gap: `내가 ${text}%p ${above ? "위" : "아래"}`, side: above ? "above" : "below" };
+    return withMine({ ...base, gap: `내가 ${text}%p ${above ? "위" : "아래"}`, side: above ? "above" : "below" });
   }
-  if (hi === me) return { ...base, gap: "합격선과 같은 위치", side: "same" };
-  return { ...base, gap: `합격선과 비슷한 위치(내 범위가 걸침)`, side: "same" };
+  if (hi === me) return withMine({ ...base, gap: "합격선과 같은 위치", side: "same" });
+  return withMine({ ...base, gap: `합격선과 비슷한 위치(내 범위가 걸침)`, side: "same" });
 }
 
 /** 학년도별 합격선 줄(최신 학년도부터). 자료가 없으면 빈 배열 */
