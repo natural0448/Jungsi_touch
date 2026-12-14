@@ -362656,6 +362656,13 @@
         "REQ-12"
       ],
       "summary": "위치 설명은 한 줄로, 긴 설명은 최종 리포트 공통 안내 한 곳에. 집단 이름은 수능 응시자 중까지만."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "성적 기준 띠의 국·수·탐2 상위도 전체 성적 위치로."
     }
   ],
   "p1_recruitment_score_review_verification": {
