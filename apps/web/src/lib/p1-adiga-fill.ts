@@ -187,7 +187,7 @@ export function applyAdigaFill(rows: Row[], fill: AdigaFill | null): Row[] {
       if (v === undefined || cur.s === OFFICIAL_NOT_PUBLISHED || (cur.v ?? "").trim() !== "") continue;
       next = { ...(next ?? r), [slot]: v === "undisclosed"
         ? { ...cur, v: null, s: ADIGA_FILL_STATUS, r: RECRUIT_UNDISCLOSED }
-        : { ...cur, v, s: ADIGA_FILL_STATUS, r: null, u: slot === "rc" ? "명" : cur.u } };
+        : { ...cur, v, s: ADIGA_FILL_STATUS, r: null, u: slot === "rc" ? "명" : (cur.u ?? "대1") } };
     }
     const code = fill.get(`S|${key}`);
     let addedStats = false;

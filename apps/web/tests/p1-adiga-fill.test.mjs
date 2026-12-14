@@ -176,7 +176,7 @@ test("채움 표 v2 recruit: 빈 모집인원·경쟁률만 채우고 'undisclos
   const k = "2025|1000000777|수능(일반전형)|다", k2 = "2025|1000000778|수능(일반전형)|다";
   const fill = parseAdigaFill(JSON.stringify({ format: ADIGA_FILL_FORMAT, cells: { "2026|1|50%컷": "600" }, recruit: { [k]: { rc: "12", cr: "5.31" }, [k2]: { rc: "undisclosed", cr: "undisclosed" } } }));
   const [a, b, c] = applyAdigaFill([row(2025, "1000000777"), row(2025, "1000000778"), row(2025, "1000000777", { rc: { v: "9", s: "verified_official", r: null, u: "명", l: null } })], fill);
-  assert.equal(a.rc.v, "12"); assert.equal(a.rc.u, "명"); assert.equal(a.cr.v, "5.31");
+  assert.equal(a.rc.v, "12"); assert.equal(a.rc.u, "명"); assert.equal(a.cr.v, "5.31"); assert.equal(a.cr.u, "대1"); // 정본 칸 단위가 없어도 대1 (국민대 AI빅데이터 2026, 12-15)
   assert.equal(b.rc.v, null); assert.equal(b.rc.r, RECRUIT_UNDISCLOSED); assert.equal(b.cr.r, RECRUIT_UNDISCLOSED);
   assert.equal(c.rc.v, "9");
   const off = applyAdigaFill([row(2025, "1000000777", { rc: { v: null, s: "not_published", r: null, u: null, l: null } })], fill)[0];

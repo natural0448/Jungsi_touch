@@ -362740,6 +362740,13 @@
         "REQ-12"
       ],
       "summary": "서울대 유형Ⅰ: 실채점 성적에서 제2외국어/한문 미응시면 지원 조건 미충족(하태성 님 결정 12-15), 이용 안내 문구."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "1페이지 채움 표로 채운 경쟁률에 대1 단위(정본 칸 단위 null일 때)."
     }
   ],
   "p1_recruitment_score_review_verification": {
