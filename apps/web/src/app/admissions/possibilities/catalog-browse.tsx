@@ -422,14 +422,15 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
   const groups: { id: string; name: string; rows: OfferingDto[] }[] = [];
   const byKey = new Map<string, { id: string; name: string; rows: OfferingDto[] }>();
   for (const o of shown) {
-    const key = `${o.university_id}|${o.university_name}|${o.campus ?? ""}`;
+    // 2026-12-15: 캠퍼스 칸이 비어 오는 학교가 많아(단국 경기/충남 등) 지역도 키에 넣는다 — 지역이 다르면 다른 카드
+    const key = `${o.university_id}|${o.university_name}|${o.campus ?? ""}|${o.region ?? ""}`;
     const g = byKey.get(key);
     if (g) g.rows.push(o);
     else { const n = { id: key, name: campusTitle(o.university_name, o.campus), rows: [o] }; byKey.set(key, n); groups.push(n); }
   }
   // 학교 이름 가나다, 같은 학교 이름이면 본교(캠퍼스 없음·서울·본교) 먼저, 그다음 캠퍼스 이름 가나다
   const main = (g: { rows: OfferingDto[] }) => { const c = g.rows[0].campus ?? ""; return !c || /서울|본교/.test(c) ? 0 : 1; };
-  groups.sort((x, y) => x.rows[0].university_name.localeCompare(y.rows[0].university_name, "ko") || main(x) - main(y) || x.name.localeCompare(y.name, "ko"));
+  groups.sort((x, y) => x.rows[0].university_name.localeCompare(y.rows[0].university_name, "ko") || main(x) - main(y) || x.name.localeCompare(y.name, "ko") || (x.rows[0].region ?? "").localeCompare(y.rows[0].region ?? "", "ko"));
   // 2026-11-28 대표님 결정(A안): 이 쪽 안에서 가채점 판정이 나온 학과가 있는 학교를 먼저(받은 순서는 그대로 유지). 지원가능성 필터를 고르면 그대로
   if (provisional && report && !cur.st) {
     const hasReady = (g: { rows: OfferingDto[] }) => g.rows.some((o) => keyOf(report?.provisional_bands, o.offering_id) !== "none");

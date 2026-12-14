@@ -362691,6 +362691,13 @@
         "REQ-12"
       ],
       "summary": "회신20: 연도별 근거 차이 칸 삭제, 위치 집단 이름 확정(terms.ts), 전체 응시자 단정 문구 정리, 4페이지 카드 제목에 캠퍼스."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "4페이지 카드: 캠퍼스 칸이 비어 오는 학교는 지역이 다르면 다른 카드로."
     }
   ],
   "p1_recruitment_score_review_verification": {
