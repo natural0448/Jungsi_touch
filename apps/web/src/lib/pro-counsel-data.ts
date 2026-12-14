@@ -4,6 +4,10 @@ import { fillNumber } from "@/lib/p1-derived";
 import { publishedStats } from "@/lib/p1-published-stats";
 import { displayReady, loadAdigaFill, pastRowsFor2027, type Ready, type Row } from "@/lib/p1-snapshot";
 import type { CounselYear } from "@/lib/pro-counsel";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+
+/** 시간 한도 안에 읽지 못했을 때 결과에 붙는 표시(모집단위 번호와 겹치지 않는 키). 값은 늘 null */
+export const COUNSEL_LATE = "__late__";
 
 /** 한 번에 읽는 학교 수 상한(전문가용 담기 한도 15의 두 배) */
 const MAX = 30;
@@ -40,16 +44,33 @@ export async function counselYears(
 ): Promise<Record<string, CounselYear[] | null>> {
   // 2026-11-23 운영: 담은 학교가 생기자 학생 화면이 100초 넘게 끝나지 않았다(정리본 읽기가 응답하지 않음 → '담는 중…'에서 멈춤).
   // 정리본 읽기는 시간 상한 안에서만 기다리고, 넘으면 지난 학년도 문장 없이 화면을 그린다
+  // 2026-12-15: 새 인스턴스(배포 직후 등)는 정리본 색인·학교 파일 메모리가 비어 첫 요청이 한도를 넘는다.
+  // 넘으면 읽기는 뒤에서 마저 끝내(waitUntil) 이 인스턴스 메모리를 채우고, 결과에는 COUNSEL_LATE 를 붙여 화면이 '불러오는 중' 한 줄을 둔다
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const late = new Promise<Record<string, CounselYear[] | null>>((resolve) => {
-    timer = setTimeout(() => resolve({}), budgetMs);
+  const work = readYears(items, readyOf);
+  const late = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), budgetMs);
   });
   try {
-    return await Promise.race([readYears(items, readyOf), late]);
+    const got = await Promise.race([work, late]);
+    if (got) return got;
+    await finishLater(work.catch(() => null));
+    return { [COUNSEL_LATE]: null };
   } finally {
     if (timer !== undefined) clearTimeout(timer);
   }
 }
+/** 응답 뒤에도 워커가 읽기를 마치게 한다. 워커 밖(로컬·테스트)에서는 흘려보낸다 */
+async function finishLater(job: Promise<unknown>) {
+  try {
+    const { ctx } = await getCloudflareContext({ async: true });
+    (ctx as { waitUntil(p: Promise<unknown>): void }).waitUntil(job);
+  } catch {
+    void job;
+  }
+}
+/** 인쇄본은 만든 시점 내용으로 고정되므로 더 오래 기다린다 */
+export const COUNSEL_YEARS_PRINT_BUDGET_MS = 12000;
 /** 상담 자료(1페이지 정리본) 읽기 시간 상한 */
 export const COUNSEL_YEARS_BUDGET_MS = 2500;
 async function readYears(

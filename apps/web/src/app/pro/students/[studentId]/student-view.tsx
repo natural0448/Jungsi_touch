@@ -30,7 +30,7 @@ import type { CsatMinimum, OfferingDto, ReferenceBandDto } from "@/lib/dto";
 import { ProfileView } from "../../profile-view";
 import { ChoiceGuideView, CounselPicked, guideOf } from "../../counsel-view";
 import { counselSchools, offeringIndex, pickedIds } from "@/lib/pro-counsel-view";
-import { counselYears } from "@/lib/pro-counsel-data";
+import { COUNSEL_LATE, counselYears } from "@/lib/pro-counsel-data";
 import { StudentForm } from "../../student-form";
 import "../../../reports/me/report.css";
 import "../../pro.css";
@@ -298,6 +298,7 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
         {tab === "report" && shown && csatJudged && (
           <section className="pro-sec" aria-labelledby="picked-h">
             <h2 id="picked-h">담은 학교 <small className="pro-note">줄 아래 &lsquo;상담 팁&rsquo;을 펼치면 학교별 안내가 보입니다</small></h2>
+            {COUNSEL_LATE in years && <p className="pro-note">상담 팁의 지난 학년도 자료를 불러오는 중입니다. 잠시 뒤 다시 열면 보입니다.</p>}
             <CounselPicked schools={counsel} missing={pickedList.filter((id) => !known.has(id))} fields={(svc.role === "teacher" || svc.role === "org_admin") && !student.archived ? { org_id: svc.org_id, student_id: student.student_id, report_id: shown.report_id } : null} />
             {/* 2026-12-14 하태성 님 지적: 3·5페이지 상세의 연도별 근거·과거 입결 표가 리포트에 없었다. 개인용 리포트와 같은 학교별 상세 */}
             {pub?.overall && (

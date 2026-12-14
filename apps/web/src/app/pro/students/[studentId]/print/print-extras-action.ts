@@ -3,7 +3,7 @@
 import { getCaller, source } from "@/lib/api";
 import { loadPrintExtras, PRINT_EXTRAS_CONCURRENCY } from "@/app/admissions/possibilities/print-extras";
 import { mapPool } from "@/lib/print-pool";
-import { counselYears } from "@/lib/pro-counsel-data";
+import { COUNSEL_YEARS_PRINT_BUDGET_MS, counselYears } from "@/lib/pro-counsel-data";
 import type { CounselYear } from "@/lib/pro-counsel";
 import type { Extras } from "@/app/admissions/possibilities/extras-actions";
 import type { CsatMinimum, OfferingDto, OverallAnalysisDto, ReferenceBandDto, ReferenceUniversityGroupDto } from "@/lib/dto";
@@ -44,7 +44,7 @@ export async function loadProCounselData(
     .slice(0, PRINT_MAX)
     .map((i) => ({ offering_id: i.offering_id, university_name: i.university_name }));
   if (ok.length === 0) return { years: {}, quotas: {} };
-  const years = await counselYears(ok).catch(() => ({}));
+  const years = await counselYears(ok, undefined, COUNSEL_YEARS_PRINT_BUDGET_MS).catch(() => ({}));
   const quotas: Record<string, number | null> = {};
   if (withRecruitment) {
     const caller = await getCaller(), src = source();

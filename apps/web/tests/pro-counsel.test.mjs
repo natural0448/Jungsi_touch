@@ -243,3 +243,8 @@ test("published cut history: a 1.4x scale change (548.89 → 382.53) also gets n
   const ok = [2024, 2025, 2026].map((year, i) => ({ year, quota: 20, ratio: null, fill: null, first: null, second: { label: "70%컷", value: ["595.09", "616.5", "619.62"][i], unit: "" } }));
   assert.ok(all(schoolCounsel(school({ band: { code: "upward" }, years: ok }))).includes("해마다 최대 24.53 차이"));
 });
+
+test("published cut history: a full-score change (800 → 900, 1.125x) gets no spread (2026-12-15)", () => {
+  const years = [2025, 2026].map((year, i) => ({ year, quota: 20, ratio: null, fill: null, first: null, second: { label: "70%컷", value: ["780.5", "880.25"][i], unit: "" } }));
+  assert.ok(!all(schoolCounsel(school({ band: { code: "upward" }, years }))).includes("해마다 최대"));
+});
