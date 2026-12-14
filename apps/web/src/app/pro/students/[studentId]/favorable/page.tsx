@@ -20,7 +20,7 @@ import { CsatGroups } from "../../../../admissions/favorable/csat-groups";
 import { CsatCandidates } from "../../../../admissions/favorable/csat-candidates";
 import { CampusRecommendationPanel } from "../../../../admissions/favorable/campus-recommendation-panel";
 import { FinalWildcardDeck } from "../../../../admissions/favorable/final-wildcards";
-import { currentCampusRecommendation } from "@/lib/p4-campus-recommendation.dto";
+import { CAMPUS_RULES, currentCampusRecommendation } from "@/lib/p4-campus-recommendation.dto";
 import { autoFindCandidates, findCandidates } from "../../../actions";
 import { ActionButton } from "../../../action-button";
 import { AutoFind } from "../../../auto-find";
@@ -87,8 +87,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const campus = final ? currentCampusRecommendation(report.candidates?.campus_recommendation) : null;
   const finalWild = campus?.wildcards ?? null;
   const refind = final && !campus && v.canEdit && proCsatEnabled() && !!report.candidates?.reference_threshold_summary;
-  // 2026-12-14 서버 dep_pro_r84: 최상위권 범위 넓히기 이전에 저장된 빈 결과(widened 칸 없음)는 담당 교사가 열 때 한 번 다시 찾는다
-  const refindWide = final && campus?.state === "no_match" && campus.widened === undefined && v.canEdit && proCsatEnabled();
+  // 2026-12-14 서버 dep_pro_r84·r85: 고르는 규칙이 바뀌기 전에 저장된 결과(rules 판이 옛것)는 담당 교사가 열 때 한 번 다시 찾는다
+  // (최상위권 범위 넓히기, 위쪽 경계가 빈 판정 제외). 다시 찾기는 판마다 한 번(같은 판에서 되풀이하지 않는다)
+  const refindWide = final && !!campus && campus.state !== "unavailable" && (campus.rules ?? 0) < CAMPUS_RULES && v.canEdit && proCsatEnabled();
   const lists = (
     <section className="fv-main fv-refmode" aria-label="유리한 대학">
       <CsatCandidates pointBased={!final} final={final} c={report.candidates} favs={favs} p3Label={p3.label} allHref={(st) => proTabHref(orgParam, studentId, "possibilities", `st=${st}`)} />
@@ -105,7 +106,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <div className="wrap pg-body fv">
           <ScoreBasis overall={report.overall} emptyText="" />
           {campus && refindWide ? (
-            <AutoFind act={autoFindCandidates} keySuffix=":wide" fields={{ org_id: v.svc.org_id, student_id: v.student.student_id, profile_id: v.shown.profile_id, profile_version: v.shown.profile_id, idem: crypto.randomUUID() }}>
+            <AutoFind act={autoFindCandidates} keySuffix={`:rules${CAMPUS_RULES}`} fields={{ org_id: v.svc.org_id, student_id: v.student.student_id, profile_id: v.shown.profile_id, profile_version: v.shown.profile_id, idem: crypto.randomUUID() }}>
               <section className="fv-main fv-refmode" aria-label="유리한 대학">
                 <CampusRecommendationPanel value={campus} catalogHref={proTabHref(orgParam, studentId, "possibilities")} favs={favs} final prefetch={false} />
               </section>

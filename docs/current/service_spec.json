@@ -362579,6 +362579,13 @@
         "REQ-12"
       ],
       "summary": "전문가용 ② 최상위권 규칙 이전 빈 결과 한 번 다시 찾기."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "전문가용 ② 규칙 판이 옛것인 저장 결과 한 번 다시 찾기."
     }
   ],
   "p1_recruitment_score_review_verification": {

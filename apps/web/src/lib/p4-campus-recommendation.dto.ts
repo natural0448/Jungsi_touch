@@ -53,6 +53,8 @@ export type CampusRecommendationDto = {
   order_basis?: "favorable" | "least_unfavorable";
   /** 2026-12-14 서버 dep_r116(하태성 님 결정): 최상위권이 기본 범위에서 0곳이라 범위를 넓히고 안정 학과까지 찾은 결과 */
   widened?: boolean;
+  /** 2026-12-14 서버 dep_r118: 추천·와일드카드 고르는 규칙 판(2: 위쪽 경계가 빈 판정은 자동 추천에서 뺌) */
+  rules?: number;
   /** 2026-12-13 서버 dep_r104(대표 승인): 학교별 곡선으로 평균을 낸 일반 캠퍼스(가나다순). 추천·순위에 안 들어가고 이름·검색 연결만 */
   reference_campuses?: { campus_key: string; campus_name: string; search_department?: string }[];
 };
@@ -62,6 +64,9 @@ export type CampusRecommendationDto = {
  * 형식이 어긋나거나 일부만 온 값은 기존 도전·핵심·여유로 대신하지 않고 '불러오지 못함'(unavailable)으로 돌린다.
  * 칸이 아예 없으면(스위치 꺼짐) null — 화면은 지금까지의 목록 그대로.
  */
+/** 화면이 아는 지금 규칙 판. 저장된 결과가 이보다 옛 판이면 전문가용 ②가 한 번 다시 찾는다 */
+export const CAMPUS_RULES = 2;
+
 export function currentCampusRecommendation(value: CampusRecommendationDto | null | undefined): CampusRecommendationDto | null {
   if (value === undefined || value === null) return null;
   const broken: CampusRecommendationDto = { state: "unavailable", reason: "comparison_unavailable", lower_percent: null, upper_percent: null, eligible_campuses: 0, items: [] };
