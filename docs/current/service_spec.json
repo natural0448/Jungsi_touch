@@ -362698,6 +362698,13 @@
         "REQ-12"
       ],
       "summary": "4페이지 카드: 캠퍼스 칸이 비어 오는 학교는 지역이 다르면 다른 카드로."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "4페이지 카드: 지역이 빈 학과가 따로 카드로 나뉘던 것(ship286) 수정."
     }
   ],
   "p1_recruitment_score_review_verification": {
