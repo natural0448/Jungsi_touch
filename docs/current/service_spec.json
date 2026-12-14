@@ -362649,6 +362649,13 @@
         "REQ-12"
       ],
       "summary": "화면 용어 통일(전체 성적 위치·이 대학 방식 내 위치·지난 합격선 위치·대학 발표 입시결과), lib/terms.ts."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "위치 설명은 한 줄로, 긴 설명은 최종 리포트 공통 안내 한 곳에. 집단 이름은 수능 응시자 중까지만."
     }
   ],
   "p1_recruitment_score_review_verification": {

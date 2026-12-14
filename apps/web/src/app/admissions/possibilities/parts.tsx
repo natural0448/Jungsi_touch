@@ -231,7 +231,7 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
             <>
               <div className="big num">상위 {rankBucket}<small>% 안쪽</small></div>
               <p className="lock-note">정확한 위치는 {FREE_LOCK_NOTE}</p>
-              <span className="note">이 대학 방식 환산점수로 전체 응시자 중 위에서 몇 % 안쪽인지입니다(같은 점수 포함). 이 숫자만으로 합격 여부를 판단하지 않습니다.</span>
+              <span className="note">이 대학 방식 환산점수로 수능 응시자 중 위에서 몇 % 안쪽인지입니다(같은 점수 포함). 이 숫자만으로 합격 여부를 판단하지 않습니다.</span>
             </>
           ) : withheldRank ? (
             <>
@@ -847,7 +847,7 @@ function Years({ a, overall, final = false, schoolMine = null }: { final?: boole
         })}
       </table>
       <span className="note">
-        {POSITION_NOTE} {TERM.pastCut}는 대학 발표 점수를 그해 분포에, {TERM.school}는 2027 성적을 올해 분포에 놓은 값입니다(이 대학 방식이 없으면 전체 성적). 백분위·등급 지표는 점수 축이 달라 위치로 바꾸지 않습니다.
+        {POSITION_NOTE}
       </span>
     </div>
   );

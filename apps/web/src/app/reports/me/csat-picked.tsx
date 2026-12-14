@@ -1,4 +1,4 @@
-import { TERM } from "@/lib/terms";
+import { TERM, POSITION_GUIDE } from "@/lib/terms";
 import { csatC1Score, csatNoJudgmentView } from "@/lib/csat-conditions";
 import { P1YearsLoader } from "./p1-years-loader";
 import { holdIneligibleBand, INELIGIBLE_CANDIDATE_NOTICE, isIneligibleAssessment } from "@/lib/candidate-eligibility";
@@ -92,7 +92,7 @@ export function CsatPickedTable({ items, bands, a, print = false, min = {}, sing
       )}
       <p className="rp-foot">
         {isCsatFinalOverall(a) ? "모두 성적표(실채점) 성적으로 계산한 값입니다. " : "모두 가채점 원점수로 추정한 값입니다. "}내 환산점수는 대학별 방식으로 계산한 점수라 학교끼리 크기를 비교하지 않습니다.
-        {TERM.school}는 이 대학 방식 점수로 본 수능 전체 응시자 중 위치(같은 점수 포함, 지원자 중 순위 아님)이고, 환산 유불리는 {TERM.overall}에서 {TERM.school}를 뺀 값(+면 유리)입니다.
+        {TERM.school}는 이 대학 방식 점수로 본 위치(같은 점수 포함)이고, 환산 유불리는 {TERM.overall}에서 {TERM.school}를 뺀 값(+면 유리)입니다. {POSITION_GUIDE}
         지원가능성은 합격 확률이 아닙니다.
       </p>
     </div>

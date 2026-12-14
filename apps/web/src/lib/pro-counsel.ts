@@ -1,4 +1,4 @@
-import { TERM } from "./terms";
+import { TERM, POSITION_GUIDE } from "./terms";
 import type { BandCode } from "./dto";
 import { BAND } from "./decision-labels";
 import { ratioText } from "./format";
@@ -139,7 +139,7 @@ export function schoolCounsel(s: CounselSchool): SchoolCounsel {
     why.push(`${s.group}군 ${eun(name)} 아직 판정이 없습니다. 판정이 나오면 이 칸을 채웁니다.`);
   }
   // 2026-12-14 하태성 님 지적(추천 이유가 단계 한 줄뿐): 실채점은 대학 안 위치·환산 유불리를 함께 적는다
-  if (b && !upper && s.rank && /^\d+(\.\d+)?$/.test(s.rank)) why.push(`${TERM.school}는 수능 전체 응시자 중 상위 ${s.rank}%입니다(지원자 중 순위 아님).`);
+  if (b && !upper && s.rank && /^\d+(\.\d+)?$/.test(s.rank)) why.push(`${TERM.school}는 수능 응시자 중 상위 ${s.rank}%입니다(지원자 중 순위 아님).`);
   if (s.advantage && /^[+-]?\d+(\.\d+)?$/.test(s.advantage.delta_pp)) {
     const d = s.advantage.delta_pp.replace(/^[+-]/, "");
     if (s.advantage.status === "favorable") why.push(`이 대학 반영 방식이 이 학생에게 유리합니다(환산 유불리 +${d}%p).`);
@@ -276,6 +276,8 @@ export function counselCommon(schools: CounselSchool[]): CounselCommon {
   for (const c of BAND_ORDER) if (codes.has(c)) stages.push(EXPECTATION[c]);
   if (schools.some((s) => s.band && !s.band.upper && s.position)) stages.push("학교마다 적힌 점수 차이는 모두 그 대학 방식으로 계산한 환산점수 기준입니다. 대학마다 만점과 반영 방식이 달라 학교끼리 점수 크기를 견주지 않습니다.");
   const ys = schools.map((s) => firstPerYear(s.years));
+  // 2026-12-14 하태성 님 결정: 위치가 무엇을 뜻하는지는 화면마다 길게 쓰지 않고 최종 리포트 공통 안내 한 곳에
+  if (schools.some((s) => s.rank)) reading.push(`${TERM.school}·${TERM.pastCut}: ${POSITION_GUIDE}`);
   if (schools.some((s) => num(s.quota2027))) reading.push("최종 모집인원: 수시에서 못 뽑은 인원이 넘어와 인원이 늘면 합격선이 내려갈 여지가 생깁니다. 그대로이거나 줄면 판정을 그대로 봅니다.");
   if (ys.some((l) => l.some((y) => y.ratio && /^\d+(\.\d+)?$/.test(y.ratio.trim())))) reading.push("경쟁률: 마감이 다가올수록 오르는 경우가 많고, 대학에 따라 마감 전에 공개를 멈추기도 합니다. 그래서 마지막으로 공개된 값을 기준으로 봅니다. 그 값이 이미 지난해 최종 경쟁률을 넘었다면 지원이 몰린 해이고, 최종 경쟁률은 더 오를 수 있습니다.");
   const hasFill = ys.some((l) => l.some((y) => num(y.fill) && num(y.quota) && y.quota! > 0));

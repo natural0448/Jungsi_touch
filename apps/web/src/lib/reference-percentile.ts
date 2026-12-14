@@ -8,7 +8,7 @@ import type { CandidatesDto, ReferenceBandDto, ReferencePercentileDto, Reference
 /** lib/terms.ts TERM.school 과 같은 값(이 파일은 테스트에서 import 없이 바로 읽혀 상수를 끌어오지 않는다) */
 export const REFERENCE_PERCENTILE_TITLE = "이 대학 방식 내 위치";
 export const REFERENCE_PERCENTILE_NOTE =
-  "이 대학 방식으로 계산한 내 점수가 수능 전체 응시자 중 상위 몇 %인지 추정한 값입니다. 지원자 중 순위가 아닙니다. 환산점수와 달리 해마다 난이도가 달라도 같은 기준으로 비교할 수 있어, 지난 합격선 위치와 견줘 지원 여부를 판단할 때 씁니다. 상위 12.3~14.8%처럼 범위로 보이면 실제 위치는 그 사이입니다. 이 대학 방식으로 점수를 계산할 수 없는 응시자가 내 위에 있는지 아래에 있는지에 따라 값이 달라지기 때문입니다.";
+  "이 대학 방식으로 계산한 내 점수가 수능 응시자 중 상위 몇 %인지 추정한 값입니다. 지원자 중 순위가 아닙니다. 환산점수와 달리 해마다 난이도가 달라도 같은 기준으로 비교할 수 있어, 지난 합격선 위치와 견줘 지원 여부를 판단할 때 씁니다. 상위 12.3~14.8%처럼 범위로 보이면 실제 위치는 그 사이입니다. 이 대학 방식으로 점수를 계산할 수 없는 응시자가 내 위에 있는지 아래에 있는지에 따라 값이 달라지기 때문입니다.";
 export const REFERENCE_GROUPS_TITLE = "이 대학 방식 내 위치로 본 대학";
 
 const DECIMAL = /^\d+(\.\d+)?$/;

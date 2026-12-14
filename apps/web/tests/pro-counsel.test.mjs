@@ -218,7 +218,7 @@ test("실채점 추천 이유: 대학 안 위치·환산 유불리를 함께 적
   assert.equal(f.rank, "3.21"); assert.equal(f.advantage.status, "favorable");
   const why = schoolCounsel(f).why.join("\n");
   assert.ok(why.includes("하향 단계입니다"));
-  assert.ok(why.includes("수능 전체 응시자 중 상위 3.21%입니다"));
+  assert.ok(why.includes("수능 응시자 중 상위 3.21%입니다"));
   assert.ok(why.includes("유리합니다(환산 유불리 +1.21%p)"));
   // 불리
   const [u] = counselSchools({ candidates: { ...candidates, reference_university_groups: [{ ...candidates.reference_university_groups[0], offerings: [{ offering: off, reference_band: { ...band, school_gain: { central: "-0.40", low: "-0.40", high: "-0.40" } } }] }] }, shortlist }, false, undefined, {}, {}, true);
