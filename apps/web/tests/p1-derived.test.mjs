@@ -22,12 +22,17 @@ test("estimated non-admits are applicants minus quota and actual additional admi
   assert.deepEqual(derived(r), { applicants: 51, dropped: 31, fill: 10, rank: 17, heldA: false, heldD: false });
 });
 
-test("rank-only and unqualified values do not produce estimated non-admits", () => {
+test("2026-12-15: estimated non-admits use the same number as the fill column (people, else final waitlist rank)", () => {
   const cap = cell("86", "명"), ratio = cell("3.3", "대1");
-  for (const ad of [none, cell("7", null), cell("7", "번"), cell("7", "명", "pending_metadata")]) {
+  for (const ad of [none, cell("7", null), cell("7", "번")]) {
     const d = derived(row(cap, ratio, cell("15", "번"), ad));
-    assert.deepEqual([d.applicants, d.fill, d.rank, d.dropped], [284, null, 15, null]);
+    assert.deepEqual([d.applicants, d.fill, d.rank, d.dropped], [284, 15, 15, 183]); // 284 − 86 − 15
   }
+  const p = derived(row(cap, ratio, cell("15", "번"), cell("7", "명", "pending_metadata")));
+  assert.deepEqual([p.fill, p.dropped], [7, 191]);
+  assert.equal(derived(row(cap, ratio, none, none)).dropped, null); // 충원인원 칸이 비면 탈락자도 빈칸
+  // 국민대 AI빅데이터융합경영학과(인문) 2025: 9명·11.11대1 → 100명, 충원 22 → 69명
+  assert.deepEqual([derived(row(cell("9", "명"), cell("11.11", "대1"), none, cell("22", "명"))).applicants, derived(row(cell("9", "명"), cell("11.11", "대1"), none, cell("22", "명"))).dropped], [100, 69]);
 });
 
 test("additional-admit count exceeding available applicants leaves the estimate blank", () => {
@@ -46,12 +51,12 @@ test("verified zero and integer-valued count text retain count semantics", () =>
   assert.equal(derived(row(cap, ratio, cell("12", "명"))).rank, null);
 });
 
-test("pending people counts stay visible in the fill column but never feed estimated non-admits", () => {
+test("pending people counts show in the fill column and feed estimated non-admits (2026-12-15)", () => {
   const pending = cell("6", "명", "pending_metadata");
   const r = row(cell("5", "명"), cell("4.2", "대1"), cell("6", "번", "pending_metadata"), pending);
   assert.equal(shownFillCount(r), 6);
-  assert.equal(derived(r).fill, null);
-  assert.equal(derived(r).dropped, null);
+  assert.equal(derived(r).fill, 6);
+  assert.equal(derived(r).dropped, 10); // 21 − 5 − 6
   assert.equal(shownFillCount(row(cell("5", "명"), cell("4", "대1"), none, cell("3", "명", "not_published"))), null);
   assert.equal(shownFillCount(row(cell("5", "명"), cell("4", "대1"), none, cell("12", "명"))), 12);
 });
@@ -64,5 +69,5 @@ test("fill column shows one number: people, else final waitlist rank, else unit-
   assert.equal(fillNumber(row(cap, ratio, none, pending)), 7);
   assert.equal(fillNumber(row(cap, ratio, none, { ...pending, l: "충원율" })), null);
   assert.equal(fillNumber(row(cap, ratio, none, { ...pending, s: "not_published" })), null);
-  assert.equal(derived(row(cap, ratio, none, pending)).fill, null);
+  assert.equal(derived(row(cap, ratio, none, pending)).fill, 7); // 2026-12-15: 탈락자 계산도 충원인원 열과 같은 값
 });

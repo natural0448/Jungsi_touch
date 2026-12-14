@@ -362747,6 +362747,13 @@
         "REQ-12"
       ],
       "summary": "1페이지 채움 표로 채운 경쟁률에 대1 단위(정본 칸 단위 null일 때)."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "1페이지 추정 탈락자=추정 총 지원자−모집인원−충원인원(충원인원 열 값), 빈 모집인원·경쟁률은 미발표."
     }
   ],
   "p1_recruitment_score_review_verification": {

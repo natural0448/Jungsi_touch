@@ -37,7 +37,7 @@ export function fillCount(r: Pick<Row, "ad">): number | null {
   return integerOf(cell.v);
 }
 
-/** 충원 발표 열 표시용 인원(2026-11-24 명세 PAGE-01): 검증값이 없으면 정본의 인원(명) 원문값을 보인다(확인 대기 포함). 추정 탈락자 계산에는 쓰지 않는다. */
+/** 충원 발표 열 표시용 인원(2026-11-24 명세 PAGE-01): 검증값이 없으면 정본의 인원(명) 원문값을 보인다(확인 대기 포함). */
 export function shownFillCount(r: Pick<Row, "ad">): number | null {
   const verified = fillCount(r);
   if (verified !== null) return verified;
@@ -49,7 +49,7 @@ export function shownFillCount(r: Pick<Row, "ad">): number | null {
 /**
  * 2026-12-10 결정(11-19 대표님 규칙으로 되돌림): 충원인원과 최종 합격 예비번호는 같은 뜻이라 단위 없이 숫자 하나로 보인다.
  * 값 순서: 인원(명) → 최종 합격 예비번호(번) → 단위 확인 대기인 '충원인원' 원문 정수(어디가 대조 753칸 중 751칸 일치).
- * 추정 탈락자 계산(derived)은 지금처럼 검증된 인원만 쓴다.
+ * 추정 탈락자 계산(derived)도 이 값을 쓴다(2026-12-15 하태성 님 확정: 추정 탈락자 = 추정 총 지원자 − 모집인원 − 충원인원).
  */
 export function fillNumber(r: Pick<Row, "ad" | "rk">): number | null {
   const people = shownFillCount(r);
@@ -68,12 +68,12 @@ export function displayedRank(c: Cell): number | null {
   return cell.u === "번" ? integerOf(cell.v) : null;
 }
 
-/* 추정 탈락자는 발표된 실제 충원 인원이 있는 행에만 계산한다. */
+/* 추정 탈락자는 충원인원 열에 숫자가 있는 행에만 계산한다(그 열과 같은 값 fillNumber, 2026-12-15). 음수면 비운다. */
 export function derived(r: Row): { applicants: number | null; dropped: number | null; fill: number | null; rank: number | null; heldA: boolean; heldD: boolean } {
   const cap = personInt(r.rc);
   const rank = displayedRank(r.rk);
   const ratio = ratioOf(r.cr);
-  const fill = fillCount(r);
+  const fill = fillNumber(r);
   const isHeld = (c: Cell) => c.s !== "verified_official" && c.s.startsWith("pending");
   if (cap === null || ratio === null || cap >= 1e5) return { applicants: null, dropped: null, fill, rank, heldA: false, heldD: false };
   // half-up(Q×R)을 정수 분수로: floor((2QR + s) / 2s)

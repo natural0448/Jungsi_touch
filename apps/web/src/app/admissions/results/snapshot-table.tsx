@@ -130,8 +130,8 @@ export function YearTable({ rows: all, schoolName }: { rows: Row[]; schoolName: 
                       {renamedDept && <small>당시 {renamedDept}</small>}
                       {historicalConditions && <small>{historicalConditions}</small>}
                     </th>
-                    <td className="r">{none ? <small className="rs-bs">모집 없음</small> : r.rc.r === RECRUIT_UNDISCLOSED && !has(r.rc) ? <small className="rs-bs">미발표</small> : <Value c={r.rc} />}</td>
-                    <td className="r">{none ? null : r.cr.r === RECRUIT_UNDISCLOSED && !has(r.cr) ? <small className="rs-bs">미발표</small> : <Value c={r.cr.v === null || r.cr.v.trim() === "" ? r.cr : { ...r.cr, v: ratioText(r.cr.v) }} />}</td>
+                    <td className="r">{none ? <small className="rs-bs">모집 없음</small> : !has(r.rc) ? <small className="rs-bs">미발표</small> : <Value c={r.rc} />}</td>
+                    <td className="r">{none ? null : !has(r.cr) ? <small className="rs-bs">미발표</small> : <Value c={{ ...r.cr, v: ratioText(r.cr.v!) }} />}</td>
                     <td className="r derived">
                       {dv.applicants === null ? null : <><b className="num">{dv.applicants}</b><small> 명</small></>}
                     </td>
