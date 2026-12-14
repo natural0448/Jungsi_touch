@@ -822,8 +822,8 @@ function Years({ a, overall, final = false, schoolMine = null }: { final?: boole
             <th scope="col" className="r">경쟁률</th>
             <th scope="col" className="r">충원인원</th>
             <th scope="col">대학 발표 입시결과</th>
-            <th scope="col" className="r">발표 성적 위치</th>
-            <th scope="col" className="r">내 위치</th>
+            <th scope="col" className="r">합격선 위치<br />(전체 응시자)</th>
+            <th scope="col" className="r">내 위치<br />(전체 응시자)</th>
             <th scope="col">차이</th>
           </tr>
         </thead>
@@ -845,7 +845,7 @@ function Years({ a, overall, final = false, schoolMine = null }: { final?: boole
         })}
       </table>
       <span className="note">
-        발표 성적 위치는 대학이 발표한 입결을 그해 수능 분포에 대입한 누적 백분위(추정)입니다. 내 위치는 2027 성적의 누적 백분위이며, 학교 환산 기준이 없으면 전체 성적 기준입니다. 백분위·등급 지표는 점수 축이 달라 위치로 바꾸지 않습니다.
+        두 위치 모두 수능 전체 응시자 중 위에서 몇 %인지입니다. 지원자 중 순위가 아닙니다. 합격선 위치는 대학 발표 점수를 그해 응시자 분포에, 내 위치는 2027 성적을 올해 분포에 놓은 값입니다(이 대학 환산 방식, 없으면 전체 성적). 백분위·등급 지표는 점수 축이 달라 위치로 바꾸지 않습니다.
       </span>
     </div>
   );

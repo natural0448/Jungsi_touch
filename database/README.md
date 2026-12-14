@@ -78,4 +78,4 @@ PR13 adc684/74fd/947의493건·b66의530건·PR14 구현429/병합91과 문서81
 
 
 
-<!-- jungsi:generated spec_sha256=855c718517ebdaaf4d65e52ef2e37e5fc80d97acf7d65f4b27edf393829b0350 -->
+<!-- jungsi:generated spec_sha256=7fadfad4a49ddc3a6fb8eaabf3605030d92c875ba52f32e1f2678658105fa529 -->

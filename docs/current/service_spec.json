@@ -362635,6 +362635,13 @@
         "REQ-12"
       ],
       "summary": "390폭에서 연도별 근거 표가 페이지를 가로로 밀던 것."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "연도별 근거 표 가운데 정렬, 합격선·내 위치가 전체 응시자 기준임을 칸 이름·설명에 적음."
     }
   ],
   "p1_recruitment_score_review_verification": {
