@@ -10,7 +10,7 @@ const target = process.env.JUNGSI_PRO_P4_FIXTURE
 const data = s => "data:text/javascript," + encodeURIComponent(s);
 const ports = new Map([
   ["server-only", data("export {}")],
-  ["@/lib/report-pure", data("export const schoolDisplayOf = () => ({});")],
+  ["@/lib/report-pure", data("export const schoolDisplayOf = () => ({}); export const yearCutoffsOf = () => undefined;")],
   ["@/lib/candidate-eligibility", new URL("candidate-eligibility.ts", src).href],
   ["@/lib/p4-campus-recommendation.dto", new URL("p4-campus-recommendation.dto.ts", src).href],
   ["@/lib/api", data("export class AccessDenied extends Error{}; export class ConnectionError extends Error{};")],

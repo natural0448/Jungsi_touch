@@ -362544,6 +362544,13 @@
         "REQ-12"
       ],
       "summary": "5페이지 한기대 출처 문구를 1페이지 값 있는 해에도."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "전문가용 ③ 지난 학년도 합격선 누백 표시."
     }
   ],
   "p1_recruitment_score_review_verification": {
