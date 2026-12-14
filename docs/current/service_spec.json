@@ -362621,6 +362621,13 @@
         "REQ-12"
       ],
       "summary": "연도별 근거 표 발표 지표 한 줄씩·모집·경쟁률, 화면 추천 이유 상세 판정 사용."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "연도별 근거 위치·차이 소수 둘째 자리로 산술 일치, 빈칸 기호 통일."
     }
   ],
   "p1_recruitment_score_review_verification": {

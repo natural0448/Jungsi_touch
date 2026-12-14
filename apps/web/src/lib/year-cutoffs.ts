@@ -6,7 +6,7 @@ import type { AssessmentDto, OverallResultDto, YearCutoffDto } from "./dto";
  */
 // 내 누적 백분위는 서버가 정확한 소수(6자리 넘음)로 보낸다. 6자리까지 반올림해 견준다(11-16 운영: 6자리 초과를 버려 '내 누적 백분위 없음'으로 나옴)
 const DEC = /^(\d{1,3})(?:\.(\d+))?$/;
-const SCALE = BigInt(1000000), ZERO = BigInt(0), TEN = BigInt(10), TWO = BigInt(2), HUNDRED = BigInt(100);
+const SCALE = BigInt(1000000), ZERO = BigInt(0), TWO = BigInt(2), HUNDRED = BigInt(100);
 
 function micro(s: string | null | undefined): bigint | null {
   const m = typeof s === "string" ? DEC.exec(s.trim()) : null;
@@ -15,10 +15,13 @@ function micro(s: string | null | undefined): bigint | null {
   const up = frac.length > 6 && frac[6] >= "5" ? BigInt(1) : ZERO;
   return BigInt(m[1]) * SCALE + BigInt(frac.slice(0, 6).padEnd(6, "0")) + up;
 }
-/** 소수 첫째 자리(둘째 자리에서 반올림) */
-function round1(v: bigint): string {
-  const tenth = (v * TEN + SCALE / TWO) / SCALE;
-  return `${tenth / TEN}.${tenth % TEN}`;
+/** 소수 둘째 자리(셋째 자리에서 반올림)한 값을 1/100 단위 정수로 */
+function hund(v: bigint): bigint {
+  return (v * HUNDRED + SCALE / TWO) / SCALE;
+}
+/** 1/100 단위 정수 → '2.08' */
+function fmt2(h: bigint): string {
+  return `${h / HUNDRED}.${String(h % HUNDRED).padStart(2, "0")}`;
 }
 
 const COMPONENT: Record<string, string> = { csat_converted: "수능 환산점수", selection_total: "전형 총점" };
@@ -35,7 +38,7 @@ export interface CutoffLine {
   metric: string;
   /** 전형 통합 발표면 '전형 통합 발표', 아니면 null */
   scope: string | null;
-  cutoff: string; // 소수 첫째 자리
+  cutoff: string; // 소수 둘째 자리(2026-12-14: 학교별 상세 '대학 안 내 위치'와 같은 자릿수)
   /** 내 누적 백분위와의 차이 문장. 내 값이 없으면 null */
   gap: string | null;
   /** 2026-12-14 하태성 님 요청: 견준 내 누적 백분위(소수 첫째 자리, 범위면 '하한~상한'). 내 값이 없으면 없음 */
@@ -53,23 +56,26 @@ export function cutoffLine(c: YearCutoffDto, mine: string | null, mineUpper: str
   const cut = micro(c.cutoff_top_percent);
   if (cut === null || cut > HUNDRED * SCALE) return null;
   const me = micro(mine);
-  const base = { metric: metricName(c), scope: c.published_scope === "combined_tracks" ? "전형 통합 발표" : null, cutoff: round1(cut) };
+  // 2026-12-14: 보이는 두 위치(소수 둘째 자리)끼리 뺀 값을 차이로 적는다(정확값 차이를 따로 반올림하면 눈으로 안 맞음)
+  const cutH = hund(cut);
+  const base = { metric: metricName(c), scope: c.published_scope === "combined_tracks" ? "전형 통합 발표" : null, cutoff: fmt2(cutH) };
   if (me === null) return { ...base, gap: null, side: null };
   const up = micro(mineUpper);
   const hi = up !== null && up > me ? up : me;
-  const mineText = round1(hi) === round1(me) ? round1(me) : `${round1(me)}~${round1(hi)}`;
+  const meH = hund(me), hiH = hund(hi);
+  const mineText = hiH === meH ? fmt2(meH) : `${fmt2(meH)}~${fmt2(hiH)}`;
   const withMine = (l: CutoffLine): CutoffLine => ({ ...l, mine: mineText });
   // 차이 = 합격선 - 내 값. 내 값이 클수록(아래쪽) 차이가 작다
-  const far = cut - me, near = cut - hi;
+  const far = cutH - meH, near = cutH - hiH;
   const abs = (v: bigint) => (v < ZERO ? -v : v);
   if (near > ZERO || far < ZERO) {
     const above = near > ZERO;
-    const a = round1(above ? near : abs(far)), b = round1(above ? far : abs(near));
-    if (a === "0.0" && b === "0.0") return withMine({ ...base, gap: "합격선과 같은 위치", side: "same" });
+    const a = fmt2(above ? near : abs(far)), b = fmt2(above ? far : abs(near));
+    if (a === "0.00" && b === "0.00") return withMine({ ...base, gap: "합격선과 같은 위치", side: "same" });
     const text = a === b ? a : `${a}~${b}`;
     return withMine({ ...base, gap: `내가 ${text}%p ${above ? "위" : "아래"}`, side: above ? "above" : "below" });
   }
-  if (hi === me) return withMine({ ...base, gap: "합격선과 같은 위치", side: "same" });
+  if (hiH === meH) return withMine({ ...base, gap: "합격선과 같은 위치", side: "same" });
   return withMine({ ...base, gap: `합격선과 비슷한 위치(내 범위가 걸침)`, side: "same" });
 }
 

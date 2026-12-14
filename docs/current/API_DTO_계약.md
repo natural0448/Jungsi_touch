@@ -438,7 +438,7 @@ PR13 adc684/74fd/947의493건·b66의530건·PR14 구현429/병합91과 문서81
 
 
 
-<!-- jungsi:generated spec_sha256=68b68b9301b82bd6eb8b88fc4c3651e25d697f75d346480aba71ac15fef70b47 -->
+<!-- jungsi:generated spec_sha256=b153046ae14c4b85d2d8e93daf57e6bd7c8eeea63f5327d583c341e328f1e800 -->
 
 
 ## 회원별 관심대학 JSON API

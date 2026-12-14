@@ -99,7 +99,7 @@ export function PublishedCut({ pk, year, line, final }: {
     <span className="cl-m">{special && conv ? "최종등록자 수능 70%컷 · 대학 환산 " + conv.converted + "점 기준" : line.metric}
       {line.scope && <span className="cl-s"> · {line.scope}</span>}</span>
     <b className="num cl-v">상위 {line.cutoff}%</b>
-    {!suppress && <span className={"cl-g " + (line.side ?? "")}>{line.gap ? `· ${line.basis === "overall" ? "나(전체 성적)" : "나"} 상위 ${line.mine ?? "─"}% → ${line.gap}` : <span className="na">내 누적 백분위 없음</span>}</span>}
+    {!suppress && <span className={"cl-g " + (line.side ?? "")}>{line.gap ? `· ${line.basis === "overall" ? "나(전체 성적)" : "나"} 상위 ${line.mine ?? "—"}% → ${line.gap}` : <span className="na">내 누적 백분위 없음</span>}</span>}
     {!suppress && line.basis === "overall" && <span className="cl-s"> · 국·수·탐 표준점수 합 기준</span>}
   </>;
 }
@@ -166,24 +166,24 @@ export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note
     out.push({
       pub: <>{pub}{l.scope && <span className="cl-s"> · {l.scope}</span>}</>,
       cut: `상위 ${l.cutoff}%`,
-      mine: suppress || !l.gap ? null : `상위 ${l.mine ?? "─"}%${l.basis === "overall" ? " (전체 성적)" : ""}`,
+      mine: suppress || !l.gap ? null : `상위 ${l.mine ?? "—"}%${l.basis === "overall" ? " (전체 성적)" : ""}`,
       gap: suppress ? null : l.gap,
       side: suppress ? null : l.side,
       reason: null,
     });
   }
   pubs.forEach((s, i) => {
-    if (!used.has(i)) out.push({ pub: pubText(s), cut: null, mine: null, gap: null, side: null, reason: s.value === null ? "─" : noPositionReason(s.label) });
+    if (!used.has(i)) out.push({ pub: pubText(s), cut: null, mine: null, gap: null, side: null, reason: s.value === null ? "—" : noPositionReason(s.label) });
   });
-  // 모집·경쟁·충원(1페이지와 같은 값). 0 과 미발표(─) 를 나눈다
+  // 모집·경쟁·충원(1페이지와 같은 값). 0 과 미발표(—) 를 나눈다
   const quota = rows.map((y) => y.quota ?? null).find((v) => v !== null) ?? null;
   const ratio = rows.map((y) => y.ratio ?? null).find((v) => v !== null) ?? null;
   const span = Math.max(out.length, 1);
   const head = (
     <>
       <th scope="row" className="num" rowSpan={span}>{year}</th>
-      <td className="r num" rowSpan={span}>{loading ? <span className="na sk" aria-busy="true" /> : quota ?? <span className="na">─</span>}</td>
-      <td className="r num" rowSpan={span}>{loading ? <span className="na sk" aria-busy="true" /> : ratio ? `${ratioText(ratio)}:1` : <span className="na">─</span>}</td>
+      <td className="r num" rowSpan={span}>{loading ? <span className="na sk" aria-busy="true" /> : quota ?? <span className="na">—</span>}</td>
+      <td className="r num" rowSpan={span}>{loading ? <span className="na sk" aria-busy="true" /> : ratio ? `${ratioText(ratio)}:1` : <span className="na">—</span>}</td>
       <td className="r" rowSpan={span}>
         {fillMetric ? (fillMetric.value === null ? <span className="na">미발표</span> : <b className="num">{fillMetric.value}</b>) : <P1FillCell year={year} />}
       </td>
@@ -211,8 +211,8 @@ export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note
           ) : (
             <>
               <td className="r num">{l.cut}</td>
-              <td className="r num">{l.mine ?? <span className="na">─</span>}</td>
-              <td className={"cl-g " + (l.side ?? "")}>{l.gap ?? <span className="na">─</span>}</td>
+              <td className="r num">{l.mine ?? <span className="na">—</span>}</td>
+              <td className={"cl-g " + (l.side ?? "")}>{l.gap ?? <span className="na">—</span>}</td>
             </>
           )}
         </tr>
