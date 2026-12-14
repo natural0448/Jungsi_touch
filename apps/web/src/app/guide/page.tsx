@@ -20,10 +20,10 @@ export const metadata: Metadata = { title: GUIDE_TAB.label };
 const IMG = "https://edutouch.co.kr/images/jeongsi-intro";
 /** 정시터치로 보는 것(움직이는 화면은 11-24 운영 화면을 예시 성적으로 녹화한 것, 본체 소개 화면과 같은 파일) */
 const SHOW = [
-  { t: "성적표 성적을 넣으면, 전국 내 위치", d: "수능 성적표의 표준점수·백분위·등급으로 전체 응시자 중 내 위치(상위 몇 %)를 보입니다.", img: "how-1-score.webp", alt: "성적 입력 화면에서 원점수를 넣고 과목별 예상 성적과 상위누백 범위를 보는 움직이는 화면, 예시 성적" },
+  { t: "성적표 성적을 넣으면, 전국 내 위치", d: "수능 성적표의 표준점수·백분위·등급으로 전체 성적 위치(상위 몇 %)를 보입니다.", img: "how-1-score.webp", alt: "성적 입력 화면에서 원점수를 넣고 과목별 예상 성적과 전체 성적 위치 범위를 보는 움직이는 화면, 예시 성적" },
   { t: "내 성적에 유리한 대학을 먼저 추립니다", d: "대학마다 그 대학 방식으로 계산해 지원해 볼 만한 대학을 도전·핵심·여유로 나누고, 대학 → 계열 → 학과 순서로 펼쳐 봅니다.", img: "how-2-find.webp", alt: "유리한 대학 찾기에서 대학, 계열, 학과 순서로 펼쳐 판정을 보는 움직이는 화면, 예시 성적" },
-  { t: "가고 싶은 학과는 직접 찾아 7단계로", d: "대학·학과 이름으로 찾아 학과마다 환산점수, 지원가능성, 대학 안 위치, 환산 유불리를 확인합니다.", img: "how-3-search.webp", alt: "전체 대학·학과 가능성 보기에서 대학 이름으로 검색해 학과를 여는 움직이는 화면, 예시 성적" },
-  { t: "가·나·다군 계획을 한 장으로", d: "담은 학과의 판정과 환산점수, 대학 안 위치, 유불리를 리포트 한 장에 모아 상담에 씁니다.", img: "how-4-report.webp", alt: "담은 학과를 리포트에서 한 장으로 보는 움직이는 화면, 예시 성적" },
+  { t: "가고 싶은 학과는 직접 찾아 7단계로", d: "대학·학과 이름으로 찾아 학과마다 환산점수, 지원가능성, 이 대학 방식 내 위치, 환산 유불리를 확인합니다.", img: "how-3-search.webp", alt: "전체 대학·학과 가능성 보기에서 대학 이름으로 검색해 학과를 여는 움직이는 화면, 예시 성적" },
+  { t: "가·나·다군 계획을 한 장으로", d: "담은 학과의 판정과 환산점수, 이 대학 방식 내 위치, 유불리를 리포트 한 장에 모아 상담에 씁니다.", img: "how-4-report.webp", alt: "담은 학과를 리포트에서 한 장으로 보는 움직이는 화면, 예시 성적" },
 ];
 
 const STAGES = ["stable", "downward", "target", "aspirational", "upward", "challenge", "outside"] as const;
@@ -48,7 +48,7 @@ export default function GuidePage() {
     { n: results.number, href: results.path, title: results.label, what: "대학이 발표한 2024~2026학년도 정시 입시결과(모집인원·경쟁률·충원·합격 성적)를 대학별로 봅니다.", todo: "성적을 넣지 않아도 볼 수 있습니다." },
     { n: input.number, href: input.path, title: input.label, what: finalOpen() ? "수능 성적표의 표준점수를 넣으면 과목별 백분위·등급과 학교별 내 환산점수가 나옵니다." : "수능 가채점 원점수를 넣으면 과목별 예상 표준점수·백분위·등급과 전국 내 예상 위치가 나옵니다.", todo: "저장하기 전에 확인 창에서 선택과목과 점수를 한 번 더 봐 주세요. 저장한 성적은 직접 고칠 수 없습니다." },
     { n: favorable.number, href: favorable.path, title: favorable.label, what: "내 성적을 대학마다 그 대학 방식으로 계산해, 지원해 볼 만한 대학을 도전·핵심·여유로 나눠 보여 줍니다.", todo: "관심 있는 대학에 ★를 눌러 두면 다음 화면에서 모아 볼 수 있습니다." },
-    { n: all.number, href: all.path, title: all.label, what: "대학·학과 이름, 지역, 모집군으로 찾아 학과마다 환산점수와 지원가능성, 대학 안 위치, 환산 유불리를 봅니다.", todo: "지원을 검토할 학과는 '담기'를 눌러 두세요." },
+    { n: all.number, href: all.path, title: all.label, what: "대학·학과 이름, 지역, 모집군으로 찾아 학과마다 환산점수와 지원가능성, 이 대학 방식 내 위치, 환산 유불리를 봅니다.", todo: "지원을 검토할 학과는 '담기'를 눌러 두세요." },
     { n: REPORT_TAB.number, href: REPORT_TAB.path, title: REPORT_TAB.label, what: "담은 학과와 내 성적을 한 장으로 정리합니다. 상담할 때 출력해서 쓰면 됩니다.", todo: "가·나·다군별로 담은 학과를 견줘 보세요." },
   ];
   return (
@@ -148,7 +148,7 @@ export default function GuidePage() {
               <tbody>
                 <tr><th scope="row">학교를 고르는 쪽</th><td>정시터치가 내 성적에 유리한 곳을 추립니다</td><td>내가 이름·지역·모집군으로 직접 찾습니다</td></tr>
                 <tr><th scope="row">보는 단위</th><td>대학 → 계열 → 학과 순서로 펼쳐 봅니다</td><td>학과 한 줄씩, 펼치면 자세한 근거가 나옵니다</td></tr>
-                <tr><th scope="row">주로 보는 값</th><td>대학별 지원가능성 7단계</td><td>환산점수, 지원가능성, 대학 안 위치, 환산 유불리</td></tr>
+                <tr><th scope="row">주로 보는 값</th><td>대학별 지원가능성 7단계</td><td>환산점수, 지원가능성, 이 대학 방식 내 위치, 환산 유불리</td></tr>
                 <tr><th scope="row">다음 단계</th><td>★ 즐겨찾기 → {all.label}에서 모아 보기</td><td>담기 → {REPORT_TAB.label}에서 한 장으로 보기</td></tr>
               </tbody>
             </table>
@@ -222,7 +222,7 @@ export default function GuidePage() {
               <span className="g-date">12.14 ~</span>
               <div>
                 <h3>실채점 분석 공개 <span className="g-paid">이용권 33,000원</span></h3>
-                <p>성적표 성적을 넣으면 대학마다 환산점수, 지원가능성 7단계, 대학 안 위치, 환산 유불리가 한 값으로 나옵니다.</p>
+                <p>성적표 성적을 넣으면 대학마다 환산점수, 지원가능성 7단계, 이 대학 방식 내 위치, 환산 유불리가 한 값으로 나옵니다.</p>
               </div>
             </li>
             <li>

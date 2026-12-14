@@ -119,5 +119,5 @@ test("R23-2: 13행은 비교 자료 없음, 위치가 있는 비교 기준 확�
   assert.equal(csatC1Score("2027:1000000922", a)?.central, "900.00");
   const v = csatNoJudgmentView("2027:1000000920", a);
   assert.equal(v?.label, "비교 기준 확인 필요");
-  assert.match(v?.desc ?? "", /대학 안 위치를 먼저/);
+  assert.match(v?.desc ?? "", /이 대학 방식 내 위치를 먼저/);
 });

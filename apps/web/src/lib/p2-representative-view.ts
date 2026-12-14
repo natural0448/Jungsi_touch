@@ -42,7 +42,7 @@ export function projectP2ProvisionalSummary(
     scoreLabel: "국어·수학·탐구 2과목 예상 표준점수 합",
     scoreText: scorePoint !== null ? String(scorePoint) + "점" : "—",
     scorePoint,
-    rankLabel: "가채점 모형 기준 추정 상위누백",
+    rankLabel: "가채점 기준 전체 성적 위치", // lib/terms.ts TERM.overallProvisional 과 같은 값(이 파일은 확장자 없는 import 없이 테스트에서 바로 읽힌다)
     rankText,
     rankPoint,
     rankDetail: rankText === "—"

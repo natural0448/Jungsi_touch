@@ -362642,6 +362642,13 @@
         "REQ-12"
       ],
       "summary": "연도별 근거 표 가운데 정렬, 합격선·내 위치가 전체 응시자 기준임을 칸 이름·설명에 적음."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "화면 용어 통일(전체 성적 위치·이 대학 방식 내 위치·지난 합격선 위치·대학 발표 입시결과), lib/terms.ts."
     }
   ],
   "p1_recruitment_score_review_verification": {

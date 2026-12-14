@@ -61,7 +61,7 @@ test("판단 근거: 판정 경계가 없고 지난해 합격선이 있으면 �
 test("판단 근거: 이 대학 위치가 없으면 전체 위치로 견주고(overall 을 넘겨야 함), 합격선도 없으면 판정 근거 부족 문장", () => {
   const cut = [{ academic_year: 2025, published_metric: "70%컷", cutoff_top_percent: "15.0", score_component: null }];
   const viaOverall = decisionBasisText({ ...base, year_cutoffs: cut }, overall, reason);
-  assert.match(viaOverall, /전체 위치로 견줌/);
+  assert.match(viaOverall, /전체 성적 위치로 견줌/);
   // 전체 위치를 넘기지 않으면 같은 학과가 '판정 근거 부족'으로 떨어진다(2페이지 표의 옛 원인)
   assert.match(decisionBasisText({ ...base, year_cutoffs: cut }, null, reason), /판정을 만들지 않았습니다/);
   assert.match(decisionBasisText({ ...base }, overall, reason), /판정을 만들지 않았습니다/);
@@ -118,7 +118,7 @@ test("2페이지 핵심 지원 학교 표: 줄을 펼치면 4페이지 상세 �
   const parts = src("../src/app/admissions/possibilities/parts.tsx");
   assert.match(parts, /<ConversionCard a=\{a\} \/>[\s\S]*<PercentileCard a=\{a\} \/>[\s\S]*<DecisionCard[\s\S]*<AdvantageCard/);
   assert.match(parts, /이 학과의 판단 이유/);
-  assert.match(parts, /<caption>연도별 근거 · 과거 입결<\/caption>/);
+  assert.match(parts, /<caption>연도별 근거 · 과거 입시결과<\/caption>/);
   assert.match(parts, /\{acts && \(\s*<div className="acts">/);
   assert.match(src("../src/app/admissions/possibilities/mine-detail.tsx"), /acts=\{acts\} \/>;/);
   // 지금 화면·지난 기록 모두 리포트를 넘긴다(가채점 pending 표는 넘기지 않는다)

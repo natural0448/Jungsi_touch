@@ -34,7 +34,7 @@ const INHA_AJOU_REGIONAL = new Set([9755, 9756, 9757, 9758, 9759, 9760, 10805, 1
 export const REGIONAL_TALENT_GENERAL_TAG = "일반전형 기준 · 수능 비교";
 export const REGIONAL_TALENT_GENERAL_NOTE = "이 지역인재 전형은 자체 근거가 없어 같은 대학·캠퍼스·학과 일반전형(출처 전형: 수능(다군 일반), 2026 공개 50%컷 980.25·70%컷 979.75)의 2027 수능 기준선을 같은 곡선에서 그대로 썼습니다. 지역인재 지원 자격은 따로 확인하세요.";
 export const REGIONAL_DOCTOR_TAG = "지역의사 수능 기준";
-export const REGIONAL_DOCTOR_NOTE = "2027학년도 신설 지역의사 전형이라, 같은 대학 같은 학과 지역인재 전형 기준에서 안정~도전 상위누백 폭의 10%만큼 넓힌 뒤 이 전형의 2027 곡선에서 점수로 읽은 수능 기준입니다. 권역·지역 지원 자격은 따로 확인하세요.";
+export const REGIONAL_DOCTOR_NOTE = "2027학년도 신설 지역의사 전형이라, 같은 대학 같은 학과 지역인재 전형 기준에서 안정~도전 위치(상위 %) 폭의 10%만큼 넓힌 뒤 이 전형의 2027 곡선에서 점수로 읽은 수능 기준입니다. 권역·지역 지원 자격은 따로 확인하세요.";
 export const DONGA_REGIONAL_TAG = "지역의사제 수능 기준";
 export const DONGA_REGIONAL_NOTE = "승인된 지역의사제 수능 기준으로 수능 점수만 비교했습니다. 권역 지원 자격은 따로 확인하세요.";
 export const REGIONAL_ELIGIBILITY_NOTE = "권역·지역 지원 자격은 성적으로 확인할 수 없어 모집요강에서 직접 확인해야 합니다. 확인되지 않은 자격을 충족으로 보지 않아 자동 추천에는 넣지 않았습니다(검색·비교에서는 위 수능 판정을 그대로 볼 수 있습니다).";
@@ -54,8 +54,8 @@ export function generalBasis(offeringId: string | null | undefined, final?: bool
   if (LEGACY_REFERENCE.has(n)) {
     if (final === false) return { tag: MEDICAL_GENERAL_TAG, note: MEDICAL_GENERAL_NOTE };
     if (final === true && n === 10255) return {
-      tag: "지역인재 입결 기준 · 수능 비교",
-      note: "경상국립대 의예과 지역인재 입결을 기준으로 안정부터 도전까지의 누백 구간 폭의 10%만큼 하향 이동했습니다. 지역의사 전형의 수능 성분만 비교합니다."
+      tag: "지역인재 입시결과 기준 · 수능 비교",
+      note: "경상국립대 의예과 지역인재 입시결과를 기준으로 안정부터 도전까지의 위치(상위 %) 구간 폭의 10%만큼 하향 이동했습니다. 지역의사 전형의 수능 성분만 비교합니다."
     };
     return { tag: "지역의사 수능 비교", note: "신설 전형의 수능 성분 비교입니다. 권역별 모집인원과 지원 자격을 확인하세요." };
   }

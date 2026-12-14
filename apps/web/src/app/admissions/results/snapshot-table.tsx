@@ -1,3 +1,4 @@
+import { TERM } from "@/lib/terms";
 import { asOfDate, ratioText } from "@/lib/format";
 import { FILL_UNDISCLOSED, noRecruit, OFFICIAL_NOT_PUBLISHED, STATS_CODE_TEXT, STATS_LE3 } from "@/lib/p1-adiga-fill";
 import { derived, fillNumber } from "@/lib/p1-derived";
@@ -101,8 +102,8 @@ export function YearTable({ rows: all, schoolName }: { rows: Row[]; schoolName: 
               <th scope="col" className="r derived">추정 총 지원자</th>
               <th scope="col" className="r">충원인원</th>
               <th scope="col" className="r derived">추정 탈락자</th>
-              <th scope="col" className="r">대학 발표 성적 ①</th>
-              <th scope="col" className="r">대학 발표 성적 ②</th>
+              <th scope="col" className="r">{TERM.published} ①</th>
+              <th scope="col" className="r">{TERM.published} ②</th>
             </tr>
           </thead>
           <tbody>

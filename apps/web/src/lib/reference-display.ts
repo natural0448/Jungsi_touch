@@ -37,9 +37,11 @@ export const COMPARE_WORD: Record<RefCompare, string> = { above: "기준점보�
 export const COMPARE_SHORT: Record<RefCompare, string> = { above: "기준점 위", equal: "기준점 동점", below: "기준점 아래", within: "비교 범위 안" };
 /** 비교점·비교 범위(basis=past_cut) 비교 문구. 대표님 결정(11-22)대로 화면에 '참고'를 쓰지 않는다 */
 /** 2026-12-13 서버 dep_r104: 실채점 판의 공식 입결 비교점(전남대 치의학 일반 1008) */
+/** 서버가 보내는 라벨 값(비교용). 화면에는 FINAL_OFFICIAL_TEXT 를 보인다 */
 export const FINAL_OFFICIAL_LABEL = "공식 입결 기준 수능 비교점";
+export const FINAL_OFFICIAL_TEXT = "공식 입시결과 기준 수능 비교점";
 export function referenceLabel(p: Pick<ReferencePointDto, "basis" | "score_high" | "label">): string {
-  if (p.label === FINAL_OFFICIAL_LABEL) return p.label;
+  if (p.label === FINAL_OFFICIAL_LABEL) return FINAL_OFFICIAL_TEXT;
   return p.basis !== "past_cut" ? p.label : p.score_high ? "2027 수능 비교 범위" : "2027 수능 비교점";
 }
 /** 비교 문구 */
@@ -53,13 +55,13 @@ export function compareShort(p: Pick<ReferencePointDto, "basis" | "score_high">,
   return c === "within" ? "비교 범위 안" : c === "above" ? "비교점 위" : c === "below" ? "비교점 아래" : "비교점 동점";
 }
 export const REFERENCE_POINT_NOTE = "지난 공식 컷 두 개가 2027 가채점 곡선에서 같은 점수에 걸려 여섯 단계 경계가 한 점수로 모였습니다. 이 점수를 '수능 기준점' 하나로 보이고, 내 점수가 그보다 높은지·같은지·낮은지를 반올림 전 값으로 비교했습니다.";
-export const REFERENCE_FINAL_OFFICIAL_NOTE = "대학이 공개한 지난해 최종등록 수능 70%컷을 그해 수능 곡선의 상위누백으로 읽고, 같은 누백을 2027 수능 곡선에서 점수로 옮긴 값입니다. 이 학과의 판정은 이 비교점을 기준으로 나눈 7단계이며, 자동 추천과 와일드카드에는 넣지 않습니다.";
-export const REFERENCE_PAST_NOTE = "대학이 공개한 지난 공식 컷을 그해 수능 곡선에서 상위누백으로 읽고, 같은 누백을 2027 가채점 곡선에서 점수로 옮긴 비교값입니다. 판정 문턱·합격선이 아니며 자동 추천에는 쓰지 않습니다.";
+export const REFERENCE_FINAL_OFFICIAL_NOTE = "대학이 공개한 지난해 최종등록 수능 70%컷을 그해 수능 곡선에서 상위 몇 %인지로 읽고, 같은 위치를 2027 수능 곡선에서 점수로 옮긴 값입니다. 이 학과의 판정은 이 비교점을 기준으로 나눈 7단계이며, 자동 추천과 와일드카드에는 넣지 않습니다.";
+export const REFERENCE_PAST_NOTE = "대학이 공개한 지난 공식 컷을 그해 수능 곡선에서 상위 몇 %인지로 읽고, 같은 위치를 2027 가채점 곡선에서 점수로 옮긴 비교값입니다. 판정 문턱·합격선이 아니며 자동 추천에는 쓰지 않습니다.";
 /**
  * 2026-12-09 회신61 합본(611PK): 근거 컷이 그해 대학 환산 만점(예: 1,000점)으로 적혀 있고 2027 비교점은 다른 척도(예: 100점 수능 반영분)인 행이 35곳이다.
  * 누백으로 옮긴 값이라 계산은 맞지만, 두 숫자를 나란히 두면 크기를 직접 견주게 된다. 크기가 5배 넘게 다르면 한 줄로 알린다(세명대처럼 꼬리표가 이미 설명하는 행은 뺀다)
  */
-export const REFERENCE_SCALE_NOTE = "근거의 공개 컷은 그해 대학 환산 방식(만점이 다름)으로 적힌 값이라 위 비교점과 크기를 직접 견줄 수 없습니다. 비교점은 같은 상위누백을 2027 점수로 옮긴 값입니다.";
+export const REFERENCE_SCALE_NOTE = "근거의 공개 컷은 그해 대학 환산 방식(만점이 다름)으로 적힌 값이라 위 비교점과 크기를 직접 견줄 수 없습니다. 비교점은 같은 위치(상위 %)를 2027 점수로 옮긴 값입니다.";
 export function referenceScaleDiffers(p: { score: string; source_cut50?: string | null; source_cut70?: string | null; note?: string | null }): boolean {
   if (p.note === "scale_100_times_10") return false;
   const s = Number(p.score), c = Number(p.source_cut70 ?? p.source_cut50 ?? NaN);

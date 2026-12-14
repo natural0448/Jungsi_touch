@@ -1,3 +1,4 @@
+import { TERM } from "@/lib/terms";
 import { StarButton } from "@/components/star-button";
 import { FieldTag } from "@/components/field-tag";
 import { BAND, CategoryBadge, enrichedReasonTexts, PickButton, referenceBandLabel, scoreOf } from "@/components/offering-parts";
@@ -214,11 +215,11 @@ function ReferenceWildCard({ w, fav }: { w: ReferenceItem; fav: boolean | null }
       </p>
       <p className="wc-why">
         <span>한 수인 이유</span>
-        {!w.margin ? (w.band ? "내 성적으로 본 판정이 상향 이내인 계열 후보입니다." : "이 대학 방식 누적 백분위(추정)가 나온 계열 후보입니다.") : w.margin.side === "near" ? `내 위치가 ${w.margin.year} ${w.margin.metric}과 비슷합니다.` : `내 위치가 ${w.margin.text}에 있습니다.`}
+        {!w.margin ? (w.band ? "내 성적으로 본 판정이 상향 이내인 계열 후보입니다." : `${TERM.school}가 나온 계열 후보입니다.`) : w.margin.side === "near" ? `내 위치가 ${w.margin.year} ${w.margin.metric}과 비슷합니다.` : `내 위치가 ${w.margin.text}에 있습니다.`}
       </p>
       {/* 범위 값(상위 0.7~1.0%)도 한 줄에 들도록 설명을 위로 올리고 숫자를 조금 줄인다 */}
       <div className="wc-score ref">
-        <i>이 대학 방식 누적 백분위(추정)</i>
+        <i>{TERM.school}</i>
         {pct ? <b className="num">상위 {pct}%</b> : <b>계산 보류</b>}
       </div>
       <div className="wc-bench">

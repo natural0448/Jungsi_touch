@@ -1,3 +1,4 @@
+import { TERM } from "./terms";
 import type { AssessmentDto, OverallResultDto } from "./dto";
 import { BAND, CATEGORY } from "./decision-labels";
 import { positionNoteOf } from "./position-note";
@@ -43,11 +44,11 @@ export function decisionBasisText(a: AssessmentDto, overall: OverallResultDto | 
   const ref = refBand(a);
   if (ref) {
     const ranged = ref.upper_code && ref.upper_code !== ref.code ? " 내 위치가 범위로 나와 점수를 낸 응시자 기준 추정값으로 판정했습니다." : "";
-    return `이 대학 방식으로 본 내 위치(누적 백분위)를 올해 합격권과 견주면 '${BAND[ref.code].label}'입니다. ${BAND[ref.code].desc}${ranged}`;
+    return `${TERM.school}를 올해 합격권과 견주면 '${BAND[ref.code].label}'입니다. ${BAND[ref.code].desc}${ranged}`;
   }
   const pn = positionNoteOf(a, overall);
   if (pn?.kind === "line") {
-    const via = pn.basis === "overall" ? " (이 대학 기준 내 위치가 없어 국·수·탐 표준점수 합 전체 위치로 견줌)" : "";
+    const via = pn.basis === "overall" ? ` (${TERM.school}가 없어 국·수·탐 표준점수 합 ${TERM.overall}로 견줌)` : "";
     return `${pn.margin.text}입니다${via}. 지난해 합격선 하나와 견준 위치 비교이며 합격 가능성 판정은 아닙니다.`;
   }
   if (pn?.kind === "none") return "지난해 합격선을 내 위치와 같은 기준으로 옮긴 자료가 없어 판정을 만들지 않았습니다. 대학 발표 입시결과와 함께 보고 판단하세요.";

@@ -9,7 +9,7 @@ import { page } from "@/lib/routes";
 import { PrefetchLater } from "@/components/prefetch-later";
 
 /**
- * 2026-12-02 대표 결정: 유리한 대학 찾기 기본 추천(캠퍼스 평균 입결 비교 범위 → 환산 유불리 큰 캠퍼스부터 → 상향·소신·적정 학과가 있는 캠퍼스만).
+ * 2026-12-02 대표 결정: 유리한 대학 찾기 기본 추천(캠퍼스 평균 입시결과 비교 범위 → 환산 유불리 큰 캠퍼스부터 → 상향·소신·적정 학과가 있는 캠퍼스만).
  * 2026-12-02 하태성 님 지적: 3페이지는 학과를 늘어놓지 않고 대학 → 계열을 보이고, 계열을 누르면 그 계열의 적정·소신·상향 학과와
  * 판정 배지·별표가 펼쳐지는 기존 구성(CsatGroups)을 그대로 쓴다. 바뀐 것은 어떤 캠퍼스를 어떤 순서로 보이느냐뿐이다.
  */
@@ -65,7 +65,7 @@ export function CampusRecommendationPanel({ value, catalogHref, favs, final = fa
         </h2>
         <span>
           {value.lower_percent !== null && value.upper_percent !== null
-            ? <>{final ? "일반 학과 평균 입결이" : "일반 학과 평균 입결(의학·치의학·한의학·약학·수의학은 계열별 평균)이"} 상위 {pp(value.lower_percent)}%~{pp(value.upper_percent)}%인 대학 가운데, 내 과목 조합이 대학 환산에서 더 유리한 순서입니다. 계열을 누르면 {value.widened ? "안정·적정·소신·상향" : "적정·소신·상향"} 학과가 펼쳐집니다.</>
+            ? <>{final ? "일반 학과 평균 입시결과이" : "일반 학과 평균 입시결과(의학·치의학·한의학·약학·수의학은 계열별 평균)이"} 상위 {pp(value.lower_percent)}%~{pp(value.upper_percent)}%인 대학 가운데, 내 과목 조합이 대학 환산에서 더 유리한 순서입니다. 계열을 누르면 {value.widened ? "안정·적정·소신·상향" : "적정·소신·상향"} 학과가 펼쳐집니다.</>
             : "내 성적과 비슷한 수준의 대학 가운데, 내 과목 조합이 대학 환산에서 더 유리한 순서입니다."}
           {value.widened && <> 성적이 최상위권이라 처음 범위에 적정·소신·상향 학과가 있는 대학이 없어, 범위를 넓히고 안정 학과까지 보입니다.</>}
           {value.order_basis === "least_unfavorable" && <> 이 범위에는 환산이 유리한 대학이 없어 덜 불리한 순서로 보입니다.</>}
@@ -74,7 +74,7 @@ export function CampusRecommendationPanel({ value, catalogHref, favs, final = fa
       {!complete ? <p className="fv-ref-note">추천 학과 목록을 모두 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</p> : value.state === "unavailable" ? (
         <p className="fv-ref-note">{value.reason === "comparison_unavailable"
           ? "환산 유불리 비교를 이번에 끝내지 못했습니다. 잠시 뒤 다시 열어 주세요."
-          : "지금 성적과 같은 기준의 대학 평균 입결 자료를 준비하고 있습니다."}</p>
+          : "지금 성적과 같은 기준의 대학 평균 입시결과 자료를 준비하고 있습니다."}</p>
       ) : value.state === "no_match" ? (
         <p className="fv-ref-note">비교를 마쳤지만, 이 범위에서 환산이 유리하면서 적정·소신·상향 학과가 있는 대학이 없습니다.</p>
       ) : (
@@ -86,7 +86,7 @@ export function CampusRecommendationPanel({ value, catalogHref, favs, final = fa
                 <header className="rf-hd">
                   <h3 id={hid}>
                     {item.campus_name}
-                    <small>{meanLabel(item)} 평균 입결 상위 {pp(item.mean_top_percent)}%</small>
+                    <small>{meanLabel(item)} 평균 입시결과 상위 {pp(item.mean_top_percent)}%</small>
                   </h3>
                   <CsatBadge band={u.bestBand} final={final} />
                 </header>

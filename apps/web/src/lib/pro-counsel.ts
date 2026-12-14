@@ -1,3 +1,4 @@
+import { TERM } from "./terms";
 import type { BandCode } from "./dto";
 import { BAND } from "./decision-labels";
 import { ratioText } from "./format";
@@ -138,7 +139,7 @@ export function schoolCounsel(s: CounselSchool): SchoolCounsel {
     why.push(`${s.group}군 ${eun(name)} 아직 판정이 없습니다. 판정이 나오면 이 칸을 채웁니다.`);
   }
   // 2026-12-14 하태성 님 지적(추천 이유가 단계 한 줄뿐): 실채점은 대학 안 위치·환산 유불리를 함께 적는다
-  if (b && !upper && s.rank && /^\d+(\.\d+)?$/.test(s.rank)) why.push(`이 대학 환산 방식으로 보면 전체 응시자 중 상위 ${s.rank}% 위치입니다.`);
+  if (b && !upper && s.rank && /^\d+(\.\d+)?$/.test(s.rank)) why.push(`${TERM.school}는 수능 전체 응시자 중 상위 ${s.rank}%입니다(지원자 중 순위 아님).`);
   if (s.advantage && /^[+-]?\d+(\.\d+)?$/.test(s.advantage.delta_pp)) {
     const d = s.advantage.delta_pp.replace(/^[+-]/, "");
     if (s.advantage.status === "favorable") why.push(`이 대학 반영 방식이 이 학생에게 유리합니다(환산 유불리 +${d}%p).`);
@@ -280,7 +281,7 @@ export function counselCommon(schools: CounselSchool[]): CounselCommon {
   const hasFill = ys.some((l) => l.some((y) => num(y.fill) && num(y.quota) && y.quota! > 0));
   if (hasFill) reading.push("예비 순위: 충원은 최초 합격자가 다른 군 대학에 등록하면서 생깁니다. 최초 합격 발표 때 예비 순위를 알려 주는 대학이라면, 받은 순위가 지난해 충원인원 안쪽일 때 추가 합격을 기대해 볼 근거가 되고, 크게 바깥이면 기대를 낮춥니다.");
   const refs = schools.map((s) => s.ref).filter((r): r is ReferencePointDto => Boolean(r));
-  if (refs.some((r) => r.basis === "past_cut")) cautions.push("2027 수능 비교점·비교 범위는 대학이 공개한 지난 공식 컷을 같은 상위누백의 2027 점수로 옮긴 값입니다. 판정 문턱이나 합격선이 아니며 자동 추천에는 쓰지 않습니다.");
+  if (refs.some((r) => r.basis === "past_cut")) cautions.push("2027 수능 비교점·비교 범위는 대학이 공개한 지난 공식 컷을 같은 위치(상위 %)의 2027 점수로 옮긴 값입니다. 판정 문턱이나 합격선이 아니며 자동 추천에는 쓰지 않습니다.");
   if (refs.some((r) => r.basis !== "past_cut")) cautions.push("수능 기준점은 지난 공식 컷 두 개가 2027 곡선에서 같은 점수에 걸려 여섯 단계 경계가 한 점수로 모인 점수입니다. 합격선이 아닙니다.");
   if (hasFill) cautions.push("충원 흐름은 지난 학년도 결과이며 올해도 같다는 보장은 없습니다.");
   if (ys.some((l) => l.some((y) => y.first || y.second))) cautions.push("지난 학년도 발표 성적은 그해 반영 방법으로 계산한 값이라 올해 환산점수와 바로 견주지 않습니다.");

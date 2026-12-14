@@ -1,3 +1,4 @@
+import { TERM } from "@/lib/terms";
 import { Fragment } from "react";
 import { BAND } from "@/components/offering-parts";
 import { CSAT_SCOPE_NOTE } from "@/components/csat-badge";
@@ -210,8 +211,8 @@ export function CounselYearsTable({ s }: { s: CounselSchool }) {
           <th scope="col" className="r">모집인원</th>
           <th scope="col" className="r">경쟁률</th>
           <th scope="col" className="r">충원인원</th>
-          <th scope="col" className="r">대학 발표 성적 ①</th>
-          <th scope="col" className="r">대학 발표 성적 ②</th>
+          <th scope="col" className="r">{TERM.published} ①</th>
+          <th scope="col" className="r">{TERM.published} ②</th>
         </tr>
       </thead>
       <tbody>

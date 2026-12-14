@@ -1,3 +1,4 @@
+import { TERM } from "@/lib/terms";
 import { csatC1Score, csatNoJudgmentView } from "@/lib/csat-conditions";
 import { P1YearsLoader } from "./p1-years-loader";
 import { holdIneligibleBand, INELIGIBLE_CANDIDATE_NOTICE, isIneligibleAssessment } from "@/lib/candidate-eligibility";
@@ -46,7 +47,7 @@ export function CsatPickedTable({ items, bands, a, print = false, min = {}, sing
                     <th scope="col">대학 · 학과</th>
                     <th scope="col">지원가능성</th>
                     <th scope="col">내 환산점수</th>
-                    <th scope="col">대학 안 내 위치</th>
+                    <th scope="col">{TERM.school}</th>
                     <th scope="col">환산 유불리</th>
                   </tr>
                 </thead>
@@ -72,7 +73,7 @@ export function CsatPickedTable({ items, bands, a, print = false, min = {}, sing
                           {band && !ineligible ? <CsatBadge band={band} id={it.offering_id} final={isCsatFinalOverall(a)} /> : ex ? <span className={`st ${exceptionCls(ex)}`} title={ex.desc}>{ex.label}</span> : <span className={`st ${nj?.cls ?? "check"}`} title={nj?.desc ?? POSITION_NONE_DESC}>{nj?.label ?? positionNoneLabel(isCsatFinalOverall(a))}</span>}
                         </td>
                         <td className="r" data-l="내 환산점수">{band?.school_score ? <CsatScore band={band} /> : c1 ? <span className="score" title={c1.label}><b className="num">{c1.central ?? `${c1.low}~${c1.high}`}</b></span> : "—"}</td>
-                        <td className="r num" data-l="대학 안 내 위치">{rank ?? "—"}</td>
+                        <td className="r num" data-l={TERM.school}>{rank ?? "—"}</td>
                         <td className="r" data-l="환산 유불리">{csatGainView(band) ? <CsatAdvantage band={band} /> : "—"}</td>
                       </tr>
                     );
@@ -91,7 +92,7 @@ export function CsatPickedTable({ items, bands, a, print = false, min = {}, sing
       )}
       <p className="rp-foot">
         {isCsatFinalOverall(a) ? "모두 성적표(실채점) 성적으로 계산한 값입니다. " : "모두 가채점 원점수로 추정한 값입니다. "}내 환산점수는 대학별 방식으로 계산한 점수라 학교끼리 크기를 비교하지 않습니다.
-        대학 안 내 위치는 그 점수로 본 전체 응시자 중 위치(같은 점수 포함)이고, 환산 유불리는 국·수·탐2 합으로 본 전체 위치에서 대학 안 위치를 뺀 값(+면 유리)입니다.
+        {TERM.school}는 이 대학 방식 점수로 본 수능 전체 응시자 중 위치(같은 점수 포함, 지원자 중 순위 아님)이고, 환산 유불리는 {TERM.overall}에서 {TERM.school}를 뺀 값(+면 유리)입니다.
         지원가능성은 합격 확률이 아닙니다.
       </p>
     </div>

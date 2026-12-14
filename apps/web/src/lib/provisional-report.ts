@@ -130,13 +130,13 @@ export function topRangeText(r: ProvisionalTopRangeDto | null | undefined): stri
 /** 전체 위치를 내지 않은 사유 → 고객 문장(계산이 진행 중이라는 인상을 주지 않는다) */
 export const PROVISIONAL_REASON: Record<string, string> = {
   provisional_conversion_unavailable:
-    "입력한 원점수 가운데 가채점 변환표에 표준점수 추정이 없는 점수가 있어, 그 과목의 표준점수 범위와 전체 위치는 계산하지 않았습니다. 다른 과목의 결과는 그대로 보입니다.",
+    "입력한 원점수 가운데 가채점 변환표에 표준점수 추정이 없는 점수가 있어, 그 과목의 표준점수 범위와 전체 성적 위치는 계산하지 않았습니다. 다른 과목의 결과는 그대로 보입니다.",
   provisional_total_outside_axis:
-    "예상 표준점수 합이 가채점 전체 분포표의 범위 밖이라 전체 위치는 계산하지 않았습니다. 과목별 예상 점수는 그대로 보입니다.",
+    "예상 표준점수 합이 가채점 전체 분포표의 범위 밖이라 전체 성적 위치는 계산하지 않았습니다. 과목별 예상 점수는 그대로 보입니다.",
   provisional_stage_unavailable: "가채점 성적은 표준점수가 확정되기 전이라 학교별 환산과 지원가능성 판정을 하지 않습니다.",
 };
 export const provisionalReason = (code: string | null | undefined) =>
-  (code && PROVISIONAL_REASON[code]) ?? "가채점 기준으로는 전체 위치를 계산하지 않았습니다. 과목별 예상 점수는 그대로 보입니다.";
+  (code && PROVISIONAL_REASON[code]) ?? "가채점 기준으로는 전체 성적 위치를 계산하지 않았습니다. 과목별 예상 점수는 그대로 보입니다.";
 
 /** 가채점 전체 위치 한 줄 요약(3·4페이지 기준 줄). 범위가 없으면 null */
 export function provisionalTopText(a: OverallAnalysisDto): string | null {

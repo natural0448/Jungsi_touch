@@ -1,3 +1,4 @@
+import { TERM } from "@/lib/terms";
 import Link from "@/components/link";
 import { pctText } from "@/lib/format";
 import { overallWaitLabel } from "@/lib/analysis-labels";
@@ -45,7 +46,7 @@ export function ScoreBasis({ overall, emptyText, single = false }: { overall: Ov
           국·수·탐2 예상 표준점수 합 <b className="num">{total ?? "─"}</b>
         </span>
         <span className="it">
-          상위누백 <b className="num">{top ? `${top}%` : "—"}</b>
+          {TERM.overall} <b className="num">{top ? `${top}%` : "—"}</b>
         </span>
         <Link className="btn go" href={p2}>{page("PAGE-02").label}</Link>
       </section>

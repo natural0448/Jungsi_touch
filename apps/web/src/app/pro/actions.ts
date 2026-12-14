@@ -284,7 +284,7 @@ export async function findCandidates(_prev: ProActionState, fd: FormData): Promi
   if (!validId(orgId) || !validId(studentId) || !validId(profileId) || !pv || !/^[0-9a-f-]{36}$/i.test(key)) return { error: "화면을 새로 고친 뒤 다시 눌러 주세요." };
   try {
     const r = await candidatesWarm(proSource(), await getCaller(), orgId, studentId, profileId, /^\d+$/.test(pv) ? Number(pv) : pv, key);
-    if (!r.ok) return { error: r.code === "initial_overall_report_required" ? "먼저 전체 위치 리포트를 만든 뒤 찾을 수 있습니다." : `대학을 찾지 못했습니다. (문의 번호 ${r.code})` };
+    if (!r.ok) return { error: r.code === "initial_overall_report_required" ? "먼저 전체 성적 위치 리포트를 만든 뒤 찾을 수 있습니다." : `대학을 찾지 못했습니다. (문의 번호 ${r.code})` };
   } catch (e) {
     const t = failText(e);
     if (t) return { error: t };
@@ -303,7 +303,7 @@ export async function autoFindCandidates(_prev: ProActionState, fd: FormData): P
   if (!validId(orgId) || !validId(studentId) || !validId(profileId) || !pv || !/^[0-9a-f-]{36}$/i.test(key)) return { error: "화면을 새로 고친 뒤 아래 버튼을 눌러 주세요." };
   try {
     const r = await candidatesWarm(proSource(), await getCaller(), orgId, studentId, profileId, /^\d+$/.test(pv) ? Number(pv) : pv, key);
-    if (!r.ok) return { error: r.code === "initial_overall_report_required" ? "먼저 전체 위치 리포트를 만든 뒤 찾을 수 있습니다." : `자동으로 찾지 못했습니다. 아래 버튼으로 다시 찾아 주세요. (문의 번호 ${r.code})` };
+    if (!r.ok) return { error: r.code === "initial_overall_report_required" ? "먼저 전체 성적 위치 리포트를 만든 뒤 찾을 수 있습니다." : `자동으로 찾지 못했습니다. 아래 버튼으로 다시 찾아 주세요. (문의 번호 ${r.code})` };
   } catch (e) {
     const t = failText(e);
     if (t) return { error: t };

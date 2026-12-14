@@ -1,7 +1,7 @@
 {
   "format": "jungsi.application-routes/v1",
   "spec_version": "1.9.177",
-  "source_sha256": "7fadfad4a49ddc3a6fb8eaabf3605030d92c875ba52f32e1f2678658105fa529",
+  "source_sha256": "348f87020e9d87c74b5ebbb87fdc8ea251fb01d9a8a2ef98fa13a38cedb9a207",
   "pages": [
     {
       "id": "PAGE-01",

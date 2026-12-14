@@ -1,3 +1,4 @@
+import { TERM, POSITION_NOTE } from "@/lib/terms";
 import type { C1Score, NoJudgmentView } from "@/lib/csat-conditions";
 import { generalBasis, needsRegionalEligibility, regionalEligibilityNote } from "@/lib/medical-general-basis";
 import { compareWord, HISTORY_CONDITIONAL_NOTE, referenceLabel, HISTORY_NOTE, REFERENCE_NOTE_TEXT, REFERENCE_PAST_NOTE, REFERENCE_FINAL_OFFICIAL_NOTE, FINAL_OFFICIAL_LABEL, REFERENCE_POINT_NOTE, REFERENCE_SCALE_NOTE, referenceScaleDiffers, rangePercentText } from "@/lib/reference-display";
@@ -167,7 +168,7 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
   const regionalCheck = needsRegionalEligibility(o.offering_id);
   const items = [
     { k: "점수 변환", ok: !!s || !!c1, label: s || c1 ? "계산됨" : undefined, why: `${EXAM} 성적으로 이 대학 환산점수를 계산하지 못했습니다` },
-    { k: "대학 안 내 위치", ok: !!rk || !!withheldRank || rankBucket !== null, label: rk || withheldRank || rankBucket !== null ? "계산됨" : undefined, why: `${EXAM} 성적의 대학 안 위치는 준비 중입니다` },
+    { k: TERM.school, ok: !!rk || !!withheldRank || rankBucket !== null, label: rk || withheldRank || rankBucket !== null ? "계산됨" : undefined, why: `${EXAM} 성적의 ${TERM.school}는 준비 중입니다` },
     { k: "지원 판단", ok: !!judged || ex?.kind === "minimum", label: judged ? "판정" : ex?.kind === "minimum" ? "수능 최저" : undefined, why: ex ? ex.desc : `이 모집단위의 ${EXAM} 판정 근거가 아직 없습니다` },
     ...(regionalCheck ? [{ k: "권역·지역 자격", ok: false, label: undefined, why: "모집요강에서 직접 확인(자동 추천 제외)" }] : []),
   ];
@@ -211,8 +212,8 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
             </>
           )}
         </section>
-        <section className="card" aria-label="대학 안 내 위치">
-          <h3>대학 안 내 위치</h3>
+        <section className="card" aria-label={TERM.school}>
+          <h3>{TERM.school}</h3>
           {rk ? (
             <>
               <div className="big num">
@@ -222,7 +223,8 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
               <p>
                 {rk.central !== null && rkRange && <>범위 상위 {rkRange}%</>}
               </p>
-              <p>이 대학 방식 점수로 전체 응시자 중 위에서 몇 %인지입니다(같은 점수 포함).</p>
+              <p>{POSITION_NOTE}</p>
+              <span className="note">같은 점수 포함</span>
             </>
           ) : rankBucket !== null ? (
             // 무료 공개: 구간만(정확한 값은 실채점 이용권)
@@ -281,7 +283,7 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
           ) : judged?.gain_note === "comparison_total_out_of_support" ? (
             <>
               <div className="big hold">—</div>
-              <p>{EXAM} 총점이 유불리 비교 범위를 벗어났습니다. 국·수·탐2 합이 비교에 쓰는 전체 분포의 가장 높은 점수보다 높아 유불리를 계산하지 않았습니다. 환산점수·대학 안 위치·지원가능성은 그대로 볼 수 있습니다.</p>
+              <p>{EXAM} 총점이 유불리 비교 범위를 벗어났습니다. 국·수·탐2 합이 비교에 쓰는 전체 분포의 가장 높은 점수보다 높아 유불리를 계산하지 않았습니다. 환산점수·{TERM.school}·지원가능성은 그대로 볼 수 있습니다.</p>
             </>
           ) : (
             <>
@@ -339,7 +341,7 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
           <div className="rb-cols">
             <div className="rb">
               <b>한 줄로 보면</b>
-              <p>{combo ? <>{combo} </> : null}지원가능성은 합격선과의 거리, 환산 유불리는 이 대학 계산 방식의 득실이라 따로 봅니다. 대학 안 위치만으로 합격 여부를 판단하지 않습니다.</p>
+              <p>{combo ? <>{combo} </> : null}지원가능성은 합격선과의 거리, 환산 유불리는 이 대학 계산 방식의 득실이라 따로 봅니다. {TERM.school}만으로 합격 여부를 판단하지 않습니다.</p>
             </div>
             <div className="rb">
               <b>왜 {upper ? `${tone.label}~${upper.label}` : tone.label}인가요?</b>
@@ -423,7 +425,7 @@ function StatusStrip({ a, overall }: { a: AssessmentDto; overall: OverallResultD
   const refPct = pct !== "ready" && !!referencePercentText(a.reference_percentile);
   const items = [
     { k: "점수 변환", ok: conv === "ready" || ref, label: ref ? "계산됨" : undefined, why: a.conversion?.reason_code },
-    { k: "대학 안 내 위치", ok: pct === "ready" || refPct, label: refPct ? "추정됨" : undefined, why: a.percentile?.reason_code },
+    { k: TERM.school, ok: pct === "ready" || refPct, label: refPct ? "추정됨" : undefined, why: a.percentile?.reason_code },
     pn
       ? { k: "지원 판단", ok: true, label: pn.kind === "line" ? "합격선 대비 위치" : "가채점 판정 준비 중", why: undefined }
       : { k: "지원 판단", ok: a.status === "ready" || !!referenceBandOf(a), label: referenceBandOf(a) ? "판정" : undefined, why: a.status === "ineligible" ? "eligibility_not_met" : decisionReasonCode(a) },
@@ -493,8 +495,8 @@ function PercentileCard({ a }: { a: AssessmentDto }) {
   const kind = p?.data_kind ? DATA_KIND[p.data_kind] : null;
   const pop = p?.population_scope ? POPULATION[p.population_scope] : null;
   return (
-    <section className="card" aria-label="학교 환산 누백">
-      <h3>이 대학 기준 내 위치</h3>
+    <section className="card" aria-label={TERM.school}>
+      <h3>{TERM.school}</h3>
       {top && p?.status !== "pending" ? (
         <>
           <div className="big num">
@@ -511,7 +513,7 @@ function PercentileCard({ a }: { a: AssessmentDto }) {
         </>
       ) : (
         <>
-          <div className="big hold">누백 보류</div>
+          <div className="big hold">계산 보류</div>
           <p>{reasonText(p?.reason_code) || "이 대학 환산 분포가 아직 준비되지 않았습니다."}</p>
         </>
       )}
@@ -585,7 +587,7 @@ function DecisionCard({ a, subjects, examType, overall }: { a: AssessmentDto; su
           {pn.kind === "line" ? (
             <>
               <p>
-                <b>{pn.margin.text}</b>입니다{pn.basis === "overall" ? " (이 대학 기준 내 위치가 없어 국·수·탐 표준점수 합 전체 위치로 견줌)" : ""}.
+                <b>{pn.margin.text}</b>입니다{pn.basis === "overall" ? ` (${TERM.school}가 없어 국·수·탐 표준점수 합 ${TERM.overall}로 견줌)` : ""}.
               </p>
               <p>{POSITION_LINE_DESC}</p>
             </>
@@ -606,9 +608,9 @@ function DecisionBody({ a, subjects, d }: { a: AssessmentDto; subjects?: Subject
       {referenceBandOf(a) && (
         <>
           <p>
-            이 대학 방식으로 본 내 위치(누적 백분위)를 올해 합격권과 견준 결과입니다. {BAND[referenceBandOf(a)!.code].desc}
+            {TERM.school}를 올해 합격권과 견준 결과입니다. {BAND[referenceBandOf(a)!.code].desc}
             {/* 범위로 나온 누백도 판정은 추정값 단계 하나로 적고, 범위는 누적 백분위 칸에만 둔다(2026-11-22) */}
-            {referenceBandOf(a)!.upper_code && referenceBandOf(a)!.upper_code !== referenceBandOf(a)!.code ? " 내 위치가 범위로 나와, 점수를 낸 응시자 기준 추정값으로 판정했습니다. 범위는 누적 백분위 칸에서 확인하세요." : ""}
+            {referenceBandOf(a)!.upper_code && referenceBandOf(a)!.upper_code !== referenceBandOf(a)!.code ? ` 내 위치가 범위로 나와, 점수를 낸 응시자 기준 추정값으로 판정했습니다. 범위는 ${TERM.school} 칸에서 확인하세요.` : ""}
           </p>
           <span className="note">합격 확률이 아니니, 아래 연도별 근거와 함께 보고 판단하세요. 추천 목록에는 쓰이지 않습니다.</span>
         </>
@@ -656,7 +658,7 @@ function AdvantageCard({ a, overall }: { a: AssessmentDto; overall?: OverallResu
               ? "나에게 불리한 대학입니다. 이 대학의 점수 계산 방식으로는 전체 성적으로 볼 때보다 내 위치가 이만큼 뒤로 밀립니다."
               : "유리하지도 불리하지도 않습니다. 이 대학 방식으로 계산해도 전체 성적 기준과 위치가 거의 같거나, 범위가 0을 걸쳐 단정할 수 없습니다."}
         </p>
-        <span className="note">숫자가 +면 유리, −면 불리입니다. 전체 상위 누백에서 이 대학 방식 누적 백분위(추정)를 뺀 값이며(모형 기준), 둘 중 하나가 범위면 범위로 보입니다. 합격 가능성 판단과는 별개입니다.</span>
+        <span className="note">숫자가 +면 유리, −면 불리입니다. {TERM.overall}에서 {TERM.school}를 뺀 값이며(모형 기준), 둘 중 하나가 범위면 범위로 보입니다. 합격 가능성 판단과는 별개입니다.</span>
       </section>
     );
   }
@@ -814,16 +816,16 @@ function Years({ a, overall, final = false, schoolMine = null }: { final?: boole
     <div className="years">
       <table className="yt">
         {/* 2026-11-29 담당자 회신(관동대 905점): 이 표의 값은 과거 입결이라 2027 내 점수와 성격이 다르다는 것을 표 이름에 적는다 */}
-        <caption>연도별 근거 · 과거 입결</caption>
+        <caption>연도별 근거 · 과거 입시결과</caption>
         <thead>
           <tr>
             <th scope="col">학년도</th>
             <th scope="col" className="r">모집인원</th>
             <th scope="col" className="r">경쟁률</th>
             <th scope="col" className="r">충원인원</th>
-            <th scope="col">대학 발표 입시결과</th>
-            <th scope="col" className="r">합격선 위치<br />(전체 응시자)</th>
-            <th scope="col" className="r">내 위치<br />(전체 응시자)</th>
+            <th scope="col">{TERM.published}</th>
+            <th scope="col" className="r">{TERM.pastCut}</th>
+            <th scope="col" className="r">{TERM.school}</th>
             <th scope="col">차이</th>
           </tr>
         </thead>
@@ -845,7 +847,7 @@ function Years({ a, overall, final = false, schoolMine = null }: { final?: boole
         })}
       </table>
       <span className="note">
-        두 위치 모두 수능 전체 응시자 중 위에서 몇 %인지입니다. 지원자 중 순위가 아닙니다. 합격선 위치는 대학 발표 점수를 그해 응시자 분포에, 내 위치는 2027 성적을 올해 분포에 놓은 값입니다(이 대학 환산 방식, 없으면 전체 성적). 백분위·등급 지표는 점수 축이 달라 위치로 바꾸지 않습니다.
+        {POSITION_NOTE} {TERM.pastCut}는 대학 발표 점수를 그해 분포에, {TERM.school}는 2027 성적을 올해 분포에 놓은 값입니다(이 대학 방식이 없으면 전체 성적). 백분위·등급 지표는 점수 축이 달라 위치로 바꾸지 않습니다.
       </span>
     </div>
   );

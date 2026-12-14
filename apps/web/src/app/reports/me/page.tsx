@@ -1,3 +1,4 @@
+import { TERM } from "@/lib/terms";
 import { ConnectionNotice } from "@/components/connection-notice";
 import { isFreeProvisional } from "@/lib/free-provisional";
 import { MemberMark } from "@/components/member-mark";
@@ -39,14 +40,14 @@ import { hasPastMock } from "./past-records";
 import "./report.css";
 
 const route = page("PAGE-02");
-const FEATURES = ["수능(모의평가) 성적을 넣으면 전체 응시자 중 내 위치", "담아 둔 학교마다 내 환산점수, 지원가능성, 환산 유불리를 한 장에", "상담용 리포트 인쇄"];
+const FEATURES = [`수능(모의평가) 성적을 넣으면 ${TERM.overall}`, "담아 둔 학교마다 내 환산점수, 지원가능성, 환산 유불리를 한 장에", "상담용 리포트 인쇄"];
 // 2026-11-23 0시 수능 가채점 전환 뒤 문구(lib/exam csatOpen). 전환 전에는 위 문구 그대로다
 const CSAT_FEATURES = ["수능 가채점 원점수를 넣으면 전체 응시자 중 내 예상 위치(범위)", "과목별 예상 표준점수, 백분위, 등급 범위", "저장한 9월 모의평가 리포트는 지난 기록으로 그대로"];
-const DESC = "수능(모의평가) 성적 입력 뒤 전체 응시자 중 내 위치 확인. 이용권이 있으면 담아 둔 학교의 분석까지 한 장으로 정리합니다.";
+const DESC = "수능(모의평가) 성적 입력 뒤 전체 성적 위치 확인. 이용권이 있으면 담아 둔 학교의 분석까지 한 장으로 정리합니다.";
 // 2026-11-30 실채점 리허설: 실채점 전환 뒤(finalOpen) 문구
-const FINAL_FEATURES = ["성적표 표준점수를 넣으면 과목별 백분위와 등급, 전체 응시자 중 내 위치", "담아 둔 학교마다 성적표 성적으로 계산한 내 환산점수", "저장한 9월 모의평가 리포트는 지난 기록으로 그대로"];
+const FINAL_FEATURES = ["성적표 표준점수를 넣으면 과목별 백분위와 등급, 전체 성적 위치", "담아 둔 학교마다 성적표 성적으로 계산한 내 환산점수", "저장한 9월 모의평가 리포트는 지난 기록으로 그대로"];
 const FINAL_DESC = "수능 성적표 표준점수 입력 뒤 과목별 백분위·등급과 학교별 내 환산점수 확인. 저장한 9월 모의평가 리포트는 지난 기록에서 볼 수 있습니다.";
-const CSAT_DESC = "수능 가채점 원점수 입력 뒤 예상 표준점수 합과 가채점 모형 기준 추정 상위누백 확인. 저장한 9월 모의평가 리포트는 지난 기록에서 볼 수 있습니다.";
+const CSAT_DESC = "수능 가채점 원점수 입력 뒤 예상 표준점수 합과 가채점 기준 전체 성적 위치 확인. 저장한 9월 모의평가 리포트는 지난 기록에서 볼 수 있습니다.";
 export const metadata: Metadata = { title: route.label };
 
 /**

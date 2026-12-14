@@ -1,3 +1,4 @@
+import { TERM } from "@/lib/terms";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AdvantageCell, decisionBasis, ScoreCell, StatusCell } from "@/components/offering-parts";
@@ -17,7 +18,7 @@ import type { PickedItem } from "@/lib/shortlist";
 /** 2026-11-30 실채점 리허설: 실채점 리포트의 전체 위치(국·수·탐2 합)는 성적표 공식 자료로 만든 분포가 필요하다 */
 const FINAL_TOTAL_PENDING = "실채점 국·수·탐2 응시자 중 위치(표준점수 합)는 성적표 공식 자료로 분포를 만들고 있습니다. 같은 성적을 다시 저장할 필요는 없습니다.";
 const PENDING: Record<string, string> = {
-  total_model_missing: "이 리포트를 저장할 때는 전체 누백 분포 자료가 서비스에 연결되어 있지 않았습니다. 계산이 진행 중인 것이 아닙니다. 같은 성적을 다시 저장할 필요는 없으며, 고객센터에 알려 주시면 확인합니다.",
+  total_model_missing: "이 리포트를 저장할 때는 전체 성적 분포 자료가 서비스에 연결되어 있지 않았습니다. 계산이 진행 중인 것이 아닙니다. 같은 성적을 다시 저장할 필요는 없으며, 고객센터에 알려 주시면 확인합니다.",
   total_model_not_approved: "전체 누적 곡선을 검수하고 있습니다.",
   score_outside_domain: "입력한 총점이 곡선의 검증 범위 밖이라 위치를 계산하지 않았습니다.",
 };
@@ -82,7 +83,7 @@ export function OverallCard({ a, fold = true }: { a: OverallAnalysisDto; fold?: 
         <span className="unit">점</span>
       </div>
       <div className="n">
-        <small>{official ? "전체 응시자 중 내 위치 · 누적 백분위(누백)" : kmi2 ? "국·수·탐2 응시자 중 내 위치 · 누적 백분위(누백)" : "전체 응시자 기준 상위"}</small>
+        <small>{kmi2 && !official ? `${TERM.overall} · 국·수·탐2 응시자 중` : TERM.overall}</small>
         {o.status !== "pending" && o.inclusive_top_percent ? (
           <>
             <b className="num big">{pctText(o.inclusive_top_percent)}%</b>
@@ -102,7 +103,7 @@ export function OverallCard({ a, fold = true }: { a: OverallAnalysisDto; fold?: 
         ) : (
           <>
             <b className="wait">{overallWaitLabel(o.reason_code)}</b>
-            <p className="tie">{(isCsatFinalOverall(a) && o.reason_code === "total_model_missing" ? FINAL_TOTAL_PENDING : o.reason_code && PENDING[o.reason_code]) ?? "전체 위치를 계산할 자료가 아직 준비되지 않았습니다."} 총점과 과목 결과는 그대로 보입니다.</p>
+            <p className="tie">{(isCsatFinalOverall(a) && o.reason_code === "total_model_missing" ? FINAL_TOTAL_PENDING : o.reason_code && PENDING[o.reason_code]) ?? "전체 성적 위치를 계산할 자료가 아직 준비되지 않았습니다."} 총점과 과목 결과는 그대로 보입니다.</p>
           </>
         )}
       </div>
@@ -145,7 +146,7 @@ export function ProvisionalOverallCard({ a, fold = true, single = false }: { a: 
     <>
       <p className="tie">
         채점표로 맞혀 본 원점수를 정시터치 가채점 변환표로 바꿔, 과목마다 예상 표준점수를 낮게·가운데·높게 세 가지로 잡았습니다.
-        {" "}상위누백 범위는 세 경우를 모두 넣어 가장 좋게 본 끝과 가장 나쁘게 본 끝을 함께 적은 것입니다.
+        {" "}{TERM.overallProvisional} 범위는 세 경우를 모두 넣어 가장 좋게 본 끝과 가장 나쁘게 본 끝을 함께 적은 것입니다.
       </p>
       <p className="tie">
         공식 성적이 아니며, 수능 성적표가 배부되면 실채점 성적으로 다시 확인해야 합니다. 합격 가능성이나 오차 범위를 뜻하지 않습니다.
@@ -161,7 +162,7 @@ export function ProvisionalOverallCard({ a, fold = true, single = false }: { a: 
         {total && total.low !== total.high && <p className="tie">가운데 값 <b className="num">{total.central}</b>점</p>}
       </div>
       <div className="n">
-        <small>상위누백</small>
+        <small>{TERM.overallProvisional}</small>
         {top ? (
           <>
             <b className="num big">{top}%</b>
@@ -312,7 +313,7 @@ export function ProvisionalSubjectsSheet({ a, single = false }: { a: OverallAnal
           : central
           ? "표준점수는 가채점 변환표로 낮게·가운데·높게 추정한 값 중 가운데 값이고, 백분위는 그 가운데 표준점수에 대응하는 값입니다. 작은 글씨 '범위'는 낮음~높음이며, 등급은 예상 범위입니다. 모두 가채점 추정이라 성적표의 실제 값과 다를 수 있습니다."
           : "예상 표준점수·백분위·등급은 가채점 변환표로 추정한 범위입니다(낮음~높음). 성적표의 실제 값과 다를 수 있습니다."}
-        영어·한국사·제2외국어/한문은 절대평가라 원점수로 등급이 정해지며 총점(국·수·탐2)과 전체 위치에 넣지 않습니다.
+        영어·한국사·제2외국어/한문은 절대평가라 원점수로 등급이 정해지며 총점(국·수·탐2)과 전체 성적 위치에 넣지 않습니다.
       </p>
     </div>
   );
@@ -411,7 +412,7 @@ export function SubjectsSheet({ a, second = true }: { a: OverallAnalysisDto; sec
           </tr>
         </tbody>
       </table>
-      <p className="rp-sheet-note">상위 %는 그 과목을 본 응시자 중에서 내가 위에서 몇 % 안에 드는지입니다. 과목마다 본 사람이 달라 과목끼리 직접 비교하지 않습니다. 영어·한국사{second && "·제2외국어/한문"}은 절대평가라 등급만 표시하며 총점(국·수·탐2)과 전체 위치에 넣지 않습니다.</p>
+      <p className="rp-sheet-note">상위 %는 그 과목을 본 응시자 중에서 내가 위에서 몇 % 안에 드는지입니다. 과목마다 본 사람이 달라 과목끼리 직접 비교하지 않습니다. 영어·한국사{second && "·제2외국어/한문"}은 절대평가라 등급만 표시하며 총점(국·수·탐2)과 전체 성적 위치에 넣지 않습니다.</p>
     </div>
   );
 }
@@ -420,7 +421,7 @@ export function SubjectsSheet({ a, second = true }: { a: OverallAnalysisDto; sec
 
 const COMBO_PENDING: Record<string, string> = {
   combo_model_missing: "이 조합의 분포가 아직 준비되지 않았습니다",
-  total_model_missing: "전체 누백 분포 자료 연결 대기",
+  total_model_missing: "전체 성적 분포 자료 연결 대기",
   total_model_not_approved: "분포 검수 중",
 };
 
@@ -747,7 +748,7 @@ export function ProvisionalPositionChart({ a, single = false }: { a: OverallAnal
           <ChartRow key={s.area} label={AREA_LABEL[s.area] ?? s.area} sub={s.area === "korean" || s.area === "math" ? (s.choice ?? undefined) : s.subject} incl={at} excl={at} max={max} waitText="—" />
         ))}
         <ChartRow label="전체" max={max} sub="국·수·탐2" strong incl={total} excl={total} waitText="—" />
-        <p className="pc-note">과목 줄은 그 과목 응시자 중 대표 표준점수의 백분위로 본 위치, 전체 줄은 국·수·탐2 예상 표준점수 합으로 본 가채점 모형 기준 추정 상위누백입니다. 비교하는 집단이 서로 달라 줄끼리 길이를 견주지 않습니다. 성적표가 배부되면 실채점으로 다시 확인해 주세요.</p>
+        <p className="pc-note">과목 줄은 그 과목 응시자 중 대표 표준점수의 백분위로 본 위치, 전체 줄은 국·수·탐2 예상 표준점수 합으로 본 가채점 기준 전체 성적 위치입니다. 비교하는 집단이 서로 달라 줄끼리 길이를 견주지 않습니다. 성적표가 배부되면 실채점으로 다시 확인해 주세요.</p>
       </section>
     );
   }
@@ -771,7 +772,7 @@ export function ProvisionalPositionChart({ a, single = false }: { a: OverallAnal
         <ChartRow key={s.area} label={AREA_LABEL[s.area] ?? s.area} sub={s.area === "korean" || s.area === "math" ? (s.choice ?? undefined) : s.subject} incl={best} excl={worst} max={max} waitText="—" />
       ))}
       <ChartRow label="전체" max={max} sub="국·수·탐2" strong incl={range?.best ?? null} excl={range?.worst ?? null} waitText="—" />
-      <p className="pc-note">과목 줄은 그 과목을 본 응시자 중의 예상 위치(예상 백분위 범위), 전체 줄은 국·수·탐2 예상 표준점수 합으로 본 추정 상위누백 범위입니다. 비교하는 집단이 서로 달라 줄끼리 길이를 견주지 않습니다. 성적표가 배부되면 실채점으로 다시 확인해 주세요.</p>
+      <p className="pc-note">과목 줄은 그 과목을 본 응시자 중의 예상 위치(예상 백분위 범위), 전체 줄은 국·수·탐2 예상 표준점수 합으로 본 가채점 기준 전체 성적 위치 범위입니다. 비교하는 집단이 서로 달라 줄끼리 길이를 견주지 않습니다. 성적표가 배부되면 실채점으로 다시 확인해 주세요.</p>
     </section>
   );
 }

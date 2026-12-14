@@ -87,8 +87,8 @@ export function csatNoJudgmentView(offeringId: string, a: OverallAnalysisDto | n
   }
   if (display?.reason === "comparison_axis_unverified") {
     return { label: "비교 기준 확인 필요", cls: "check", desc: display.central_rank
-      ? "환산점수와 대학 안 위치를 먼저 보입니다. 과거 입결과 올해 성적을 같은 기준(감점 방식·만점 기준 등)으로 견줄 수 있는지 확인 중이라 7단계 판정은 내지 않습니다."
-      : "이 모집단위의 과거 입결과 올해 성적을 같은 기준에서 비교할 수 있는지 확인 중입니다." };
+      ? "환산점수와 이 대학 방식 내 위치를 먼저 보입니다. 과거 입시결과와 올해 성적을 같은 기준(감점 방식·만점 기준 등)으로 견줄 수 있는지 확인 중이라 7단계 판정은 내지 않습니다."
+      : "이 모집단위의 과거 입시결과와 올해 성적을 같은 기준에서 비교할 수 있는지 확인 중입니다." };
   }
   const by = new Map(a.subjects.map((s) => [s.area, s]));
   const inquiry = [by.get("inquiry1"), by.get("inquiry2")];

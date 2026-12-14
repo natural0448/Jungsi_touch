@@ -5,7 +5,7 @@
 */
 const SRC = "https://ipsi.cku.ac.kr/bbs/iphak/1060/150802/download.do";
 export type CkuHistory = { score: string | null; page: number | null; url: string | null; reason: string | null };
-const NEW_TRACK = "신규 전형 · 같은 전형의 과거 입결 없음";
+const NEW_TRACK = "신규 전형 · 같은 전형의 과거 입시결과 없음";
 const ROWS: Record<string, CkuHistory> = {
   "1000002495": { score: "1,003.56", page: 36, url: `${SRC}#page=36`, reason: null },
   "1000008211": { score: "998.00", page: 38, url: `${SRC}#page=38`, reason: null },
