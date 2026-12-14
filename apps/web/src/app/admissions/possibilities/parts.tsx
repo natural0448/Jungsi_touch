@@ -1,4 +1,4 @@
-import { TERM, POSITION_NOTE } from "@/lib/terms";
+import { TERM, GROUP, POSITION_NOTE } from "@/lib/terms";
 import type { C1Score, NoJudgmentView } from "@/lib/csat-conditions";
 import { generalBasis, needsRegionalEligibility, regionalEligibilityNote } from "@/lib/medical-general-basis";
 import { compareWord, HISTORY_CONDITIONAL_NOTE, referenceLabel, HISTORY_NOTE, REFERENCE_NOTE_TEXT, REFERENCE_PAST_NOTE, REFERENCE_FINAL_OFFICIAL_NOTE, FINAL_OFFICIAL_LABEL, REFERENCE_POINT_NOTE, REFERENCE_SCALE_NOTE, referenceScaleDiffers, rangePercentText } from "@/lib/reference-display";
@@ -224,7 +224,7 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
                 {rk.central !== null && rkRange && <>범위 상위 {rkRange}%</>}
               </p>
               <p>{POSITION_NOTE}</p>
-              <span className="note">같은 점수 포함</span>
+              <span className="note">{GROUP.schoolShort} · 같은 점수 포함</span>
             </>
           ) : rankBucket !== null ? (
             // 무료 공개: 구간만(정확한 값은 실채점 이용권)
@@ -672,7 +672,7 @@ function AdvantageCard({ a, overall }: { a: AssessmentDto; overall?: OverallResu
           {a.status === "ineligible"
             ? "지원 자격을 충족하지 않아 유불리를 계산하지 않았습니다."
             : otherPop
-              ? "이 대학 위치는 반영 성적을 모두 가진 응시자만 비교한 것이라, 전체 응시자 위치와 비교하는 학생 범위가 다릅니다. 그래서 두 위치의 차이를 유불리로 보여 드리지 않습니다."
+              ? "이 대학 위치는 반영 성적을 모두 가진 응시자만 비교한 것이라, 전체 성적 위치와 비교하는 학생 범위가 다릅니다. 그래서 두 위치의 차이를 유불리로 보여 드리지 않습니다."
               : ADVANTAGE_HOLD}
         </p>
       </section>
@@ -805,7 +805,7 @@ function AdoptedEvidence({ a }: { a: AssessmentDto }) {
 
 /**
  * 연도별 근거(대표님 결정 2026-11-15): 학년도별 대학 발표 입시결과, 그 합격선의 누적 백분위(추정),
- * 내 누적 백분위와의 차이. 누적 백분위끼리는 해가 달라도 같은 기준이라 바로 견준다.
+ * 이 대학 방식 내 위치. 2026-12-14 회신20: 연도마다 모형·산식·분모가 달라 두 위치를 빼서 '차이'로 보이지 않는다.
  */
 function Years({ a, overall, final = false, schoolMine = null }: { final?: boolean; a: AssessmentDto; overall: OverallResultDto | null; schoolMine?: { lo: string; hi: string | null } | null }) {
   const metrics = a.decision_evidence?.historical_metrics ?? [];
@@ -826,7 +826,6 @@ function Years({ a, overall, final = false, schoolMine = null }: { final?: boole
             <th scope="col">{TERM.published}</th>
             <th scope="col" className="r">{TERM.pastCut}</th>
             <th scope="col" className="r">{TERM.school}</th>
-            <th scope="col">차이</th>
           </tr>
         </thead>
         {all.map((yr) => {
@@ -847,7 +846,7 @@ function Years({ a, overall, final = false, schoolMine = null }: { final?: boole
         })}
       </table>
       <span className="note">
-        {POSITION_NOTE}
+        {POSITION_NOTE} {TERM.pastCut}는 {GROUP.pastCut}, {TERM.school}는 {GROUP.schoolShort} 위치입니다.
       </span>
     </div>
   );

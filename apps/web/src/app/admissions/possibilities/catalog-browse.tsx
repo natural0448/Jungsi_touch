@@ -425,9 +425,11 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
     const key = `${o.university_id}|${o.university_name}|${o.campus ?? ""}`;
     const g = byKey.get(key);
     if (g) g.rows.push(o);
-    else { const n = { id: key, name: o.university_name, rows: [o] }; byKey.set(key, n); groups.push(n); }
+    else { const n = { id: key, name: campusTitle(o.university_name, o.campus), rows: [o] }; byKey.set(key, n); groups.push(n); }
   }
-  groups.sort((x, y) => x.name.localeCompare(y.name, "ko") || (x.rows[0].campus ?? "").localeCompare(y.rows[0].campus ?? "", "ko"));
+  // 학교 이름 가나다, 같은 학교 이름이면 본교(캠퍼스 없음·서울·본교) 먼저, 그다음 캠퍼스 이름 가나다
+  const main = (g: { rows: OfferingDto[] }) => { const c = g.rows[0].campus ?? ""; return !c || /서울|본교/.test(c) ? 0 : 1; };
+  groups.sort((x, y) => x.rows[0].university_name.localeCompare(y.rows[0].university_name, "ko") || main(x) - main(y) || x.name.localeCompare(y.name, "ko"));
   // 2026-11-28 대표님 결정(A안): 이 쪽 안에서 가채점 판정이 나온 학과가 있는 학교를 먼저(받은 순서는 그대로 유지). 지원가능성 필터를 고르면 그대로
   if (provisional && report && !cur.st) {
     const hasReady = (g: { rows: OfferingDto[] }) => g.rows.some((o) => keyOf(report?.provisional_bands, o.offering_id) !== "none");
@@ -558,7 +560,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
                   <section key={`${g.id}-${g.rows[0].offering_id}`} className="univ" aria-label={g.name}>
                     <header>
                       <h2>{g.name}</h2>
-                      <span className="meta">{[g.rows[0].region, g.rows[0].campus].filter(Boolean).join(" · ")}</span>
+                      <span className="meta">{g.rows[0].region ?? ""}</span>
                     </header>
                     <div className="thead" aria-hidden="true">
                       <span>학과 · 전형</span>
@@ -784,4 +786,12 @@ function freeBand(b: ReferenceBandDto | undefined): boolean {
 async function PickedTray({ items, picked, ...rest }: Omit<Parameters<typeof MineTray>[0], "items"> & { items: OfferingDto[]; picked: OfferingDto[] | Promise<OfferingDto[]> }) {
   const extra = await Promise.resolve(picked).catch(() => [] as OfferingDto[]);
   return <MineTray {...rest} items={extra.length ? [...items, ...extra] : items} />;
+}
+
+/** 카드 제목: 학교 이름에 캠퍼스가 이미 들어 있으면 그대로, 아니면 '학교 이름 캠퍼스'(2026-12-14 한양 ERICA·건국 GLOCAL 등) */
+function campusTitle(name: string, campus: string | null | undefined): string {
+  const c = (campus ?? "").trim();
+  if (!c) return name;
+  const core = c.replace(/캠퍼스$/, "").trim();
+  return core && (name.includes(core) || name.includes(c)) ? name : `${name} ${c}`;
 }

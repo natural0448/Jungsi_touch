@@ -362684,6 +362684,13 @@
         "REQ-12"
       ],
       "summary": "4페이지 목록 카드를 캠퍼스별로 모으고 가나다순으로, 동국대 서울 학과에 WISE 이름이 붙던 것 수정."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "회신20: 연도별 근거 차이 칸 삭제, 위치 집단 이름 확정(terms.ts), 전체 응시자 단정 문구 정리, 4페이지 카드 제목에 캠퍼스."
     }
   ],
   "p1_recruitment_score_review_verification": {

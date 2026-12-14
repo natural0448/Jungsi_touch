@@ -1,4 +1,4 @@
-import { TERM } from "@/lib/terms";
+import { TERM, GROUP } from "@/lib/terms";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AdvantageCell, decisionBasis, ScoreCell, StatusCell } from "@/components/offering-parts";
@@ -55,7 +55,7 @@ export function OverallCard({ a, fold = true }: { a: OverallAnalysisDto; fold?: 
     <>
       {tieText && <p className="tie">{tieText}</p>}
       <p className="tie" data-model-version={o.model_version ?? undefined}>
-        이 위치는 이번 시험의 공식 전체 응시자 수를 기준으로 계산한 <b>추정값</b>입니다. 정시터치 회원들의 성적을 모아 순위를 매긴 것이 아닙니다.
+        이 위치는 이번 시험의 수능 전체 응시자 모형을 기준으로 계산한 <b>추정값</b>입니다. 정시터치 회원들의 성적을 모아 순위를 매긴 것이 아닙니다.
         {" "}학생마다 본 과목이 다르고 일부 과목을 보지 않은 학생도 있어, 그런 부분은 통계 모형으로 채워 계산했습니다.
         {" "}그래서 성적표의 과목별 백분위나 실제 대학 지원 결과와는 차이가 날 수 있습니다.
       </p>
@@ -83,13 +83,13 @@ export function OverallCard({ a, fold = true }: { a: OverallAnalysisDto; fold?: 
         <span className="unit">점</span>
       </div>
       <div className="n">
-        <small>{kmi2 && !official ? `${TERM.overall} · 국·수·탐2 응시자 중` : TERM.overall}</small>
+        <small>{kmi2 && !official ? `${TERM.overall} · ${GROUP.overall}` : TERM.overall}</small>
         {o.status !== "pending" && o.inclusive_top_percent ? (
           <>
             <b className="num big">{pctText(o.inclusive_top_percent)}%</b>
             {o.status === "estimated" && <span className="est">{official || kmi2 ? "추정" : kind?.label ?? "추정"}</span>}
             <p className="tie">
-              {kmi2 ? "국어·수학·탐구 2과목을 모두 본 응시자를" : "전체 응시자를"} 국어·수학·탐구 2과목 표준점수 합 순서로 줄 세웠을 때 내가 위에서 몇 % 안에 드는지를 보여 주는 추정값입니다. 합격 가능성이 아니며, 대학별 지원 가능성은 &lsquo;가능성 보기&rsquo;에서 학교마다 따로 확인하세요.
+              {kmi2 ? "국어·수학·탐구 2과목 합산 가능 응시자를" : "수능 전체 응시자 모형에서"} 국어·수학·탐구 2과목 표준점수 합 순서로 줄 세웠을 때 내가 위에서 몇 % 안에 드는지를 보여 주는 추정값입니다. 합격 가능성이 아니며, 대학별 지원 가능성은 &lsquo;가능성 보기&rsquo;에서 학교마다 따로 확인하세요.
             </p>
             {fold ? (
               <details className="tie-more">
@@ -166,7 +166,7 @@ export function ProvisionalOverallCard({ a, fold = true, single = false }: { a: 
         {top ? (
           <>
             <b className="num big">{top}%</b>
-            <p className="tie">전체 응시자를 국어·수학·탐구 2과목 표준점수 합 순서로 줄 세웠을 때 내가 위에서 몇 % 안에 드는지를, 가채점 원점수로 추정한 범위입니다.</p>
+            <p className="tie">수능 응시자를 국어·수학·탐구 2과목 표준점수 합 순서로 줄 세웠을 때 내가 위에서 몇 % 안에 드는지를, 가채점 원점수로 추정한 범위입니다.</p>
             {fold ? (
               <details className="tie-more">
                 <summary>이 범위는 어떻게 계산했나요?</summary>
@@ -584,12 +584,12 @@ export function PositionChart({ a }: { a: OverallAnalysisDto }) {
       {a.subjects.map((s) => (
         <ChartRow key={s.area} label={AREA_LABEL[s.area] ?? s.area} sub={s.area === "korean" || s.area === "math" ? (s.choice ?? undefined) : s.subject} incl={s.top_percent_inclusive} excl={s.top_percent_exclusive} max={max} />
       ))}
-      <ChartRow label="전체" max={max} sub={official ? "공식 전체 응시자 · 추정" : kmi2 ? "국·수·탐2 응시자 · 추정" : "국·수·탐2"} strong incl={o.inclusive_top_percent} excl={o.exclusive_top_percent} waitText={(o.reason_code && COMBO_PENDING[o.reason_code]) ?? "계산 대기"} />
+      <ChartRow label="전체" max={max} sub={official ? "수능 전체 응시자 모형 · 추정" : kmi2 ? "국·수·탐2 합산 가능 응시자 · 추정" : "국·수·탐2"} strong incl={o.inclusive_top_percent} excl={o.exclusive_top_percent} waitText={(o.reason_code && COMBO_PENDING[o.reason_code]) ?? "계산 대기"} />
       <p className="pc-note">
         {kmi2
-          ? "과목 줄은 그 과목을 본 응시자 중의 내 위치, 전체 줄은 국·수·탐2 표준점수 합으로 본, 국어·수학·탐구 2과목을 모두 본 응시자 기준 추정 위치입니다. 비교하는 집단이 서로 달라 줄끼리 길이를 견주지 않습니다."
+          ? "과목 줄은 그 과목을 본 응시자 중의 내 위치, 전체 줄은 국·수·탐2 표준점수 합으로 본, 국어·수학·탐구 2과목 합산 가능 응시자 기준 추정 위치입니다. 비교하는 집단이 서로 달라 줄끼리 길이를 견주지 않습니다."
           : official
-          ? "과목 줄은 그 과목을 본 응시자 중의 내 위치, 전체 줄은 국·수·탐2 표준점수 합으로 본 공식 전체 응시자 기준 추정 위치입니다(미응시·결측 과목은 모형으로 보완). 비교하는 집단이 서로 달라 줄끼리 길이를 견주지 않습니다."
+          ? "과목 줄은 그 과목을 본 응시자 중의 내 위치, 전체 줄은 국·수·탐2 표준점수 합으로 본 수능 전체 응시자 모형 기준 추정 위치입니다(미응시·결측 과목은 모형으로 보완). 비교하는 집단이 서로 달라 줄끼리 길이를 견주지 않습니다."
           : "과목 줄은 그 과목을 본 응시자 중의 내 위치, 전체 줄은 국·수·탐2 표준점수 합으로 본, 정시터치가 비교한 학생들 가운데 내 위치입니다. 비교하는 집단이 서로 달라 줄끼리 길이를 견주지 않습니다."}
       </p>
     </section>

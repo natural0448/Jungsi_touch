@@ -1,8 +1,8 @@
 import type { AssessmentDto, OverallResultDto, YearCutoffDto } from "./dto";
 
 /**
- * 연도별 근거(대표님 결정 2026-11-15): 지난 학년도 합격선의 누적 백분위와 내 누적 백분위를 견준다.
- * 둘 다 '전체 응시자 중 위에서 몇 %'라서 해가 달라도 같은 기준이다. 숫자는 문자열 정수로 계산한다.
+ * 연도별 근거(대표님 결정 2026-11-15): 지난 학년도 합격선의 위치(그해 수능 응시자 모형 기준)와 내 위치를 나란히 보인다.
+ * 2026-12-14 회신20: 연도마다 모형·산식·분모가 달라 두 값을 빼지 않는다. 숫자는 문자열 정수로 계산한다.
  */
 // 내 누적 백분위는 서버가 정확한 소수(6자리 넘음)로 보낸다. 6자리까지 반올림해 견준다(11-16 운영: 6자리 초과를 버려 '내 누적 백분위 없음'으로 나옴)
 const DEC = /^(\d{1,3})(?:\.(\d+))?$/;
@@ -39,7 +39,7 @@ export interface CutoffLine {
   /** 전형 통합 발표면 '전형 통합 발표', 아니면 null */
   scope: string | null;
   cutoff: string; // 소수 둘째 자리(2026-12-14: 학교별 상세 '대학 안 내 위치'와 같은 자릿수)
-  /** 내 누적 백분위와의 차이 문장. 내 값이 없으면 null */
+  /** 2026-12-14 회신20 뒤로 늘 null(차이를 보이지 않음). 옛 호출 모양을 위해 남김 */
   gap: string | null;
   /** 2026-12-14 하태성 님 요청: 견준 내 누적 백분위(소수 첫째 자리, 범위면 '하한~상한'). 내 값이 없으면 없음 */
   mine?: string;
@@ -65,18 +65,8 @@ export function cutoffLine(c: YearCutoffDto, mine: string | null, mineUpper: str
   const meH = hund(me), hiH = hund(hi);
   const mineText = hiH === meH ? fmt2(meH) : `${fmt2(meH)}~${fmt2(hiH)}`;
   const withMine = (l: CutoffLine): CutoffLine => ({ ...l, mine: mineText });
-  // 차이 = 합격선 - 내 값. 내 값이 클수록(아래쪽) 차이가 작다
-  const far = cutH - meH, near = cutH - hiH;
-  const abs = (v: bigint) => (v < ZERO ? -v : v);
-  if (near > ZERO || far < ZERO) {
-    const above = near > ZERO;
-    const a = fmt2(above ? near : abs(far)), b = fmt2(above ? far : abs(near));
-    if (a === "0.00" && b === "0.00") return withMine({ ...base, gap: "합격선과 같은 위치", side: "same" });
-    const text = a === b ? a : `${a}~${b}`;
-    return withMine({ ...base, gap: `내가 ${text}%p ${above ? "위" : "아래"}`, side: above ? "above" : "below" });
-  }
-  if (hiH === meH) return withMine({ ...base, gap: "합격선과 같은 위치", side: "same" });
-  return withMine({ ...base, gap: `합격선과 비슷한 위치(내 범위가 걸침)`, side: "same" });
+  // 2026-12-14 회신20: 연도마다 모형·산식·분모가 달라 두 위치의 차이를 만들지 않는다(차이 문장·색 없음)
+  return withMine({ ...base, gap: null, side: null });
 }
 
 /** 학년도별 합격선 줄(최신 학년도부터). 자료가 없으면 빈 배열 */
@@ -105,7 +95,7 @@ export function yearCutoffLines(a: AssessmentDto, overall: OverallResultDto | nu
       if (typeof c.published_value === "string" && c.published_value.trim()) found.publishedValue = c.published_value.trim();
     }
     if (!found) continue;
-    const line: CutoffLine = found.gap !== null && basis ? { ...found, basis } : found;
+    const line: CutoffLine = found.mine !== undefined && basis ? { ...found, basis } : found;
     const key = `${c.academic_year}|${line.metric}|${line.scope ?? ""}|${c.cutoff_top_percent}`;
     if (seen.has(key)) continue;
     seen.add(key);

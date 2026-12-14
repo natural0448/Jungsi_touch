@@ -99,14 +99,15 @@ export function PublishedCut({ pk, year, line, final }: {
     <span className="cl-m">{special && conv ? "최종등록자 수능 70%컷 · 대학 환산 " + conv.converted + "점 기준" : line.metric}
       {line.scope && <span className="cl-s"> · {line.scope}</span>}</span>
     <b className="num cl-v">상위 {line.cutoff}%</b>
-    {!suppress && <span className={"cl-g " + (line.side ?? "")}>{line.gap ? `· ${line.basis === "overall" ? "나(전체 성적)" : "나"} 상위 ${line.mine ?? "—"}% → ${line.gap}` : <span className="na">내 위치 없음</span>}</span>}
+    {!suppress && <span className="cl-g">{line.mine ? `· ${line.basis === "overall" ? "나(전체 성적)" : "나"} 상위 ${line.mine}%` : <span className="na">내 위치 없음</span>}</span>}
     {!suppress && line.basis === "overall" && <span className="cl-s"> · 국·수·탐 표준점수 합 기준</span>}
   </>;
 }
 
 /**
  * 2026-12-14 하태성 님 지적(국민대 건축학부): 연도별 근거 한 해 = 발표 지표 하나당 한 줄.
- * 학년도·모집인원·경쟁률·충원인원은 1페이지와 같은 값(P1YearsContext), 줄마다 대학 발표 값 · 그 값의 누적 백분위 · 내 위치 · 차이.
+ * 학년도·모집인원·경쟁률·충원인원은 1페이지와 같은 값(P1YearsContext), 줄마다 대학 발표 값 · 그 값의 누적 백분위 · 내 위치.
+ * 2026-12-14 회신20(하태성 님 결정): '차이' 칸을 뺀다. 연도마다 모형·산식·분모가 달라 올해 위치에서 지난 합격선 위치를 빼 보이지 않는다.
  * 발표 값만 있고 위치가 없으면 이유를, 위치만 있고 점수가 없으면 지표 이름을 적는다('자료 없음'과 위치가 한 줄에 같이 나오지 않게).
  */
 type Pub = { label: string; value: string | null; unit: string | null };
@@ -121,7 +122,7 @@ export function noPositionReason(label: string): string {
   if (/등급/.test(label)) return "등급 지표라 위치로 바꾸지 않음";
   return "위치 자료 없음";
 }
-type Line = { pub: ReactNode; cut: string | null; mine: string | null; gap: string | null; side: CutoffLine["side"]; reason: string | null };
+type Line = { pub: ReactNode; cut: string | null; mine: string | null; reason: string | null };
 
 export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note }: {
   pk: string; year: number; metrics: HistoricalMetricDto[]; fillMetric: HistoricalMetricDto | null; lines: CutoffLine[]; final: boolean; note?: HistoryNote | null;
@@ -166,14 +167,12 @@ export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note
     out.push({
       pub: <>{pub}{l.scope && <span className="cl-s"> · {l.scope}</span>}</>,
       cut: `상위 ${l.cutoff}%`,
-      mine: suppress || !l.gap ? null : `상위 ${l.mine ?? "—"}%${l.basis === "overall" ? " (전체 성적)" : ""}`,
-      gap: suppress ? null : l.gap,
-      side: suppress ? null : l.side,
+      mine: suppress || !l.mine ? null : `상위 ${l.mine}%${l.basis === "overall" ? " (전체 성적)" : ""}`,
       reason: null,
     });
   }
   pubs.forEach((s, i) => {
-    if (!used.has(i)) out.push({ pub: pubText(s), cut: null, mine: null, gap: null, side: null, reason: s.value === null ? "—" : noPositionReason(s.label) });
+    if (!used.has(i)) out.push({ pub: pubText(s), cut: null, mine: null, reason: s.value === null ? "—" : noPositionReason(s.label) });
   });
   // 모집·경쟁·충원(1페이지와 같은 값). 0 과 미발표(—) 를 나눈다
   const quota = rows.map((y) => y.quota ?? null).find((v) => v !== null) ?? null;
@@ -195,7 +194,7 @@ export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note
       <tbody>
         <tr>
           {head}
-          <td colSpan={4}>{loading ? <span className="na sk" aria-busy="true" /> : <>{extra}<span className="na">자료 없음</span></>}</td>
+          <td colSpan={3}>{loading ? <span className="na sk" aria-busy="true" /> : <>{extra}<span className="na">자료 없음</span></>}</td>
         </tr>
       </tbody>
     );
@@ -207,12 +206,11 @@ export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note
           {i === 0 && head}
           <td>{i === 0 && extra}{l.pub}</td>
           {l.reason !== null ? (
-            <td colSpan={3} className="na">{l.reason}</td>
+            <td colSpan={2} className="na">{l.reason}</td>
           ) : (
             <>
               <td className="r num">{l.cut}</td>
               <td className="r num">{l.mine ?? <span className="na">—</span>}</td>
-              <td className={"cl-g " + (l.side ?? "")}>{l.gap ?? <span className="na">—</span>}</td>
             </>
           )}
         </tr>

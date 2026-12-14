@@ -50,7 +50,7 @@ const REASON: Record<string, string> = {
   percentile_curve_unpublished: "이 대학 환산 분포가 아직 준비되지 않았습니다.",
   percentile_release_missing: "이 대학의 환산 분포 자료가 아직 준비되지 않아 이 대학 방식 내 위치를 계산하지 않았습니다.",
   percentile_conversion_context_missing: "이 대학 환산점수를 위치로 바꿀 자료가 없어 이 대학 방식 내 위치를 계산하지 않았습니다.",
-  advantage_population_mismatch: "비교하는 학생 범위가 전체 응시자와 달라 유불리를 보여 드리지 않습니다.",
+  advantage_population_mismatch: "비교하는 학생 범위가 전체 성적 위치와 달라 유불리를 보여 드리지 않습니다.",
   forecast_70_not_published: "올해 70% 예상선이 아직 준비되지 않았습니다.",
   forecast_not_published: "학과별 예상 기준이 아직 준비되지 않았습니다.",
 };
