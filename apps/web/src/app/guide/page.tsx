@@ -110,7 +110,7 @@ export default function GuidePage() {
                 <tr><th scope="row">공개</th><td><b>12월 14일 0시부터</b></td></tr>
                 <tr><th scope="row">금액</th><td>정상가 <s>55,000원</s> → <b>33,000원</b></td></tr>
                 <tr><th scope="row">넣는 성적</th><td>12월 11일 받은 수능 성적표의 표준점수·백분위·등급</td></tr>
-                <tr><th scope="row">결과</th><td>확정 성적이라 <b>한 값</b>으로 나옵니다. 대학 안 정확한 위치, 유불리 수치, 경계까지의 점수 차이, 지난 입시결과와의 비교까지 봅니다.</td></tr>
+                <tr><th scope="row">결과</th><td>확정 성적이라 <b>한 값</b>으로 나옵니다. 이 대학 방식 내 위치, 유불리 수치, 경계까지의 점수 차이, 지난 입시결과와의 비교까지 봅니다.</td></tr>
                 <tr><th scope="row">와일드카드</th><td><a href="#wildcard"><b>&lsquo;비장의 한 수&rsquo;</b></a> 최대 4장</td></tr>
               </tbody>
             </table>
