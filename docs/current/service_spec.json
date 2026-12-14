@@ -362572,6 +362572,13 @@
         "REQ-12"
       ],
       "summary": "최상위권 유리한 대학 범위 넓히기·와일드카드 의약 안정 채움 화면."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "전문가용 ② 최상위권 규칙 이전 빈 결과 한 번 다시 찾기."
     }
   ],
   "p1_recruitment_score_review_verification": {

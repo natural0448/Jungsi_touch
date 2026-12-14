@@ -87,6 +87,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const campus = final ? currentCampusRecommendation(report.candidates?.campus_recommendation) : null;
   const finalWild = campus?.wildcards ?? null;
   const refind = final && !campus && v.canEdit && proCsatEnabled() && !!report.candidates?.reference_threshold_summary;
+  // 2026-12-14 서버 dep_pro_r84: 최상위권 범위 넓히기 이전에 저장된 빈 결과(widened 칸 없음)는 담당 교사가 열 때 한 번 다시 찾는다
+  const refindWide = final && campus?.state === "no_match" && campus.widened === undefined && v.canEdit && proCsatEnabled();
   const lists = (
     <section className="fv-main fv-refmode" aria-label="유리한 대학">
       <CsatCandidates pointBased={!final} final={final} c={report.candidates} favs={favs} p3Label={p3.label} allHref={(st) => proTabHref(orgParam, studentId, "possibilities", `st=${st}`)} />
@@ -102,7 +104,13 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       <ProScopeProvider scope={scope}>
         <div className="wrap pg-body fv">
           <ScoreBasis overall={report.overall} emptyText="" />
-          {campus ? (
+          {campus && refindWide ? (
+            <AutoFind act={autoFindCandidates} keySuffix=":wide" fields={{ org_id: v.svc.org_id, student_id: v.student.student_id, profile_id: v.shown.profile_id, profile_version: v.shown.profile_id, idem: crypto.randomUUID() }}>
+              <section className="fv-main fv-refmode" aria-label="유리한 대학">
+                <CampusRecommendationPanel value={campus} catalogHref={proTabHref(orgParam, studentId, "possibilities")} favs={favs} final prefetch={false} />
+              </section>
+            </AutoFind>
+          ) : campus ? (
             // 2026-12-14 서버 dep_pro_r79: 개인용과 같은 실채점 캠퍼스 추천·와일드카드(비장의 한 수)
             <div className={finalWild ? "fv-grid" : undefined}>
               <section className="fv-main fv-refmode" aria-label="유리한 대학">
