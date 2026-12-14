@@ -1,7 +1,8 @@
 export type CampusTargetOfferingDto = {
   offering_id: string;
   department_name: string;
-  judgment: "target" | "aspirational" | "upward";
+  /** stable: 2026-12-14 최상위권 넓힌 범위(widened)에서만 */
+  judgment: "target" | "aspirational" | "upward" | "stable";
   /** 2026-12-02 서버 dep_r71: 계열 묶음·학과 줄용(학과명·모집군 가/나/다·전형). 이전 응답에는 없다 */
   department?: string;
   group?: string | null;
@@ -16,7 +17,8 @@ export type FinalWildcardsDto = {
   cards: {
     offering_id: string;
     wildcard_group: string;
-    band_code: "target" | "aspirational" | "upward";
+    /** stable: 2026-12-14 적정·소신·상향이 4장이 안 될 때 채운 의약 계열 안정 학과 */
+    band_code: "target" | "aspirational" | "upward" | "stable";
     band_label: string;
     school_gain: string;
     school_score: string | null;
@@ -49,6 +51,8 @@ export type CampusRecommendationDto = {
   wildcards?: FinalWildcardsDto;
   /** 2026-12-12 서버 dep_r101: 환산이 유리한 캠퍼스가 없으면 덜 불리한 순(least_unfavorable) */
   order_basis?: "favorable" | "least_unfavorable";
+  /** 2026-12-14 서버 dep_r116(하태성 님 결정): 최상위권이 기본 범위에서 0곳이라 범위를 넓히고 안정 학과까지 찾은 결과 */
+  widened?: boolean;
   /** 2026-12-13 서버 dep_r104(대표 승인): 학교별 곡선으로 평균을 낸 일반 캠퍼스(가나다순). 추천·순위에 안 들어가고 이름·검색 연결만 */
   reference_campuses?: { campus_key: string; campus_name: string; search_department?: string }[];
 };
@@ -69,6 +73,7 @@ export function currentCampusRecommendation(value: CampusRecommendationDto | nul
   return value.items.every((item) =>
     item !== null && Array.isArray(item.target_offerings) && item.target_offerings.length > 0 &&
     item.target_offerings.every((offering) => offering !== null &&
-      (offering.judgment === "target" || offering.judgment === "aspirational" || offering.judgment === "upward")))
+      (offering.judgment === "target" || offering.judgment === "aspirational" || offering.judgment === "upward" ||
+        (offering.judgment === "stable" && value.widened === true))))
     ? value : broken;
 }

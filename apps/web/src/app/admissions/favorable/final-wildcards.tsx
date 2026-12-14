@@ -37,6 +37,7 @@ export function FinalWildcardDeck({ value, favs }: { value?: FinalWildcardsDto |
         </h2>
         <p>
           간호·교육·보건·의료·약학·계약·해양·철도 계열 가운데 적정·소신·상향이면서 학교 환산 유불리가 확인된 학과. 적정 → 소신 → 상향 순서, 같은 단계는 유불리가 큰 순서, 앞 3장은 되도록 서로 다른 계열.
+          {cards.some((c) => c.band_code === "stable") && " 4장이 안 되면 의료·약학 계열 안정 학과로 채웁니다."}
         </p>
       </div>
       {cards.length === 0 ? (

@@ -13,7 +13,7 @@ import { PrefetchLater } from "@/components/prefetch-later";
  * 2026-12-02 하태성 님 지적: 3페이지는 학과를 늘어놓지 않고 대학 → 계열을 보이고, 계열을 누르면 그 계열의 적정·소신·상향 학과와
  * 판정 배지·별표가 펼쳐지는 기존 구성(CsatGroups)을 그대로 쓴다. 바뀐 것은 어떤 캠퍼스를 어떤 순서로 보이느냐뿐이다.
  */
-const LABEL: Record<"target" | "aspirational" | "upward", string> = { target: "적정", aspirational: "소신", upward: "상향" };
+const LABEL: Record<"target" | "aspirational" | "upward" | "stable", string> = { target: "적정", aspirational: "소신", upward: "상향", stable: "안정" };
 const pp = (value: string) => value.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
 const gain = (value: string) => value.startsWith("-") ? "−" + pp(value.slice(1)) + "%p" : pp(value) === "0" ? "0.0001%p 미만" : "+" + pp(value) + "%p";
 
@@ -65,8 +65,9 @@ export function CampusRecommendationPanel({ value, catalogHref, favs, final = fa
         </h2>
         <span>
           {value.lower_percent !== null && value.upper_percent !== null
-            ? <>{final ? "일반 학과 평균 입결이" : "일반 학과 평균 입결(의학·치의학·한의학·약학·수의학은 계열별 평균)이"} 상위 {pp(value.lower_percent)}%~{pp(value.upper_percent)}%인 대학 가운데, 내 과목 조합이 대학 환산에서 더 유리한 순서입니다. 계열을 누르면 적정·소신·상향 학과가 펼쳐집니다.</>
+            ? <>{final ? "일반 학과 평균 입결이" : "일반 학과 평균 입결(의학·치의학·한의학·약학·수의학은 계열별 평균)이"} 상위 {pp(value.lower_percent)}%~{pp(value.upper_percent)}%인 대학 가운데, 내 과목 조합이 대학 환산에서 더 유리한 순서입니다. 계열을 누르면 {value.widened ? "안정·적정·소신·상향" : "적정·소신·상향"} 학과가 펼쳐집니다.</>
             : "내 성적과 비슷한 수준의 대학 가운데, 내 과목 조합이 대학 환산에서 더 유리한 순서입니다."}
+          {value.widened && <> 성적이 최상위권이라 처음 범위에 적정·소신·상향 학과가 있는 대학이 없어, 범위를 넓히고 안정 학과까지 보입니다.</>}
           {value.order_basis === "least_unfavorable" && <> 이 범위에는 환산이 유리한 대학이 없어 덜 불리한 순서로 보입니다.</>}
         </span>
       </div>
