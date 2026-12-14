@@ -362670,6 +362670,13 @@
         "REQ-12"
       ],
       "summary": "이용 안내 이용권 표의 대학 안 정확한 위치를 이 대학 방식 내 위치로."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "실채점 와일드카드·유리한 대학 찾기 소개 문구를 화면 동작에 맞춤, 리포트 표 범위 유불리 가로 밀림 수정."
     }
   ],
   "p1_recruitment_score_review_verification": {

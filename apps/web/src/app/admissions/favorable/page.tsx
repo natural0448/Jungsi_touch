@@ -49,7 +49,7 @@ import "./favorable.css";
 
 const route = page("PAGE-04");
 export const metadata: Metadata = { title: route.label };
-const FEATURES = ["내 성적으로 지원 검토 범위(도전·핵심·여유)에 드는 학교 찾기", "학교를 펼쳐 학과와 전형, 모집군별 지원가능성 확인", "간호, 교육, 계약학과, 해양, 철도 등 와일드카드 ‘비장의 한 수’", "마음에 드는 곳을 핵심 지원 학교에 담아 리포트로 정리"];
+const FEATURES = ["내 과목 조합이 더 유리하게 반영되는 대학 찾기", "학교를 펼쳐 학과와 전형, 모집군별 지원가능성 확인", "간호, 교육, 계약학과, 해양, 철도 등 와일드카드 ‘비장의 한 수’", "마음에 드는 곳을 핵심 지원 학교에 담아 리포트로 정리"];
 
 export default async function Page({ searchParams }: PageProps<"/admissions/favorable">) {
   const sp = await searchParams;

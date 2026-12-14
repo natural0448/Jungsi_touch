@@ -396,7 +396,10 @@
 .et .rp-cp td.r { text-align: right; white-space: nowrap; }
 .et .rp-cp td .score { display: inline-flex; flex-direction: column; align-items: flex-end; }
 .et .rp-cp td .score small { font-size: 12px; color: var(--ink-2); }
-.et .rp-cp td .adv { justify-content: flex-end; }
+/* 2026-12-14: 범위 유불리(+0.07~+0.14%p)가 칸 밖으로 9px 나가 PC에서도 가로 막대가 생기던 것 — 막대와 글자를 줄바꿈 허용 */
+.et .rp-cp td .adv { flex-wrap: wrap; justify-content: flex-end; gap: 4px 8px; max-width: 100%; }
+.et .rp-cp td .adv .bar { flex: 0 1 64px; min-width: 32px; }
+.et .rp-cp td .adv .v { min-width: 0; }
 .et .rp-cp .acts { margin-top: 4px; }
 @media print {
   .et .rp-cp table { min-width: 0; font-size: 12px; }

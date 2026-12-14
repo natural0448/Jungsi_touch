@@ -18,8 +18,8 @@ const SUITS = [
 
 export function WildcardPromo({ favorableHref, favorableLabel }: { favorableHref: string; favorableLabel: string }) {
   const points = [
-    { t: `놓치기 쉬운 ${GROUP_COUNT}개 계열에서`, d: "내 실채점 성적으로 지원 검토 범위(도전·핵심·여유)에 드는 학과만 고릅니다." },
-    { t: `최대 ${MAX_SELECTED}장, 순서까지`, d: `여유 → 핵심 → 도전 순서로 최대 ${MAX_SELECTED}장을 보입니다. 앞 3장은 되도록 서로 다른 계열로 고릅니다.` },
+    { t: `놓치기 쉬운 ${GROUP_COUNT}개 계열에서`, d: "내 실채점 성적으로 적정·소신·상향이면서 학교 환산 유불리가 확인된 학과만 고릅니다." },
+    { t: `최대 ${MAX_SELECTED}장, 순서까지`, d: `적정 → 소신 → 상향 순서(같은 단계는 유불리가 큰 순서)로 최대 ${MAX_SELECTED}장을 보입니다. 앞 3장은 되도록 서로 다른 계열로 고릅니다.` },
     { t: "수능 밖 조건도 카드에", d: "선원건강진단, 철도운전 신체·적성검사, 수능 최저기준처럼 점수만으로는 알 수 없는 조건을 카드에 함께 적습니다." },
   ];
   return (
