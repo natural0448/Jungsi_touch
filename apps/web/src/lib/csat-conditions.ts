@@ -175,7 +175,7 @@ function rankThenBonus(math: Bounds, others: readonly Bounds[]): Bounds {
   }
   return [low, high];
 }
-function c1Bounds(rule: Rule, k: Pct, m: Pct, mathChoice: string | null, e: number | undefined, h: number | undefined, q: Bounds[] | null): Bounds[] | null {
+function c1Bounds(rule: Rule, k: Pct, m: Pct, mathChoice: string | null, e: number | undefined, h: number | undefined, q: Bounds[] | null, finalAnyang = false): Bounds[] | null {
   if (rule.kind === "anyang") {
     const eg = pts(e, rule.english);
     if (!q || !q.length || !k || !m || !eg) return null;
@@ -185,6 +185,8 @@ function c1Bounds(rule: Rule, k: Pct, m: Pct, mathChoice: string | null, e: numb
     const bonus = mathChoice === "미적분" || mathChoice === "기하";
     const sel = (i: 0 | 1) => top([...others.map((r) => 10 * r[i]), (bonus ? 11 : 10) * m[i]], 3);
     const before: Bounds = [sel(0), sel(1)];
+    // 실채점 자유전공은 미적분·기하 10% 가산 후 우수 세 영역을 고른다.
+    if (finalAnyang) return [before];
     return [bonus ? rankThenBonus(m, others) : before, before];
   }
   const eg = pts(e, rule.english);
@@ -255,10 +257,21 @@ export function csatC1Score(offeringId: string, a: OverallAnalysisDto | null | u
   const by = new Map(a.subjects.map((s) => [s.area, s]));
   const q1 = by.get("inquiry1"), q2 = by.get("inquiry2");
   const qs = [q1, q2];
-  if (qs.some((s) => !kindOf(s)) || q1?.subject === q2?.subject) return null;
+  const finalAnyang = a.score_basis === "actual_csat" && rule.kind === "anyang";
+  if (finalAnyang) {
+    // 서버가 확인해 보낸 응시 과목만 사용한다. 이 조건은 입학 자격을 부여하지 않는다.
+    const vocational = new Set(["성공적인직업생활","농업기초기술","공업일반","상업경제","수산·해운산업기초","인간발달"]);
+    const valid = (s?: SubjectResultDto) => !!s && typeof s.subject === "string" && (!!kindOf(s) || vocational.has(s.subject.replace(/\s/g,"")));
+    if (!q1 || !q2 || !valid(q1) || !valid(q2) || q1.subject.replace(/\s/g,"") === q2.subject.replace(/\s/g,"")
+        || by.size !== a.subjects.length) return null;
+    const pct = [by.get("korean"),by.get("math"),q1,q2].map(pctOf);
+    if (pct.some(p => !p || p[0] < 0 || p[1] > 100 || p[0] !== p[1])) return null;
+  } else if (qs.some((s) => !kindOf(s)) || q1?.subject === q2?.subject) return null;
   const q = qs.map(pctOf);
   if (q.some((r) => !r)) return null;
-  const branches = c1Bounds(rule, pctOf(by.get("korean")), pctOf(by.get("math")), by.get("math")?.choice ?? null, a.absolute_grades?.영어, a.absolute_grades?.한국사, q as Bounds[]);
+  const math = by.get("math")?.choice ?? null;
+  const selected = finalAnyang && math && math.replace(/\s/g,"") === "확률과통계" ? "확률과 통계" : math;
+  const branches = c1Bounds(rule, pctOf(by.get("korean")), pctOf(by.get("math")), selected, a.absolute_grades?.영어, a.absolute_grades?.한국사, q as Bounds[], finalAnyang);
   if (!branches || !branches.length) return null;
   const lo = Math.min(...branches.map((b) => b[0])), hi = Math.max(...branches.map((b) => b[1]));
   return { label: rule.display === "personal_reference" ? "우수 3영역 점수" : "수능 반영분 점수", central: lo === hi ? dec2(lo, rule.den) : null, low: dec2(lo, rule.den), high: dec2(hi, rule.den) };

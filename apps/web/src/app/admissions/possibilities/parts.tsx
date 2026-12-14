@@ -1,5 +1,5 @@
 import type { C1Score, NoJudgmentView } from "@/lib/csat-conditions";
-import { generalBasis, needsRegionalEligibility, REGIONAL_ELIGIBILITY_NOTE } from "@/lib/medical-general-basis";
+import { generalBasis, needsRegionalEligibility, regionalEligibilityNote } from "@/lib/medical-general-basis";
 import { compareWord, HISTORY_CONDITIONAL_NOTE, referenceLabel, HISTORY_NOTE, REFERENCE_NOTE_TEXT, REFERENCE_PAST_NOTE, REFERENCE_FINAL_OFFICIAL_NOTE, FINAL_OFFICIAL_LABEL, REFERENCE_POINT_NOTE, REFERENCE_SCALE_NOTE, referenceScaleDiffers, rangePercentText } from "@/lib/reference-display";
 import { CSAT_SCOPE_BASIS_NOTE, csatScopeBasis } from "@/lib/csat-scope-basis";
 import { csatComboNote } from "@/lib/csat-combo";
@@ -23,7 +23,7 @@ import { REFERENCE_PERCENTILE_NOTE, REFERENCE_PERCENTILE_TITLE, referencePercent
 import { page } from "@/lib/routes";
 import { SchoolReflectedLine } from "@/components/school-reflected";
 import { IssueItem } from "./recruit-parts";
-import { P1FillCell, P1YearCell } from "./p1-year-cell";
+import { P1FillCell, PublishedCut, PublishedHistory } from "./p1-year-cell";
 import { historyNote } from "@/lib/history-notes";
 
 /**
@@ -105,6 +105,14 @@ const euro = (w: string): string => {
   return jong === 0 || jong === 8 ? "로" : "으로";
 };
 const STAGE_ORDER = ["stable", "downward", "target", "aspirational", "upward", "challenge", "outside"] as const;
+function verifiedRangeLabel(source: unknown, low: string, high: string, codes: readonly string[]) {
+  const pairs = (source as { verified_endpoints?: unknown } | null)?.verified_endpoints;
+  if (!Array.isArray(pairs) || pairs.length !== 2 || codes[0] === codes[1]) return null;
+  if (!pairs.every((p,i) => typeof p?.score === "string" && /^\d+(?:\.\d+)?$/.test(p.score)
+    && p.score === (i === 0 ? low : high) && STAGE_ORDER.includes(p.code) && codes.includes(p.code))) return null;
+  if (Number(low) >= Number(high) || pairs[0].code === pairs[1].code) return null;
+  return pairs.map(p => p.score + "점 " + BAND[p.code as (typeof STAGE_ORDER)[number]].label).join(" · ");
+}
 /** final: 수능 실채점 리포트(12-14 전환 뒤). 같은 화면에 성적표 확정 값이라 범위·추정 문구 대신 확정 문구 */
 /** years: 실채점 상세 아래 연도별 근거·과거 입결(2026-12-12 하태성 님 요청). 리포트의 이 모집단위 분석(year_cutoffs)과 전체 위치 */
 /** 2026-12-13 하태성 님 지적: '보장되지 않는다'만 반복하면 쓸 이유가 없다. 단계마다 이 학과를 어떻게 쓰면 되는지 */
@@ -319,7 +327,7 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
             {regionalCheck && (
               <div className="rb">
                 <b>권역·지역 지원 자격</b>
-                <p>{REGIONAL_ELIGIBILITY_NOTE}</p>
+                <p>{regionalEligibilityNote(o.offering_id)}</p>
               </div>
             )}
           </div>
@@ -338,6 +346,10 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
               {why ? <p>{why.lead}</p> : null}
               {why?.exact && <p className="num sub">{why.exact}</p>}
               {!why?.exact && why && freeView && <p className="sub lock-note">정확한 점수 차이는 {FREE_LOCK_NOTE}</p>}
+              {final && upper && (o.offering_id === "2027:1000005623" || o.offering_id === "2027:1000005625") && (
+                <p className="sub">{(!freeView && s && judged.upper_code && verifiedRangeLabel(judged, s.low, s.high, [judged.code, judged.upper_code]))
+                  || "두 산식의 결과가 다릅니다. 점수와 판정의 표시 순서는 서로 일치하지 않을 수 있습니다."}</p>
+              )}
               {upper && <p>{final ? "대학 환산 기준에 따라" : "가채점 점수 범위에 따라"} {tone.label}부터 {upper.label}까지 나옵니다.</p>}
               {HOW_TO_USE[judged.code as keyof typeof HOW_TO_USE] && (
                 <>
@@ -349,7 +361,7 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
                 <p className="sub">{final ? "대학 환산 기준에 따른 판정 범위는" : "가운데 추정 점수로 본 판정입니다. 가채점 점수 범위 안에서는"} {BAND[judged.range_codes.best as keyof typeof BAND].label}부터 {BAND[judged.range_codes.worst as keyof typeof BAND].label}까지 나올 수 있습니다.</p>
               )}
               {judged.score_scope === "csat_component" && <p className="sub">{CSAT_SCOPE_NOTE} {CSAT_SCOPE_BASIS_NOTE[csatScopeBasis(o.offering_id)]}</p>}
-              {generalBasis(o.offering_id) && <p className="sub">{generalBasis(o.offering_id)!.note}</p>}
+              {generalBasis(o.offering_id, final) && <p className="sub">{generalBasis(o.offering_id, final)!.note}</p>}
             </div>
             {gain && (
               <div className="rb">
@@ -386,7 +398,7 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
       })()}
       {/* 실채점(2026-12-12): 9월 상세와 같은 연도별 근거 표. 합격선 누적 백분위를 대학 안 내 위치와 견준다 */}
       {final && years && (
-        <Years
+        <Years final
           a={years.a ?? ({ offering_id: o.offering_id } as AssessmentDto)}
           overall={years.overall}
           schoolMine={rk ? (rkRange ? { lo: rk.best!, hi: rk.worst } : { lo: (rk.central ?? rk.best ?? rk.worst)!, hi: null }) : null}
@@ -644,7 +656,7 @@ function AdvantageCard({ a, overall }: { a: AssessmentDto; overall?: OverallResu
               ? "나에게 불리한 대학입니다. 이 대학의 점수 계산 방식으로는 전체 성적으로 볼 때보다 내 위치가 이만큼 뒤로 밀립니다."
               : "유리하지도 불리하지도 않습니다. 이 대학 방식으로 계산해도 전체 성적 기준과 위치가 거의 같거나, 범위가 0을 걸쳐 단정할 수 없습니다."}
         </p>
-        <span className="note">숫자가 +면 유리, −면 불리입니다. 전체 상위 누백에서 이 대학 방식 누적 백분위(추정)를 뺀 값이며(운영 승인 전 추정값), 둘 중 하나가 범위면 범위로 보입니다. 합격 가능성 판단과는 별개입니다.</span>
+        <span className="note">숫자가 +면 유리, −면 불리입니다. 전체 상위 누백에서 이 대학 방식 누적 백분위(추정)를 뺀 값이며(모형 기준), 둘 중 하나가 범위면 범위로 보입니다. 합격 가능성 판단과는 별개입니다.</span>
       </section>
     );
   }
@@ -793,7 +805,7 @@ function AdoptedEvidence({ a }: { a: AssessmentDto }) {
  * 연도별 근거(대표님 결정 2026-11-15): 학년도별 대학 발표 입시결과, 그 합격선의 누적 백분위(추정),
  * 내 누적 백분위와의 차이. 누적 백분위끼리는 해가 달라도 같은 기준이라 바로 견준다.
  */
-function Years({ a, overall, schoolMine = null }: { a: AssessmentDto; overall: OverallResultDto | null; schoolMine?: { lo: string; hi: string | null } | null }) {
+function Years({ a, overall, final = false, schoolMine = null }: { final?: boolean; a: AssessmentDto; overall: OverallResultDto | null; schoolMine?: { lo: string; hi: string | null } | null }) {
   const metrics = a.decision_evidence?.historical_metrics ?? [];
   const cut = yearCutoffLines(a, overall, schoolMine);
   const past = (y: number) => y >= 2024 && y <= 2026;
@@ -807,7 +819,7 @@ function Years({ a, overall, schoolMine = null }: { a: AssessmentDto; overall: O
           <tr>
             <th scope="col">학년도</th>
             <th scope="col" className="r">충원인원</th>
-            <th scope="col">대학 발표 입시결과(최종등록자 기준)</th>
+            <th scope="col">대학 발표 입시결과</th>
             <th scope="col">합격선 누적 백분위(추정) → 내 위치</th>
           </tr>
         </thead>
@@ -827,17 +839,7 @@ function Years({ a, overall, schoolMine = null }: { a: AssessmentDto; overall: O
                     : <P1FillCell year={yr} />}
                 </td>
                 <td>
-                  {ms.length === 0 ? (
-                    // 판정 근거가 없으면 1페이지와 같은 대학 발표 성적을 보인다(2026-11-17 대표님 결정 1-가)
-                    <P1YearCell year={yr} note={historyNote(a.offering_id, yr)} />
-                  ) : (
-                    ms.map((m) => (
-                      <span key={m.metric_name} className="m">
-                        {m.metric_name}{" "}
-                        {m.value === null ? <span className="na">미발표</span> : <b className="num">{m.value}{m.unit ?? ""}</b>}
-                      </span>
-                    ))
-                  )}
+                  <PublishedHistory pk={a.offering_id} year={yr} metrics={ms} note={historyNote(a.offering_id, yr)} />
                 </td>
                 <td>
                   {lines.length === 0 ? (
@@ -847,10 +849,7 @@ function Years({ a, overall, schoolMine = null }: { a: AssessmentDto; overall: O
                     <ul className="cl">
                       {lines.map((l, i) => (
                         <li key={i}>
-                          <span className="cl-m">{l.metric}{l.scope ? <span className="cl-s"> · {l.scope}</span> : null}</span>
-                          <b className="num cl-v">상위 {l.cutoff}%</b>
-                          <span className={`cl-g ${l.side ?? ""}`}>{l.gap ? `→ ${l.gap}` : <span className="na">내 누적 백분위 없음</span>}</span>
-                          {l.basis === "overall" && <span className="cl-s"> · 국·수·탐 표준점수 합 기준</span>}
+                          <PublishedCut pk={a.offering_id} year={yr} line={l} final={final} />
                         </li>
                       ))}
                     </ul>
@@ -862,7 +861,7 @@ function Years({ a, overall, schoolMine = null }: { a: AssessmentDto; overall: O
         </tbody>
       </table>
       <span className="note">
-        합격선 누적 백분위는 대학이 발표한 입시결과를 전체 응시자 기준 위치로 옮겨 추정한 값이고(운영 승인 전), 내 누적 백분위도 같은 기준입니다. 합격선은 1페이지 대학 발표 입시결과와 같은 자료입니다. 내가 합격선보다 위에 있을수록 그해 기준으로 여유가 있다는 뜻이니, 여러 해의 차이를 함께 보고 판단하세요.
+        합격선 누적 백분위는 발표된 입결을 해당 학년도의 분포에 대입한 위치입니다. 과목평균과 대학 환산점수는 산출 기준이 다릅니다. 별도 지표의 순위는 표시된 집단을 기준으로 하며 지원 판정이나 추천에 사용하지 않습니다.
       </span>
     </div>
   );

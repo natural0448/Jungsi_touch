@@ -5,6 +5,8 @@ import { currentReportId, screenReport } from "@/lib/report-ref";
 import { yearCutoffsOf, csatBandsIncomplete, csatJudged, pickedIds, provisionalOnly } from "@/lib/report-pure";
 import { confirmedIneligibleIds, holdIneligibleBand, withCandidateEligibility } from "@/lib/candidate-eligibility";
 import { currentCampusRecommendation } from "@/lib/p4-campus-recommendation.dto";
+// 실채점 판별(lib/dto 의 isCsatFinalOverall 과 같은 규칙). 시험이 이 모듈을 고정된 의존성으로 읽어 여기 둔다
+const isCsatFinalOverall = (a: ReportDto["overall"] | null | undefined): boolean => !!a && a.score_basis === "actual_csat";
 
 // 브라우저 화면도 쓰는 읽기 전용 판단은 report-pure 에 둔다(서버 전용 모듈이 브라우저 묶음에 끌려가지 않게, 2026-11-22)
 export { csatJudged, pickedIds, provisionalOnly };
@@ -780,6 +782,14 @@ function campusComparisonFailed(value: CandidatesDto["campus_recommendation"]): 
 /** 학과 목록의 캐시 적중만으로 캠퍼스 비교 실패를 복구할 수 없다. */
 function canReuseCampusComparison(r: ReportDto, value: CandidatesDto["campus_recommendation"]): boolean {
   if (campusComparisonFailed(value)) return false;
+  if (isCsatFinalOverall(r.overall)) {
+    const onFile = currentCampusRecommendation(r.candidates?.campus_recommendation);
+    const hit = currentCampusRecommendation(value);
+    if (!hit || hit.state === "unavailable") return false;
+    // 저장된 유효 목록과 캐시가 다르면 둘을 합치지 않고 기존 후보 생성 경로로 돌아간다.
+    if (onFile && onFile.state !== "unavailable" && JSON.stringify(onFile) !== JSON.stringify(hit)) return false;
+    if (onFile?.state === "unavailable" && onFile.reason !== "comparison_unavailable") return false;
+  }
   if (!campusComparisonFailed(r.candidates?.campus_recommendation)) return true;
   const campus = currentCampusRecommendation(value);
   return campus?.state === "ready" || campus?.state === "no_match";
@@ -796,8 +806,11 @@ function eligibilityFingerprint(r: ReportDto): string {
   for (let i = 0; i < ids.length; i++) { h ^= ids.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return `${ids.length}:${h.toString(16)}`;
 }
-// 2026-11-25: 판 번호는 4페이지 조회마다 올라가 3페이지를 매번 새로 만들게 하므로 열쇠에 넣지 않는다(제외 정보는 성적·카탈로그가 같으면 같다)
-const memoKey = (r: ReportDto, epoch: string) => JSON.stringify([referenceCacheVersion, r.report_id, r.profile_id, r.candidates?.catalog_version ?? null, eligibilityFingerprint(r), epoch]);
+// 실채점 캐시만 리포트 개정 번호로 구분한다. 다른 시험의 키는 그대로 둔다.
+const memoKey = (r: ReportDto, epoch: string) => JSON.stringify([
+  referenceCacheVersion, r.report_id, r.profile_id, r.candidates?.catalog_version ?? null,
+  eligibilityFingerprint(r), epoch, ...(isCsatFinalOverall(r.overall) ? ["final-v3", r.report_version] : []),
+]);
 
 function rememberReference(r: ReportDto, epoch: string, lists: ReferenceLists) {
   const k = memoKey(r, epoch);
@@ -930,10 +943,22 @@ async function settleCandidateReport(src: JungsiSource, caller: Caller, report: 
   // 그것이 바뀌면 새로 만든다. 조건 반영(withCandidateEligibility)은 다시 쓸 때도 지금 리포트로 매번 다시 한다.
   // 판정 리포트는 서버가 후보 기준값을 두지 않아 report.read 가 늘 candidates_stale 을 켜므로 그 표시는 보지 않는다
   const epoch = csatJudged(report) ? await readCsatEpoch() : "non-csat";
-  const canReuse = epoch !== null && (csatJudged(report) || !report.candidates_stale);
+  const isFinal = isCsatFinalOverall(report.overall);
+  const inScope = (v: ReportDto) => v.report_id === report.report_id && v.profile_id === report.profile_id
+    && isCsatFinalOverall(v.overall) && Number.isSafeInteger(v.report_version) && v.report_version >= report.report_version;
+  const canReuse = epoch !== null && (csatJudged(report) || !report.candidates_stale)
+    && (!isFinal || (!!epoch && !!report.candidates?.catalog_version && Number.isSafeInteger(report.report_version)));
   const fallback = (r: ReportDto) => {
+    if (isFinal && !inScope(r)) r = report;
     const c = r.candidates;
     if (!csatJudged(r) || !c) return r;
+    if (isCsatFinalOverall(r.overall)) {
+      // 재계산 실패 시 이전 추천·와일드카드를 최신값으로 보이지 않는다.
+      return { ...r, candidates: { ...c, basic_university_groups: [], wildcards: [], wildcard_selection: null,
+        reference_university_groups: [], reference_threshold_summary: null,
+        campus_recommendation: { state: "unavailable" as const, reason: "comparison_unavailable" as const,
+          lower_percent: null, upper_percent: null, eligible_campuses: 0, items: [] } } };
+    }
     return { ...r, candidates: { ...c, basic_university_groups: [], wildcards: [], wildcard_selection: null,
       reference_university_groups: [], reference_threshold_summary: null } };
   };
@@ -969,6 +994,7 @@ async function settleCandidateReport(src: JungsiSource, caller: Caller, report: 
     }
     if (res.ok) {
       const built = res.value;
+      if (isFinal && (!inScope(built) || built.report_version < current.report_version)) return fallback(current);
       const lists = referenceListsOf(built.candidates);
       // 2026-11-27 속도: 서버가 새 판을 쓰지 않았으면(판 번호 같음, 무료 회원 다시 열기) 다시 읽지 않는다(약 0.4초).
       // 받은 응답에 화면 보정(지원 조건 표시)을 바로 붙이고, 읽기에서만 붙는 표식(stale_analysis_ids·candidates_stale)은 방금 읽은 리포트 것을 쓴다
@@ -981,7 +1007,11 @@ async function settleCandidateReport(src: JungsiSource, caller: Caller, report: 
       const builtCatalog = built.candidates?.catalog_version;
       const sameSnapshot = base.report_id === built.report_id && base.profile_id === built.profile_id
         && base.report_version === built.report_version
-        && (!baseCatalog || !builtCatalog || baseCatalog === builtCatalog);
+        && (isFinal
+          ? (built.report_id === current.report_id && built.profile_id === current.profile_id
+            && isCsatFinalOverall(base.overall) && isCsatFinalOverall(built.overall)
+            && !!builtCatalog && baseCatalog === builtCatalog)
+          : (!baseCatalog || !builtCatalog || baseCatalog === builtCatalog));
       const sum = lists?.reference_threshold_summary;
       const rawCampus = built.candidates?.campus_recommendation;
       const screenCampus = currentCampusRecommendation(rawCampus);
@@ -992,6 +1022,8 @@ async function settleCandidateReport(src: JungsiSource, caller: Caller, report: 
         complete: sum ? sum.complete !== false : true,
         sameSnapshot,
         campusFieldPresent: rawCampus != null,
+        ...(screenCampus ? { campusBuiltCount: screenCampus.items.length } : {}),
+        ...(read?.candidates?.campus_recommendation ? { campusReadCount: currentCampusRecommendation(read.candidates.campus_recommendation)!.items.length } : {}),
         campusComparisonUnavailable: rawCampus?.reason === "comparison_unavailable",
         campusDtoRejected: screenCampus?.reason === "comparison_unavailable" && screenCampus !== rawCampus,
       });
@@ -999,7 +1031,7 @@ async function settleCandidateReport(src: JungsiSource, caller: Caller, report: 
       // 2026-11-28 담당자 회신 30 패치 중 "덜 찬 목록은 저장 안 함"은 이번 지적(교체 표시 경합) 밖이라 넣지 않는다(기존 재사용 유지)
       if (canReuse && epoch !== null && lists?.reference_university_groups?.length) {
         const keyReport = current.candidates && current.report_id === built.report_id && current.profile_id === built.profile_id ? current : built;
-        await rememberReferenceShared(keyReport, epoch, lists);
+        await rememberReferenceShared(isFinal ? base : keyReport, epoch, lists);
       }
       if (csatJudged(base)) return { ...base, candidates: built.candidates ?? null };
       return withReference(base, lists, built.candidates);
@@ -1011,6 +1043,7 @@ async function settleCandidateReport(src: JungsiSource, caller: Caller, report: 
     }
     const fresh = await rereadOr(src, caller, current);
     if (!fresh) return fallback(current);
+    if (isFinal && !inScope(fresh)) return fallback(current);
     current = conflictVersion(fresh, current);
   }
   return fallback(current);

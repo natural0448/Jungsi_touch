@@ -29,6 +29,8 @@ function metricName(c: YearCutoffDto): string {
 }
 
 export interface CutoffLine {
+  publishedMetric?: string;
+  sourcePercent?: string;
   metric: string;
   /** 전형 통합 발표면 '전형 통합 발표', 아니면 null */
   scope: string | null;
@@ -86,6 +88,10 @@ export function yearCutoffLines(a: AssessmentDto, overall: OverallResultDto | nu
   const seen = new Set<string>();
   for (const c of a.year_cutoffs ?? []) {
     const found = cutoffLine(c, mine, mineUpper);
+    if (found) {
+      found.publishedMetric = c.published_metric;
+      found.sourcePercent = c.cutoff_top_percent;
+    }
     if (!found) continue;
     const line: CutoffLine = found.gap !== null && basis ? { ...found, basis } : found;
     const key = `${c.academic_year}|${line.metric}|${line.scope ?? ""}|${c.cutoff_top_percent}`;

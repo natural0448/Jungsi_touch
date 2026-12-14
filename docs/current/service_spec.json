@@ -362558,6 +362558,13 @@
         "REQ-12"
       ],
       "summary": "전문가용 ② 캠퍼스 추천·와일드카드."
+    },
+    {
+      "date": "2026-12-14",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "회신17 답신 화면 반영(4페이지 캐시·지역의사 기준·서울한영 점수-단계·안양대)."
     }
   ],
   "p1_recruitment_score_review_verification": {

@@ -52,11 +52,16 @@ function campusFields(item: Item) {
 
 export function CampusRecommendationPanel({ value, catalogHref, favs, final = false, prefetch = true }: { value?: CampusRecommendationDto | null; catalogHref: string; favs: Set<string> | null; final?: boolean; prefetch?: boolean }) {
   if (!value) return null;
+  const cards = value.state === "ready" ? value.items.flatMap(item => {
+    const u = campusFields(item);
+    return u ? [{ item, u }] : [];
+  }) : [];
+  const complete = value.state !== "ready" || (cards.length > 0 && cards.length === value.items.length);
   return (
     <section className="fv-ref" aria-labelledby="fv-campus-recommendation-heading">
       <div className="fv-sec-hd">
         <h2 id="fv-campus-recommendation-heading">
-          내 성적 조합에 유리한 대학 {value.state === "ready" && <span className="num">{value.items.length}</span>}
+          내 성적 조합에 유리한 대학 {value.state === "ready" && complete && <span className="num">{cards.length}</span>}
         </h2>
         <span>
           {value.lower_percent !== null && value.upper_percent !== null
@@ -65,7 +70,7 @@ export function CampusRecommendationPanel({ value, catalogHref, favs, final = fa
           {value.order_basis === "least_unfavorable" && <> 이 범위에는 환산이 유리한 대학이 없어 덜 불리한 순서로 보입니다.</>}
         </span>
       </div>
-      {value.state === "unavailable" ? (
+      {!complete ? <p className="fv-ref-note">추천 학과 목록을 모두 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</p> : value.state === "unavailable" ? (
         <p className="fv-ref-note">{value.reason === "comparison_unavailable"
           ? "환산 유불리 비교를 이번에 끝내지 못했습니다. 잠시 뒤 다시 열어 주세요."
           : "지금 성적과 같은 기준의 대학 평균 입결 자료를 준비하고 있습니다."}</p>
@@ -73,12 +78,10 @@ export function CampusRecommendationPanel({ value, catalogHref, favs, final = fa
         <p className="fv-ref-note">비교를 마쳤지만, 이 범위에서 환산이 유리하면서 적정·소신·상향 학과가 있는 대학이 없습니다.</p>
       ) : (
         <div className="fv-ref-list">
-          {value.items.map((item, idx) => {
-            const u = campusFields(item);
-            if (!u) return null;
+          {cards.map(({ item, u }, idx) => {
             const hid = `rf-campus-${idx}`; // 한글 캠퍼스 이름이 모두 _로 바뀌어 같은 학교 두 캠퍼스 id가 겹치던 것
             return (
-              <article key={item.campus_key} className="rf" aria-labelledby={hid} data-campus-key={item.campus_key}>
+              <article key={JSON.stringify([item.campus_key, item.scope, idx])} className="rf" aria-labelledby={hid} data-campus-key={item.campus_key}>
                 <header className="rf-hd">
                   <h3 id={hid}>
                     {item.campus_name}

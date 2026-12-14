@@ -1,3 +1,4 @@
+import { verifiedHistory } from "./history-publication.server";
 import { applyAdigaFill } from "@/lib/p1-adiga-fill";
 import { fillNumber } from "@/lib/p1-derived";
 import { publishedStats } from "@/lib/p1-published-stats";
@@ -6,7 +7,12 @@ import { displayReady, loadAdigaFill, pastRowsFor2027, row2027For, type Ready } 
 
 /** 1페이지와 같은 학년도별 대학 발표 성적 ①② (3페이지 연도별 근거 칸) */
 /** fill: 1페이지 충원인원 칸과 같은 값(숫자 하나, 없으면 null = 미발표). 2026-12-11 연도별 근거에 추가 */
-export type P1Year = { year: number; stats: { label: string; value: string; unit: string | null }[]; fill?: number | null };
+type HistoryText = { text: string; alt: string | null; value: string; compared: string | null; metric: string };
+export type HistoryExtra = {
+  conversion?: { average: string; converted: string; rank: string; metric: string };
+  extra: HistoryText[];
+};
+export type P1Year = { year: number; sourcePk?: string; history?: HistoryExtra; stats: { label: string; value: string; unit: string | null }[]; fill?: number | null };
 /**
  * 1페이지 정리본에서 이 2027 모집행의 과거 행을 찾아 1페이지와 같은 규칙(①②)으로 고른 성적.
  * 정리본이 준비되지 않았거나 읽지 못하면 null — 연도별 근거 칸은 '자료 없음'으로 남는다.
@@ -19,11 +25,28 @@ export async function p1Years(offeringId: string, university: string, readyOf: (
     const [ready, fill] = await Promise.all([readyOf(), loadAdigaFill()]);
     if (!ready) return null;
     const rows = applyAdigaFill(await pastRowsFor2027(ready, university, m[1]), fill);
-    return rows.map((r) => ({
+    const byYear = verifiedHistory(offeringId);
+    const years: P1Year[] = rows.map((r) => ({
       year: r.y,
       stats: publishedStats(r).flatMap((s) => (s && s.cell.v ? [{ label: s.label, value: s.cell.v, unit: s.cell.u }] : [])),
       fill: fillNumber(r),
     }));
+    for (const [key, history] of Object.entries(byYear)) {
+      const year = Number(key);
+      const matches = years.filter(y => y.year === year);
+      if (matches.length > 1) continue;
+      const y: P1Year = matches[0] ?? { year, stats: [] };
+      const note = history.portalNote;
+      const matched = note?.compared ? y.stats.filter(s =>
+        /70\s*%?\s*(컷|cut)/i.test(s.label) && !/최초|전체합격|평균|백분위|등급/.test(s.label)
+        && /^\d+(?:\.\d+)?$/.test(s.value) && Number(s.value) === Number(note.compared)) : [];
+      const show = matched.length === 1;
+      if (!show && history.extra.length === 0 && !history.conversion) continue;
+      y.history = { extra: show && note ? [note,...history.extra] : history.extra, ...(history.conversion ? {conversion:history.conversion} : {}) };
+      y.sourcePk = offeringId;
+      if (!matches.length) years.push(y);
+    }
+    return years;
   } catch {
     return null;
   }
