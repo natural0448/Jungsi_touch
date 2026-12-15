@@ -362803,6 +362803,13 @@
         "REQ-12"
       ],
       "summary": "캠퍼스 추천 규칙 판 5, 범위 상위 x% 이내 문구, 입시결과가 조사"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "수업지 표시 연결(학교 카드 분리, D03 복수·임시)"
     }
   ],
   "p1_recruitment_score_review_verification": {

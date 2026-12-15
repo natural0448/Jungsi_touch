@@ -9,6 +9,7 @@ import { page } from "@/lib/routes";
 import { SchoolReflectedLine } from "@/components/school-reflected";
 import { FIELD_UNKNOWN, groupByField } from "@/lib/field-group";
 import { hrefWith, type Query } from "./query";
+import { teachingSite, teachingSites } from "@/lib/teaching-site";
 
 type Group = CandidatesDto["basic_university_groups"][number];
 
@@ -38,13 +39,15 @@ export function SchoolCard({ g, cur, picked, favs, stats, statsKey, canPick = tr
   const fields = groupByField(g.offerings, (x) => x.offering.offering_id);
   const fieldHref = (label: string) => `${hrefWith(cur, { open: g.university_id, field: open && cur.field === label ? undefined : label })}#${g.university_id}`;
   const p3 = page("PAGE-03").path;
+  const sites = teachingSites(g.offerings.map((x) => x.offering));
 
   return (
     <article id={g.university_id} className={`sc${open ? " open" : ""}`} aria-labelledby={`h-${g.university_id}`}>
       <header className="sc-hd">
         <div className="ttl">
           <h3 id={`h-${g.university_id}`}>{g.university_name}</h3>
-          {first && <p>{[first.region, first.campus].filter(Boolean).join(" · ")}</p>}
+          {/* 2026-12-15 회신26 D01·D02: 검색 지역은 그대로, 수업지는 학과별(Guide campus·D03 표시)로 모아 분리해 보인다 */}
+          {first && <p>{[first.region, ...teachingSites(g.offerings.map((x) => x.offering))].filter(Boolean).join(" · ")}</p>}
         </div>
       </header>
 
@@ -124,6 +127,7 @@ export function SchoolCard({ g, cur, picked, favs, stats, statsKey, canPick = tr
                   <Link className="u" href={`${p3}?university=${encodeURIComponent(o.university_name)}&unit=${encodeURIComponent(o.department)}&open=${o.offering_id}#${o.offering_id}`}>
                     <b>{o.department}</b>
                     <small>{o.track ?? "일반전형"}</small>
+                    {sites.length > 1 && teachingSite(o) && <small className="site" title={teachingSite(o)!.note ?? undefined}>수업지 {teachingSite(o)!.label}</small>}
                   </Link>
                   <span className="c-grp"><span className="grp">{o.group}</span></span>
                   <span className="c-score r"><ScoreCell a={a} /></span>

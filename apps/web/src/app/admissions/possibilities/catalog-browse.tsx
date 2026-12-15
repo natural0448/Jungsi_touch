@@ -1,4 +1,5 @@
 import { isCsatHeld } from "@/lib/csat-held";
+import { teachingSite, TEACHING_PROVISIONAL_NOTE } from "@/lib/teaching-site";
 import { CSAT_COMBO_HELP } from "@/lib/csat-combo";
 import { isProvisionalOverall } from "@/lib/dto";
 import { personalCsatPoint } from "@/lib/personal-csat-point";
@@ -593,6 +594,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
                               <>
                                 <b>{o.department}</b>
                                 <small>{o.track ?? "일반전형"}</small>
+                                {teachingSite(o)?.note && <small className="site" title={teachingSite(o)!.note!}>수업지 {teachingSite(o)!.label}{teachingSite(o)!.note === TEACHING_PROVISIONAL_NOTE ? "(임시)" : ""}</small>}
                                 <FieldTag id={o.offering_id} />
                               </>
                             }
