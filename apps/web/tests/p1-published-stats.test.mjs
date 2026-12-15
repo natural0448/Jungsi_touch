@@ -89,3 +89,35 @@ test("empty values do not hide a valid zero in another result", () => {
   assert.deepEqual(pick(row(cell("50%컷", " "), cell("70%컷", "0"), [])), ["─", "70%컷 0"]);
   assert.deepEqual(pick(row(cell("50%컷", "0"), cell("70%컷", ""), [])), ["50%컷 0", "─"]);
 });
+
+test("1페이지 컷 없는 줄 대체 발표값: 이름 정리·순서·2개 제한·mask 줄 제외(2026-12-15)", async () => {
+  const { altStats, altName, basisShort } = await import("../src/lib/p1-published-stats.ts");
+  for (const l of ["평균", "mean", "MEAN", "평균총점", "평균등급"]) assert.equal(altName(l), "평균");
+  for (const l of ["최고", "best", "최상위", "최고점"]) assert.equal(altName(l), "최고");
+  for (const l of ["최저", "worst", "최하위"]) assert.equal(altName(l), "최저");
+  for (const l of ["80%컷", "80% 컷", "80%", "80%cut", "80_percent_cut", "최저(80%)"]) assert.equal(altName(l), "80%컷");
+  for (const l of ["85%컷", "85% 컷", "85%cut"]) assert.equal(altName(l), "85%컷");
+  for (const l of ["100%컷", "100%cut", "100% cut"]) assert.equal(altName(l), "100%컷");
+  assert.equal(altName("75%컷"), "75%컷"); assert.equal(altName("90%컷"), "90%컷");
+  assert.equal(altName(" 상위80% 집단 평균 "), "상위80% 집단 평균");
+  const p = (r) => altStats(r)?.map((x) => `${x.label} ${x.cell.v}${x.basis ? ` (${x.basis})` : ""}`) ?? null;
+  // 순서: 평균 → 85 → 80 → 75 → 90 → 최저 → 최고 → 기타, 2개까지
+  assert.deepEqual(p(row(null, null, [cell("최고", "9"), cell("상위80% 집단 평균", "7"), cell("75%컷", "4"), cell("85% 컷", "3"), cell("mean", "5")])), ["평균 5", "85%컷 3"]);
+  assert.deepEqual(p(row(null, null, [cell("기타값", "7"), cell("최고", "9"), cell("90%컷", "2")])), ["90%컷 2", "최고 9"]);
+  assert.deepEqual(p(row(null, null, [cell("기타값", "7")])), ["기타값 7"]);
+  // 같은 이름은 첫 항목 하나만, 최저·100%컷은 하나만
+  assert.deepEqual(p(row(null, null, [cell("100%컷", "1"), cell("최저", "0.5"), cell("worst", "0.4")])), ["100%컷 1"]);
+  assert.deepEqual(p(row(null, null, [cell("평균", "6"), cell("평균", "7")])), ["평균 6"]);
+  // 두 번째는 첫 번째와 같은 기준 먼저
+  const g = (l, v) => ({ ...cell(l, v, "발표 수능 평균등급"), bc: "grade" });
+  const h = (l, v) => ({ ...cell(l, v), bc: "conv" });
+  assert.deepEqual(p(row(null, null, [g("평균", "3.20"), h("85%컷", "680.5"), g("최저", "4.1")])), ["평균 3.20 (등급)", "최저 4.1 (등급)"]);
+  assert.deepEqual(p(row(null, null, [g("평균", "3.20"), h("85%컷", "680.5")])), ["평균 3.20 (등급)", "85%컷 680.5"]);
+  // 대상 아님: 50·70%컷 값 있음, mask 줄
+  assert.equal(p(row(cell("50%컷", "5"), null, [cell("평균", "4")])), null);
+  assert.equal(p(row({ ...none, h: "mask" }, null, [cell("평균", "4")])), null);
+  // 값 없음·참고 용도는 쓰지 않는다
+  assert.deepEqual(p(row(null, null, [cell("평균", null), { ...cell("최저", "1"), pr: "simulation_reference" }])), []);
+  assert.equal(basisShort("학생부 등급"), "학생부 등급"); assert.equal(basisShort("대학 반영 백분위"), "백분위");
+  assert.equal(basisShort("대학 환산점수"), null); assert.equal(basisShort(null), null);
+});

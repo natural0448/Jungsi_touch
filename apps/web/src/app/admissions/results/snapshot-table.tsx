@@ -2,7 +2,7 @@ import { TERM } from "@/lib/terms";
 import { asOfDate, ratioText } from "@/lib/format";
 import { FILL_UNDISCLOSED, noRecruit, OFFICIAL_NOT_PUBLISHED, RECRUIT_UNDISCLOSED, STATS_CODE_TEXT, STATS_LE3 } from "@/lib/p1-adiga-fill";
 import { derived, fillNumber } from "@/lib/p1-derived";
-import { publishedStats, type PublishedStat } from "@/lib/p1-published-stats";
+import { altStats, publishedStats, type AltStat, type PublishedStat } from "@/lib/p1-published-stats";
 import { historicalConditionLabel, unitKey, type Cell, type Row } from "@/lib/p1-shape";
 import { ScrollHint } from "./scroll-hint";
 
@@ -73,6 +73,23 @@ function Stat({ s }: { s: PublishedStat | undefined }) {
   );
 }
 
+/** 컷 없는 줄의 대체 발표값(2026-12-15 하태성 님 결정). 두 칸을 합쳐 '평균 3.20 · 85%컷 680.5', 위에 '50·70%컷 미발표' */
+function AltStats({ list }: { list: AltStat[] }) {
+  return (
+    <>
+      <small className="rs-altnote">50·70%컷 미발표</small>
+      {list.map((s, i) => (
+        <span className="rs-alti" key={i}>
+          {i > 0 && <small className="rs-altsep"> · </small>}
+          <small className="rs-stat">{s.label}</small>{" "}
+          {s.cell.h === "mask" ? <small className="rs-bs">확인 중</small> : <Value c={s.cell} />}
+          {s.basis && s.cell.h !== "mask" && <small className="rs-bs"> {s.basis}</small>}
+        </span>
+      ))}
+    </>
+  );
+}
+
 export const latestOf = (rows: Row[]) => [...rows].sort((a, b) => b.y - a.y)[0];
 
 /** 한 모집단위(같은 원래 PK 또는 미연결 관측 하나)의 학년도별 고정 표 */
@@ -90,7 +107,7 @@ export function YearTable({ rows: all, schoolName }: { rows: Row[]; schoolName: 
   // 2026-12-15 하태성 님 지적: 한쪽(모집·경쟁률 / 입시결과)만 있는 줄. 대학 미발표가 원문 대조로 확인된 학년도만 표 아래에 한 줄로 적는다
   const statsCode = (r: Row) => ((r.c50.r ?? "").startsWith(`${STATS_LE3}:`) ? (r.c50.r ?? "").slice(STATS_LE3.length + 1) : null);
   const has = (c: Row["rc"]) => c.v !== null && c.v.trim() !== "";
-  const noResultYears = [...new Set(rows.filter((r) => !noRecruit(r) && (statsCode(r) === "undisclosed" || statsCode(r) === "le3") && !publishedStats(r)[0] && !publishedStats(r)[1] && (has(r.rc) || has(r.cr))).map((r) => r.y))].sort((a, b) => b - a);
+  const noResultYears = [...new Set(rows.filter((r) => !noRecruit(r) && !altStats(r)?.length && (statsCode(r) === "undisclosed" || statsCode(r) === "le3") && !publishedStats(r)[0] && !publishedStats(r)[1] && (has(r.rc) || has(r.cr))).map((r) => r.y))].sort((a, b) => b - a);
   const noRecruitYears = [...new Set(rows.filter((r) => (r.rc.r === RECRUIT_UNDISCLOSED || r.cr.r === RECRUIT_UNDISCLOSED) && (publishedStats(r)[0] || publishedStats(r)[1])).map((r) => r.y))].sort((a, b) => b - a);
   // 과거 입결 참고 관측: 서버가 이 모집단위에 실제로 붙인 행이 있을 때만 열을 보인다. 대학 발표값·합격 판정이 아니다
   // 추정 상위 누백(참고)은 1페이지에 보이지 않는다(2026-11-16 대표님 결정). 정리본 자료(hr)는 보존한다
@@ -119,6 +136,7 @@ export function YearTable({ rows: all, schoolName }: { rows: Row[]; schoolName: 
                 const none = noRecruit(r);
                 const dv = none ? { applicants: null, dropped: null, fill: null, rank: null } : derived(r);
                 const ps = publishedStats(r);
+                const alts = altStats(r);
                 const shownFill = none ? null : fillNumber(r);
                 const renamedDept = r.d !== latest.d ? r.d : null;
                 const otherName = r.n !== schoolName ? r.n : null;
@@ -144,8 +162,14 @@ export function YearTable({ rows: all, schoolName }: { rows: Row[]; schoolName: 
                     <td className="r derived">
                       {dv.dropped === null ? null : <><b className="num">{dv.dropped}</b><small> 명</small></>}
                     </td>
-                    <td className="r">{(r.c50.r ?? "").startsWith(`${STATS_LE3}:`) && !ps[0] && !ps[1] ? <small className="rs-bs">{STATS_CODE_TEXT[(r.c50.r ?? "").slice(STATS_LE3.length + 1)] ?? "미발표"}</small> : <Stat s={ps[0]} />}</td>
-                    <td className="r"><Stat s={ps[1]} /></td>
+                    {alts && alts.length > 0 ? (
+                      <td className="r rs-alt" colSpan={2}><AltStats list={alts} /></td>
+                    ) : (
+                      <>
+                        <td className="r">{(r.c50.r ?? "").startsWith(`${STATS_LE3}:`) && !ps[0] && !ps[1] ? <small className="rs-bs">{STATS_CODE_TEXT[(r.c50.r ?? "").slice(STATS_LE3.length + 1)] ?? "미발표"}</small> : <Stat s={ps[0]} />}</td>
+                        <td className="r"><Stat s={ps[1]} /></td>
+                      </>
+                    )}
                   </tr>
                 );
               }),

@@ -362768,6 +362768,13 @@
         "REQ-12"
       ],
       "summary": "1페이지 이상값 보류 칸(채움 표 mask·nodiff): mask는 확인 중, nodiff는 학년도 비교·위치 비교에서 뺌."
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "1페이지 컷 없는 줄에 대체 발표값을 최대 2개(평균→85→80→75→90%컷→최저→최고→기타), 두 칸을 합쳐 보이고 50·70%컷 미발표 표기."
     }
   ],
   "p1_recruitment_score_review_verification": {

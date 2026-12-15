@@ -104,3 +104,68 @@ export function publishedStats(r: Row): [PublishedStat | undefined, PublishedSta
     .sort((a, b) => secondRank(a.label) - secondRank(b.label) || a.i - b.i)[0];
   return [stat(first), stat(second)];
 }
+
+/*
+  1페이지 컷 없는 줄의 대체 발표값(2026-12-15 하태성 님 결정, 화면팀 요청).
+  50·70%컷 둘 다 값이 없는 2024~2026 줄에서 alt 발표값을 최대 2개 골라 두 칸을 합쳐 보인다.
+  mask('확인 중') 칸은 값이 있는 것으로 보고 대체하지 않는다. 1페이지 표시만: 4페이지 연도별 근거·리포트·학년도 차이 계산은 publishedStats 그대로.
+  고르는 순서: 평균 → 85%컷 → 80%컷 → 75%컷 → 90%컷 → 최저(100%컷 포함, 하나만) → 최고 → 기타(원래 이름).
+  같은 이름은 첫 항목 하나만. 두 번째는 첫 번째와 점수 기준이 같은 것을 먼저 고른다.
+  발표 용도가 실제 입결이 아닌 값(시뮬레이션·미확인)은 쓰지 않는다(10-28 결정 유지).
+*/
+export type AltStat = { label: string; cell: Cell; basis: string | null };
+
+const ALT_NAMED: Record<string, string> = {
+  평균: "평균", mean: "평균", 평균총점: "평균", 평균등급: "평균",
+  최고: "최고", best: "최고", 최상위: "최고", 최고점: "최고", 최대: "최고",
+  최저: "최저", worst: "최저", 최하위: "최저", "최저(80%)": "80%컷",
+};
+/** 대체 발표값 이름 정리. 모르는 이름은 원래 이름(앞뒤 공백만 정리) */
+export function altName(label: string | null): string | null {
+  if (label === null || !label.trim()) return null;
+  const s = label.replace(/\s+/g, "");
+  const m = /^(\d{1,3})(?:%컷|%cut|_percent_cut|%)$/i.exec(s);
+  if (m && Number(m[1]) >= 1 && Number(m[1]) <= 100) return `${Number(m[1])}%컷`;
+  return ALT_NAMED[s] ?? ALT_NAMED[s.toLowerCase()] ?? label.trim();
+}
+const ALT_RANK: Record<string, number> = { 평균: 0, "85%컷": 1, "80%컷": 2, "75%컷": 3, "90%컷": 4, 최저: 5, "100%컷": 5, 최고: 6 };
+const altRank = (name: string) => ALT_RANK[name] ?? 7;
+/** 최저와 100%컷은 한 묶음(둘 다 있으면 하나만) */
+const altGroup = (name: string) => (name === "100%컷" ? "최저" : name);
+
+/** 점수 기준 짧은 이름. 대학 환산점수·기준 없음은 null(표시 안 함) */
+export function basisShort(b: string | null | undefined): string | null {
+  const s = (b ?? "").trim();
+  if (!s || s === "대학 환산점수") return null;
+  if (s === UNKNOWN_BASIS) return "기준 확인 중";
+  if (s.includes("학생부")) return "학생부 등급";
+  if (s.includes("백분위")) return "백분위";
+  if (s.includes("표준점수")) return "표준점수";
+  if (s.includes("등급")) return "등급";
+  if (s.includes("총점")) return "총점";
+  if (s.includes("성분")) return "수능 점수";
+  return s;
+}
+
+const hasValue = (c: Cell) => c.v !== null && c.v.trim() !== "";
+
+/** 컷 없는 줄이면 대체 발표값 0~2개, 대상 줄이 아니면 null */
+export function altStats(r: Row): AltStat[] | null {
+  if (hasValue(r.c50) || hasValue(r.c70) || r.c50.h === "mask" || r.c70.h === "mask") return null;
+  const seen = new Set<string>();
+  const list: { label: string; cell: Cell; i: number }[] = [];
+  r.alt.e.forEach((cell, i) => {
+    if (!hasValue(cell) || (cell.pr !== undefined && cell.pr !== "actual_result")) return;
+    const label = altName(cell.l);
+    if (label === null || seen.has(altGroup(label))) return;
+    seen.add(altGroup(label));
+    list.push({ label, cell, i });
+  });
+  const sorted = list.sort((a, b) => altRank(a.label) - altRank(b.label) || a.i - b.i);
+  const first = sorted[0];
+  if (!first) return [];
+  const key = (c: Cell) => c.bc ?? c.b ?? null;
+  const rest = sorted.slice(1);
+  const second = rest.find((x) => key(x.cell) === key(first.cell)) ?? rest[0];
+  return [first, second].filter((x): x is (typeof list)[number] => !!x).map((x) => ({ label: x.label, cell: x.cell, basis: basisShort(x.cell.b) }));
+}
