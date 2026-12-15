@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 // 3·4페이지 연도별 근거의 대체 발표값(2026-12-15 하태성 님 결정). 실제 TypeScript 모듈을 그대로 실행한다.
-const { yearStats, dropAltDuplicates, ALT_NO_POSITION } = await import("../src/lib/p1-published-stats.ts");
+const { yearStats, dropAltDuplicates, ALT_NO_POSITION, altForLine } = await import("../src/lib/p1-published-stats.ts");
 
 const none = { v: null, s: "unpublished", r: null, u: null, l: null };
 const cell = (l, v, b = "대학 환산점수", co = "최종등록자") => ({ v, s: "pending_metadata", r: null, u: null, l, b, co, p: null });
@@ -30,4 +30,11 @@ test("같은 해 지난 합격선 줄에 같은 이름이 있으면 대체 줄�
   const pubs = [{ label: "평균", kind: "alt" }, { label: "85%컷", kind: "alt" }, { label: "평균" }];
   assert.deepEqual(dropAltDuplicates(pubs, ["평균"]).map((x) => `${x.label}${x.kind ?? ""}`), ["85%컷alt", "평균"]);
   assert.equal(ALT_NO_POSITION, "위치 환산 없음");
+});
+
+test("지난 합격선 줄에 값이 없으면 같은 이름의 대체 값을 붙인다(우송대 간호 2026)", () => {
+  const pubs = [{ label: "평균", value: "191.4", kind: "alt", basis: "백분위" }, { label: "100%컷", value: "188.8", kind: "alt" }, { label: "85%컷", value: "1", kind: "alt", h: "mask" }, { label: "평균", value: "5" }];
+  assert.equal(altForLine(pubs, "평균")?.value, "191.4");
+  assert.equal(altForLine(pubs, "85%컷"), undefined);
+  assert.equal(altForLine(pubs, "최고"), undefined);
 });

@@ -6,7 +6,7 @@ import type { P1Year } from "./extras-actions";
 import type { HistoricalMetricDto } from "@/lib/dto";
 import type { CutoffLine } from "@/lib/year-cutoffs";
 import type { HistoryNote } from "@/lib/history-notes";
-import { ALT_NO_POSITION, dropAltDuplicates, sameMetric, type P1YearStat } from "@/lib/p1-published-stats";
+import { ALT_NO_POSITION, altForLine, dropAltDuplicates, sameMetric, type P1YearStat } from "@/lib/p1-published-stats";
 
 /** 펼친 모집단위의 1페이지 학년도별 성적. undefined = 받는 중, null = 받지 못함 */
 export const P1YearsContext = createContext<P1Year[] | null | undefined>(undefined);
@@ -136,8 +136,11 @@ export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note
   let pubs: Pub[] = metrics.length
     ? metrics.map((m) => ({ label: m.metric_name, value: m.value === null ? null : String(m.value), unit: m.unit }))
     : rows.flatMap((y) => y.stats.map((s: P1YearStat) => ({ label: s.label, value: s.value, unit: s.unit, ...(s.h ? { h: s.h } : {}), ...(s.kind ? { kind: s.kind, basis: s.basis ?? null } : {}) })));
-  // 2026-12-15: 대체 발표값은 같은 해 지난 합격선 줄에 같은 이름이 있으면 뺀다(그 줄을 둔다)
-  pubs = dropAltDuplicates(pubs, lines.map((l) => l.publishedMetric ?? l.metric));
+  // 2026-12-15: 대체 발표값은 같은 해 지난 합격선 줄에 같은 이름이 있으면 뺀다(그 줄을 둔다).
+  // 그 줄에 발표 값이 없으면 같은 이름의 대체 값을 짧은 기준과 함께 붙인다(우송대 간호 2026 평균 191.4 백분위, ship298 전과 같은 값)
+  const lineNames = lines.map((l) => l.publishedMetric ?? l.metric);
+  const altOfLine = new Map(lineNames.map((n) => [n, altForLine(pubs, n)]));
+  pubs = dropAltDuplicates(pubs, lineNames);
   const notes: ReactNode[] = [];
   if (pubs.length === 0 && note) pubs = note.stats.map(([label, value]) => ({ label, value, unit: null }));
   if (note) notes.push(<span key="n" className="m">{note.text}</span>);
@@ -168,7 +171,7 @@ export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note
     const pub = special && conv
       ? <>최종등록자 수능 70%컷 · 대학 환산 <b className="num">{conv.converted}</b>점 기준</>
       : at >= 0 ? pubText(pubs[at])
-      : <>{l.metric}{l.publishedValue ? <> <b className="num">{l.publishedValue}</b></> : null}</>;
+      : <>{l.metric}{l.publishedValue ? <> <b className="num">{l.publishedValue}</b></> : (() => { const alt = altOfLine.get(name); return alt ? <> <b className="num">{alt.value}{alt.unit ?? ""}</b>{alt.basis ? <small> {alt.basis}</small> : null}</> : null; })()}</>;
     // 2026-12-15 담당자 회신24·25: 보류 칸(mask·nodiff)은 값만 두고 위치·내 위치를 붙이지 않는다
     if (at >= 0 && !special && pubs[at].h) {
       out.push({ pub: <>{pub}{l.scope && <span className="cl-s"> · {l.scope}</span>}</>, cut: null, mine: null, reason: HOLD_REASON });

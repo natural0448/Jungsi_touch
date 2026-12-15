@@ -201,3 +201,7 @@ export function dropAltDuplicates<T extends { label: string; kind?: "alt" }>(pub
 }
 /** 대체 값 줄의 위치 칸 문구 */
 export const ALT_NO_POSITION = "위치 환산 없음";
+/** 지난 합격선 줄에 발표 값이 없을 때 붙일 같은 이름의 대체 값(보류 칸·값 없는 항목 제외). 우송대 간호 2026 평균 191.4 */
+export function altForLine<T extends { label: string; value: string | null; kind?: "alt"; h?: "mask" | "nodiff" }>(pubs: T[], lineName: string): T | undefined {
+  return pubs.find((s) => s.kind === "alt" && !s.h && s.value !== null && sameMetric(s.label, lineName));
+}
