@@ -362838,6 +362838,13 @@
         "REQ-12"
       ],
       "summary": "지역 조정 개수 모든 쪽 같게·빈 첫 쪽 건너뛰기"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "전문가용 ③ 서버 줄 0인 조합도 지역 조정"
     }
   ],
   "p1_recruitment_score_review_verification": {

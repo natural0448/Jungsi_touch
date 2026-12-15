@@ -447,15 +447,15 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
   // 지원가능성 필터·전문가용 검색 결과에서도 실제 시도가 다른 묶음은 뺀다
   if (cur.region && !rgCur) shown = shown.filter((o) => !movedOut(o, cur.region));
   // 2026-12-15 후속: 전문가용 ③ 검색·지원가능성 필터에도 실제 시도로 들어오는 묶음을 서버 결과 뒤 쪽(rg:k:S)으로 잇는다
-  // 전문가용 검색 응답에는 아직 campus 칸이 없다(전문가 Worker 카탈로그가 11-24 공개판). 칸이 오기 전에는 고치지 않는다(수만 줄고 줄은 그대로 남던 것)
-  const hasCampus = items.some((o) => typeof o.campus === "string" && o.campus !== "");
-  if (cur.region && !plainList && !cur.fav && provisional && report && (!pro || hasCampus)) {
+  // 전문가용은 빠지는 묶음도 줄을 받아 센다(campus 가 없던 옛 응답에서 수만 빠지고 줄은 남던 것, ship305).
+  // 서버 줄이 0인 조합('경기'+한국외대)도 조정해야 하므로 보이는 줄의 campus 로 판단하지 않는다(ship306에서 '경기'가 0개였던 것)
+  if (cur.region && !plainList && !cur.fav && provisional && report) {
     const serverCount = res.matching_offering_count;
     const serverMatched = scanned;
     const fetchPage: RegionFetch = pro
       ? async (q) => { const r = await pro.search(q); return r.failed ? null : r.search; }
       : (q) => src.searchOfferings(caller, { academic_year: YEAR, ...q, limit: LIMIT });
-    const adj = await regionAdjust(fetchPage, pro ? "pro" : "me", { region: cur.region, university_q: expandUniversityQuery(cur.university_q), department_q: cur.department_q, group: cur.group }, { outRows: !!cur.st });
+    const adj = await regionAdjust(fetchPage, pro ? "pro" : "me", { region: cur.region, university_q: expandUniversityQuery(cur.university_q), department_q: cur.department_q, group: cur.group }, { outRows: !!cur.st || !!pro });
     if (adj) {
       let rows = adj.inRows;
       let outN = adj.outCount;
