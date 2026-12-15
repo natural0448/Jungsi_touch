@@ -9,11 +9,15 @@ import { regionMoves } from "@/lib/teaching-region";
   개인용은 검색 API, 전문가용 ③은 전문가용 검색으로 받는다(fetchPage)
 */
 export type RegionFetch = (q: { university_q: string; department_q?: string; region: string; group?: string; cursor?: string }) => Promise<CatalogSearchDto<OfferingDto> | null>;
-export type RegionAdjust = { inRows: OfferingDto[]; outRows: OfferingDto[] | null; outCount: number; inSchools: number };
+/** inCount: 덧붙일 줄 수(쪽 수 계산용). estimate: 학교 줄을 끝내 받지 못해 표(D02b 묶음 수)로만 센 값 — 덧붙인 쪽의 줄은 없다 */
+export type RegionAdjust = { inRows: OfferingDto[]; outRows: OfferingDto[] | null; outCount: number; inSchools: number; inCount: number; estimate?: boolean };
 const cache = new Map<string, { at: number; v: RegionAdjust }>();
 const TTL = 10 * 60 * 1000;
 
-async function schoolRows(fetchPage: RegionFetch, name: string, region: string, campus: string, q: { department_q?: string; group?: string }): Promise<OfferingDto[] | null> {
+// 2026-12-16 화면팀 확인: 전문가용은 학교 조회 한 번이 판정까지 하는 무거운 요청이라 동시에 여러 개를 보내면 가끔 실패했고,
+// 그때마다 보정 전체가 빠져 '경기' 마지막 쪽이 23·28·27로 바뀌었다 → 못 받은 학교는 차례로 한 번 더 받는다.
+// 끝내 못 받으면 학과·군 조건이 없을 때 표의 묶음 수로 쪽 수·개수를 정한다(열 때마다 같은 쪽 수)
+async function schoolRowsOnce(fetchPage: RegionFetch, name: string, region: string, campus: string, q: { department_q?: string; group?: string }): Promise<OfferingDto[] | null> {
   const out: OfferingDto[] = [];
   let cursor: string | undefined;
   for (let hop = 0; hop < 12; hop++) {
@@ -34,10 +38,30 @@ export async function regionAdjust(fetchPage: RegionFetch, kind: string, q: { re
   const key = JSON.stringify([kind, needOut, q.region, q.university_q ?? "", q.department_q ?? "", q.group ?? ""]);
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < TTL) return hit.v;
+  // 한꺼번에 받고, 못 받은 학교만 차례로 한 번 더(전문가용은 동시 요청이 몰리면 실패했다)
+  const all = async (list: typeof moves.in) => {
+    const got = await Promise.all(list.map(([u, r, c]) => schoolRowsOnce(fetchPage, u, r, c, q).catch(() => null)));
+    for (let i = 0; i < list.length; i++) {
+      if (got[i] !== null) continue;
+      const [u, r, c] = list[i];
+      got[i] = await schoolRowsOnce(fetchPage, u, r, c, q).catch(() => null);
+      if (got[i] === null) break;
+    }
+    return got;
+  };
+  // 표의 묶음 수로만 센 값(학과·군 조건이 있으면 표 수가 맞지 않아 쓰지 않는다)
+  const estimate = (): RegionAdjust | null => q.department_q || q.group ? null : {
+    inRows: [],
+    outRows: null,
+    outCount: moves.out.reduce((n, e) => n + e[4], 0),
+    inSchools: new Set(moves.in.map((e) => `${e[0]}|${e[2]}`)).size,
+    inCount: moves.in.reduce((n, e) => n + e[4], 0),
+    estimate: true,
+  };
   try {
-    const ins = await Promise.all(moves.in.map(([u, r, c]) => schoolRows(fetchPage, u, r, c, q)));
-    const outs = needOut ? await Promise.all(moves.out.map(([u, r, c]) => schoolRows(fetchPage, u, r, c, q))) : null;
-    if (ins.some((x) => x === null) || outs?.some((x) => x === null)) return null;
+    const ins = await all(moves.in);
+    const outs = needOut ? await all(moves.out) : null;
+    if (ins.some((x) => x === null) || outs?.some((x) => x === null)) return estimate();
     const inRows = (ins as OfferingDto[][]).flat();
     const outRows = outs ? (outs as OfferingDto[][]).flat() : null;
     const v: RegionAdjust = {
@@ -45,12 +69,13 @@ export async function regionAdjust(fetchPage: RegionFetch, kind: string, q: { re
       outRows,
       outCount: outRows ? outRows.length : moves.out.reduce((n, e) => n + e[4], 0),
       inSchools: new Set(inRows.map((o) => `${o.university_name}|${o.campus ?? ""}`)).size,
+      inCount: inRows.length,
     };
     cache.set(key, { at: Date.now(), v });
     if (cache.size > 200) cache.delete(cache.keys().next().value!);
     return v;
   } catch {
-    return null;
+    return estimate();
   }
 }
 

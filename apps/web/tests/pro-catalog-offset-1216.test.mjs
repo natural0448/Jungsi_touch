@@ -28,3 +28,14 @@ test("전문가용 검색 형식에 offset", () => {
   const dto = readFileSync(new URL("../src/lib/pro-dto.ts", import.meta.url), "utf8");
   assert.match(dto, /offset\?: string;/);
 });
+
+test("지역 보정: 학교 줄을 못 받아도 쪽 수가 열 때마다 같다(표의 묶음 수, 못 받은 학교는 한 번 더)", () => {
+  const ra = readFileSync(new URL("../src/app/admissions/possibilities/region-adjust.ts", import.meta.url), "utf8");
+  assert.match(ra, /got\[i\] = await schoolRowsOnce/);
+  assert.match(ra, /if \(ins\.some\(\(x\) => x === null\) \|\| outs\?\.some\(\(x\) => x === null\)\) return estimate\(\);/);
+  assert.match(ra, /inCount: moves\.in\.reduce\(\(n, e\) => n \+ e\[4\], 0\)/);
+  assert.match(ra, /catch \{\n    return estimate\(\);/);
+  assert.match(src, /regionPages = Math\.max\(1, serverPages \+ Math\.ceil\(adj\.inCount \/ LIMIT\)\)/);
+  assert.match(src, /groups\.length === 0 && regionMissing \?/);
+  assert.match(src, /if \(adj && !adj\.estimate\) \{/);
+});

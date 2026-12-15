@@ -362873,6 +362873,13 @@
         "REQ-12"
       ],
       "summary": "전문가용 ③ 검색 쪽 번호 되살리기(서버 dep_pro_r101 offset)"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "지역 보정 쪽 수를 열 때마다 같게"
     }
   ],
   "p1_recruitment_score_review_verification": {

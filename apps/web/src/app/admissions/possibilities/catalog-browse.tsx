@@ -159,6 +159,8 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
   let regionPages: number | null = null;
   // 덧붙인 쪽의 줄(서버 검색 결과가 아니라 판정을 따로 받아야 한다 — 전문가용)
   let regionRows = false;
+  // 덧붙인 쪽인데 학교 줄을 받지 못했다(쪽 수는 표로 셌다) — '조건에 맞는 모집단위가 없습니다' 대신 다시 열기 안내
+  let regionMissing = false;
   if (cur.region) {
     const kept = (res.items ?? []).filter((o) => !movedOut(o, cur.region));
     // 전문가용은 전문가용 검색으로 학교 줄을 받고, 빠지는 묶음도 줄을 받아 센다(아래 전문가용 필터 쪽과 같음)
@@ -174,15 +176,16 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
       const serverPages = allOut ? 0 : Math.ceil(res.matching_offering_count / LIMIT);
       const idx = plainPage - serverPages;
       const outSchools = allOut && adj.outRows ? new Set(adj.outRows.map((o) => `${o.university_name}|${o.campus ?? ""}`)).size : 0;
-      regionRows = idx >= 1;
+      regionRows = idx >= 1 && !adj.estimate;
+      regionMissing = idx >= 1 && !!adj.estimate;
       res = {
         ...res,
         items: idx >= 1 ? adj.inRows.slice((idx - 1) * LIMIT, idx * LIMIT) : kept,
-        matching_offering_count: Math.max(0, res.matching_offering_count - adj.outCount) + adj.inRows.length,
+        matching_offering_count: Math.max(0, res.matching_offering_count - adj.outCount) + adj.inCount,
         matching_school_count: res.matching_school_count == null ? null : Math.max(0, res.matching_school_count - outSchools) + adj.inSchools,
         next_cursor: idx >= 1 ? null : res.next_cursor,
       };
-      regionPages = Math.max(1, serverPages + Math.ceil(adj.inRows.length / LIMIT));
+      regionPages = Math.max(1, serverPages + Math.ceil(adj.inCount / LIMIT));
     } else res = { ...res, items: kept };
   }
   const items = res.items ?? [];
@@ -472,7 +475,8 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
       ? async (q) => { const r = await pro.search(q); return r.failed ? null : r.search; }
       : (q) => src.searchOfferings(caller, { academic_year: YEAR, ...q, limit: LIMIT });
     const adj = await regionAdjust(fetchPage, pro ? "pro" : "me", { region: cur.region, university_q: expandUniversityQuery(cur.university_q), department_q: cur.department_q, group: cur.group }, { outRows: !!cur.st || !!pro });
-    if (adj) {
+    // 표로만 센 값(학교 줄을 못 받음)은 이 방식(줄을 세어 덧붙임)에 쓰지 않는다 — 예전처럼 보정 없이 보인다
+    if (adj && !adj.estimate) {
       let rows = adj.inRows;
       let outN = adj.outCount;
       // 판정을 받아 둔다(필터는 단계로 거르고, 덧붙인 쪽은 보이는 줄의 판정이 필요하다)
@@ -649,6 +653,12 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
                 <h2>{cur.st ? "확인한 범위에는 고른 지원가능성이 없습니다" : "아직 찾는 중입니다"}</h2>
                 <p>{cur.st ? `모집단위 ${scanned ?? 0}개를 내 성적으로 확인했지만 고른 단계에 드는 곳이 없었습니다. 목록 뒤쪽에서 이어서 찾을 수 있습니다.` : "조건에 맞는 모집단위를 목록 뒤쪽에서 더 찾아야 합니다. 결과가 없다는 뜻이 아닙니다."}</p>
                 <div className="acts"><Link className="btn p" href={link({ cursor: nextCursor, open: undefined })}>{cur.st ? "이어서 찾기" : "계속 찾기"}</Link></div>
+              </section>
+            ) : groups.length === 0 && regionMissing ? (
+              <section className="gate flat">
+                <h2>이 쪽 목록을 불러오지 못했습니다</h2>
+                <p>{cur.region} 지역으로 옮겨 보이는 캠퍼스의 학과를 받는 중 시간이 부족했습니다. 잠시 뒤 다시 열어 주세요.</p>
+                <div className="acts"><Link className="btn p" href={link({ open: undefined })}>다시 열기</Link></div>
               </section>
             ) : groups.length === 0 && scanPartial ? (
               <section className="gate flat">
