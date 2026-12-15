@@ -362817,6 +362817,13 @@
         "REQ-12"
       ],
       "summary": "지역 표기·필터 실제 캠퍼스 시도로, 리포트·전문가용 학교 이름에 수업지"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "들어오는 묶음을 전문가용 ③·지원가능성 필터에도"
     }
   ],
   "p1_recruitment_score_review_verification": {

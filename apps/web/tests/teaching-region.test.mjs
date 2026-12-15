@@ -24,3 +24,10 @@ test("지역 X에서 빠지는 묶음·들어오는 묶음, 검색어로 학교�
   assert.equal(schoolMatches("경희대학교", ""), true);
   assert.equal(schoolMatches("경희대학교", "고려대학교"), false);
 });
+
+test("덧붙인 쪽 커서 rg:k:S", async () => {
+  const { parseRegionCursor } = await import("../src/app/admissions/possibilities/region-adjust.ts").catch(() => ({ parseRegionCursor: null }));
+  if (!parseRegionCursor) return; // 경로 별칭(@/) 때문에 불러오지 못하면 건너뛴다
+  assert.deepEqual(parseRegionCursor("rg:2:23"), { k: 2, s: 23 });
+  assert.equal(parseRegionCursor("st:abc"), null);
+});

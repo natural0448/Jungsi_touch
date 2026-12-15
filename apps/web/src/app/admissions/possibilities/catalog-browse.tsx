@@ -1,6 +1,6 @@
 import { isCsatHeld } from "@/lib/csat-held";
 import { movedOut, shownRegion } from "@/lib/teaching-region";
-import { regionAdjust } from "./region-adjust";
+import { parseRegionCursor, regionAdjust, type RegionFetch } from "./region-adjust";
 import { teachingSite, TEACHING_PROVISIONAL_NOTE } from "@/lib/teaching-site";
 import { CSAT_COMBO_HELP } from "@/lib/csat-combo";
 import { isProvisionalOverall } from "@/lib/dto";
@@ -107,7 +107,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
   const searching = cur.fav
     ? favoring.then((f) => favoriteResult(f, cur))
     : pro
-    ? pro.search({ university_q: expandUniversityQuery(cur.university_q), department_q: cur.department_q, region: cur.region, group: cur.group, cursor: cur.cursor?.startsWith("st:") || cur.cursor?.startsWith("sp:") ? undefined : cur.cursor }).then((r) => {
+    ? pro.search({ university_q: expandUniversityQuery(cur.university_q), department_q: cur.department_q, region: cur.region, group: cur.group, cursor: cur.cursor?.startsWith("st:") || cur.cursor?.startsWith("sp:") || cur.cursor?.startsWith("rg:") ? undefined : cur.cursor }).then((r) => {
       proBands = r.bands;
       proMin = r.min;
       proDisplay = r.display ?? {};
@@ -122,7 +122,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
     : scanFirst && mineFirst
     // 필터 화면: 리포트·성적 상태를 받은 뒤 훑기와 함께 보낸다(위 scanFirst)
     ? mineFirst.then(() => skipEmptyPages(src, caller, toSearch({ ...cur, cursor: undefined })))
-    : skipEmptyPages(src, caller, toSearch(cur.cursor?.startsWith("st:") || cur.cursor?.startsWith("sp:") || cur.cursor?.startsWith("pg:") ? { ...cur, cursor: undefined } : cur));
+    : skipEmptyPages(src, caller, toSearch(cur.cursor?.startsWith("st:") || cur.cursor?.startsWith("sp:") || cur.cursor?.startsWith("pg:") || cur.cursor?.startsWith("rg:") ? { ...cur, cursor: undefined } : cur));
   searching.catch(() => {}); // 아래 try 가 같은 약속을 기다려 처리한다
   const mine = pro ? searching.then(() => ({ ok: true as const, report: pro.report })) : mineFirst ?? startMine(src, caller, searching);
   let res: CatalogSearchDto<OfferingDto>;
@@ -154,7 +154,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
   if (cur.region) {
     const kept = (res.items ?? []).filter((o) => !movedOut(o, cur.region));
     const adj = plainList && typeof res.matching_offering_count === "number"
-      ? await regionAdjust(src, caller, { region: cur.region, university_q: expandUniversityQuery(cur.university_q), department_q: cur.department_q, group: cur.group })
+      ? await regionAdjust((q) => src.searchOfferings(caller, { academic_year: YEAR, ...q, limit: LIMIT }), "me", { region: cur.region, university_q: expandUniversityQuery(cur.university_q), department_q: cur.department_q, group: cur.group })
       : null;
     if (adj && typeof res.matching_offering_count === "number") {
       const serverPages = Math.ceil(res.matching_offering_count / LIMIT);
@@ -208,6 +208,8 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
   // 지원가능성 필터(2026-11-22): 고른 단계만 모은다. 성적이 없으면(리포트 없음) 필터를 쓰지 않는다
   let shown = items;
   let nextCursor = res.next_cursor;
+  // 실제 시도로 들어오는 묶음의 덧붙인 쪽(전문가용 ③·지원가능성 필터, 2026-12-15)
+  const rgCur = cur.region && !plainList ? parseRegionCursor(cur.cursor) : null;
   let scanned: number | null = null;
   // 2026-11-27 대표님 요청: '이어서 찾기' 대신 쪽 번호(1·2·3…). pages 가 있으면 아래 쪽 번호를 그린다
   let pages: { current: number; total: number; href: (n: number) => string } | null = null;
@@ -300,7 +302,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
         if (total > 1) pages = { current: Math.min(pageNo, total), total, href: (n) => link({ cursor: n > 1 ? `sp:${n}` : undefined, open: undefined }) };
         scanDone = true;
       }
-    } else if (codes.length) {
+    } else if (codes.length && !rgCur) {
       const base = report;
       const picked: OfferingDto[] = [];
       const bandsAll: Record<string, ReferenceBandDto> = { ...(base.provisional_bands ?? {}) };
@@ -361,7 +363,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
       scanDone = true;
     }
   }
-  if (cur.st && report && provisional && !scanDone) {
+  if (cur.st && report && provisional && !scanDone && !rgCur) {
     const want = new Set<StatusKey>(cur.st);
     if (cur.fav) {
       const r = report;
@@ -416,7 +418,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
   // 2026-11-27 대표님 요청: 전문가용 ③도(전문가용 검색은 맞는 수와 '몇 번째부터' 커서를 준다)
   if (!pages && !cur.st && !cur.fav) {
     const tpl = res.next_cursor ?? cur.cursor ?? null;
-    const at = cursorIndex(cur.cursor);
+    const at = rgCur ? 0 : cursorIndex(cur.cursor);
     const count = res.matching_offering_count;
     if (tpl && at !== null && typeof count === "number" && cursorAt(tpl, 0)) {
       const total = Math.max(1, Math.ceil(count / LIMIT));
@@ -442,8 +444,59 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
   // 같은 캠퍼스끼리 묶는다. 2026-12-14: 대학 코드 하나에 본교·분교가 같이 있고(동국대 055 = 서울·WISE),
   // 지원가능성 필터 결과는 학교 순서가 섞여 온다 → 연달아 올 때만 묶으면 같은 학교 카드가 여러 개, 첫 행 이름이 다른 캠퍼스 행에 붙었다.
   // 키는 대학 코드 + 모집행의 학교 이름 + 캠퍼스, 카드는 학교 이름 가나다(본교가 '(분교)'보다 앞), 카드 안 학과 순서는 받은 그대로.
-  // 지원가능성 필터·전문가용 검색 결과에서도 실제 시도가 다른 묶음은 뺀다(들어오는 묶음은 목록 화면에서만 이어 붙인다)
-  if (cur.region) shown = shown.filter((o) => !movedOut(o, cur.region));
+  // 지원가능성 필터·전문가용 검색 결과에서도 실제 시도가 다른 묶음은 뺀다
+  if (cur.region && !rgCur) shown = shown.filter((o) => !movedOut(o, cur.region));
+  // 2026-12-15 후속: 전문가용 ③ 검색·지원가능성 필터에도 실제 시도로 들어오는 묶음을 서버 결과 뒤 쪽(rg:k:S)으로 잇는다
+  if (cur.region && !plainList && !cur.fav && provisional && report) {
+    const serverCount = res.matching_offering_count;
+    const serverMatched = scanned;
+    const fetchPage: RegionFetch = pro
+      ? async (q) => { const r = await pro.search(q); return r.failed ? null : r.search; }
+      : (q) => src.searchOfferings(caller, { academic_year: YEAR, ...q, limit: LIMIT });
+    const adj = await regionAdjust(fetchPage, pro ? "pro" : "me", { region: cur.region, university_q: expandUniversityQuery(cur.university_q), department_q: cur.department_q, group: cur.group }, { outRows: !!cur.st });
+    if (adj) {
+      let rows = adj.inRows;
+      let outN = adj.outCount;
+      // 판정을 받아 둔다(필터는 단계로 거르고, 덧붙인 쪽은 보이는 줄의 판정이 필요하다)
+      const need = cur.st ? [...adj.inRows, ...(adj.outRows ?? [])] : rgCur ? adj.inRows.slice((rgCur.k - 1) * LIMIT, rgCur.k * LIMIT) : [];
+      const ids = need.map((o) => o.offering_id).filter((id) => !report?.provisional_bands?.[id]);
+      // 판정 요청은 한 번에 100곳까지라 나눠서 차례로 받는다(계정당 동시 요청 한도)
+      const baseR: ReportDto = report;
+      for (let i = 0; i < ids.length; i += 100) {
+        const part = ids.slice(i, i + 100);
+        const m: { bands: Record<string, ReferenceBandDto>; min: Record<string, CsatMinimum>; display?: NonNullable<OverallAnalysisDto["provisional_school_display"]>; version?: number } = pro ? await pro.byIds(part) : await provisionalBands(src, caller, baseR, part);
+        Object.assign(minAll, m.min);
+        if (m.display) Object.assign(dispAll, m.display);
+        report = { ...report, ...(typeof m.version === "number" ? { report_version: m.version } : {}), provisional_bands: { ...(report.provisional_bands ?? {}), ...m.bands }, provisional_min: minAll, overall: withSchoolDisplay(report.overall, dispAll) };
+      }
+      if (cur.st) {
+        const want = new Set<StatusKey>(cur.st);
+        const bandsNow = report.provisional_bands;
+        rows = rows.filter((o) => want.has(keyOf(bandsNow, o.offering_id)));
+        outN = (adj.outRows ?? []).filter((o) => want.has(keyOf(bandsNow, o.offering_id))).length;
+      }
+      const extraPages = Math.ceil(rows.length / LIMIT);
+      // 쪽 번호 방식: 지원가능성 쪽(sp:N, 개인용)·전문가용 검색(맞는 수+커서). 그 밖(이어서 찾기)은 서버 끝에 rg:1:0 을 잇는다
+      const stPaged = !!cur.st && !pro && cur.st.includes("none") === cur.st.includes("ineligible");
+      const numbered = cur.st ? stPaged && scanDone : typeof res.matching_offering_count === "number";
+      const serverTotal = cur.st ? serverMatched : serverCount;
+      const S = rgCur ? rgCur.s : numbered && typeof serverTotal === "number" ? Math.ceil(serverTotal / LIMIT) : 0;
+      if (rgCur) {
+        shown = rows.slice((rgCur.k - 1) * LIMIT, rgCur.k * LIMIT);
+        nextCursor = !numbered && rows.length > rgCur.k * LIMIT ? `rg:${rgCur.k + 1}:0` : null;
+        scanned = null;
+      } else {
+        if (scanned !== null && scanDone && stPaged) scanned = Math.max(0, scanned - outN) + rows.length;
+        if (!cur.st && typeof res.matching_offering_count === "number") res = { ...res, matching_offering_count: Math.max(0, res.matching_offering_count - outN) + rows.length, matching_school_count: res.matching_school_count == null ? null : res.matching_school_count + adj.inSchools };
+      }
+      if (extraPages > 0 && numbered) {
+        const serverHref = pages?.href;
+        pages = { current: rgCur ? S + rgCur.k : (pages?.current ?? 1), total: S + extraPages, href: (n) => (n <= S ? (serverHref ? serverHref(n) : link({ cursor: undefined, open: undefined })) : link({ cursor: `rg:${n - S}:${S}`, open: undefined })) };
+      } else if (extraPages > 0 && !rgCur && !nextCursor) {
+        nextCursor = "rg:1:0";
+      }
+    }
+  }
   const groups: { id: string; name: string; rows: OfferingDto[] }[] = [];
   const byKey = new Map<string, { id: string; name: string; rows: OfferingDto[] }>();
   // 2026-12-15: 캠퍼스 칸이 비어 오는 학교가 많아(단국 경기/충남 등) 지역이 다르면 다른 카드로 나눈다.
