@@ -174,6 +174,8 @@ export interface ProP4Search {
   region?: string;
   group?: string;
   cursor?: string;
+  /** 서버 dep_pro_r101: 쪽 번호(개인용 dep_r63/r64 와 같은 뜻, 커서와 함께 쓰지 않음, 문자열) */
+  offset?: string;
   /** 서버 dep_pro_r38: 지원가능성 필터 — 쉼표로 이은 7단계 코드·none, 다음 위치, 한 쪽 개수(문자열) */
   st?: string;
   after?: string;

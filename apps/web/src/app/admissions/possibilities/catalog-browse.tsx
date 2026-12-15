@@ -48,7 +48,7 @@ export interface ProBrowse {
   params: Record<string, string>;
   report: ReportDto | null;
   favorites: Favorites | null;
-  search: (q: { university_q?: string; department_q?: string; region?: string; group?: string; cursor?: string }) => Promise<{ search: CatalogSearchDto<OfferingDto> | null; bands: Record<string, ReferenceBandDto>; failed: string | null; min: Record<string, CsatMinimum>; display?: NonNullable<OverallAnalysisDto["provisional_school_display"]> }>;
+  search: (q: { university_q?: string; department_q?: string; region?: string; group?: string; cursor?: string; offset?: string }) => Promise<{ search: CatalogSearchDto<OfferingDto> | null; bands: Record<string, ReferenceBandDto>; failed: string | null; min: Record<string, CsatMinimum>; display?: NonNullable<OverallAnalysisDto["provisional_school_display"]> }>;
   byIds: (ids: string[]) => Promise<{ bands: Record<string, ReferenceBandDto>; min: Record<string, CsatMinimum>; display?: NonNullable<OverallAnalysisDto["provisional_school_display"]> }>;
   /** 지원가능성 필터(서버 dep_pro_r38) */
   scan: (q: { codes: string[]; after?: string; limit: number; region?: string; group?: string }) => Promise<{ search: CatalogSearchDto<OfferingDto> | null; bands: Record<string, ReferenceBandDto>; failed: string | null; min: Record<string, CsatMinimum>; display?: NonNullable<OverallAnalysisDto["provisional_school_display"]> }>;
@@ -90,6 +90,10 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
   // 검색 목록(필터·즐겨찾기 없음, 검색어·지역·군은 있어도 됨): 서버가 맞는 수를 주고 offset 으로 아무 쪽이나 연다
   // (전체 목록 dep_r63, 검색 dep_r64 — 대표님 요청 11-27 '검색할 때도 숫자 쪽')
   const plainList = !pro && !cur.fav && !cur.st;
+  // 2026-12-16 서버 dep_pro_r101: 전문가용 ③ 검색도 개인용과 같은 지금 공개 카탈로그·offset(첫 쪽은 맞는 수가 없어 offset=0 을 보낸다)
+  const proPlain = !!pro && !cur.fav && !cur.st;
+  // 쪽 번호(pg:N)를 서버 offset 으로 여는 목록(개인용·전문가용)
+  const listPaged = plainList || proPlain;
   // 2026-11-28 대표님 승인(4페이지 처음 열기 속도): 지원가능성 필터로 전국 판정 훑기를 하는 화면은 검색 결과를 목록에 쓰지 않는다.
   // 계정당 동시 2건이라 예전 순서(리포트+검색 → 성적 상태 → 훑기)는 줄이 길었다(운영 3.7초).
   // 이 화면만 (리포트+성적 상태) → (훑기+검색) 순서로 보낸다. 훑기 요청은 아래 쪽 번호 방식 분기와 같은 값으로 미리 만든다
@@ -104,10 +108,12 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
     ? mineFirst.then((m) => (m.ok && m.report && csatJudged(m.report) ? provisionalScan(src, caller, m.report, scanReq).then((got) => ({ report: m.report!, got })) : null)).catch(() => null)
     : null;
   const plainPage = cur.cursor?.startsWith("pg:") ? Math.max(1, Math.min(10000, Number.parseInt(cur.cursor.slice(3), 10) || 1)) : 1;
+  // 서버가 준 커서(맞는 수가 오지 않아 '다음 30개'로 내려간 경우)는 그대로 보낸다. 화면 커서(st:·sp:·pg:·rg:)는 서버에 보내지 않는다
+  const serverCursor = cur.cursor && !/^(st|sp|pg|rg):/.test(cur.cursor) ? cur.cursor : undefined;
   const searching = cur.fav
     ? favoring.then((f) => favoriteResult(f, cur))
     : pro
-    ? pro.search({ university_q: expandUniversityQuery(cur.university_q), department_q: cur.department_q, region: cur.region, group: cur.group, cursor: cur.cursor?.startsWith("st:") || cur.cursor?.startsWith("sp:") || cur.cursor?.startsWith("rg:") ? undefined : cur.cursor }).then((r) => {
+    ? pro.search({ university_q: expandUniversityQuery(cur.university_q), department_q: cur.department_q, region: cur.region, group: cur.group, ...(serverCursor ? { cursor: serverCursor } : proPlain ? { offset: String((plainPage - 1) * LIMIT) } : {}) }).then((r) => {
       proBands = r.bands;
       proMin = r.min;
       proDisplay = r.display ?? {};
@@ -151,19 +157,29 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
 
   // 2026-12-15 하태성 님 결정: 지역 필터를 실제 캠퍼스 시도로(서버 검색 지역은 그대로, region-adjust.ts)
   let regionPages: number | null = null;
+  // 덧붙인 쪽의 줄(서버 검색 결과가 아니라 판정을 따로 받아야 한다 — 전문가용)
+  let regionRows = false;
   if (cur.region) {
     const kept = (res.items ?? []).filter((o) => !movedOut(o, cur.region));
-    const adj = plainList && typeof res.matching_offering_count === "number"
-      ? await regionAdjust((q) => src.searchOfferings(caller, { academic_year: YEAR, ...q, limit: LIMIT }), "me", { region: cur.region, university_q: expandUniversityQuery(cur.university_q), department_q: cur.department_q, group: cur.group })
+    // 전문가용은 전문가용 검색으로 학교 줄을 받고, 빠지는 묶음도 줄을 받아 센다(아래 전문가용 필터 쪽과 같음)
+    const fetchRows: RegionFetch = pro
+      ? async (q) => { const r = await pro.search(q); return r.failed ? null : r.search; }
+      : (q) => src.searchOfferings(caller, { academic_year: YEAR, ...q, limit: LIMIT });
+    const adj = listPaged && typeof res.matching_offering_count === "number"
+      ? await regionAdjust(fetchRows, pro ? "pro" : "me", { region: cur.region, university_q: expandUniversityQuery(cur.university_q), department_q: cur.department_q, group: cur.group }, { outRows: !!pro })
       : null;
     if (adj && typeof res.matching_offering_count === "number") {
-      const serverPages = Math.ceil(res.matching_offering_count / LIMIT);
+      // 서버 줄이 모두 빠지는 조합('경기'+한국외대)은 덧붙인 줄을 1쪽부터 보인다(빈 쪽 건너뛰기)
+      const allOut = Math.max(0, res.matching_offering_count - adj.outCount) === 0;
+      const serverPages = allOut ? 0 : Math.ceil(res.matching_offering_count / LIMIT);
       const idx = plainPage - serverPages;
+      const outSchools = allOut && adj.outRows ? new Set(adj.outRows.map((o) => `${o.university_name}|${o.campus ?? ""}`)).size : 0;
+      regionRows = idx >= 1;
       res = {
         ...res,
         items: idx >= 1 ? adj.inRows.slice((idx - 1) * LIMIT, idx * LIMIT) : kept,
-        matching_offering_count: res.matching_offering_count - adj.outCount + adj.inRows.length,
-        matching_school_count: res.matching_school_count == null ? null : res.matching_school_count + adj.inSchools,
+        matching_offering_count: Math.max(0, res.matching_offering_count - adj.outCount) + adj.inRows.length,
+        matching_school_count: res.matching_school_count == null ? null : Math.max(0, res.matching_school_count - outSchools) + adj.inSchools,
         next_cursor: idx >= 1 ? null : res.next_cursor,
       };
       regionPages = Math.max(1, serverPages + Math.ceil(adj.inRows.length / LIMIT));
@@ -209,7 +225,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
   let shown = items;
   let nextCursor = res.next_cursor;
   // 실제 시도로 들어오는 묶음의 덧붙인 쪽(전문가용 ③·지원가능성 필터, 2026-12-15)
-  const rgCur = cur.region && !plainList ? parseRegionCursor(cur.cursor) : null;
+  const rgCur = cur.region && !listPaged ? parseRegionCursor(cur.cursor) : null;
   let scanned: number | null = null;
   // 2026-11-27 대표님 요청: '이어서 찾기' 대신 쪽 번호(1·2·3…). pages 가 있으면 아래 쪽 번호를 그린다
   let pages: { current: number; total: number; href: (n: number) => string } | null = null;
@@ -221,7 +237,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
   const scanWillRun = !pro && !!cur.st && !cur.fav && !cur.university_q && !cur.department_q;
   if (provisional && report && !scanWillRun) {
     if (pro) {
-      const got = cur.fav ? await pro.byIds(items.map((o) => o.offering_id)) : { bands: proBands ?? {}, min: proMin, display: proDisplay };
+      const got = cur.fav || regionRows ? await pro.byIds(items.map((o) => o.offering_id)) : { bands: proBands ?? {}, min: proMin, display: proDisplay };
       report = { ...report, provisional_bands: got.bands, provisional_min: got.min, overall: withSchoolDisplay(report.overall, got.display) };
     } else {
       const got = await provisionalBands(src, caller, report, items.map((o) => o.offering_id));
@@ -410,7 +426,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
     }
   }
   // 검색 목록: 서버가 준 맞는 수로 쪽 번호(pg:N). 수가 없으면(옛 서버·조각 상한 초과) 아래 방식·'다음 30개'로 돌아간다
-  if (!pages && plainList && typeof res.matching_offering_count === "number") {
+  if (!pages && listPaged && typeof res.matching_offering_count === "number") {
     const total = regionPages ?? Math.max(1, Math.ceil(res.matching_offering_count / LIMIT));
     if (total > 1) pages = { current: Math.min(total, plainPage), total, href: (n) => link({ cursor: n > 1 ? `pg:${n}` : undefined, open: undefined }) };
   }
@@ -449,7 +465,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
   // 2026-12-15 후속: 전문가용 ③ 검색·지원가능성 필터에도 실제 시도로 들어오는 묶음을 서버 결과 뒤 쪽(rg:k:S)으로 잇는다
   // 전문가용은 빠지는 묶음도 줄을 받아 센다(campus 가 없던 옛 응답에서 수만 빠지고 줄은 남던 것, ship305).
   // 서버 줄이 0인 조합('경기'+한국외대)도 조정해야 하므로 보이는 줄의 campus 로 판단하지 않는다(ship306에서 '경기'가 0개였던 것)
-  if (cur.region && !plainList && !cur.fav && provisional && report) {
+  if (cur.region && !listPaged && !cur.fav && provisional && report) {
     const serverCount = res.matching_offering_count;
     const serverMatched = scanned;
     const fetchPage: RegionFetch = pro

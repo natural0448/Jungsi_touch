@@ -362866,6 +362866,13 @@
         "REQ-12"
       ],
       "summary": "전문가용 정정·최초 입력 확인 창 문구"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "전문가용 ③ 검색 쪽 번호 되살리기(서버 dep_pro_r101 offset)"
     }
   ],
   "p1_recruitment_score_review_verification": {
