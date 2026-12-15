@@ -362824,6 +362824,13 @@
         "REQ-12"
       ],
       "summary": "들어오는 묶음을 전문가용 ③·지원가능성 필터에도"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "전문가용 ③ 지역 조정은 campus 칸이 올 때만"
     }
   ],
   "p1_recruitment_score_review_verification": {

@@ -447,7 +447,9 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
   // 지원가능성 필터·전문가용 검색 결과에서도 실제 시도가 다른 묶음은 뺀다
   if (cur.region && !rgCur) shown = shown.filter((o) => !movedOut(o, cur.region));
   // 2026-12-15 후속: 전문가용 ③ 검색·지원가능성 필터에도 실제 시도로 들어오는 묶음을 서버 결과 뒤 쪽(rg:k:S)으로 잇는다
-  if (cur.region && !plainList && !cur.fav && provisional && report) {
+  // 전문가용 검색 응답에는 아직 campus 칸이 없다(전문가 Worker 카탈로그가 11-24 공개판). 칸이 오기 전에는 고치지 않는다(수만 줄고 줄은 그대로 남던 것)
+  const hasCampus = items.some((o) => typeof o.campus === "string" && o.campus !== "");
+  if (cur.region && !plainList && !cur.fav && provisional && report && (!pro || hasCampus)) {
     const serverCount = res.matching_offering_count;
     const serverMatched = scanned;
     const fetchPage: RegionFetch = pro
