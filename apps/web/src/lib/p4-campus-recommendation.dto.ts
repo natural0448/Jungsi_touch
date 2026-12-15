@@ -65,7 +65,13 @@ export type CampusRecommendationDto = {
  * 칸이 아예 없으면(스위치 꺼짐) null — 화면은 지금까지의 목록 그대로.
  */
 /** 화면이 아는 지금 규칙 판. 저장된 결과가 이보다 옛 판이면 전문가용 ②가 한 번 다시 찾는다 */
-export const CAMPUS_RULES = 4; // 2026-12-15 서버 dep_r124·dep_pro_r91(수업 캠퍼스별 100그룹)
+export const CAMPUS_RULES = 5; // 2026-12-15 서버 dep_r128·dep_pro_r95(회신26 답신 G04: 상위 4% 이내 범위 [p−2, p+4]%p)
+
+/** 추천 범위 문구. 2026-12-15 서버 dep_r128(G04): 상위권은 아래쪽이 0이 되므로 '상위 0%~'가 아니라 '상위 x% 이내' */
+export function campusRangeText(lower: string, upper: string): string {
+  const pp = (v: string) => v.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+  return pp(lower) === "0" ? `상위 ${pp(upper)}% 이내` : `상위 ${pp(lower)}%~${pp(upper)}%`;
+}
 
 export function currentCampusRecommendation(value: CampusRecommendationDto | null | undefined): CampusRecommendationDto | null {
   if (value === undefined || value === null) return null;

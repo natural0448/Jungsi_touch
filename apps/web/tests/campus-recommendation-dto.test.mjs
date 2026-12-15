@@ -1,7 +1,7 @@
 // 2026-12-02 대표 결정: 캠퍼스 추천 칸이 오면 형식이 어긋나도 기존 목록으로 돌아가지 않고 '불러오지 못함'이 된다
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { currentCampusRecommendation } from "../src/lib/p4-campus-recommendation.dto.ts";
+import { currentCampusRecommendation, campusRangeText, CAMPUS_RULES } from "../src/lib/p4-campus-recommendation.dto.ts";
 
 const ready = {
   state: "ready", reason: null, lower_percent: "5.0000", upper_percent: "20.0000", eligible_campuses: 2,
@@ -32,4 +32,11 @@ test("일부만 왔거나 형식이 틀리면 unavailable(기존 도전·핵심�
     assert.equal(r.state, "unavailable");
     assert.equal(r.items.length, 0);
   }
+});
+
+test("추천 범위 문구: 아래쪽이 0이면 '상위 x% 이내', 아니면 a%~b% (2026-12-15 서버 dep_r128 G04, 규칙 판 5)", () => {
+  assert.equal(campusRangeText("0.0000", "4.2093"), "상위 4.2093% 이내");
+  assert.equal(campusRangeText("5.0000", "20.0000"), "상위 5%~20%");
+  assert.equal(campusRangeText("0.1050", "0.4200"), "상위 0.105%~0.42%");
+  assert.equal(CAMPUS_RULES, 5);
 });

@@ -362796,6 +362796,13 @@
         "REQ-12"
       ],
       "summary": "채움 표 v15 원서접수 기준·차이 제외·만점 표시, 지난 합격선 모형 추정 표시, eq11 지역의사 꼬리표"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "캠퍼스 추천 규칙 판 5, 범위 상위 x% 이내 문구, 입시결과가 조사"
     }
   ],
   "p1_recruitment_score_review_verification": {

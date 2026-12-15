@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CsatBadge } from "@/components/csat-badge";
 import type { BandCode, ReferenceBandDto } from "@/lib/dto";
 import type { CampusRecommendationDto } from "@/lib/p4-campus-recommendation.dto";
+import { campusRangeText } from "@/lib/p4-campus-recommendation.dto";
 import { referenceUniversities, type ReferenceItem } from "@/lib/reference-view";
 import { ReferenceFieldDetails } from "./reference-field";
 import { CsatFieldRows } from "./csat-field-rows";
@@ -15,6 +16,7 @@ import { PrefetchLater } from "@/components/prefetch-later";
  */
 const LABEL: Record<"target" | "aspirational" | "upward" | "stable", string> = { target: "적정", aspirational: "소신", upward: "상향", stable: "안정" };
 const pp = (value: string) => value.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+
 const gain = (value: string) => value.startsWith("-") ? "−" + pp(value.slice(1)) + "%p" : pp(value) === "0" ? "0.0001%p 미만" : "+" + pp(value) + "%p";
 
 type Item = CampusRecommendationDto["items"][number];
@@ -65,7 +67,7 @@ export function CampusRecommendationPanel({ value, catalogHref, favs, final = fa
         </h2>
         <span>
           {value.lower_percent !== null && value.upper_percent !== null
-            ? <>{final ? "일반 학과 평균 입시결과이" : "일반 학과 평균 입시결과(의학·치의학·한의학·약학·수의학은 계열별 평균)이"} 상위 {pp(value.lower_percent)}%~{pp(value.upper_percent)}%인 대학 가운데, 내 과목 조합이 대학 환산에서 더 유리한 순서입니다. 계열을 누르면 {value.widened ? "안정·적정·소신·상향" : "적정·소신·상향"} 학과가 펼쳐집니다.</>
+            ? <>{final ? "일반 학과 평균 입시결과가" : "일반 학과 평균 입시결과(의학·치의학·한의학·약학·수의학은 계열별 평균)가"} {campusRangeText(value.lower_percent, value.upper_percent)}인 대학 가운데, 내 과목 조합이 대학 환산에서 더 유리한 순서입니다. 계열을 누르면 {value.widened ? "안정·적정·소신·상향" : "적정·소신·상향"} 학과가 펼쳐집니다.</>
             : "내 성적과 비슷한 수준의 대학 가운데, 내 과목 조합이 대학 환산에서 더 유리한 순서입니다."}
           {value.widened && <> 성적이 최상위권이라 처음 범위에 적정·소신·상향 학과가 있는 대학이 없어, 범위를 넓히고 안정 학과까지 보입니다.</>}
           {value.order_basis === "least_unfavorable" && <> 이 범위에는 환산이 유리한 대학이 없어 덜 불리한 순서로 보입니다.</>}
