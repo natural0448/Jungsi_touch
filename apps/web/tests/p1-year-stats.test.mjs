@@ -1,0 +1,33 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+// 3·4페이지 연도별 근거의 대체 발표값(2026-12-15 하태성 님 결정). 실제 TypeScript 모듈을 그대로 실행한다.
+const { yearStats, dropAltDuplicates, ALT_NO_POSITION } = await import("../src/lib/p1-published-stats.ts");
+
+const none = { v: null, s: "unpublished", r: null, u: null, l: null };
+const cell = (l, v, b = "대학 환산점수", co = "최종등록자") => ({ v, s: "pending_metadata", r: null, u: null, l, b, co, p: null });
+const row = (c50, c70, e) => ({ c50: c50 ?? none, c70: c70 ?? none, alt: { s: "", r: null, om: 0, e } });
+
+test("컷 있는 해는 1페이지 ①② 그대로, 대체 값 표시 없음", () => {
+  const s = yearStats(row(cell("50%컷", "5"), cell("70%컷", "4"), [cell("평균", "4.5")]));
+  assert.deepEqual(s.map((x) => `${x.label} ${x.value}`), ["50%컷 5", "70%컷 4"]);
+  assert.ok(s.every((x) => x.kind === undefined));
+});
+
+test("①② 가 빈 해만 대체 값(최대 2개, kind alt, 짧은 기준)", () => {
+  const g = (l, v) => cell(l, v, "발표 수능 평균등급");
+  const s = yearStats(row(null, null, [g("mean", "3.20"), g("85% 컷", "3.5"), g("최저", "4.1"), g("best", "1.2")]));
+  assert.deepEqual(s.map((x) => `${x.label} ${x.value} ${x.basis} ${x.kind}`), ["평균 3.20 등급 alt", "85%컷 3.5 등급 alt"]);
+  assert.deepEqual(yearStats(row(null, null, [])), []);
+});
+
+test("mask 칸이 있는 해는 대체하지 않는다", () => {
+  const s = yearStats(row({ ...cell("50%컷", "1"), h: "mask" }, null, [cell("mean", "5")]));
+  assert.ok(s.every((x) => x.kind === undefined));
+});
+
+test("같은 해 지난 합격선 줄에 같은 이름이 있으면 대체 줄을 뺀다(1페이지 ①② 줄은 그대로)", () => {
+  const pubs = [{ label: "평균", kind: "alt" }, { label: "85%컷", kind: "alt" }, { label: "평균" }];
+  assert.deepEqual(dropAltDuplicates(pubs, ["평균"]).map((x) => `${x.label}${x.kind ?? ""}`), ["85%컷alt", "평균"]);
+  assert.equal(ALT_NO_POSITION, "위치 환산 없음");
+});

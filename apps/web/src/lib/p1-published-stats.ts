@@ -110,7 +110,7 @@ export function publishedStats(r: Row): [PublishedStat | undefined, PublishedSta
   50·70%컷 둘 다 값이 없는 2024~2026 줄에서 alt 발표값을 최대 2개 골라 두 칸을 합쳐 보인다.
   mask('확인 중') 칸은 값이 있는 것으로 보고 대체하지 않는다. 1페이지 표시만: 4페이지 연도별 근거·리포트·학년도 차이 계산은 publishedStats 그대로.
   고르는 순서: 평균 → 85%컷 → 80%컷 → 75%컷 → 90%컷 → 최저(100%컷 포함, 하나만) → 최고 → 기타(원래 이름).
-  같은 이름은 첫 항목 하나만. 두 번째는 첫 번째와 점수 기준이 같은 것을 먼저 고른다.
+  같은 이름은 하나만(기준이 여럿이면 환산점수 먼저, 기준 확인 중은 뒤). 두 번째는 첫 번째와 점수 기준이 같은 것을 먼저 고른다.
   발표 용도가 실제 입결이 아닌 값(시뮬레이션·미확인)은 쓰지 않는다(10-28 결정 유지).
 */
 export type AltStat = { label: string; cell: Cell; basis: string | null };
@@ -152,15 +152,17 @@ const hasValue = (c: Cell) => c.v !== null && c.v.trim() !== "";
 /** 컷 없는 줄이면 대체 발표값 0~2개, 대상 줄이 아니면 null */
 export function altStats(r: Row): AltStat[] | null {
   if (hasValue(r.c50) || hasValue(r.c70) || r.c50.h === "mask" || r.c70.h === "mask") return null;
-  const seen = new Set<string>();
-  const list: { label: string; cell: Cell; i: number }[] = [];
+  // 같은 이름(최저·100%컷은 한 묶음)은 하나만. 기준이 여럿이면 대학 환산점수 쪽을 먼저, 기준 확인 중은 맨 뒤, 그다음 원래 순서(2026-12-15 대구가톨릭대 평균 3개)
+  const byGroup = new Map<string, { label: string; cell: Cell; i: number }>();
+  const altBasisRank = (c: Cell) => (c.b === UNKNOWN_BASIS ? BASIS_ORDER.length + 1 : basisRank(c.b));
   r.alt.e.forEach((cell, i) => {
     if (!hasValue(cell) || (cell.pr !== undefined && cell.pr !== "actual_result")) return;
     const label = altName(cell.l);
-    if (label === null || seen.has(altGroup(label))) return;
-    seen.add(altGroup(label));
-    list.push({ label, cell, i });
+    if (label === null) return;
+    const had = byGroup.get(altGroup(label));
+    if (!had || altBasisRank(cell) < altBasisRank(had.cell)) byGroup.set(altGroup(label), { label, cell, i: had ? Math.min(had.i, i) : i });
   });
+  const list = [...byGroup.values()];
   const sorted = list.sort((a, b) => altRank(a.label) - altRank(b.label) || a.i - b.i);
   const first = sorted[0];
   if (!first) return [];
@@ -169,3 +171,33 @@ export function altStats(r: Row): AltStat[] | null {
   const second = rest.find((x) => key(x.cell) === key(first.cell)) ?? rest[0];
   return [first, second].filter((x): x is (typeof list)[number] => !!x).map((x) => ({ label: x.label, cell: x.cell, basis: basisShort(x.cell.b) }));
 }
+/*
+  3·4페이지 연도별 근거·리포트·인쇄본에 쓰는 학년도 한 줄의 대학 발표 성적(lib/p1-years.ts p1Years).
+  50·70%컷이 없는 해는 1페이지와 같은 대체 발표값(altStats, 최대 2개)을 kind:"alt" 로 넣는다(2026-12-15 하태성 님 결정).
+  kind:"alt" 는 표시 전용: 위치 환산·학년도 차이·판정·리포트 문장 계산에 쓰지 않는다.
+*/
+export type P1YearStat = { label: string; value: string; unit: string | null; h?: "mask" | "nodiff"; kind?: "alt"; basis?: string | null };
+
+export function yearStats(r: Row): P1YearStat[] {
+  // 컷 없는 해(mask 칸은 값 있는 것으로 봄)는 1페이지와 같은 대체 값만 쓴다. 1페이지와 4페이지가 같은 값을 보이도록
+  const alts = altStats(r);
+  if (alts === null || alts.length === 0)
+    return publishedStats(r).flatMap((s) => (s && s.cell.v ? [{ label: s.label, value: s.cell.v, unit: s.cell.u, ...(s.cell.h ? { h: s.cell.h } : {}) }] : []));
+  return alts.map((s) => ({
+    label: s.label, value: s.cell.v!, unit: s.cell.u, kind: "alt" as const, basis: s.basis,
+    ...(s.cell.h === "mask" ? { h: "mask" as const } : {}),
+  }));
+}
+
+const squash = (s: string) => s.replace(/\s/g, "");
+/** 연도별 근거 지표 이름 비교(지난 합격선 줄과 발표 값 줄 맞추기) */
+export function sameMetric(a: string, b: string): boolean {
+  const x = squash(a), y = squash(b);
+  return x.length > 0 && y.length > 0 && (x === y || x.endsWith(y) || y.endsWith(x));
+}
+/** 같은 해 지난 합격선 판에 같은 이름의 위치 줄이 있으면 대체 값 줄은 뺀다(중복 방지) */
+export function dropAltDuplicates<T extends { label: string; kind?: "alt" }>(pubs: T[], lineNames: string[]): T[] {
+  return pubs.filter((s) => s.kind !== "alt" || !lineNames.some((n) => sameMetric(s.label, n)));
+}
+/** 대체 값 줄의 위치 칸 문구 */
+export const ALT_NO_POSITION = "위치 환산 없음";

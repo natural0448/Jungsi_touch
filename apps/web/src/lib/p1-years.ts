@@ -1,7 +1,7 @@
 import { verifiedHistory } from "./history-publication.server";
 import { applyAdigaFill, noRecruit } from "@/lib/p1-adiga-fill";
 import { fillNumber } from "@/lib/p1-derived";
-import { publishedStats } from "@/lib/p1-published-stats";
+import { yearStats, type P1YearStat } from "@/lib/p1-published-stats";
 import { quota27Count } from "@/lib/p1-shape";
 import { displayReady, loadAdigaFill, pastRowsFor2027, row2027For, type Ready } from "@/lib/p1-snapshot";
 
@@ -13,7 +13,7 @@ export type HistoryExtra = {
   extra: HistoryText[];
 };
 /** quota·ratio: 2026-12-14 연도별 근거 표에 모집인원·경쟁률(옛 상담 학년도 표 counselYearOf 와 같은 규칙) */
-export type P1Year = { year: number; sourcePk?: string; history?: HistoryExtra; stats: { label: string; value: string; unit: string | null; h?: "mask" | "nodiff" }[]; fill?: number | null; quota?: number | null; ratio?: string | null };
+export type P1Year = { year: number; sourcePk?: string; history?: HistoryExtra; stats: P1YearStat[]; fill?: number | null; quota?: number | null; ratio?: string | null };
 /**
  * 1페이지 정리본에서 이 2027 모집행의 과거 행을 찾아 1페이지와 같은 규칙(①②)으로 고른 성적.
  * 정리본이 준비되지 않았거나 읽지 못하면 null — 연도별 근거 칸은 '자료 없음'으로 남는다.
@@ -29,7 +29,8 @@ export async function p1Years(offeringId: string, university: string, readyOf: (
     const byYear = verifiedHistory(offeringId);
     const years: P1Year[] = rows.map((r) => ({
       year: r.y,
-      stats: publishedStats(r).flatMap((s) => (s && s.cell.v ? [{ label: s.label, value: s.cell.v, unit: s.cell.u, ...(s.cell.h ? { h: s.cell.h } : {}) }] : [])),
+      // ①② 가 빈 해는 1페이지와 같은 대체 발표값(kind:"alt", 표시 전용, 2026-12-15)
+      stats: yearStats(r),
       fill: fillNumber(r),
       quota: noRecruit(r) ? null : r.rc.v !== null && r.rc.u === "명" && /^\d{1,9}$/.test(r.rc.v.trim()) ? Number(r.rc.v.trim()) : null,
       ratio: noRecruit(r) ? null : r.cr.v !== null && (r.cr.u === null || r.cr.u.includes("대")) && /^\d+(\.\d+)?$/.test(r.cr.v.trim()) ? r.cr.v.trim() : null,
@@ -40,7 +41,7 @@ export async function p1Years(offeringId: string, university: string, readyOf: (
       if (matches.length > 1) continue;
       const y: P1Year = matches[0] ?? { year, stats: [] };
       const note = history.portalNote;
-      const matched = note?.compared ? y.stats.filter(s =>
+      const matched = note?.compared ? y.stats.filter(s => s.kind !== "alt" &&
         /70\s*%?\s*(컷|cut)/i.test(s.label) && !/최초|전체합격|평균|백분위|등급/.test(s.label)
         && /^\d+(?:\.\d+)?$/.test(s.value) && Number(s.value) === Number(note.compared)) : [];
       const show = matched.length === 1;
