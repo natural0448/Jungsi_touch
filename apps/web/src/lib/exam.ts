@@ -40,6 +40,14 @@ export function proCsatEnabled(): boolean {
  * 전문가용 성적 정정 바로 쓰기(2026-12-15 결정). 서버 pro.score.create 가 입력 1회를 쓴 학생에게 정정권을 자동으로 남기고
  * 저장하는 판이 배포된 뒤에만 켠다(JUNGSI_PRO_SELF_CORRECTION=1). 꺼져 있으면 지금처럼 고객센터 정정 안내
  */
+/**
+ * 전문가용 담기 빼기(pro.bookmark.remove). 2026-12-16 확인: 전문가 서버에 경로가 없어 route_not_found 였다(담은 기록 표는 지우기를 막는 장부).
+ * 서버·DB(뺀 기록 표)가 준비되면 wrangler 에서 "1"로 켠다. 꺼져 있으면 전문가용 화면의 빼기·×·담음 해제를 숨기거나 막는다
+ */
+export function proBookmarkRemoveEnabled(): boolean {
+  return process.env.JUNGSI_PRO_BOOKMARK_REMOVE === "1";
+}
+
 export function proSelfCorrectionEnabled(): boolean {
   return process.env.JUNGSI_PRO_SELF_CORRECTION === "1";
 }

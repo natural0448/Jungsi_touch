@@ -1,3 +1,4 @@
+import { proBookmarkRemoveEnabled } from "@/lib/exam";
 import { p34Updating } from "@/lib/p34-maintenance";
 import { P34MaintenanceNotice } from "@/components/p34-maintenance-notice";
 import type { OfferingDto } from "@/lib/dto";
@@ -65,7 +66,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     picked: pickedItems,
     tray: { other: proTabHref(v.svc.org_id, v.student.student_id, "favorable"), report: proTabHref(v.svc.org_id, v.student.student_id, "report"), reportLabel: "정시 리포트에서 정리" },
   };
-  const scope = v.shown ? { org_id: v.svc.org_id, student_id: v.student.student_id, report_id: v.shown.report_id } : null;
+  const scope = v.shown ? { org_id: v.svc.org_id, student_id: v.student.student_id, report_id: v.shown.report_id, can_remove: proBookmarkRemoveEnabled() } : null;
   return (
     <>
       <StudentBar student={v.student} orgName={v.org.org_name} />

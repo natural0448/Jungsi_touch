@@ -1,5 +1,6 @@
 "use server";
 
+import { proBookmarkRemoveEnabled } from "@/lib/exam";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { AccessDenied, ConnectionError, getCaller } from "@/lib/api";
@@ -333,6 +334,7 @@ export async function removeStudentBookmark(_prev: ProActionState, fd: FormData)
   const orgId = String(fd.get("org_id") ?? ""), studentId = String(fd.get("student_id") ?? ""), reportId = String(fd.get("report_id") ?? "");
   const offeringId = String(fd.get("offering_id") ?? ""), key = String(fd.get("idem") ?? "");
   if (!validId(orgId) || !validId(studentId) || !validId(reportId) || !validId(offeringId) || !/^[0-9a-f-]{36}$/i.test(key)) return { error: "화면을 새로 고친 뒤 다시 눌러 주세요." };
+  if (!proBookmarkRemoveEnabled()) return { error: "전문가용 빼기는 준비 중입니다." };
   try {
     const r = await proSource().removeBookmark(await getCaller(), orgId, studentId, reportId, offeringId, key);
     if (!r.ok && r.code !== "professional_bookmark_not_found") return { error: `빼지 못했습니다. (문의 번호 ${r.code})` };

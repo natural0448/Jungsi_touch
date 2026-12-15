@@ -331,8 +331,9 @@ const liveSource: ProSource = {
   listBookmarks: (caller, orgId, id, reportId) => get(caller, `/organizations/${enc(orgId)}/students/${enc(id)}/bookmarks${qs({ report_id: reportId })}`),
   addBookmark: (caller, orgId, id, reportId, offeringId, key) =>
     write(caller, "POST", `/organizations/${enc(orgId)}/students/${enc(id)}/bookmarks`, { report_id: reportId, offering_id: offeringId }, key),
+  // 2026-12-16 서버 dep_pro_r103: 빼기는 새 경로 없이 담기와 같은 /bookmarks 에 selected:false(…/bookmarks/remove 는 처음부터 없었다)
   removeBookmark: (caller, orgId, id, reportId, offeringId, key) =>
-    write(caller, "POST", `/organizations/${enc(orgId)}/students/${enc(id)}/bookmarks/remove`, { report_id: reportId, offering_id: offeringId }, key),
+    write(caller, "POST", `/organizations/${enc(orgId)}/students/${enc(id)}/bookmarks`, { report_id: reportId, offering_id: offeringId, selected: false }, key),
   exportReport: (caller, orgId, id, reportId, revisionId, key) =>
     thenBump(orgId, id, write(caller, "POST", `/organizations/${enc(orgId)}/students/${enc(id)}/reports/${enc(reportId)}/export`, { revision_id: revisionId }, key)),
   listMembers: (caller, orgId) => get(caller, `/organizations/${enc(orgId)}/members${qs({ limit: 100 })}`),

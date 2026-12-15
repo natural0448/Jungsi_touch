@@ -1,3 +1,4 @@
+import { proBookmarkRemoveEnabled } from "@/lib/exam";
 import { TERM } from "@/lib/terms";
 import { shownRegion } from "@/lib/teaching-region";
 import { siteName } from "@/lib/teaching-site";
@@ -159,7 +160,7 @@ export function CsatCandidates({ rows, shortlist, fields }: { rows: CsatRow[]; s
                 {picked(o.offering_id) ? (
                   <span className="pro-picked">
                     <span className="cur">담음</span>
-                    {fields && <ActionButton act={removeStudentBookmark} fields={{ ...fields, offering_id: o.offering_id, idem: crypto.randomUUID() }} label="빼기" busy="빼는 중…" />}
+                    {fields && proBookmarkRemoveEnabled() && <ActionButton act={removeStudentBookmark} fields={{ ...fields, offering_id: o.offering_id, idem: crypto.randomUUID() }} label="빼기" busy="빼는 중…" />}
                   </span>
                 ) : fields ? <ActionButton act={addStudentBookmark} fields={{ ...fields, offering_id: o.offering_id, idem: crypto.randomUUID() }} label="담기" busy="담는 중…" /> : null}
               </td>
@@ -269,7 +270,7 @@ export function CounselPicked({ schools, missing, fields }: { schools: CounselSc
                 <td>{s.band ? <CsatBadge code={s.band.code} upper={s.band.upper} /> : <span className="cat">{s.ref ? "판정 보류" : "판정 없음"}</span>}</td>
                 <th scope="row">{siteName(s)} {s.department}<small>{[`${s.group}군`, s.track].filter(Boolean).join(" · ")}</small></th>
                 <td>{shortTag(s)}</td>
-                {fields && <td className="r"><ActionButton act={removeStudentBookmark} fields={{ ...fields, offering_id: s.offering_id, idem: crypto.randomUUID() }} label="빼기" busy="빼는 중…" /></td>}
+                {fields && <td className="r">{proBookmarkRemoveEnabled() && <ActionButton act={removeStudentBookmark} fields={{ ...fields, offering_id: s.offering_id, idem: crypto.randomUUID() }} label="빼기" busy="빼는 중…" />}</td>}
               </tr>
               <tr className="pro-tip-row">
                 <td colSpan={cols}><CounselTips s={s} /></td>
@@ -281,7 +282,7 @@ export function CounselPicked({ schools, missing, fields }: { schools: CounselSc
               <td><span className="cat">판정 없음</span></td>
               <th scope="row">{id}<small>이 판의 목록에 없는 학교입니다</small></th>
               <td>─</td>
-              {fields && <td className="r"><ActionButton act={removeStudentBookmark} fields={{ ...fields, offering_id: id, idem: crypto.randomUUID() }} label="빼기" busy="빼는 중…" /></td>}
+              {fields && <td className="r">{proBookmarkRemoveEnabled() && <ActionButton act={removeStudentBookmark} fields={{ ...fields, offering_id: id, idem: crypto.randomUUID() }} label="빼기" busy="빼는 중…" />}</td>}
             </tr>
           ))}
         </tbody>

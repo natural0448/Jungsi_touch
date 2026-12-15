@@ -1,3 +1,4 @@
+import { proBookmarkRemoveEnabled } from "@/lib/exam";
 import { p34Updating } from "@/lib/p34-maintenance";
 import { P34MaintenanceNotice } from "@/components/p34-maintenance-notice";
 import type { Metadata } from "next";
@@ -97,7 +98,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     </section>
   );
   const known = csat.universities.flatMap((u) => u.fields.flatMap((f) => f.items.map((x) => x.offering)));
-  const scope = { org_id: v.svc.org_id, student_id: v.student.student_id, report_id: v.shown.report_id };
+  const scope = { org_id: v.svc.org_id, student_id: v.student.student_id, report_id: v.shown.report_id, can_remove: proBookmarkRemoveEnabled() };
   const tray = { other: proTabHref(v.svc.org_id, v.student.student_id, "possibilities"), report: proTabHref(v.svc.org_id, v.student.student_id, "report"), reportLabel: "정시 리포트에서 정리" };
   return (
     <>

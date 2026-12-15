@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { togglePick, type PickResult } from "@/app/shortlist-actions";
 import { enqueue } from "@/lib/client-queue";
-import { ProScopeFields } from "@/components/pro-scope";
+import { ProScopeFields, useProScope } from "@/components/pro-scope";
 
 const INITIAL: PickResult = { error: null };
 // 여러 곳을 빠르게 담아도 한 번에 하나씩 보낸다(같은 계정 요청 겹침 방지, 2026-11-21)
@@ -13,6 +13,19 @@ const queuedPick = (prev: PickResult, fd: FormData) => enqueue(() => togglePick(
 /** variant "x": 핵심 지원 학교 띠의 학교별 빼기(2026-12-16). label 은 읽어 주는 이름 */
 export function PickButton({ id, on, variant = "pill", label }: { id: string; on: boolean; variant?: "pill" | "wide" | "wild" | "x"; label?: string }) {
   const [state, action, pending] = useActionState(queuedPick, INITIAL);
+  // 전문가용 빼기가 아직 없으면(서버 준비 전) 띠의 ×는 숨기고 '담음'은 누를 수 없게 둔다(오류 문구 대신, 2026-12-16)
+  const scope = useProScope();
+  const locked = on && !!scope && scope.can_remove === false;
+  if (locked && variant === "x") return null;
+  if (locked) {
+    return (
+      <span className={variant === "wild" ? "pick-wild" : undefined} title="전문가용 빼기는 준비 중입니다">
+        {variant === "pill" ? <button className="pick on" aria-pressed disabled>담음</button>
+          : variant === "wide" ? <button className="btn" disabled>핵심 지원 학교에 담음</button>
+          : <button className="on" aria-pressed disabled>핵심 지원 학교에 담음</button>}
+      </span>
+    );
+  }
   return (
     <form action={action} className={variant === "wild" ? "pick-wild" : variant === "x" ? "pick-xf" : undefined}>
       <input type="hidden" name="offering_id" value={id} />

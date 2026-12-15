@@ -1,5 +1,6 @@
 "use server";
 
+import { proBookmarkRemoveEnabled } from "@/lib/exam";
 import { revalidatePath } from "next/cache";
 import { AccessDenied, ConnectionError, getCaller, source } from "@/lib/api";
 import { proSource } from "@/lib/api/pro-source";
@@ -67,6 +68,7 @@ export async function proTogglePick(fd: FormData): Promise<Result> {
   const selected = fd.get("selected") === "1";
   const failed = selected ? "담지 못했습니다" : "빼지 못했습니다";
   if (!s) return { error: `${failed}. 화면을 새로 열어 다시 눌러 주세요.` };
+  if (!selected && !proBookmarkRemoveEnabled()) return { error: "전문가용 빼기는 준비 중입니다." };
   try {
     const caller = await getCaller();
     const got = await loadProForAction(caller, s.org, s.student, s.report);

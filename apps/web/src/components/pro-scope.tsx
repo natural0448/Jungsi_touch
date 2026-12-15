@@ -12,6 +12,8 @@ export interface ProScope {
   org_id: string;
   student_id: string;
   report_id: string;
+  /** 담기 빼기를 쓸 수 있는가(전문가 서버 pro.bookmark.remove). false 면 ×·담음 해제를 숨기거나 막는다(2026-12-16) */
+  can_remove?: boolean;
 }
 
 const Ctx = createContext<ProScope | null>(null);

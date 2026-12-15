@@ -1,3 +1,4 @@
+import { proBookmarkRemoveEnabled } from "@/lib/exam";
 import { Fragment } from "react";
 import { siteName } from "@/lib/teaching-site";
 import { CATEGORY } from "@/components/offering-parts";
@@ -33,7 +34,7 @@ function Row({ it, picked, fields, tips }: { it: CandidateItemDto; picked: boole
         {picked ? (
           <span className="pro-picked">
             <span className="cur">담음</span>
-            {fields && <ActionButton act={removeStudentBookmark} fields={{ ...fields, offering_id: o.offering_id, idem: crypto.randomUUID() }} label="빼기" busy="빼는 중…" />}
+            {fields && proBookmarkRemoveEnabled() && <ActionButton act={removeStudentBookmark} fields={{ ...fields, offering_id: o.offering_id, idem: crypto.randomUUID() }} label="빼기" busy="빼는 중…" />}
           </span>
         ) : fields ? <ActionButton act={addStudentBookmark} fields={{ ...fields, offering_id: o.offering_id, idem: crypto.randomUUID() }} label="담기" busy="담는 중…" /> : null}
       </td>
@@ -161,7 +162,7 @@ export function PickedList({ shortlist, analyses, names, reasons, fields = null 
                   <th scope="row">{o ? `${siteName(o)} ${o.department}` : id}<small>{o ? [o.group ? `${o.group}군` : null, o.track].filter(Boolean).join(" · ") : ""}</small></th>
                   <td className="r num">{a?.converted_score ?? "─"}</td>
                   <td className="r num">{a?.advantage ? `${a.advantage.delta_pp}%p` : "─"}</td>
-                  {fields && <td className="r"><ActionButton act={removeStudentBookmark} fields={{ ...fields, offering_id: id, idem: crypto.randomUUID() }} label="빼기" busy="빼는 중…" /></td>}
+                  {fields && <td className="r">{proBookmarkRemoveEnabled() && <ActionButton act={removeStudentBookmark} fields={{ ...fields, offering_id: id, idem: crypto.randomUUID() }} label="빼기" busy="빼는 중…" />}</td>}
                 </tr>
                 {a && t && t.length > 0 && (
                   <tr className="pro-tip-row">
