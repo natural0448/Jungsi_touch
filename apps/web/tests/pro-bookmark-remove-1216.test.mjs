@@ -26,3 +26,9 @@ test("스위치: 켜져 있고, 꺼지면 ×·빼기·담음 해제를 숨기거
     assert.equal((s.match(/act=\{removeStudentBookmark\}/g) ?? []).length, (s.match(/proBookmarkRemoveEnabled\(\) && <ActionButton act=\{removeStudentBookmark\}/g) ?? []).length);
   }
 });
+
+test("담기·빼기 뒤 학생 읽기 기억을 새 세대로(thenBump)", () => {
+  const s = src("../src/lib/api/pro-source.ts");
+  assert.match(s, /addBookmark: \(caller, orgId, id, reportId, offeringId, key\) =>\n    thenBump\(orgId, id, write\(/);
+  assert.match(s, /removeBookmark: \(caller, orgId, id, reportId, offeringId, key\) =>\n    thenBump\(orgId, id, write\(/);
+});

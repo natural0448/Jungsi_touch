@@ -362901,6 +362901,13 @@
         "REQ-12"
       ],
       "summary": "전문가용 담기 빼기(서버 dep_pro_r103)"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "전문가용 담기·빼기 뒤 학생 기억 새로 고침"
     }
   ],
   "p1_recruitment_score_review_verification": {
