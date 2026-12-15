@@ -45,9 +45,11 @@ test("전문가용 정정: 스위치가 켜졌고 입력 1회를 쓴 정정 전 
   const sv = await src("../src/app/pro/students/[studentId]/student-view.tsx");
   assert.match(sv, /const selfCorr = proSelfCorrectionEnabled\(\);/);
   assert.match(sv, /status\.initial_remaining === 0 && status\.correction_used === 0/);
+  assert.match(sv, /standardTable=\{finalStandardTable\(EXAM\.exam_id, EXAM\.pack_version\)\}/, "정정 양식에도 두 단계 경고");
   assert.match(sv, /<ProCorrection subject=\{student\.display_name\}>/);
   const pc = await src("../src/app/pro/students/[studentId]/pro-correction.tsx");
   assert.match(pc, /이번에 성적을 정정하면 다시 정정할 수 없습니다/);
   const w = await src("../wrangler.jsonc");
-  assert.doesNotMatch(w, /JUNGSI_PRO_SELF_CORRECTION/, "서버 판 배포 전에는 켜지 않는다");
+  assert.match(w, /"JUNGSI_PRO_SELF_CORRECTION": "1"/, "서버 dep_pro_r99 운영 뒤 켬");
+  assert.match(sv, /\(status\.correction_request_remaining \?\? 0\) > 0 \|\| status\.correction_granted === 0/);
 });

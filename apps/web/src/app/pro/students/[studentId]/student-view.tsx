@@ -108,7 +108,9 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
   // 2026-12-15 결정: 전문가용 정정 1회는 담당 교사가 바로 쓴다(서버 판 배포 뒤 JUNGSI_PRO_SELF_CORRECTION=1 로 켠다). 실채점 표준점수 양식만
   const selfCorr = proSelfCorrectionEnabled();
   const canCorrect = selfCorr && (svc.role === "teacher" || svc.role === "org_admin") && !student.archived && status !== null && stageOpen && stage === "final" &&
-    status.initial_remaining === 0 && status.correction_used === 0;
+    status.initial_remaining === 0 && status.correction_used === 0 && ((status.correction_request_remaining ?? 0) > 0 || status.correction_granted === 0);
+  // 정정까지 쓴 학생(서버 dep_pro_r99: 교사 정정은 정정권 1회를 남기고 바로 씀)
+  const corrUsed = status !== null && status.correction_used > 0;
   const title = stage ? examTitle(stage, stageSt?.academic_year ?? 2027) : EXAM.label;
   const a = shown?.published_result.overall ?? null;
   const provisional = isProvisionalOverall(a);
@@ -193,7 +195,7 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
               {status.last_rejection_code && (
                 stage && stage !== "mock" ? (
                   // 부정확 입력(2026-11-22 대표님 결정): 학생 이름으로 같은 문구. 정정은 고객센터 승인(전문가용)
-                  <span className="warn">{inaccurateText(student.display_name)}. {canCorrect ? "아래 '성적 정정하기'로 1회 정정할 수 있습니다." : "정정은 고객센터에 요청해 주세요."} (문의 번호 {status.last_rejection_code})</span>
+                  <span className="warn">{inaccurateText(student.display_name)}. {canCorrect ? "아래 '성적 정정하기'로 1회 정정할 수 있습니다." : selfCorr && corrUsed ? "정정 1회를 이미 사용했습니다." : "정정은 고객센터에 요청해 주세요."} (문의 번호 {status.last_rejection_code})</span>
                 ) : (
                   <span className="warn">지난 입력이 정상 계산되지 않았습니다(문의 번호 {status.last_rejection_code}). 정정은 고객센터에 요청해 주세요.</span>
                 )

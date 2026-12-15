@@ -68,6 +68,8 @@
     "JUNGSI_PRO_API_URL": "https://jungsi-pro-api-prod.edutouch-web.workers.dev/jungsi-pro-api",
     "JUNGSI_PRO_BFF_ORIGIN": "https://edutouch.co.kr",
     "JUNGSI_PRO_CSAT_ENABLED": "1",
+    // 2026-12-15 전문가용 정정 바로 쓰기(서버 dep_pro_r99 운영 뒤 켬)
+    "JUNGSI_PRO_SELF_CORRECTION": "1",
     "JUNGSI_CURRENT_REVIEW_URL": "https://ksrpnhvyfdwysrexdhrd.supabase.co/functions/v1/current-admission-review",
     // 2026-10-13 사용자 결정: 오픈 전에는 에듀터치 관리자와 허용 명단(JEONGSI_PREVIEW_EMAILS, wrangler secret)만
     // 들어온다(src/proxy.ts). Supabase 두 공개값은 빌드 때 .env.production(Git 제외)으로 넣는다. 오픈 때 지운다.

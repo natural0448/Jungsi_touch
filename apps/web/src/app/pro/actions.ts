@@ -101,7 +101,7 @@ export async function updateStudent(_prev: StudentFormState, fd: FormData): Prom
 
 const SCORE_MESSAGE: Record<string, string> = {
   invalid_second_language: "제2외국어/한문 과목과 등급(1~9)을 확인해 주세요. 응시하지 않았으면 미응시를 선택해 주세요.",
-  input_right_exhausted: "이 학생은 이 시험 단계의 성적 입력 1회를 이미 사용했습니다. 정정은 고객센터에 요청해 주세요.",
+  input_right_exhausted: "이 학생은 이 시험 단계의 성적 입력 1회와 정정 1회를 모두 사용했습니다. 화면을 새로 고쳐 확인해 주세요.",
   expected_version_changed: "다른 화면에서 이 학생의 성적이 먼저 저장되었습니다. 화면을 새로 고쳐 확인해 주세요.",
   professional_student_archived: "보관된 학생이라 성적을 저장할 수 없습니다.",
   pack_version_mismatch: "시험 자료가 새로 바뀌었습니다. 화면을 새로 고친 뒤 다시 입력해 주세요.",

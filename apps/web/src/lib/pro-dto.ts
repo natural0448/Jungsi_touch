@@ -75,6 +75,8 @@ export interface ProScoreStatusDto {
   initial_remaining: number;
   correction_granted: number;
   correction_used: number;
+  /** 서버가 주면 남은 정정 요청 수(dep_pro_r99 교사 정정 조건). 없을 수 있다 */
+  correction_request_remaining?: number;
   entry_version: number;
   current_profile_id: string | null;
   current_report_id: string | null;

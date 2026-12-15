@@ -362852,6 +362852,13 @@
         "REQ-12"
       ],
       "summary": "기관 구성원 잠금 안내·실채점 표준점수 경고·전문가용 정정 준비"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "전문가용 성적 정정 바로 쓰기 켬"
     }
   ],
   "p1_recruitment_score_review_verification": {
