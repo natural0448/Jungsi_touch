@@ -42,8 +42,11 @@ export function pctText(v: string | number): string {
  * 경쟁률 표시(2026-11-02 사용자 결정): 소수 셋째 자리 이상이면 둘째 자리까지 반올림(half-up)한다.
  * "5.0999999999999996" → "5.1", "4.567" → "4.57". 둘째 자리 이하 원문("3.3"·"4.50")과 숫자가 아닌 원문은 그대로 둔다.
  * 부동소수 변환 없이 십진 문자열로 계산한다.
+ * 원문이 '9.5 : 1'·'9.5:1'처럼 ': 1' 꼬리를 달고 오면 꼬리를 떼고 숫자만 쓴다(2026-12-15 영산대 2026, 화면이 단위를 따로 붙인다).
  */
 export function ratioText(v: string): string {
+  const tail = /^\s*(\d+(?:\.\d+)?)\s*:\s*1\s*$/.exec(v);
+  if (tail) v = tail[1];
   const t = /^(\d+)\.(\d{3,})$/.exec(v.trim());
   if (!t) return v;
   let n = BigInt(t[1] + t[2].slice(0, 2));

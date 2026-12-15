@@ -71,3 +71,8 @@ test("fill column shows one number: people, else final waitlist rank, else unit-
   assert.equal(fillNumber(row(cap, ratio, none, { ...pending, s: "not_published" })), null);
   assert.equal(derived(row(cap, ratio, none, pending)).fill, 7); // 2026-12-15: 탈락자 계산도 충원인원 열과 같은 값
 });
+
+test("2026-12-15: a ratio written as '9.5 : 1' still gives estimated applicants (영산대 간호 2026)", () => {
+  const d = derived(row(cell("6", "명"), cell("9.5 : 1", "대1"), none, cell("5", "명")));
+  assert.deepEqual([d.applicants, d.dropped], [57, 46]);
+});
