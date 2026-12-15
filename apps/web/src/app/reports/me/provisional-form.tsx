@@ -3,7 +3,7 @@
 import { useActionState, useRef, useState } from "react";
 import { absoluteGrade, INQUIRY_SUBJECTS, KOREAN_CHOICES, MATH_CHOICES, RAW_MAX, SECOND_LANGUAGE_SUBJECTS } from "@/lib/exam";
 import { checkSecondLanguage, SL_NONE, slHint } from "@/lib/second-language";
-import { nextStep, REENTRY_WARNING, UNATTAINABLE_FIRST, unattainableRaw, unattainableSecond, type BadScore } from "@/lib/score-validity";
+import { nextStep, REENTRY_WARNING, UNATTAINABLE_FIRST, unattainableRaw, unattainableSecond, unattainablePages, type BadScore } from "@/lib/score-validity";
 import { submitProvisional, type ProvisionalFormState, type ProvisionalValues } from "./provisional-actions";
 
 /*
@@ -328,7 +328,7 @@ export function ProvisionalForm({ examLabel, idem, defaults = {}, update, submit
                 </dl>
               </>
             ) : (
-              <p className="sf-dialog-problem">{unattainableSecond(who)}</p>
+              <><p className="sf-dialog-problem">{unattainableSecond(who)}</p><p className="sf-dialog-problem">{unattainablePages(subject)}</p></>
             )}
             <div className="sf-dialog-acts">
               <button type="button" className="btn t" onClick={() => dialogRef.current?.close()} autoFocus>돌아가서 고치기</button>

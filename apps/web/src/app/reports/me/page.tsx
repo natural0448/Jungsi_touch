@@ -28,6 +28,7 @@ import { CorrectionPanel } from "./correction";
 import { canRequestCorrection, csatReleaseOn, myLatestCorrection } from "@/lib/correction";
 import { correctionInputClosed } from "@/lib/csat-release";
 import { ScoreForm, type ScoreDefaults } from "./score-form";
+import { finalStandardTable } from "@/lib/final-standard-table";
 import { ProvisionalForm } from "./provisional-form";
 import { ProvisionalPreview } from "./provisional-preview";
 import { StageSteps } from "./stage-steps";
@@ -301,6 +302,7 @@ export default async function Page({ searchParams }: PageProps<"/reports/me">) {
                 examLabel={title}
                 kicker={stage === "final" ? "성적 입력 · 수능 실채점" : "성적 입력"}
                 banner={stage === "final" ? "실채점 성적을 저장하면 리포트가 실채점 기준으로 만들어집니다. 가채점 리포트는 실채점이 열리면 볼 수 없습니다." : undefined}
+                standardTable={stage === "final" ? finalStandardTable(EXAM.exam_id, EXAM.pack_version) : null}
                 idem={idem} name={name} defaults={report ? defaultsFrom(report) : {}} update={report ? { reportId: report.report_id, version: report.report_version } : undefined} />
             </>
           ) : (

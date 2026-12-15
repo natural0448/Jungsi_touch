@@ -3,7 +3,7 @@
 import { useActionState, useRef, useState, type FormEvent } from "react";
 import { INQUIRY_SUBJECTS, KOREAN_CHOICES, MATH_CHOICES, SECOND_LANGUAGE_SUBJECTS } from "@/lib/exam";
 import { checkSecondLanguage, SL_NONE, slHint } from "@/lib/second-language";
-import { MISSING_STANDARD, nextStep, STANDARD_REQUIRED, UNATTAINABLE_FIRST, unattainableSecond, unobservedStandard, type BadScore, type StandardTable } from "@/lib/score-validity";
+import { MISSING_STANDARD, nextStep, STANDARD_REQUIRED, UNATTAINABLE_FIRST, unattainableSecond, unattainablePages, unobservedStandard, type BadScore, type StandardTable } from "@/lib/score-validity";
 import { submitScores, type ScoreFormState } from "./actions";
 
 export interface ScoreDefaults {
@@ -55,7 +55,10 @@ export function ScoreForm({
   banner,
   name,
   standardTable = null,
+  selfCorrection = false,
 }: {
+  /** 전문가용 정정 바로 쓰기가 켜졌을 때(고객센터 요청 대신 학생 화면의 '성적 정정하기') */
+  selfCorrection?: boolean | "correcting";
   /** 회원 이름(받을 수 없는 점수 두 번째 경고). 전문가용은 subject(학생 이름) */
   name?: string;
   /** 그 시험 팩의 과목별 표준점수 표. 주어지면 표에 없는 점수를 저장 전에 두 번 경고한다 */
@@ -365,7 +368,7 @@ export function ScoreForm({
           </button>
         </div>
       </div>
-      <p className="sf-note">저장하기 전에 성적표와 한 칸씩 대조해 주세요. 저장하면 이 시험 단계의 성적 입력 1회를 사용하고, 저장한 성적은 직접 고칠 수 없습니다. 성적표에 없는 점수로 저장하면 계산되지 않고 입력 1회가 사용되니 주의해 주세요. 잘못 넣었으면 고객센터에 정정을 1회 요청할 수 있습니다.</p>
+      <p className="sf-note">저장하기 전에 성적표와 한 칸씩 대조해 주세요. 저장하면 이 시험 단계의 성적 입력 1회를 사용하고, 저장한 성적은 직접 고칠 수 없습니다. 성적표에 없는 점수로 저장하면 계산되지 않고 입력 1회가 사용되니 주의해 주세요. {selfCorrection === "correcting" ? "이번 정정 뒤에는 다시 정정할 수 없습니다." : selfCorrection ? "잘못 넣었으면 학생 화면의 '성적 정정하기'로 1회 정정할 수 있습니다." : "잘못 넣었으면 고객센터에 정정을 1회 요청할 수 있습니다."}</p>
 
       <dialog ref={dialogRef} className="sf-dialog" aria-labelledby="sf-dialog-h" onClose={() => setReview(null)}>
         {review && review.step !== "review" && (
@@ -385,7 +388,7 @@ export function ScoreForm({
                 </dl>
               </>
             ) : (
-              <p className="sf-dialog-problem">{unattainableSecond(who)}</p>
+              <><p className="sf-dialog-problem">{unattainableSecond(who)}</p><p className="sf-dialog-problem">{unattainablePages(subject)}</p></>
             )}
             <div className="sf-dialog-acts">
               <button type="button" className="btn t" onClick={() => dialogRef.current?.close()} autoFocus>돌아가서 고치기</button>

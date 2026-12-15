@@ -115,7 +115,8 @@ export function unobservedStandard(
   if (!table) return [];
   const out: BadScore[] = [];
   const check = (key: string | undefined, score: number | undefined, label: string) => {
-    const set = key ? table[key] : undefined;
+    // 표 키는 과목명 NFKC·공백 제거(실채점 팩 키와 같다: '생활과 윤리'→'생활과윤리', '물리학Ⅰ'→'물리학I')
+    const set = key ? (table[key] ?? table[key.normalize("NFKC").replace(/\s+/gu, "")]) : undefined;
     if (set && typeof score === "number" && Number.isFinite(score) && !set.has(score)) out.push({ label, score });
   };
   check("korean", v.korean, v.korean_choice ? `국어(${v.korean_choice})` : "국어");
@@ -141,6 +142,11 @@ export const badScoreText = (bad: readonly BadScore[]) => bad.map((b) => `${b.la
 export const UNATTAINABLE_FIRST = "입력하신 점수는 조합상 받을 수 없는 점수입니다. 그럼에도 불구하고 이 점수로 저장하시겠습니까?";
 export const unattainableSecond = (name: string) =>
   `해당 과목에서 받을 수 없는 점수를 입력할 시 성적분석이 되지 않으나 성적 입력횟수는 1회가 차감됩니다. 이에 대한 불이익은 온전히 ${name}님에게 있음을 다시 한번 경고드립니다.`;
+/** 두 번째 경고 아래 한 줄(2026-12-15 하태성 님 요청): 어떤 계산이 안 되는지. 개인용은 페이지 번호, 전문가용은 학생 이름과 탭 이름 */
+export const unattainablePages = (subject?: string) =>
+  subject
+    ? `이 점수로 저장하면 ${subject} 학생의 전체 위치·유리한 대학 찾기 계산이 되지 않고 입력 1회가 차감됩니다.`
+    : "이 점수로 저장하면 2·3페이지(전체 위치·유리한 대학 찾기) 계산이 되지 않고 입력 1회가 차감됩니다.";
 export const inaccurateText = (name: string) => `${name}님께서 부정확한 성적을 입력하여 성적 분석이 되지 않습니다`;
 export const REENTRY_WARNING = "본인의 성적이 제대로 입력되었는지 다시 한번 확인해 주세요. 이번에 저장하면 더 이상 가채점 원점수의 정정이 불가능합니다.";
 

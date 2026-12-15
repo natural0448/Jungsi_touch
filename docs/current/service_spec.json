@@ -362845,6 +362845,13 @@
         "REQ-12"
       ],
       "summary": "전문가용 ③ 서버 줄 0인 조합도 지역 조정"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "기관 구성원 잠금 안내·실채점 표준점수 경고·전문가용 정정 준비"
     }
   ],
   "p1_recruitment_score_review_verification": {

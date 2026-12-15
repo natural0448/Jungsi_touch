@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { finalStandardTable } from "@/lib/final-standard-table";
 import Link from "@/components/link";
 import { ConnectionNotice } from "@/components/connection-notice";
 import { PageHead } from "@/components/page-head";
@@ -7,7 +8,8 @@ import { currentStage } from "@/lib/pro-stage";
 import { proSource, validId } from "@/lib/api/pro-source";
 import type { ScoreInputStatusDto } from "@/lib/dto";
 import { isCsatFinalOverall, isCsatJudgedOverall, isProvisionalOverall } from "@/lib/dto";
-import { EXAM, csatOpen, examTitle, examTypeLabel, proCsatEnabled, stageOf, type InputStage } from "@/lib/exam";
+import { EXAM, csatOpen, examTitle, examTypeLabel, proCsatEnabled, proSelfCorrectionEnabled, stageOf, type InputStage } from "@/lib/exam";
+import { ProCorrection } from "./pro-correction";
 import { seoulDateTime } from "@/lib/format";
 import type { ProOrganization, ProScoreStatusDto, ProStudentDto, ProStudentReportDto } from "@/lib/pro-dto";
 import { proAccess } from "@/lib/pro-access";
@@ -103,6 +105,10 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
   const stageOpen = stageSt?.stage_state === "open";
   // 2026-11-30: 기관 관리자도 담당 학생은 교사처럼 입력(서버가 담당 여부를 다시 확인)
   const canInput = (svc.role === "teacher" || svc.role === "org_admin") && !student.archived && status !== null && status.initial_remaining > 0 && stageOpen;
+  // 2026-12-15 결정: 전문가용 정정 1회는 담당 교사가 바로 쓴다(서버 판 배포 뒤 JUNGSI_PRO_SELF_CORRECTION=1 로 켠다). 실채점 표준점수 양식만
+  const selfCorr = proSelfCorrectionEnabled();
+  const canCorrect = selfCorr && (svc.role === "teacher" || svc.role === "org_admin") && !student.archived && status !== null && stageOpen && stage === "final" &&
+    status.initial_remaining === 0 && status.correction_used === 0;
   const title = stage ? examTitle(stage, stageSt?.academic_year ?? 2027) : EXAM.label;
   const a = shown?.published_result.overall ?? null;
   const provisional = isProvisionalOverall(a);
@@ -182,12 +188,12 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
             <div className="rp-rights">
               <b>이 학생의 입력</b>
               <span>
-                최초 입력 남음 <b className="num">{status.initial_remaining}</b>회 · 고객센터 정정 승인 남음 <b className="num">{Math.max(0, status.correction_granted - status.correction_used)}</b>회
+                최초 입력 남음 <b className="num">{status.initial_remaining}</b>회 · {selfCorr ? <>정정 남음 <b className="num">{status.correction_used > 0 ? 0 : 1}</b>회</> : <>고객센터 정정 승인 남음 <b className="num">{Math.max(0, status.correction_granted - status.correction_used)}</b>회</>}
               </span>
               {status.last_rejection_code && (
                 stage && stage !== "mock" ? (
                   // 부정확 입력(2026-11-22 대표님 결정): 학생 이름으로 같은 문구. 정정은 고객센터 승인(전문가용)
-                  <span className="warn">{inaccurateText(student.display_name)}. 정정은 고객센터에 요청해 주세요. (문의 번호 {status.last_rejection_code})</span>
+                  <span className="warn">{inaccurateText(student.display_name)}. {canCorrect ? "아래 '성적 정정하기'로 1회 정정할 수 있습니다." : "정정은 고객센터에 요청해 주세요."} (문의 번호 {status.last_rejection_code})</span>
                 ) : (
                   <span className="warn">지난 입력이 정상 계산되지 않았습니다(문의 번호 {status.last_rejection_code}). 정정은 고객센터에 요청해 주세요.</span>
                 )
@@ -220,9 +226,28 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
               defaults={{}}
               submit={submitStudentScores}
               showSecondLanguage={stage === "final"}
+              standardTable={stage === "final" ? finalStandardTable(EXAM.exam_id, EXAM.pack_version) : null}
+              selfCorrection={selfCorr}
               subject={student.display_name}
               hidden={{ org_id: svc.org_id, student_id: student.student_id, entry_version: String(status.entry_version), stage }}
             />
+          )}
+          {canCorrect && status && stage && (
+            <ProCorrection subject={student.display_name}>
+              <ScoreForm
+                examLabel={title}
+                kicker="성적 정정 · 수능 실채점"
+                banner="정정한 성적으로 리포트가 새로 만들어집니다. 이번 정정 뒤에는 다시 정정할 수 없습니다."
+                idem={crypto.randomUUID()}
+                defaults={{}}
+                submit={submitStudentScores}
+                showSecondLanguage
+                standardTable={finalStandardTable(EXAM.exam_id, EXAM.pack_version)}
+                selfCorrection="correcting"
+                subject={student.display_name}
+                hidden={{ org_id: svc.org_id, student_id: student.student_id, entry_version: String(status.entry_version), stage }}
+              />
+            </ProCorrection>
           )}
           {status && !stageOpen && stageSt && (
             <p className="pro-note">

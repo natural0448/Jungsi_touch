@@ -36,6 +36,14 @@ export function proCsatEnabled(): boolean {
   return process.env.JUNGSI_PRO_CSAT_ENABLED === "1";
 }
 
+/**
+ * 전문가용 성적 정정 바로 쓰기(2026-12-15 결정). 서버 pro.score.create 가 입력 1회를 쓴 학생에게 정정권을 자동으로 남기고
+ * 저장하는 판이 배포된 뒤에만 켠다(JUNGSI_PRO_SELF_CORRECTION=1). 꺼져 있으면 지금처럼 고객센터 정정 안내
+ */
+export function proSelfCorrectionEnabled(): boolean {
+  return process.env.JUNGSI_PRO_SELF_CORRECTION === "1";
+}
+
 /*
   수능 가채점 → 수능 실채점 전환(2026-11-25 준비, 대표님 11-24 결정: 12-14 0시 KST 공개). 담당자 실행 안내대로 실채점은
   별도 시험 ID(JUNGSI_FINAL_EXAM_ID, 예: 2027-csat)·별도 입력 범위로 받고, 가채점 리포트는 '지난 기록'으로 남긴다.
