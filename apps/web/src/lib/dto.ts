@@ -686,6 +686,8 @@ export interface ReportDto {
   format: "jungsi.persisted-report/v1";
   report_id: string;
   report_version: number;
+  /** 일반 회원 리포트 출력 횟수(서버 dep_r131q, report.read). 기록을 못 읽으면 없다 */
+  export_quota?: ExportQuotaDto;
   profile_id: string;
   updated_at: string; // UTC Z
   overall: OverallAnalysisDto;
@@ -713,6 +715,17 @@ export interface SnapshotDto {
   snapshot_version: number;
   generated_at: string; // UTC Z
   report: ReportDto;
+  /** report.export 에서 센 출력(charged=true 면 이번에 1번 셈, 서버 dep_r131q) */
+  export_quota?: ExportQuotaDto;
+}
+
+/** 리포트 출력 횟수(2026-12-16 하태성 님 결정: 시즌 5번, 같은 판 다시 출력은 세지 않음 — printed) */
+export interface ExportQuotaDto {
+  limit: number;
+  used: number;
+  remaining: number;
+  printed: boolean;
+  charged: boolean;
 }
 
 /** 오류 객체 {status:error, error:{code}, request_id} */

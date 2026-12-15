@@ -362887,6 +362887,13 @@
         "REQ-12"
       ],
       "summary": "핵심 지원 학교 띠 군별 줄·학교별 빼기·접기"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "일반 회원 리포트 출력 시즌 5번 안내"
     }
   ],
   "p1_recruitment_score_review_verification": {

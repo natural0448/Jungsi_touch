@@ -22,6 +22,8 @@ import { CsatPickedDetails, CsatPickedTable } from "../csat-picked";
 import { Picked } from "../picked-section";
 import "@/app/admissions/possibilities/possibilities.css";
 import "../report.css";
+import { exportBadge, exportBlocked, exportConfirmText, quotaOf } from "@/lib/export-quota";
+import { PrintConfirm } from "./print-confirm";
 
 /*
   5번째 탭 '리포트'(2026-11-23 대표님 결정). 2번째 탭은 '성적 입력'(성적 넣기·과목별 결과)으로 두고,
@@ -74,6 +76,8 @@ export default async function Page() {
   // 담은 학교 표는 가채점·실채점 모두 학교별 수능 판정 표
   const judgedCsat = csatJudged(report);
   const picked = [...pickedIds(report)];
+  // 리포트 출력 횟수(2026-12-16, 서버 dep_r131q). 없으면(옛 서버·기록 못 읽음) 안내 없이 예전처럼
+  const quota = quotaOf(report.export_quota);
   return (
     <>
       {head}
@@ -83,7 +87,14 @@ export default async function Page() {
           <span>{a.exam.academic_year}학년도 {examTypeLabel(a.exam.exam_type)} 기준</span>
           <span>{seoulDateTime(report.updated_at)} 리포트 갱신</span>
           <Link className="btn" href={p2.path}>성적 보기·고치기</Link>
-          <Link className="btn p" href={`${p2.path}/print`}>리포트 출력</Link>
+          {quota ? (
+            <>
+              <span className="rp-quota num">{exportBadge(quota)}</span>
+              <PrintConfirm href={`${p2.path}/print`} text={exportConfirmText(quota)} blocked={exportBlocked(quota)} />
+            </>
+          ) : (
+            <Link className="btn p" href={`${p2.path}/print`} prefetch={false}>리포트 출력</Link>
+          )}
         </div>
 
         <section aria-labelledby="fn-sl" className="rp-sec">

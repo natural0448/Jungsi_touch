@@ -20,6 +20,7 @@ import { PrintDetail } from "../print-detail";
 import { loadPrintExtras } from "@/app/admissions/possibilities/print-extras";
 import type { Extras } from "@/app/admissions/possibilities/extras-actions";
 import { PrintButton } from "./print-button";
+import { exportChargedText, exportUsedUp, quotaOf } from "@/lib/export-quota";
 import "@/app/admissions/possibilities/possibilities.css";
 import "../report.css";
 
@@ -93,6 +94,18 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
       }
     }
   } catch (e) {
+    // 2026-12-16: 출력 5번을 다 쓴 뒤 새 판을 출력하면 서버가 429 report_export_limit(다시 보내지 않는다)
+    if (e instanceof ConnectionError && e.code === "report_export_limit") {
+      return (
+        <div className="wrap pg-body">
+          <section className="gate">
+            <h2>{exportUsedUp({ limit: 5 })}</h2>
+            <p>이미 출력한 리포트는 성적이나 담은 학교를 바꾸지 않았다면 다시 출력할 수 있습니다.</p>
+            <div className="acts"><Link className="btn p" href={back}>돌아가기</Link></div>
+          </section>
+        </div>
+      );
+    }
     if (e instanceof ConnectionError) return <ConnectionNotice e={e} />;
     if (!(e instanceof AccessDenied)) throw e;
     return paidOnly;
@@ -119,6 +132,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
   }
   // 서버가 7단계를 내지 않은 모집단위의 환산점수·사유(담당자 v3, 2026-11-24)
   const a = withSchoolDisplay(snap.report.overall, csatDisplay);
+  // 이번에 센 출력(화면 전용, 인쇄물에는 .pr-tools 가 안 나온다)
+  const quota = quotaOf(snap.export_quota);
   // 담은 학교 전부의 상세를 펼친 채로 인쇄한다(대표님 결정 2026-11-22). 펼친 상세에 쓰는 자료(2027 모집 정보·발행 기준·
   // 학년도별 대학 발표 성적)를 여기서 미리 받는다 — 최대 15곳, 서버 동시 요청 2 이하(print-extras.ts). 가채점 리포트는 판정 준비 중이라 받지 않는다
   // 2026-11-24: 가채점 리포트도 학교별 상세(모집 정보·연도별 입결 포함)를 붙이므로 같은 자료를 받는다
@@ -133,6 +148,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
       <MemberMark kind="report" path="/jeongsi/reports/me/print" />
       <div className="pr-tools">
         <Link className="btn" href={back}>돌아가기</Link>
+        {quota?.charged && <span className="pr-quota">{exportChargedText(quota)}</span>}
         <PrintButton />
       </div>
       <article className="pr-sheet">
