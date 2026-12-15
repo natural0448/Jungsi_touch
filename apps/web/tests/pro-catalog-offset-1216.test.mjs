@@ -39,3 +39,18 @@ test("지역 보정: 학교 줄을 못 받아도 쪽 수가 열 때마다 같다
   assert.match(src, /groups\.length === 0 && regionMissing \?/);
   assert.match(src, /if \(adj && !adj\.estimate\) \{/);
 });
+
+test("핵심 지원 학교 띠: 군별 줄·학교마다 x·접기, '…에서도 같은 목록' 버튼 없음", () => {
+  const t = readFileSync(new URL("../src/components/shortlist-tray.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(t, /\}에서도 같은 목록<\/Link>/);
+  assert.match(t, /<PickButton id=\{s\.offering_id\} on variant="x" label=\{nameOf\(s\)\} \/>/);
+  assert.match(t, /className="grow"/);
+  assert.match(t, /<TrayFold head=\{head\}>/);
+  assert.match(t, /links\?\.reportLabel \?\? "리포트에서 정리"/);
+  const pb = readFileSync(new URL("../src/components/pick-button.tsx", import.meta.url), "utf8");
+  // 빼기는 담기와 같은 동작(selected=0, 전문가용은 ProScopeFields 로 그 학생)
+  assert.match(pb, /variant === "x" \?/);
+  assert.match(pb, /<ProScopeFields \/>/);
+  const css = readFileSync(new URL("../src/styles/offering.css", import.meta.url), "utf8");
+  assert.match(css, /\.et \.tray \.rows\{[^}]*max-height:38vh/);
+});

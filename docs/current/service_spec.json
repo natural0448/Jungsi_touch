@@ -362880,6 +362880,13 @@
         "REQ-12"
       ],
       "summary": "지역 보정 쪽 수를 열 때마다 같게"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "핵심 지원 학교 띠 군별 줄·학교별 빼기·접기"
     }
   ],
   "p1_recruitment_score_review_verification": {

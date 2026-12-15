@@ -56,9 +56,29 @@
 .et .tray .in{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-top:3px solid var(--deep);border-bottom:0;border-radius:var(--r-card) var(--r-card) 0 0;background:var(--bg);box-shadow:0 -6px 20px rgba(16,37,84,.10);padding:12px 16px}
 .et .tray .t{font-weight:900}
 .et .tray .t b{color:var(--touch)}
-.et .tray .names{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
-.et .tray .names span{padding:3px 9px;border-radius:12px;background:var(--sub);font-size:12px;color:var(--ink-2)}
-.et .tray .names .none{background:none;color:var(--muted);padding:3px 0}
+/* 2026-12-16 하태성 님 요청: 담은 학교를 가·나·다군 줄로(줄마다 가로로 감싸기), 접기·펼치기, 학교마다 x */
+.et .tray .in{align-items:flex-start}
+.et .tray .fold{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.et .tray .head{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+.et .tray .fold-btn{margin-left:auto;border:0;background:none;padding:2px 4px;font-size:12px;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.et .tray .fold-btn:hover{color:var(--ink)}
+.et .tray .fold .when-shut{display:none}
+.et .tray .fold.hide .rows{display:none}
+.et .tray .fold.hide .when-open{display:none}
+.et .tray .fold.hide .when-shut{display:inline}
+.et .tray .rows{display:flex;flex-direction:column;gap:4px;max-height:38vh;overflow:auto}
+.et .tray .grow{display:flex;align-items:flex-start;gap:8px}
+.et .tray .grow .g{flex:none;width:52px;padding-top:3px;font-size:12px;font-weight:800;color:var(--ink-2)}
+.et .tray .names{display:flex;gap:4px 6px;flex-wrap:wrap;flex:1;min-width:0}
+.et .tray .pill{display:inline-flex;align-items:center;gap:2px;padding:2px 4px 2px 9px;border-radius:12px;background:var(--sub);font-size:12px;color:var(--ink-2);max-width:100%}
+.et .tray .pill .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.et .tray .pill.stale{opacity:.7}
+.et .tray .pick-xf{display:inline-flex;align-items:center;margin:0}
+.et .tray .pick-x{border:0;background:none;width:20px;height:20px;border-radius:10px;padding:0;font-size:14px;line-height:1;color:var(--muted);cursor:pointer}
+.et .tray .pick-x:hover{background:var(--line);color:var(--ink)}
+.et .tray .pick-x:disabled{opacity:.4;cursor:default}
+.et .tray .pick-xf .pick-err{font-size:11px;color:var(--touch);margin-left:4px;white-space:normal}
+.et .tray .none{color:var(--muted);font-size:12px}
 /* 군별 담은 수(2026-11-22): 가군 2/5 · 나군 1/5 · 다군 0/5 · 전체 3/15(한도 2026-11-21). 다 찬 군은 진하게 */
 .et .tray .quota{display:flex;gap:4px 10px;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
 .et .tray .quota span+span::before{content:"·";margin-right:10px;color:var(--muted)}
@@ -67,7 +87,11 @@
 /* 휴대폰: 이름 목록은 접고 개수·군별 수와 리포트 버튼만 */
 @media (max-width:860px){
   .et .tray .in{flex-wrap:nowrap;padding:10px 12px}
-  .et .tray .names,.et .tray .in .btn:not(.p){display:none}
+  /* 휴대폰: 처음에는 학교 줄을 접는다(누르면 펼침) */
+  .et .tray .fold:not(.show) .rows{display:none}
+  .et .tray .fold:not(.show):not(.hide) .when-open{display:none}
+  .et .tray .fold:not(.show):not(.hide) .when-shut{display:inline}
+  .et .tray .rows{max-height:45vh}
   .et .tray .t{flex:none}
   .et .tray .quota{flex:1;min-width:0;gap:2px 6px}
   .et .tray .quota span+span::before{margin-right:6px}
@@ -126,5 +150,7 @@
   .et .tray .t{flex:1;min-width:0}
   .et .tray .in .btn.p{order:2;padding-block:6px}
   .et .tray .quota{order:3;flex:1 0 100%;flex-wrap:nowrap;white-space:nowrap;font-size:12px;gap:0 5px}
+  .et .tray .head{gap:2px 8px}
+  .et .tray .fold-btn{order:2}
   .et .tray .quota span+span::before{margin-right:5px}
 }
