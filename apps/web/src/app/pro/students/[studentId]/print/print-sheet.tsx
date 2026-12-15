@@ -1,5 +1,6 @@
 "use client";
 
+import { siteName } from "@/lib/teaching-site";
 import { useActionState, useState } from "react";
 import { CATEGORY } from "@/components/offering-parts";
 import { REFERENCE_PERCENTILE_NOTE, REFERENCE_PERCENTILE_TITLE, referencePercentText } from "@/lib/reference-percentile";
@@ -141,7 +142,7 @@ export function PrintSheet({ fields, teacher = false, logoUrl = null }: { fields
                       setSkip(next);
                     }}
                   />
-                  {o ? `${o.university_name} ${o.department}` : id}
+                  {o ? `${siteName(o)} ${o.department}` : id}
                 </label>
               );
             })}
@@ -206,7 +207,7 @@ export function PrintSheet({ fields, teacher = false, logoUrl = null }: { fields
                 <tbody key={id} className="pr-unit">
                   <tr>
                     <td>{ineligible.has(id) ? "지원 조건 미충족" : csatJudgedA ? (csat.get(id) ? <CsatBadge code={csat.get(id)!.code} upper={csat.get(id)!.upper_code} scope={csat.get(id)!.score_scope} /> : "판정 없음") : x ? CATEGORY[x.category].label : "판단 보류"}</td>
-                    <th scope="row">{o ? `${o.university_name} ${o.department}` : id}</th>
+                    <th scope="row">{o ? `${siteName(o)} ${o.department}` : id}</th>
                     {/* 2026-12-14 하태성 님 지적: 수능 판정 성적은 옛 분석 칸(analyses)이 비어 있어 '─'만 보였다. 학교 판정 행의 환산점수·유불리를 쓴다 */}
                     {csatJudgedA ? (
                       <>
@@ -247,7 +248,7 @@ export function PrintSheet({ fields, teacher = false, logoUrl = null }: { fields
               if (!x || lines.length === 0) return null;
               return (
                 <section key={id} className="pr-tip">
-                  <h3>{o ? `${o.university_name} ${o.department}` : id} — {tipTitle(x.category)}</h3>
+                  <h3>{o ? `${siteName(o)} ${o.department}` : id} — {tipTitle(x.category)}</h3>
                   <ol>
                     {lines.map((l, i) => (
                       <li key={i}>
@@ -280,7 +281,7 @@ export function PrintSheet({ fields, teacher = false, logoUrl = null }: { fields
             // 학교 하나 = 새 쪽(인쇄). 머리·상담 팁·학년도별 표(9월은 4페이지 펼친 상세)
             <section key={s.offering_id} className="pc-school">
               <h2>
-                <span className="pc-g">{s.group}군</span> {s.university_name} {s.department}{" "}
+                <span className="pc-g">{s.group}군</span> {siteName(s)} {s.department}{" "}
                 {s.band ? <CsatBadge code={s.band.code} upper={s.band.upper} /> : <span className="cat">{s.ref ? "판정 보류" : "판정 없음"}</span>}
               </h2>
               <CounselTips s={s} open />

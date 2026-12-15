@@ -1,4 +1,5 @@
 import { StarButton } from "@/components/star-button";
+import { shownRegion } from "@/lib/teaching-region";
 import { CSAT_COMBO_HELP } from "@/lib/csat-combo";
 import Link from "@/components/link";
 import { ChevronIcon } from "@/components/icons";
@@ -47,7 +48,7 @@ export function SchoolCard({ g, cur, picked, favs, stats, statsKey, canPick = tr
         <div className="ttl">
           <h3 id={`h-${g.university_id}`}>{g.university_name}</h3>
           {/* 2026-12-15 회신26 D01·D02: 검색 지역은 그대로, 수업지는 학과별(Guide campus·D03 표시)로 모아 분리해 보인다 */}
-          {first && <p>{[first.region, ...teachingSites(g.offerings.map((x) => x.offering))].filter(Boolean).join(" · ")}</p>}
+          {first && <p>{[shownRegion(first), ...teachingSites(g.offerings.map((x) => x.offering))].filter(Boolean).join(" · ")}</p>}
         </div>
       </header>
 

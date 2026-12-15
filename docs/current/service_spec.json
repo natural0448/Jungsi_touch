@@ -362810,6 +362810,13 @@
         "REQ-12"
       ],
       "summary": "수업지 표시 연결(학교 카드 분리, D03 복수·임시)"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "지역 표기·필터 실제 캠퍼스 시도로, 리포트·전문가용 학교 이름에 수업지"
     }
   ],
   "p1_recruitment_score_review_verification": {

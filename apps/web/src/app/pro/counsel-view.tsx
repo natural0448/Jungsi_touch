@@ -1,4 +1,6 @@
 import { TERM } from "@/lib/terms";
+import { shownRegion } from "@/lib/teaching-region";
+import { siteName } from "@/lib/teaching-site";
 import { Fragment } from "react";
 import { BAND } from "@/components/offering-parts";
 import { CSAT_SCOPE_NOTE } from "@/components/csat-badge";
@@ -150,7 +152,7 @@ export function CsatCandidates({ rows, shortlist, fields }: { rows: CsatRow[]; s
               <td><CsatBadge code={r.band.code} upper={r.band.upper_code} scope={r.band.score_scope} /></td>
               <th scope="row">
                 {o.university_name} {o.department}
-                <small>{[o.track, o.campus, o.region].filter(Boolean).join(" · ")}</small>
+                <small>{[o.track, o.campus, shownRegion(o)].filter(Boolean).join(" · ")}</small>
               </th>
               <td>{positionShort(r)}</td>
               <td className="r">
@@ -265,7 +267,7 @@ export function CounselPicked({ schools, missing, fields }: { schools: CounselSc
             <Fragment key={s.offering_id}>
               <tr>
                 <td>{s.band ? <CsatBadge code={s.band.code} upper={s.band.upper} /> : <span className="cat">{s.ref ? "판정 보류" : "판정 없음"}</span>}</td>
-                <th scope="row">{s.university_name} {s.department}<small>{[`${s.group}군`, s.track].filter(Boolean).join(" · ")}</small></th>
+                <th scope="row">{siteName(s)} {s.department}<small>{[`${s.group}군`, s.track].filter(Boolean).join(" · ")}</small></th>
                 <td>{shortTag(s)}</td>
                 {fields && <td className="r"><ActionButton act={removeStudentBookmark} fields={{ ...fields, offering_id: s.offering_id, idem: crypto.randomUUID() }} label="빼기" busy="빼는 중…" /></td>}
               </tr>

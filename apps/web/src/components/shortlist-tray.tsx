@@ -1,4 +1,5 @@
 import { REPORT_TAB } from "@/lib/routes";
+import { siteName } from "@/lib/teaching-site";
 import Link from "@/components/link";
 import type { PickedItem } from "@/lib/shortlist";
 import { page } from "@/lib/routes";
@@ -36,7 +37,7 @@ export function ShortlistTray({ items, other, links }: { items: PickedItem[]; ot
             {items.length ? (
               items.map((s) => (
                 <span key={s.offering_id} className={s.entry.assessment_status === "needs_revalidation" ? "stale" : undefined}>
-                  {s.offering ? `${s.offering.university_name} ${s.offering.department}` : "지금 목록에서 찾을 수 없는 모집단위"}
+                  {s.offering ? `${siteName(s.offering)} ${s.offering.department}` : "지금 목록에서 찾을 수 없는 모집단위"}
                 </span>
               ))
             ) : (

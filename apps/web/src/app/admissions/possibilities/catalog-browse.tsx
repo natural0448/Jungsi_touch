@@ -1,4 +1,6 @@
 import { isCsatHeld } from "@/lib/csat-held";
+import { movedOut, shownRegion } from "@/lib/teaching-region";
+import { regionAdjust } from "./region-adjust";
 import { teachingSite, TEACHING_PROVISIONAL_NOTE } from "@/lib/teaching-site";
 import { CSAT_COMBO_HELP } from "@/lib/csat-combo";
 import { isProvisionalOverall } from "@/lib/dto";
@@ -147,6 +149,26 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
     throw e;
   }
 
+  // 2026-12-15 하태성 님 결정: 지역 필터를 실제 캠퍼스 시도로(서버 검색 지역은 그대로, region-adjust.ts)
+  let regionPages: number | null = null;
+  if (cur.region) {
+    const kept = (res.items ?? []).filter((o) => !movedOut(o, cur.region));
+    const adj = plainList && typeof res.matching_offering_count === "number"
+      ? await regionAdjust(src, caller, { region: cur.region, university_q: expandUniversityQuery(cur.university_q), department_q: cur.department_q, group: cur.group })
+      : null;
+    if (adj && typeof res.matching_offering_count === "number") {
+      const serverPages = Math.ceil(res.matching_offering_count / LIMIT);
+      const idx = plainPage - serverPages;
+      res = {
+        ...res,
+        items: idx >= 1 ? adj.inRows.slice((idx - 1) * LIMIT, idx * LIMIT) : kept,
+        matching_offering_count: res.matching_offering_count - adj.outCount + adj.inRows.length,
+        matching_school_count: res.matching_school_count == null ? null : res.matching_school_count + adj.inSchools,
+        next_cursor: idx >= 1 ? null : res.next_cursor,
+      };
+      regionPages = Math.max(1, serverPages + Math.ceil(adj.inRows.length / LIMIT));
+    } else res = { ...res, items: kept };
+  }
   const items = res.items ?? [];
   const favs = await favoring; // 읽지 못하면 null — 별표를 숨긴다
   // 내 리포트를 기다린다. 받지 못하면 '확인 못 함' 칸을 30줄 그리지 않고 화면 안내 하나로 바꾼다
@@ -387,7 +409,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
   }
   // 검색 목록: 서버가 준 맞는 수로 쪽 번호(pg:N). 수가 없으면(옛 서버·조각 상한 초과) 아래 방식·'다음 30개'로 돌아간다
   if (!pages && plainList && typeof res.matching_offering_count === "number") {
-    const total = Math.max(1, Math.ceil(res.matching_offering_count / LIMIT));
+    const total = regionPages ?? Math.max(1, Math.ceil(res.matching_offering_count / LIMIT));
     if (total > 1) pages = { current: Math.min(total, plainPage), total, href: (n) => link({ cursor: n > 1 ? `pg:${n}` : undefined, open: undefined }) };
   }
   // 검색만 한 목록(필터·즐겨찾기 없음): 서버 커서의 '몇 번째부터'로 쪽 번호를 만든다.
@@ -420,6 +442,8 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
   // 같은 캠퍼스끼리 묶는다. 2026-12-14: 대학 코드 하나에 본교·분교가 같이 있고(동국대 055 = 서울·WISE),
   // 지원가능성 필터 결과는 학교 순서가 섞여 온다 → 연달아 올 때만 묶으면 같은 학교 카드가 여러 개, 첫 행 이름이 다른 캠퍼스 행에 붙었다.
   // 키는 대학 코드 + 모집행의 학교 이름 + 캠퍼스, 카드는 학교 이름 가나다(본교가 '(분교)'보다 앞), 카드 안 학과 순서는 받은 그대로.
+  // 지원가능성 필터·전문가용 검색 결과에서도 실제 시도가 다른 묶음은 뺀다(들어오는 묶음은 목록 화면에서만 이어 붙인다)
+  if (cur.region) shown = shown.filter((o) => !movedOut(o, cur.region));
   const groups: { id: string; name: string; rows: OfferingDto[] }[] = [];
   const byKey = new Map<string, { id: string; name: string; rows: OfferingDto[] }>();
   // 2026-12-15: 캠퍼스 칸이 비어 오는 학교가 많아(단국 경기/충남 등) 지역이 다르면 다른 카드로 나눈다.
@@ -434,7 +458,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
     else { const n = { id: key, name: campusTitle(o.university_name, o.campus), rows: [o] }; byKey.set(key, n); groups.push(n); }
   }
   // 카드 머리의 지역은 그 카드에서 지역이 있는 첫 학과 값
-  const regionOf = (g: { rows: OfferingDto[] }) => g.rows.find((o) => o.region)?.region ?? null;
+  const regionOf = (g: { rows: OfferingDto[] }) => { const o = g.rows.find((x) => x.region); return o ? shownRegion(o) : null; };
   // 학교 이름 가나다, 같은 학교 이름이면 본교(캠퍼스 없음·서울·본교) 먼저, 그다음 캠퍼스 이름 가나다
   const main = (g: { rows: OfferingDto[] }) => { const c = g.rows[0].campus ?? ""; return !c || /서울|본교/.test(c) ? 0 : 1; };
   groups.sort((x, y) => x.rows[0].university_name.localeCompare(y.rows[0].university_name, "ko") || main(x) - main(y) || x.name.localeCompare(y.name, "ko") || (regionOf(x) ?? "").localeCompare(regionOf(y) ?? "", "ko"));

@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { siteName } from "@/lib/teaching-site";
 import { CATEGORY } from "@/components/offering-parts";
 import { wildcardReasonText } from "@/lib/wildcard-layout";
 import { REFERENCE_GROUPS_TITLE, REFERENCE_PERCENTILE_NOTE, REFERENCE_PERCENTILE_TITLE, referenceGroups, referencePercentText } from "@/lib/reference-percentile";
@@ -157,7 +158,7 @@ export function PickedList({ shortlist, analyses, names, reasons, fields = null 
               <Fragment key={id}>
                 <tr>
                   <td><span className={`cat ${c.cls}`}>{c.label}</span></td>
-                  <th scope="row">{o ? `${o.university_name} ${o.department}` : id}<small>{o ? [o.group ? `${o.group}군` : null, o.track].filter(Boolean).join(" · ") : ""}</small></th>
+                  <th scope="row">{o ? `${siteName(o)} ${o.department}` : id}<small>{o ? [o.group ? `${o.group}군` : null, o.track].filter(Boolean).join(" · ") : ""}</small></th>
                   <td className="r num">{a?.converted_score ?? "─"}</td>
                   <td className="r num">{a?.advantage ? `${a.advantage.delta_pp}%p` : "─"}</td>
                   {fields && <td className="r"><ActionButton act={removeStudentBookmark} fields={{ ...fields, offering_id: id, idem: crypto.randomUUID() }} label="빼기" busy="빼는 중…" /></td>}

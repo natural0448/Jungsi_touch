@@ -92,6 +92,13 @@ export function teachingSite(o: { offering_id: string; campus?: string | null })
   const c = (o.campus ?? "").trim();
   return c ? { label: c, note: null } : null;
 }
+/** 학교 이름 + 수업지(4·5페이지 캠퍼스 묶음 제목과 같은 규칙). 이름에 이미 들어 있으면 그대로 */
+export function siteName(o: { university_name: string; offering_id: string; campus?: string | null }): string {
+  const s = teachingSite(o)?.label;
+  if (!s) return o.university_name;
+  const core = s.replace(/캠퍼스$/, "").trim();
+  return core && o.university_name.includes(core) ? o.university_name : `${o.university_name} ${s}`;
+}
 /** 학교 카드 머리글: 학과들의 수업지를 겹치지 않게 모은다(여러 곳이면 분리해 보임) */
 export function teachingSites(list: { offering_id: string; campus?: string | null }[]): string[] {
   const out: string[] = [];

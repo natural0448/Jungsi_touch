@@ -1,4 +1,5 @@
 import { TERM, GROUP, POSITION_GUIDE } from "@/lib/terms";
+import { siteName } from "@/lib/teaching-site";
 import { csatC1Score, csatNoJudgmentView } from "@/lib/csat-conditions";
 import { P1YearsLoader } from "./p1-years-loader";
 import { holdIneligibleBand, INELIGIBLE_CANDIDATE_NOTICE, isIneligibleAssessment } from "@/lib/candidate-eligibility";
@@ -66,7 +67,7 @@ export function CsatPickedTable({ items, bands, a, print = false, min = {}, sing
                     return (
                       <tr key={it.offering_id}>
                         <th scope="row">
-                          <b>{o.university_name}</b> {o.department}
+                          <b>{siteName(o)}</b> {o.department}
                           {o.track && <small> · {o.track}</small>}
                         </th>
                         <td data-l="지원가능성">
@@ -127,11 +128,11 @@ export function CsatPickedDetails({ items, bands, a, print = false, wrap, min = 
       <h3>학교별 상세</h3>
       {rows.map((it) => {
         const o = it.offering!;
-        const title = <><b>{o.university_name}</b> {o.department}{o.track && <small> · {o.track}</small>}{o.group && <small> · {o.group}군</small>}</>;
+        const title = <><b>{siteName(o)}</b> {o.department}{o.track && <small> · {o.track}</small>}{o.group && <small> · {o.group}군</small>}</>;
         // 2026-12-14 하태성 님 지적: 인쇄본(wrap)에도 연도별 근거·과거 입결 표. 1페이지 값은 PrintDetail 의 받은 자료(extras.p1)로 채운다
         const body = wrap ? wrap(it, csatDetailOf(it, bands, a, min, single, true)) : <div className="ps rp-ps"><div className="detail"><P1YearsLoader offering={it.offering_id} university={o.university_name}>{csatDetailOf(it, bands, a, min, single, true)}</P1YearsLoader></div></div>;
         return print ? (
-          <section key={it.offering_id} className="rp-cpd-i" aria-label={`${o.university_name} ${o.department} 상세`}>
+          <section key={it.offering_id} className="rp-cpd-i" aria-label={`${siteName(o)} ${o.department} 상세`}>
             <h4>{title}</h4>
             {body}
           </section>
