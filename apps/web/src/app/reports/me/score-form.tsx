@@ -368,7 +368,11 @@ export function ScoreForm({
           </button>
         </div>
       </div>
-      <p className="sf-note">저장하기 전에 성적표와 한 칸씩 대조해 주세요. 저장하면 이 시험 단계의 성적 입력 1회를 사용하고, 저장한 성적은 직접 고칠 수 없습니다. 성적표에 없는 점수로 저장하면 계산되지 않고 입력 1회가 사용되니 주의해 주세요. {selfCorrection === "correcting" ? "이번 정정 뒤에는 다시 정정할 수 없습니다." : selfCorrection ? "잘못 넣었으면 학생 화면의 '성적 정정하기'로 1회 정정할 수 있습니다." : "잘못 넣었으면 고객센터에 정정을 1회 요청할 수 있습니다."}</p>
+      {selfCorrection === "correcting" ? (
+        <p className="sf-note">저장하기 전에 성적표와 한 칸씩 대조해 주세요. 저장하면 정정 1회를 사용하고, 정정한 뒤에는 다시 정정할 수 없습니다. 성적표에 없는 점수로 저장하면 계산되지 않고 정정 1회가 사용되니 주의해 주세요.</p>
+      ) : (
+      <p className="sf-note">저장하기 전에 성적표와 한 칸씩 대조해 주세요. 저장하면 이 시험 단계의 성적 입력 1회를 사용하고, 저장한 성적은 직접 고칠 수 없습니다. 성적표에 없는 점수로 저장하면 계산되지 않고 입력 1회가 사용되니 주의해 주세요. {selfCorrection ? "잘못 넣었으면 학생 화면의 '성적 정정하기'로 1회 정정할 수 있습니다." : "잘못 넣었으면 고객센터에 정정을 1회 요청할 수 있습니다."}</p>
+      )}
 
       <dialog ref={dialogRef} className="sf-dialog" aria-labelledby="sf-dialog-h" onClose={() => setReview(null)}>
         {review && review.step !== "review" && (
@@ -404,7 +408,11 @@ export function ScoreForm({
               <p className="sf-dialog-problem">{review.problem}</p>
             ) : (
               <>
-                <p><b>저장하면 이 단계의 입력 1회를 사용합니다.</b> 저장한 성적은 직접 고칠 수 없으니 성적표와 한 칸씩 대조해 주세요.</p>
+                {selfCorrection === "correcting" ? (
+                  <p><b>저장하면 정정 1회를 사용합니다.</b> 정정한 뒤에는 다시 정정할 수 없습니다.</p>
+                ) : (
+                  <p><b>저장하면 이 단계의 입력 1회를 사용합니다.</b> 저장한 성적은 직접 고칠 수 없으니 성적표와 한 칸씩 대조해 주세요.</p>
+                )}
                 <dl className="sf-dialog-rows">
                   {review.rows.map(([k, val]) => (
                     <div key={k}>
@@ -413,7 +421,13 @@ export function ScoreForm({
                     </div>
                   ))}
                 </dl>
-                <p className="sf-dialog-note">성적표에 없는 점수는 계산되지 않고 입력 1회가 사용됩니다. 정정은 고객센터에 요청해 주세요(1회).</p>
+                <p className="sf-dialog-note">
+                  {selfCorrection === "correcting"
+                    ? "성적표에 없는 점수는 계산되지 않고 정정 1회가 사용됩니다."
+                    : selfCorrection
+                      ? "성적표에 없는 점수는 계산되지 않고 입력 1회가 사용됩니다. 정정은 학생 화면에서 1회 할 수 있습니다."
+                      : "성적표에 없는 점수는 계산되지 않고 입력 1회가 사용됩니다. 정정은 고객센터에 요청해 주세요(1회)."}
+                </p>
               </>
             )}
             <div className="sf-dialog-acts">

@@ -53,3 +53,10 @@ test("전문가용 정정: 스위치가 켜졌고 입력 1회를 쓴 정정 전 
   assert.match(w, /"JUNGSI_PRO_SELF_CORRECTION": "1"/, "서버 dep_pro_r99 운영 뒤 켬");
   assert.match(sv, /\(status\.correction_request_remaining \?\? 0\) > 0 \|\| status\.correction_granted === 0/);
 });
+
+test("정정·전문가용 최초 입력 확인 창 문구(개인용은 그대로)", async () => {
+  const f = await src("../src/app/reports/me/score-form.tsx");
+  assert.match(f, /<b>저장하면 정정 1회를 사용합니다\.<\/b> 정정한 뒤에는 다시 정정할 수 없습니다\./);
+  assert.match(f, /성적표에 없는 점수는 계산되지 않고 입력 1회가 사용됩니다\. 정정은 학생 화면에서 1회 할 수 있습니다\./);
+  assert.match(f, /정정은 고객센터에 요청해 주세요\(1회\)\./);
+});

@@ -362859,6 +362859,13 @@
         "REQ-12"
       ],
       "summary": "전문가용 성적 정정 바로 쓰기 켬"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "전문가용 정정·최초 입력 확인 창 문구"
     }
   ],
   "p1_recruitment_score_review_verification": {
