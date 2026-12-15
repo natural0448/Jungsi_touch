@@ -13,7 +13,8 @@ export type HistoryExtra = {
   extra: HistoryText[];
 };
 /** quota·ratio: 2026-12-14 연도별 근거 표에 모집인원·경쟁률(옛 상담 학년도 표 counselYearOf 와 같은 규칙) */
-export type P1Year = { year: number; sourcePk?: string; history?: HistoryExtra; stats: P1YearStat[]; fill?: number | null; quota?: number | null; ratio?: string | null };
+/** rnote: 모집인원·경쟁률 꼬리 문구(채움 표 v15 rnote, 예: '원서접수 기준') */
+export type P1Year = { year: number; sourcePk?: string; history?: HistoryExtra; stats: P1YearStat[]; fill?: number | null; quota?: number | null; ratio?: string | null; rnote?: string };
 /**
  * 1페이지 정리본에서 이 2027 모집행의 과거 행을 찾아 1페이지와 같은 규칙(①②)으로 고른 성적.
  * 정리본이 준비되지 않았거나 읽지 못하면 null — 연도별 근거 칸은 '자료 없음'으로 남는다.
@@ -33,6 +34,7 @@ export async function p1Years(offeringId: string, university: string, readyOf: (
       stats: yearStats(r),
       fill: fillNumber(r),
       quota: noRecruit(r) ? null : r.rc.v !== null && r.rc.u === "명" && /^\d{1,9}$/.test(r.rc.v.trim()) ? Number(r.rc.v.trim()) : null,
+      ...(r.rn && !noRecruit(r) ? { rnote: r.rn } : {}),
       ratio: noRecruit(r) ? null : r.cr.v !== null && (r.cr.u === null || r.cr.u.includes("대")) && /^\d+(\.\d+)?$/.test(r.cr.v.trim()) ? r.cr.v.trim() : null,
     }));
     for (const [key, history] of Object.entries(byYear)) {

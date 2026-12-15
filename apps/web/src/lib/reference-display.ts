@@ -42,7 +42,8 @@ export const FINAL_OFFICIAL_LABEL = "공식 입결 기준 수능 비교점";
 export const FINAL_OFFICIAL_TEXT = "공식 입시결과 기준 수능 비교점";
 export function referenceLabel(p: Pick<ReferencePointDto, "basis" | "score_high" | "label">): string {
   if (p.label === FINAL_OFFICIAL_LABEL) return FINAL_OFFICIAL_TEXT;
-  return p.basis !== "past_cut" ? p.label : p.score_high ? "2027 수능 비교 범위" : "2027 수능 비교점";
+  // 2026-12-15 eq11 지역의사 16행 '같은 대학 지역인재 입결 기준 수능 비교' 등: 화면에는 '입결'을 쓰지 않는다(용어 통일 12-14)
+  return p.basis !== "past_cut" ? p.label.replace(/입결/g, "입시결과") : p.score_high ? "2027 수능 비교 범위" : "2027 수능 비교점";
 }
 /** 비교 문구 */
 export function compareWord(p: Pick<ReferencePointDto, "basis" | "score_high">, c: RefCompare): string {

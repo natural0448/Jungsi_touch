@@ -48,9 +48,11 @@ export function needsRegionalEligibility(offeringId: string | null | undefined):
   return n != null && (LEGACY_REFERENCE.has(n) || REGIONAL_TALENT_GENERAL.has(n) || REGIONAL_DOCTOR.has(n) || DONGA_REGIONAL.has(n) || INHA_AJOU_REGIONAL.has(n));
 }
 /** 일반전형 합격선을 빌려 판정한 행이면 꼬리표·설명, 아니면 null */
-export function generalBasis(offeringId: string | null | undefined, final?: boolean): { tag: string; note: string } | null {
+/** ref: 판정 행의 비교점(reference_point). eq11 지역의사 16행 구분에 쓴다 */
+export function generalBasis(offeringId: string | null | undefined, final?: boolean, ref?: { label?: string | null; source_year?: number | null } | null): { tag: string; note: string } | null {
   const n = pkNo(offeringId);
   if (n == null) return null;
+  if (LEGACY_REFERENCE.has(n) && n !== 10255 && ref?.label === REGIONAL_SELF_LABEL) return { tag: REGIONAL_SELF_TAG, note: regionalSelfNote(ref.source_year) };
   if (LEGACY_REFERENCE.has(n)) {
     if (final === false) return { tag: MEDICAL_GENERAL_TAG, note: MEDICAL_GENERAL_NOTE };
     if (final === true && n === 10255) return {
@@ -66,6 +68,17 @@ export function generalBasis(offeringId: string | null | undefined, final?: bool
   if (REGIONAL_SAME_UNIT.has(n)) return { tag: REGIONAL_SAME_UNIT_TAG, note: REGIONAL_SAME_UNIT_NOTE };
   return null;
 }
+/*
+  2026-12-15 판정판 eq11(서버 dep_r127·dep_pro_r94): 지역의사 16행(고신 10340~10345·영남 10743~10749·제주 10865~10867)은
+  일반전형 행을 빌리지 않고 같은 대학 지역인재 입시결과 기준 자기 행 경계로 판정한다(자동 추천·W1 제외).
+  판 버전은 판정 행에 따로 오지 않아, eq11 판만 보내는 비교점 이름(reference_point.label)으로 가른다. eq10 으로 되돌리면 옛 꼬리표
+*/
+export const REGIONAL_SELF_LABEL = "같은 대학 지역인재 입결 기준 수능 비교";
+export const REGIONAL_SELF_TAG = "지역인재 입시결과 기준";
+export function regionalSelfNote(year: number | null | undefined): string {
+  return `2027학년도 신설 지역의사 전형이라 일반전형 합격선을 빌리지 않고, 같은 대학 지역인재 전형의 지난 입시결과${year ? `(${year}학년도)` : ""}를 기준으로 판정했습니다. 권역·지역 지원 자격은 따로 확인하세요. 자동 추천과 와일드카드에는 넣지 않습니다.`;
+}
+
 export function isMedicalGeneralBasis(offeringId: string | null | undefined): boolean {
   return generalBasis(offeringId) != null;
 }

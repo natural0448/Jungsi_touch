@@ -258,3 +258,10 @@ test("published cut history: held cells (mask·nodiff) list values but no year-t
   const n = all(schoolCounsel(school({ band: { code: "upward" }, years: mk("nodiff") })));
   assert.ok(n.includes("2024 595.09 · 2025 616.5") && !n.includes("해마다 최대"));
 });
+
+test("published cut history: nodelta cells (극동대 항공정비 600·1000점 만점) list values but no year-to-year sentence (2026-12-15 회신26 답신)", () => {
+  const vals = ["309.00", "661.00"];
+  const years = [2024, 2025].map((year, i) => ({ year, quota: 20, ratio: null, fill: null, first: { label: "50%컷", value: vals[i], unit: "", nd: 1 }, second: null }));
+  const t = all(schoolCounsel(school({ band: { code: "upward" }, years })));
+  assert.ok(t.includes("2024 309.00 · 2025 661.00.") && !t.includes("해마다 최대") && !t.includes("척도가 달라"));
+});

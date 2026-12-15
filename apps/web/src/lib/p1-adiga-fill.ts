@@ -157,20 +157,53 @@ export function parseAdigaFill(text: string | null): AdigaFill | null {
       out.set(`${tag}|${k}`, "1");
     }
   }
+  // 2026-12-15 담당자 회신26 답신(채움 표 v15).
+  // rnote: 모집인원·경쟁률 꼬리 문구(키 학년도|PK|전형|군). nodelta: 학년도 간 점수 차이만 뺌(키 cells 와 같음, 값 1). scale: 그해 만점(값 "600" 등)
+  const { rnote, nodelta, scale } = doc as { rnote?: unknown; nodelta?: unknown; scale?: unknown };
+  const objectOf = (v: unknown) => (v && typeof v === "object" && !Array.isArray(v) ? Object.entries(v as Record<string, unknown>) : null);
+  if (rnote !== undefined) {
+    const es = objectOf(rnote);
+    if (!es || es.length > MAX) return null;
+    for (const [k, v] of es) {
+      if (!RANK_KEY.test(k) || typeof v !== "string" || !/^[가-힣A-Za-z0-9 ·()]{1,30}$/.test(v)) return null;
+      out.set(`RN|${k}`, v.trim());
+    }
+  }
+  if (nodelta !== undefined) {
+    const es = objectOf(nodelta);
+    if (!es || es.length > MAX) return null;
+    for (const [k, v] of es) {
+      if (!KEY.test(k) || v !== 1) return null;
+      out.set(`ND|${k}`, "1");
+    }
+  }
+  if (scale !== undefined) {
+    const es = objectOf(scale);
+    if (!es || es.length > MAX) return null;
+    for (const [k, v] of es) {
+      if (!KEY.test(k) || typeof v !== "string" || !/^[1-9][0-9]{1,4}$/.test(v)) return null;
+      out.set(`SC|${k}`, v);
+    }
+  }
   return out;
 }
 
-/** 이상값 보류 표시(mask 가 nodiff 보다 앞선다). 같은 이름(50%컷·70%컷)의 대체 통계 칸에도 같은 표시를 붙인다 */
+/**
+ * 이상값 보류 표시(mask 가 nodiff 보다 앞선다), 학년도 차이 제외(nodelta), 만점(scale).
+ * 같은 이름(50%컷·70%컷)의 대체 통계 칸에도 같은 표시를 붙인다
+ */
 function withHolds(r: Row, fill: AdigaFill): Row {
   let next: Row | null = null;
   for (const [slot, label] of SLOTS) {
     const k = `${r.y}|${r.pk}|${label}`;
     const h = fill.has(`HM|${k}`) ? "mask" : fill.has(`HN|${k}`) ? "nodiff" : null;
-    if (h === null) continue;
+    const nd = fill.has(`ND|${k}`), fs = fill.get(`SC|${k}`);
+    if (h === null && !nd && fs === undefined) continue;
+    const mark = (c: Cell): Cell => ({ ...c, ...(h ? { h } : {}), ...(nd ? { nd: 1 as const } : {}), ...(fs !== undefined ? { fs } : {}) });
     next ??= { ...r };
-    next[slot] = { ...next[slot], h };
+    next[slot] = mark(next[slot]);
     if (next.alt.e.some((e) => cutName(e.l) === label)) {
-      next.alt = { ...next.alt, e: next.alt.e.map((e) => (cutName(e.l) === label ? { ...e, h } : e)) };
+      next.alt = { ...next.alt, e: next.alt.e.map((e) => (cutName(e.l) === label ? mark(e) : e)) };
     }
   }
   return next ?? r;
@@ -263,7 +296,9 @@ export function applyAdigaFill(rows: Row[], fill: AdigaFill | null): Row[] {
       next ??= { ...r };
       next[slot] = filled(label, p, v);
     }
-    return withHolds(next ?? r, fill);
+    const marked = withHolds(next ?? r, fill);
+    const rn = fill.get(`RN|${key}`);
+    return rn ? { ...marked, rn } : marked;
   });
 }
 

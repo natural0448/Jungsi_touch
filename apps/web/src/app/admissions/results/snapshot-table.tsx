@@ -67,6 +67,7 @@ function Stat({ s }: { s: PublishedStat | undefined }) {
   return (
     <>
       <small className="rs-stat">{s.label}</small> <Value c={s.cell} />
+      {s.cell.fs && <small className="rs-bs">{s.cell.fs}점 만점</small>}
       {s.schoolRecord && <small className="rs-bs">학생부 등급</small>}
       {asOf && <small className="rs-bs">자료 기준 {asOf}</small>}
     </>
@@ -84,6 +85,7 @@ function AltStats({ list }: { list: AltStat[] }) {
           <small className="rs-stat">{s.label}</small>{" "}
           {s.cell.h === "mask" ? <small className="rs-bs">확인 중</small> : <Value c={s.cell} />}
           {s.basis && s.cell.h !== "mask" && <small className="rs-bs"> {s.basis}</small>}
+          {s.cell.fs && s.cell.h !== "mask" && <small className="rs-bs"> {s.cell.fs}점 만점</small>}
         </span>
       ))}
     </>
@@ -150,8 +152,8 @@ export function YearTable({ rows: all, schoolName }: { rows: Row[]; schoolName: 
                       {renamedDept && <small>당시 {renamedDept}</small>}
                       {historicalConditions && <small>{historicalConditions}</small>}
                     </th>
-                    <td className="r">{none ? <small className="rs-bs">모집 없음</small> : !has(r.rc) ? <small className="rs-bs">미발표</small> : <Value c={r.rc} />}</td>
-                    <td className="r">{none ? null : !has(r.cr) ? <small className="rs-bs">미발표</small> : <Value c={{ ...r.cr, v: ratioText(r.cr.v!) }} />}</td>
+                    <td className="r">{none ? <small className="rs-bs">모집 없음</small> : !has(r.rc) ? <small className="rs-bs">미발표</small> : <Value c={r.rc} />}{!none && has(r.rc) && r.rn && <small className="rs-bs">{r.rn}</small>}</td>
+                    <td className="r">{none ? null : !has(r.cr) ? <small className="rs-bs">미발표</small> : <Value c={{ ...r.cr, v: ratioText(r.cr.v!) }} />}{!none && has(r.cr) && r.rn && <small className="rs-bs">{r.rn}</small>}</td>
                     <td className="r derived">
                       {dv.applicants === null ? null : <><b className="num">{dv.applicants}</b><small> 명</small></>}
                     </td>

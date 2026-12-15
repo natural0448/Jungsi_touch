@@ -1,4 +1,4 @@
-import { schoolDisplayOf, yearCutoffsOf } from "@/lib/report-pure";
+import { schoolDisplayOf, withYearCuts } from "@/lib/report-pure";
 import { blockedCandidateIds, confirmedIneligibleIds, holdIneligibleBand, withCandidateEligibility } from "@/lib/candidate-eligibility";
 import "server-only";
 import { AccessDenied, ConnectionError, type Caller } from "@/lib/api";
@@ -251,8 +251,7 @@ export async function proP4(caller: Caller, v: ProStudentView, req: { offering_i
           const id = it.offering?.offering_id;
           if (typeof id !== "string" || !b || b.basis !== "reference_threshold" || b.source !== "g" || !BAND_CODES.has(b.code)) return it;
           // 2026-12-14 서버 dep_pro_r77: 연도별 합격선 누백(개인용 dep_r105 와 같은 칸)
-          const cuts = yearCutoffsOf(r.value.candidates, id);
-          const guarded = holdIneligibleBand(cuts ? { ...b, year_cutoffs: cuts } : b, blocked.has(id));
+          const guarded = holdIneligibleBand(withYearCuts(b, r.value.candidates, id), blocked.has(id));
           bands[id] = guarded;
           return guarded === b ? it : { ...it, reference_band: guarded };
         }),

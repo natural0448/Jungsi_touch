@@ -1,5 +1,5 @@
 import type { HistoricalRefDto, ReferencePointDto } from "./reference-display";
-import type { YearCutoffDto, CandidatesDto, OverallAnalysisDto, ReferenceBandDto, ReportDto } from "./dto";
+import type { YearCutoffDto, YearCutoffRefDto, CandidatesDto, OverallAnalysisDto, ReferenceBandDto, ReportDto } from "./dto";
 
 /*
   리포트를 읽기만 하는 작은 판단들. 서버 전용 report-ops 와 브라우저 화면(전문가용 인쇄 print-sheet 등)이 함께 쓴다.
@@ -77,6 +77,21 @@ export function yearCutoffsOf(c: CandidatesDto | null | undefined, id: string): 
   return ok.length ? ok : undefined;
 }
 
+/** 2026-12-15 회신26 답신(서버 dep_r126): 참고 모형 추정을 모양 확인 뒤 꺼낸다. 표시 전용(계산 함수는 year_cutoffs 만 읽는다) */
+export function yearCutoffRefsOf(c: CandidatesDto | null | undefined, id: string): YearCutoffRefDto[] | undefined {
+  const v = c?.csat_year_cutoff_references?.[id];
+  if (!Array.isArray(v)) return undefined;
+  const ok = v.filter((x) => !!x && typeof x.academic_year === "number" && typeof x.published_metric === "string" && x.published_metric.trim() !== ""
+    && typeof x.reference_top_percent === "string" && /^(?:[0-9]{1,2}(?:\.[0-9]{1,12})?|100(?:\.0{1,12})?)$/.test(x.reference_top_percent)
+    && typeof x.observation_id === "string" && x.label === "참고 모형 추정" && (x.published_value == null || typeof x.published_value === "string"));
+  return ok.length ? ok : undefined;
+}
+/** 판정 행에 연도별 합격선 누적 백분위와 참고 모형 추정을 함께 옮겨 담는다(둘 다 없으면 그대로) */
+export function withYearCuts<T extends object>(b: T, c: CandidatesDto | null | undefined, id: string): T {
+  const cuts = yearCutoffsOf(c, id), refs = yearCutoffRefsOf(c, id);
+  return cuts || refs ? { ...b, ...(cuts ? { year_cutoffs: cuts } : {}), ...(refs ? { year_cutoff_refs: refs } : {}) } : b;
+}
+
 export function schoolDisplayOf(c: CandidatesDto | null | undefined): SchoolDisplay {
   const out: SchoolDisplay = {};
   for (const x of c?.csat_withheld ?? []) {
@@ -89,8 +104,8 @@ export function schoolDisplayOf(c: CandidatesDto | null | undefined): SchoolDisp
       && typeof rank.top_percent === "string" && /^(?:[0-9]{1,2}(?:\.[0-9]{1,12})?|100(?:\.0{1,12})?|<0\.01)$/.test(rank.top_percent)
       ? rank : undefined;
     const point = referencePointOf(x.reference_point), hist = historicalRefsOf(x.historical_refs);
-    const cuts = yearCutoffsOf(c, x.offering_id);
-    out[x.offering_id] = { reason: x.reason, score_kind: scoreKind, central_score: score, ...(verifiedRank ? { central_rank: verifiedRank } : {}), ...(point ? { reference_point: point } : {}), ...(hist ? { historical_refs: hist } : {}), ...(cuts ? { year_cutoffs: cuts } : {}) };
+    const cuts = yearCutoffsOf(c, x.offering_id), refs = yearCutoffRefsOf(c, x.offering_id);
+    out[x.offering_id] = { ...(refs ? { year_cutoff_refs: refs } : {}), reason: x.reason, score_kind: scoreKind, central_score: score, ...(verifiedRank ? { central_rank: verifiedRank } : {}), ...(point ? { reference_point: point } : {}), ...(hist ? { historical_refs: hist } : {}), ...(cuts ? { year_cutoffs: cuts } : {}) };
   }
   return out;
 }

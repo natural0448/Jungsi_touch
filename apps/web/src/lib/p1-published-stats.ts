@@ -176,16 +176,18 @@ export function altStats(r: Row): AltStat[] | null {
   50·70%컷이 없는 해는 1페이지와 같은 대체 발표값(altStats, 최대 2개)을 kind:"alt" 로 넣는다(2026-12-15 하태성 님 결정).
   kind:"alt" 는 표시 전용: 위치 환산·학년도 차이·판정·리포트 문장 계산에 쓰지 않는다.
 */
-export type P1YearStat = { label: string; value: string; unit: string | null; h?: "mask" | "nodiff"; kind?: "alt"; basis?: string | null };
+/** fs: 그해 만점(채움 표 scale), nd: 학년도 간 차이 계산에서 뺌(채움 표 nodelta) */
+export type P1YearStat = { label: string; value: string; unit: string | null; h?: "mask" | "nodiff"; kind?: "alt"; basis?: string | null; fs?: string; nd?: 1 };
 
 export function yearStats(r: Row): P1YearStat[] {
   // 컷 없는 해(mask 칸은 값 있는 것으로 봄)는 1페이지와 같은 대체 값만 쓴다. 1페이지와 4페이지가 같은 값을 보이도록
   const alts = altStats(r);
   if (alts === null || alts.length === 0)
-    return publishedStats(r).flatMap((s) => (s && s.cell.v ? [{ label: s.label, value: s.cell.v, unit: s.cell.u, ...(s.cell.h ? { h: s.cell.h } : {}) }] : []));
+    return publishedStats(r).flatMap((s) => (s && s.cell.v ? [{ label: s.label, value: s.cell.v, unit: s.cell.u, ...(s.cell.h ? { h: s.cell.h } : {}), ...(s.cell.fs ? { fs: s.cell.fs } : {}), ...(s.cell.nd ? { nd: 1 as const } : {}) }] : []));
   return alts.map((s) => ({
     label: s.label, value: s.cell.v!, unit: s.cell.u, kind: "alt" as const, basis: s.basis,
     ...(s.cell.h === "mask" ? { h: "mask" as const } : {}),
+    ...(s.cell.fs ? { fs: s.cell.fs } : {}),
   }));
 }
 

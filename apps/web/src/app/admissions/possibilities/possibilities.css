@@ -151,6 +151,7 @@
 .years{contain:inline-size;max-width:100%}
 .et .ps .years .yt td.r,.et .ps .years .yt th.num{white-space:nowrap}
 .et .ps .years .yt tbody{border-top:1px solid var(--line)}
+.et .ps .years .yt small.yt-rn{display:block;font-size:12px;font-weight:400;color:var(--muted)}
 .et .ps .years .yt-n{display:block;margin-bottom:2px}
 /* 2026-12-14 하태성 님 지적: 연도별 근거 표는 모든 칸 가로·세로 가운데(두 줄로 나뉜 학년도도 학년도·모집·경쟁률·충원이 두 줄 높이의 가운데) */
 .et .ps .years table.yt th,.et .ps .years table.yt td,.et .ps .years table.yt td.r{text-align:center;vertical-align:middle}

@@ -40,7 +40,7 @@ export function CsatBadge({ band, id, final = false }: { band?: ReferenceBandDto
   const upper = csatUpper(band);
   const basis = band.score_scope === "csat_component" ? csatScopeBasis(id) : null;
   const scope = basis ? `${CSAT_SCOPE_NOTE} ${CSAT_SCOPE_BASIS_NOTE[basis]} ` : "";
-  const med = generalBasis(id);
+  const med = generalBasis(id, undefined, band.reference_point);
   // 2026-11-25: 유불리와 합친 한 줄 해석('하향인데 불리' 같은 조합이 모순으로 읽히지 않게)
   const combo = csatComboNote(band.code, band.upper_code, csatGainView(band)?.tone);
   const title = (med ? `${med.note} ` : "") + scope + (upper

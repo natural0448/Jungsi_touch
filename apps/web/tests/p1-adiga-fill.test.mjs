@@ -208,3 +208,24 @@ test("이상값 보류 mask·nodiff: DB 원본·cells 값 모두에 표시, 모�
     assert.equal(parseAdigaFill(JSON.stringify({ format: ADIGA_FILL_FORMAT, cells: { "2024|7|70%컷": "5.5" }, ...bad })), null);
   }
 });
+
+test("채움 표 v15 rnote·nodelta·scale: 꼬리 문구·차이 제외·만점 표시, 형식이 틀리면 표 전체를 버린다 (2026-12-15 회신26 답신)", () => {
+  const shown = (l, v) => ({ v, s: "verified_official", r: null, u: null, l, b: "대학 환산점수", co: "final_registrants" });
+  const text = JSON.stringify({
+    format: ADIGA_FILL_FORMAT,
+    cells: { "2026|9|70%컷": "5.5" },
+    rnote: { "2024|7|수능(일반전형)|다": "원서접수 기준" },
+    nodelta: { "2024|7|50%컷": 1, "2024|7|70%컷": 1 },
+    scale: { "2024|7|50%컷": "600", "2024|7|70%컷": "600" },
+  });
+  const fill = parseAdigaFill(text);
+  assert.ok(fill);
+  const [a, b] = applyAdigaFill([row(2024, "7", { c50: shown("50%컷", "309.00"), c70: shown("70%컷", "275.40"), alt: { s: "", r: null, om: 0, e: [shown("70% 컷", "275.4")] } }), row(2025, "7", { c50: shown("50%컷", "661") })], fill);
+  assert.deepEqual([a.rn, a.c50.nd, a.c50.fs, a.c70.fs, a.alt.e[0].fs, a.c50.h], ["원서접수 기준", 1, "600", "600", "600", undefined]);
+  assert.deepEqual([b.rn, b.c50.nd, b.c50.fs], [undefined, undefined, undefined]);
+  const [p1] = publishedStats(a);
+  assert.deepEqual([p1.cell.v, p1.cell.fs, p1.cell.nd], ["309.00", "600", 1]); // 값은 그대로
+  for (const bad of [{ rnote: { "2024|7|50%컷": "원서접수 기준" } }, { rnote: { "2024|7|수능|다": "<b>x</b>" } }, { nodelta: { "2024|7|50%컷": "1" } }, { scale: { "2024|7|50%컷": 600 } }, { scale: { "2024|7|평균": "600" } }]) {
+    assert.equal(parseAdigaFill(JSON.stringify({ format: ADIGA_FILL_FORMAT, cells: { "2024|7|70%컷": "5.5" }, ...bad })), null);
+  }
+});

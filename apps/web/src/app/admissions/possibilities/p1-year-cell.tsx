@@ -5,6 +5,7 @@ import { ratioText } from "@/lib/format";
 import type { P1Year } from "./extras-actions";
 import type { HistoricalMetricDto } from "@/lib/dto";
 import type { CutoffLine } from "@/lib/year-cutoffs";
+import type { YearCutoffRefDto } from "@/lib/dto";
 import type { HistoryNote } from "@/lib/history-notes";
 import { ALT_NO_POSITION, altForLine, dropAltDuplicates, sameMetric, type P1YearStat } from "@/lib/p1-published-stats";
 
@@ -34,6 +35,7 @@ export function P1YearCell({ year, note = null }: { year: number; note?: History
         <span key={i} className="m">
           {s.label} {s.h === "mask" ? <span className="na">확인 중</span> : <b className="num">{s.value}{s.unit ?? ""}</b>}
           {s.kind === "alt" && s.basis && s.h !== "mask" ? <small> {s.basis}</small> : null}
+          {s.fs && s.h !== "mask" ? <small> {s.fs}점 만점</small> : null}
         </span>
       ))}
     </>
@@ -66,7 +68,7 @@ export function PublishedHistory({ pk, year, metrics, note }: {
   const all = useContext(P1YearsContext);
   const source = useExtra(pk, year);
   const rows = (all ?? []).filter(y => y.year === year);
-  const stats: { label: string; value: string | number | null; unit: string | null; h?: "mask" | "nodiff"; kind?: "alt"; basis?: string | null }[] = metrics.length ? metrics.map(m => ({ label: m.metric_name, value: m.value, unit: m.unit }))
+  const stats: { label: string; value: string | number | null; unit: string | null; h?: "mask" | "nodiff"; kind?: "alt"; basis?: string | null; fs?: string }[] = metrics.length ? metrics.map(m => ({ label: m.metric_name, value: m.value, unit: m.unit }))
     : rows.flatMap(y => y.stats);
   if (!source) {
     if (!metrics.length) return <P1YearCell year={year} note={note} />;
@@ -84,9 +86,9 @@ export function PublishedHistory({ pk, year, metrics, note }: {
       if (primary?.compared && seventy && (equalStat(s.value,primary.compared) || equalStat(s.value,primary.value))) return null;
       const avg = !!conv && seventy && equalStat(s.value,conv.average);
       if (s.h === "mask") return <span key={i} className="m">{s.label} <span className="na">확인 중</span></span>;
-      if (s.kind === "alt") return <span key={i} className="m">{s.label} <b className="num">{s.value}{s.unit ?? ""}</b>{s.basis ? <small> {s.basis}</small> : null}</span>;
+      if (s.kind === "alt") return <span key={i} className="m">{s.label} <b className="num">{s.value}{s.unit ?? ""}</b>{s.basis ? <small> {s.basis}</small> : null}{s.fs ? <small> {s.fs}점 만점</small> : null}</span>;
       return <span key={i} className="m">
-        {avg ? "과목평균 백분위 70%컷" : s.label} <b className="num">{avg && conv ? conv.average : s.value ?? "미발표"}{s.unit ?? ""}</b>
+        {avg ? "과목평균 백분위 70%컷" : s.label} <b className="num">{avg && conv ? conv.average : s.value ?? "미발표"}{s.unit ?? ""}</b>{s.fs ? <small> {s.fs}점 만점</small> : null}
       </span>;
     })}
     {stats.length === 0 && !source.extra.length && <P1YearCell year={year} note={note} />}
@@ -114,7 +116,7 @@ export function PublishedCut({ pk, year, line, final }: {
  * 2026-12-14 회신20(하태성 님 결정): '차이' 칸을 뺀다. 연도마다 모형·산식·분모가 달라 올해 위치에서 지난 합격선 위치를 빼 보이지 않는다.
  * 발표 값만 있고 위치가 없으면 이유를, 위치만 있고 점수가 없으면 지표 이름을 적는다('자료 없음'과 위치가 한 줄에 같이 나오지 않게).
  */
-type Pub = { label: string; value: string | null; unit: string | null; h?: "mask" | "nodiff"; kind?: "alt"; basis?: string | null };
+type Pub = { label: string; value: string | null; unit: string | null; h?: "mask" | "nodiff"; kind?: "alt"; basis?: string | null; fs?: string };
 /** 위치로 바꾸지 않은 까닭: 지표 이름으로만 판단한다(값을 보고 짐작하지 않음) */
 export function noPositionReason(label: string): string {
   if (/백분위/.test(label)) return "백분위 지표라 위치로 바꾸지 않음";
@@ -125,8 +127,16 @@ export function noPositionReason(label: string): string {
 const HOLD_REASON = "값 확인 중이라 위치로 바꾸지 않음";
 type Line = { pub: ReactNode; cut: string | null; mine: string | null; reason: string | null };
 
-export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note }: {
+/** 모형 추정 위치 칸 문구(서버 label 은 따로, 화면에 '참고'를 쓰지 않음 11-22)(2026-12-15 회신26 답신). 내 위치와 견주지 않는다 */
+function refText(r: YearCutoffRefDto): string {
+  const n = Number(r.reference_top_percent);
+  return `모형 추정 · 상위 ${Number.isFinite(n) ? n.toFixed(2) : r.reference_top_percent}%`;
+}
+
+export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note, refs = [] }: {
   pk: string; year: number; metrics: HistoricalMetricDto[]; fillMetric: HistoricalMetricDto | null; lines: CutoffLine[]; final: boolean; note?: HistoryNote | null;
+  /** 그해 참고 모형 추정(표시 전용) */
+  refs?: YearCutoffRefDto[];
 }) {
   const all = useContext(P1YearsContext);
   const source = useExtra(pk, year);
@@ -135,7 +145,7 @@ export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note
   // 대학 발표 값: 판정 근거 지표가 있으면 그것, 없으면 1페이지 ①②, 둘 다 없으면 분리·명칭 변경 전 공통 입결(history-notes)
   let pubs: Pub[] = metrics.length
     ? metrics.map((m) => ({ label: m.metric_name, value: m.value === null ? null : String(m.value), unit: m.unit }))
-    : rows.flatMap((y) => y.stats.map((s: P1YearStat) => ({ label: s.label, value: s.value, unit: s.unit, ...(s.h ? { h: s.h } : {}), ...(s.kind ? { kind: s.kind, basis: s.basis ?? null } : {}) })));
+    : rows.flatMap((y) => y.stats.map((s: P1YearStat) => ({ label: s.label, value: s.value, unit: s.unit, ...(s.h ? { h: s.h } : {}), ...(s.kind ? { kind: s.kind, basis: s.basis ?? null } : {}), ...(s.fs ? { fs: s.fs } : {}) })));
   // 2026-12-15: 대체 발표값은 같은 해 지난 합격선 줄에 같은 이름이 있으면 뺀다(그 줄을 둔다).
   // 그 줄에 발표 값이 없으면 같은 이름의 대체 값을 짧은 기준과 함께 붙인다(우송대 간호 2026 평균 191.4 백분위, ship298 전과 같은 값)
   const lineNames = lines.map((l) => l.publishedMetric ?? l.metric);
@@ -157,8 +167,9 @@ export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note
     const seventy = /70\s*%?\s*(컷|cut)/i.test(s.label) && !/최초|전체합격|평균점수/.test(s.label);
     const avg = !!conv && seventy && equalStat(s.value, conv.average);
     if (s.h === "mask") return <>{s.label} <span className="na">확인 중</span></>;
-    if (s.kind === "alt") return <>{s.label} <b className="num">{s.value}{s.unit ?? ""}</b>{s.basis ? <small> {s.basis}</small> : null}</>;
-    return <>{avg ? "과목평균 백분위 70%컷" : s.label} {s.value === null ? <span className="na">미발표</span> : <b className="num">{avg && conv ? conv.average : s.value}{s.unit ?? ""}</b>}</>;
+    const full = s.fs ? <small> {s.fs}점 만점</small> : null;
+    if (s.kind === "alt") return <>{s.label} <b className="num">{s.value}{s.unit ?? ""}</b>{s.basis ? <small> {s.basis}</small> : null}{full}</>;
+    return <>{avg ? "과목평균 백분위 70%컷" : s.label} {s.value === null ? <span className="na">미발표</span> : <><b className="num">{avg && conv ? conv.average : s.value}{s.unit ?? ""}</b>{full}</>}</>;
   };
   const used = new Set<number>();
   const out: Line[] = [];
@@ -184,19 +195,36 @@ export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note
       reason: null,
     });
   }
+  // 2026-12-15 회신26 답신: 지난 합격선 위치가 없는 발표 값 줄에 같은 이름의 참고 모형 추정을 따로 적는다(내 위치는 붙이지 않음)
+  const refUsed = new Set<number>();
+  const refOf = (label: string) => {
+    const j = refs.findIndex((r, k) => !refUsed.has(k) && sameMetric(label, r.published_metric));
+    if (j < 0) return null;
+    refUsed.add(j);
+    return refs[j];
+  };
   pubs.forEach((s, i) => {
+    if (used.has(i)) return;
+    const ref = !s.h && s.kind !== "alt" && s.value !== null ? refOf(s.label) : null;
     // 대체 발표값(kind alt)은 보류 문구가 아니라 '위치 환산 없음'(이유가 다름)
-    if (!used.has(i)) out.push({ pub: pubText(s), cut: null, mine: null, reason: s.kind === "alt" ? ALT_NO_POSITION : s.h ? HOLD_REASON : s.value === null ? "—" : noPositionReason(s.label) });
+    out.push({ pub: pubText(s), cut: null, mine: null, reason: ref ? refText(ref) : s.kind === "alt" ? ALT_NO_POSITION : s.h ? HOLD_REASON : s.value === null ? "—" : noPositionReason(s.label) });
+  });
+  refs.forEach((r, k) => {
+    if (refUsed.has(k) || lines.some((l) => sameMetric(l.publishedMetric ?? l.metric, r.published_metric))) return;
+    out.push({ pub: <>{r.published_metric}{r.published_value ? <> <b className="num">{r.published_value}</b></> : null}</>, cut: null, mine: null, reason: refText(r) });
   });
   // 모집·경쟁·충원(1페이지와 같은 값). 0 과 미발표(—) 를 나눈다
   const quota = rows.map((y) => y.quota ?? null).find((v) => v !== null) ?? null;
   const ratio = rows.map((y) => y.ratio ?? null).find((v) => v !== null) ?? null;
+  // 2026-12-15 회신26 답신: 원서접수 기준 등 모집인원·경쟁률 꼬리 문구(1페이지와 같게)
+  const rnote = rows.map((y) => y.rnote ?? null).find((v) => v !== null) ?? null;
+  const tail = rnote ? <small className="yt-rn">{rnote}</small> : null;
   const span = Math.max(out.length, 1);
   const head = (
     <>
       <th scope="row" className="num" rowSpan={span}>{year}</th>
-      <td className="r num" rowSpan={span}>{loading ? <span className="na sk" aria-busy="true" /> : quota ?? <span className="na">—</span>}</td>
-      <td className="r num" rowSpan={span}>{loading ? <span className="na sk" aria-busy="true" /> : ratio ? `${ratioText(ratio)}:1` : <span className="na">—</span>}</td>
+      <td className="r num" rowSpan={span}>{loading ? <span className="na sk" aria-busy="true" /> : quota !== null ? <>{quota}{tail}</> : <span className="na">—</span>}</td>
+      <td className="r num" rowSpan={span}>{loading ? <span className="na sk" aria-busy="true" /> : ratio ? <>{`${ratioText(ratio)}:1`}{tail}</> : <span className="na">—</span>}</td>
       <td className="r" rowSpan={span}>
         {fillMetric ? (fillMetric.value === null ? <span className="na">미발표</span> : <b className="num">{fillMetric.value}</b>) : <P1FillCell year={year} />}
       </td>

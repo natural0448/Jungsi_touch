@@ -40,8 +40,8 @@ export interface CounselYear {
   fillUndisclosed?: boolean;
   /** 대학 발표 성적 ① 칸(50%컷 자리)·② 칸(70%컷 자리) */
   /** h: 1페이지 이상값 보류(mask 는 숫자 대신 '확인 중', 둘 다 학년도 차이 계산에서 뺀다, 2026-12-15 담당자 회신24·25) */
-  first: { label: string; value: string; unit: string | null; h?: "mask" | "nodiff" } | null;
-  second: { label: string; value: string; unit: string | null; h?: "mask" | "nodiff" } | null;
+  first: { label: string; value: string; unit: string | null; h?: "mask" | "nodiff"; nd?: 1 } | null;
+  second: { label: string; value: string; unit: string | null; h?: "mask" | "nodiff"; nd?: 1 } | null;
 }
 export interface CounselSchool {
   offering_id: string;
@@ -228,8 +228,8 @@ export function schoolCounsel(s: CounselSchool): SchoolCounsel {
     }
     for (const list of byName.values()) {
       let t = `대학 발표 ${list[0].label}: ${list.map((c) => `${c.year} ${c.h === "mask" ? "확인 중" : `${c.value}${c.unit ?? ""}`}`).join(" · ")}.`;
-      // 보류 칸이 낀 통계는 차이를 적지 않는다(값 나열만)
-      if (list.some((c) => c.h)) {
+      // 보류 칸·학년도 차이 제외 칸(nodelta, 회신26 답신)이 낀 통계는 차이를 적지 않는다(값 나열만)
+      if (list.some((c) => c.h || c.nd)) {
         history.push(t);
         continue;
       }

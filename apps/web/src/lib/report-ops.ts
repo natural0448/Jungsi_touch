@@ -2,7 +2,7 @@ import "server-only";
 import { AccessDenied, ConnectionError, type Caller, type JungsiSource, type StatusScanRequest } from "@/lib/api";
 import type { AssessmentDto, CandidatesDto, CsatMinimum, OfferingDto, OverallAnalysisDto, ReferenceBandDto, ReportDto, ShortlistEntryDto } from "@/lib/dto";
 import { currentReportId, screenReport } from "@/lib/report-ref";
-import { yearCutoffsOf, csatBandsIncomplete, csatJudged, pickedIds, provisionalOnly } from "@/lib/report-pure";
+import { withYearCuts, csatBandsIncomplete, csatJudged, pickedIds, provisionalOnly } from "@/lib/report-pure";
 import { confirmedIneligibleIds, holdIneligibleBand, withCandidateEligibility } from "@/lib/candidate-eligibility";
 import { currentCampusRecommendation } from "@/lib/p4-campus-recommendation.dto";
 // 실채점 판별(lib/dto 의 isCsatFinalOverall 과 같은 규칙). 시험이 이 모듈을 고정된 의존성으로 읽어 여기 둔다
@@ -324,8 +324,7 @@ export async function provisionalScan(src: JungsiSource, caller: Caller, report:
       const id = it.offering?.offering_id;
       const b = thresholdBandOf(it.reference_band);
       if (typeof id === "string" && b && b.source === "g") {
-        const cuts = yearCutoffsOf(state.report.candidates, id);
-        bands[id] = holdIneligibleBand(cuts ? { ...b, year_cutoffs: cuts } : b, min[id] === "condition");
+        bands[id] = holdIneligibleBand(withYearCuts(b, state.report.candidates, id), min[id] === "condition");
       }
     }
   }
@@ -459,8 +458,7 @@ export async function provisionalBands(src: JungsiSource, caller: Caller, report
       const id = it.offering?.offering_id;
       const b = thresholdBandOf(it.reference_band);
       if (typeof id === "string" && want.has(id) && b && b.source === "g") {
-        const cuts = yearCutoffsOf(state.report.candidates, id);
-        bands[id] = holdIneligibleBand(cuts ? { ...b, year_cutoffs: cuts } : b, min[id] === "condition");
+        bands[id] = holdIneligibleBand(withYearCuts(b, state.report.candidates, id), min[id] === "condition");
       }
     }
   }

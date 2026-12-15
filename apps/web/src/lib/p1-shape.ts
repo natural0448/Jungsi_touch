@@ -27,6 +27,10 @@ export type Cell = {
   url?: string | null;
   /** 1페이지 이상값 보류(2026-12-15 담당자 회신24·25 E/05a, 채움 표 mask·nodiff). mask: 숫자를 숨기고 '확인 중', nodiff: 값은 보이되 학년도 비교·위치 비교에 쓰지 않음 */
   h?: "mask" | "nodiff";
+  /** 2026-12-15 회신26 답신(채움 표 v15 nodelta): 학년도 간 점수 차이 계산에서만 뺀다. 값·위치·내 위치는 그대로 */
+  nd?: 1;
+  /** 2026-12-15 회신26 답신(채움 표 v15 scale): 그해 만점(예: "600"). 값 옆에 'N점 만점' */
+  fs?: string;
 };
 export type Row = {
   y: number;
@@ -60,6 +64,8 @@ export type Row = {
    * 추정상위누백(전체응시자), 운영 승인 전 참고값. 대학 발표 50·70%컷과 섞지 않는다(담당자 인계 2026-11-15).
    */
   hr?: string[];
+  /** 2026-12-15 회신26 답신(채움 표 v15 rnote): 모집인원·경쟁률 꼬리 문구(예: '원서접수 기준') */
+  rn?: string;
 };
 /** 과거 발표 연도의 전형·군·캠퍼스를 원문 그대로 구분한다. */
 export function historyConditions(row:Pick<Row,"c"|"t"|"g">):string {

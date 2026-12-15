@@ -1,6 +1,6 @@
 import { TERM, GROUP, POSITION_NOTE } from "@/lib/terms";
 import type { C1Score, NoJudgmentView } from "@/lib/csat-conditions";
-import { generalBasis, needsRegionalEligibility, regionalEligibilityNote } from "@/lib/medical-general-basis";
+import { generalBasis, needsRegionalEligibility, regionalEligibilityNote, REGIONAL_SELF_LABEL, regionalSelfNote } from "@/lib/medical-general-basis";
 import { compareWord, HISTORY_CONDITIONAL_NOTE, referenceLabel, HISTORY_NOTE, REFERENCE_NOTE_TEXT, REFERENCE_PAST_NOTE, REFERENCE_FINAL_OFFICIAL_NOTE, FINAL_OFFICIAL_LABEL, REFERENCE_POINT_NOTE, REFERENCE_SCALE_NOTE, referenceScaleDiffers, rangePercentText } from "@/lib/reference-display";
 import { CSAT_SCOPE_BASIS_NOTE, csatScopeBasis } from "@/lib/csat-scope-basis";
 import { csatComboNote } from "@/lib/csat-combo";
@@ -307,7 +307,7 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
                 {(refPoint.source_cut50 || refPoint.source_cut70) && <p className="sub">근거: {refPoint.source_year}학년도 공개{refPoint.source_cut50 && <> 50%컷 <span className="num">{refPoint.source_cut50}</span></>}{refPoint.source_cut50 && refPoint.source_cut70 && " ·"}{refPoint.source_cut70 && <> 70%컷 <span className="num">{refPoint.source_cut70}</span></>}</p>}
                 {refPoint.note && REFERENCE_NOTE_TEXT[refPoint.note] && <p className="sub">{REFERENCE_NOTE_TEXT[refPoint.note]}</p>}
                 {referenceScaleDiffers(refPoint) && <p className="sub">{REFERENCE_SCALE_NOTE}</p>}
-                <p className="sub">{refPoint.label === FINAL_OFFICIAL_LABEL ? REFERENCE_FINAL_OFFICIAL_NOTE : refPoint.basis === "past_cut" ? REFERENCE_PAST_NOTE : REFERENCE_POINT_NOTE}</p>
+                <p className="sub">{refPoint.label === FINAL_OFFICIAL_LABEL ? REFERENCE_FINAL_OFFICIAL_NOTE : refPoint.label === REGIONAL_SELF_LABEL ? regionalSelfNote(refPoint.source_year) : refPoint.basis === "past_cut" ? REFERENCE_PAST_NOTE : REFERENCE_POINT_NOTE}</p>
               </div>
             )}
             {history && (
@@ -363,7 +363,7 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
                 <p className="sub">{final ? "대학 환산 기준에 따른 판정 범위는" : "가운데 추정 점수로 본 판정입니다. 가채점 점수 범위 안에서는"} {BAND[judged.range_codes.best as keyof typeof BAND].label}부터 {BAND[judged.range_codes.worst as keyof typeof BAND].label}까지 나올 수 있습니다.</p>
               )}
               {judged.score_scope === "csat_component" && <p className="sub">{CSAT_SCOPE_NOTE} {CSAT_SCOPE_BASIS_NOTE[csatScopeBasis(o.offering_id)]}</p>}
-              {generalBasis(o.offering_id, final) && <p className="sub">{generalBasis(o.offering_id, final)!.note}</p>}
+              {generalBasis(o.offering_id, final, refPoint) && refPoint?.label !== REGIONAL_SELF_LABEL && <p className="sub">{generalBasis(o.offering_id, final, refPoint)!.note}</p>}
             </div>
             {gain && (
               <div className="rb">
@@ -839,6 +839,7 @@ function Years({ a, overall, final = false, schoolMine = null }: { final?: boole
               metrics={metrics.filter((m) => m.academic_year === yr && !isFill(m))}
               fillMetric={metrics.find((m) => m.academic_year === yr && isFill(m)) ?? null}
               lines={cut.find((c) => c.year === yr)?.lines ?? []}
+              refs={(a.year_cutoff_refs ?? []).filter((r) => r.academic_year === yr)}
               final={final}
               note={historyNote(a.offering_id, yr)}
             />
@@ -848,6 +849,7 @@ function Years({ a, overall, final = false, schoolMine = null }: { final?: boole
       <span className="note">
         {POSITION_NOTE} {TERM.pastCut}는 {GROUP.pastCut}, {TERM.school}는 {GROUP.schoolShort} 위치입니다.
       </span>
+      {a.year_cutoff_refs?.length ? <span className="note">모형 추정: 대학 발표 합격선을 그해 수능 모형으로 환산한 위치입니다. 대학이 공식 발표한 위치가 아닙니다.</span> : null}
     </div>
   );
 }

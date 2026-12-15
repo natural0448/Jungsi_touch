@@ -41,7 +41,10 @@ function MineDetailBody({ report, o, acts = true, single = false }: { report: Re
     const cell = cellOf(report, o.offering_id);
     // 2026-12-13 하태성 님 지적: 실채점은 학과 분석 항목이 없어 연도별 합격선이 비었다 → 판정 응답에 실려 온 값을 쓴다(서버 dep_r105)
     const cuts = raw?.year_cutoffs ?? report.overall?.provisional_school_display?.[o.offering_id]?.year_cutoffs;
-    const yearsA = cell && cell !== "need" ? (cell.year_cutoffs?.length || !cuts ? cell : { ...cell, year_cutoffs: cuts }) : cuts ? ({ offering_id: o.offering_id, year_cutoffs: cuts } as AssessmentDto) : null;
+    const yearsC = cell && cell !== "need" ? (cell.year_cutoffs?.length || !cuts ? cell : { ...cell, year_cutoffs: cuts }) : cuts ? ({ offering_id: o.offering_id, year_cutoffs: cuts } as AssessmentDto) : null;
+    // 2026-12-15 회신26 답신: 참고 모형 추정(표시 전용)
+    const refs = raw?.year_cutoff_refs ?? report.overall?.provisional_school_display?.[o.offering_id]?.year_cutoff_refs;
+    const yearsA = refs?.length ? { ...(yearsC ?? ({ offering_id: o.offering_id } as AssessmentDto)), year_cutoff_refs: refs } : yearsC;
     return <CsatDetail years={csatFinalOnly(report) ? { a: yearsA, overall: report.overall?.overall ?? null } : null} o={o} band={(single ? personalCsatPoint(raw) : raw) ?? null} exception={ineligible ? null : csatExceptionView(o.offering_id, report.overall)} noJudgment={ineligible ? INELIGIBLE_CANDIDATE_NOTICE : csatNoJudgmentView(o.offering_id, report.overall, report.provisional_min?.[o.offering_id])} c1={single ? personalCsatScore(c1) : c1} extras={null} picked={pickedIds(report).has(o.offering_id)} acts={acts} final={csatFinalOnly(report)} />;
   }
   return <Detail o={o} a={cellOf(report, o.offering_id)} extras={null} picked={pickedIds(report).has(o.offering_id)} subjects={report?.overall?.subjects} overall={report?.overall?.overall} examType={report?.overall?.exam?.exam_type ?? null} acts={acts} />;

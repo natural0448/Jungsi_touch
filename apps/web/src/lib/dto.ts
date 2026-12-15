@@ -269,6 +269,8 @@ export interface OverallAnalysisDto {
     historical_refs?: HistoricalRefDto[];
     /** 2026-12-13 서버 dep_r105: 판정 보류 행의 지난 학년도 합격선 누적 백분위 */
     year_cutoffs?: YearCutoffDto[];
+    /** 2026-12-15 회신26 답신: 참고 모형 추정(표시 전용) */
+    year_cutoff_refs?: YearCutoffRefDto[];
   }>;
 }
 
@@ -334,6 +336,20 @@ export interface YearCutoffDto {
   published_value?: string | null;
 }
 
+/**
+ * 2026-12-15 담당자 회신26 답신(서버 dep_r126·dep_pro_r93, candidates.csat_year_cutoff_references): 대학 발표 합격선을 그해 수능 모형으로
+ * 환산한 참고 위치(성균관대 2026 50·70%컷). 표시 전용: 내 위치 비교·cutoffMargin·판정·추천·리포트 문장 계산에 쓰지 않는다(allow_student_delta false).
+ * year_cutoffs 와 다른 칸에 두어 계산 함수가 읽지 않게 한다
+ */
+export interface YearCutoffRefDto {
+  academic_year: number;
+  published_metric: string;
+  reference_top_percent: string;
+  observation_id: string;
+  published_value?: string | null;
+  label: "참고 모형 추정";
+}
+
 /** assessment — 모집단위 하나의 개인 분석 (report.analyses[offering_id]) */
 /** 지원 판정 7단계(서버 band, 정책 20261118.relative-band-15-30.v1). 예상 합격권 폭에 대한 상대 위치 */
 export type BandCode = "stable" | "downward" | "target" | "aspirational" | "upward" | "challenge" | "outside";
@@ -370,6 +386,8 @@ export interface ReferenceBandDto {
   held?: boolean;
   /** 2026-12-13 서버 dep_r105: 실채점 상세 '연도별 근거'의 지난 학년도 합격선 누적 백분위(판정 응답 candidates.csat_year_cutoffs 에서 화면이 옮겨 담음) */
   year_cutoffs?: YearCutoffDto[];
+  /** 2026-12-15 회신26 답신: 참고 모형 추정(candidates.csat_year_cutoff_references, 표시 전용) */
+  year_cutoff_refs?: YearCutoffRefDto[];
   /**
    * 개인용 4페이지 가채점 판정 행만(서버 dep_r29b, 2026-11-23): 이 대학 방식 환산점수(소수 둘째 자리 문자열).
    * central = 가운데 추정 점수(구간 점수·계산 불가면 null), low·high = 과목 표준점수 범위 끝 조합의 최저·최고(가운데 포함)
@@ -462,6 +480,8 @@ export interface AssessmentDto {
   eligibility_conditions?: EligibilityConditionsDto | null;
   // 지난 학년도 합격선 누적 백분위(유료 report.read, R9 명부, 2026-11-15). 담당자 명부에 있는 모집단위만 온다
   year_cutoffs?: YearCutoffDto[] | null;
+  /** 2026-12-15 회신26 답신: 참고 모형 추정(화면이 판정 응답에서 옮겨 담음, 표시 전용) */
+  year_cutoff_refs?: YearCutoffRefDto[] | null;
 }
 
 /** 학교 반영 백분위(참고). value 는 0~100, 영어·한국사·가산점 제외 */
@@ -618,6 +638,8 @@ export interface CandidatesDto {
   csat_withheld?: { offering_id: string; reason: string; score_kind: string; central_score: string | null; central_rank?: WithheldSchoolRankDto; reference_point?: unknown; historical_refs?: unknown }[] | null;
   /** 2026-12-13 서버 dep_r105: 요청한 모집단위의 지난 학년도 합격선 누적 백분위(유료) */
   csat_year_cutoffs?: Record<string, YearCutoffDto[]> | null;
+  /** 2026-12-15 서버 dep_r126·dep_pro_r93: 지난 합격선 참고 모형 추정(성균관대 2026 50·70%컷). 표시 전용 */
+  csat_year_cutoff_references?: Record<string, YearCutoffRefDto[]> | null;
   status_scan?: { matched: number; next_after: string | null; complete: boolean; offerings: OfferingDto[] } | null;
   pending_offerings: OfferingStateDto[]; // 판단 보류(자료 부재 등)
   outside_offerings?: OfferingStateDto[]; // 판단 완료 · 추천 범위 밖 (1.7.1)
