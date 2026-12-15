@@ -61,6 +61,8 @@ function Value({ c, unitOverride }: { c: Cell; unitOverride?: string }) {
 function Stat({ s }: { s: PublishedStat | undefined }) {
   // 값이 없으면 사유는 자료에 보존하고 화면 셀은 비운다.
   if (!s) return null;
+  // 2026-12-15 담당자 회신24·25: 대학은 발표했으나 값이 의심스러운 칸(모집 0·1 표기, 0의 뜻 불명, 척도 불일치)은 숫자를 숨긴다
+  if (s.cell.h === "mask") return <><small className="rs-stat">{s.label}</small> <small className="rs-bs">확인 중</small></>;
   const asOf = asOfDate(s.cell.at);
   return (
     <>

@@ -248,3 +248,13 @@ test("published cut history: a full-score change (800 → 900, 1.125x) gets no s
   const years = [2025, 2026].map((year, i) => ({ year, quota: 20, ratio: null, fill: null, first: null, second: { label: "70%컷", value: ["780.5", "880.25"][i], unit: "" } }));
   assert.ok(!all(schoolCounsel(school({ band: { code: "upward" }, years }))).includes("해마다 최대"));
 });
+
+test("published cut history: held cells (mask·nodiff) list values but no year-to-year sentence (2026-12-15 회신24·25)", () => {
+  const vals = ["595.09", "616.5", "619.62"];
+  const mk = (h) => [2024, 2025, 2026].map((year, i) => ({ year, quota: 20, ratio: null, fill: null, first: null, second: { label: "70%컷", value: vals[i], unit: "", ...(i === 0 && h ? { h } : {}) } }));
+  const m = all(schoolCounsel(school({ band: { code: "upward" }, years: mk("mask") })));
+  assert.ok(m.includes("2024 확인 중 · 2025 616.5 · 2026 619.62."));
+  assert.ok(!m.includes("595.09") && !m.includes("해마다 최대") && !m.includes("척도가 달라"));
+  const n = all(schoolCounsel(school({ band: { code: "upward" }, years: mk("nodiff") })));
+  assert.ok(n.includes("2024 595.09 · 2025 616.5") && !n.includes("해마다 최대"));
+});

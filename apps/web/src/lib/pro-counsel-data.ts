@@ -19,7 +19,7 @@ export function counselYearOf(r: Row): CounselYear {
   const q = r.rc.v !== null && r.rc.u === "명" && /^\d{1,9}$/.test(r.rc.v.trim()) ? Number(r.rc.v.trim()) : null;
   const ratio = r.cr.v !== null && (r.cr.u === null || r.cr.u.includes("대")) && /^\d+(\.\d+)?$/.test(r.cr.v.trim()) ? r.cr.v.trim() : null;
   const [first, second] = publishedStats(r);
-  const stat = (s: typeof first) => (s && s.cell.v && !s.schoolRecord ? { label: s.label, value: s.cell.v, unit: s.cell.u } : null);
+  const stat = (s: typeof first) => (s && s.cell.v && !s.schoolRecord ? { label: s.label, value: s.cell.v, unit: s.cell.u, ...(s.cell.h ? { h: s.cell.h } : {}) } : null);
   return {
     year: r.y,
     quota: none ? null : q,

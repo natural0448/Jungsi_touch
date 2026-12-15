@@ -144,7 +144,36 @@ export function parseAdigaFill(text: string | null): AdigaFill | null {
       if (typeof o.cr === "string") out.set(`CR|${k}`, o.cr);
     }
   }
+  // 2026-12-15 담당자 회신24·25 E/05a: 이상값 칸. 키는 cells 와 같은 학년도|PK|50%컷·70%컷, 값은 1.
+  // mask: 원값(DB 원본·cells 모두)은 두고 화면에서 숫자만 숨긴다('확인 중'). nodiff: 값은 보이되 학년도 비교·위치 비교에서 뺀다
+  for (const [name, tag] of [["mask", "HM"], ["nodiff", "HN"]] as const) {
+    const h = (doc as Record<string, unknown>)[name];
+    if (h === undefined) continue;
+    if (!h || typeof h !== "object" || Array.isArray(h)) return null;
+    const hs = Object.entries(h as Record<string, unknown>);
+    if (hs.length > MAX) return null;
+    for (const [k, v] of hs) {
+      if (!KEY.test(k) || v !== 1) return null;
+      out.set(`${tag}|${k}`, "1");
+    }
+  }
   return out;
+}
+
+/** 이상값 보류 표시(mask 가 nodiff 보다 앞선다). 같은 이름(50%컷·70%컷)의 대체 통계 칸에도 같은 표시를 붙인다 */
+function withHolds(r: Row, fill: AdigaFill): Row {
+  let next: Row | null = null;
+  for (const [slot, label] of SLOTS) {
+    const k = `${r.y}|${r.pk}|${label}`;
+    const h = fill.has(`HM|${k}`) ? "mask" : fill.has(`HN|${k}`) ? "nodiff" : null;
+    if (h === null) continue;
+    next ??= { ...r };
+    next[slot] = { ...next[slot], h };
+    if (next.alt.e.some((e) => cutName(e.l) === label)) {
+      next.alt = { ...next.alt, e: next.alt.e.map((e) => (cutName(e.l) === label ? { ...e, h } : e)) };
+    }
+  }
+  return next ?? r;
 }
 
 const filled = (label: string, p: number, v: string): Cell => ({
@@ -234,7 +263,7 @@ export function applyAdigaFill(rows: Row[], fill: AdigaFill | null): Row[] {
       next ??= { ...r };
       next[slot] = filled(label, p, v);
     }
-    return next ?? r;
+    return withHolds(next ?? r, fill);
   });
 }
 

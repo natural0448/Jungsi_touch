@@ -362761,6 +362761,13 @@
         "REQ-12"
       ],
       "summary": "경쟁률 원문 ': 1' 꼬리를 떼고 숫자만 표시·계산(영산대 2026 9.5 : 1 대1·추정 빈칸)."
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "1페이지 이상값 보류 칸(채움 표 mask·nodiff): mask는 확인 중, nodiff는 학년도 비교·위치 비교에서 뺌."
     }
   ],
   "p1_recruitment_score_review_verification": {

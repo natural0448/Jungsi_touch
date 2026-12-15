@@ -25,6 +25,8 @@ export type Cell = {
   /** 발표 용도(서버 publication_context.publication_role, 담당자 서비스 후보 2026-10-28). 없으면 기존 v1 */
   pr?: "actual_result" | "simulation_reference" | "unresolved";
   url?: string | null;
+  /** 1페이지 이상값 보류(2026-12-15 담당자 회신24·25 E/05a, 채움 표 mask·nodiff). mask: 숫자를 숨기고 '확인 중', nodiff: 값은 보이되 학년도 비교·위치 비교에 쓰지 않음 */
+  h?: "mask" | "nodiff";
 };
 export type Row = {
   y: number;

@@ -39,8 +39,9 @@ export interface CounselYear {
   /** 1페이지가 '미발표'로 보이는 해 */
   fillUndisclosed?: boolean;
   /** 대학 발표 성적 ① 칸(50%컷 자리)·② 칸(70%컷 자리) */
-  first: { label: string; value: string; unit: string | null } | null;
-  second: { label: string; value: string; unit: string | null } | null;
+  /** h: 1페이지 이상값 보류(mask 는 숫자 대신 '확인 중', 둘 다 학년도 차이 계산에서 뺀다, 2026-12-15 담당자 회신24·25) */
+  first: { label: string; value: string; unit: string | null; h?: "mask" | "nodiff" } | null;
+  second: { label: string; value: string; unit: string | null; h?: "mask" | "nodiff" } | null;
 }
 export interface CounselSchool {
   offering_id: string;
@@ -226,7 +227,12 @@ export function schoolCounsel(s: CounselSchool): SchoolCounsel {
       byName.set(k, [...(byName.get(k) ?? []), c]);
     }
     for (const list of byName.values()) {
-      let t = `대학 발표 ${list[0].label}: ${list.map((c) => `${c.year} ${c.value}${c.unit ?? ""}`).join(" · ")}.`;
+      let t = `대학 발표 ${list[0].label}: ${list.map((c) => `${c.year} ${c.h === "mask" ? "확인 중" : `${c.value}${c.unit ?? ""}`}`).join(" · ")}.`;
+      // 보류 칸이 낀 통계는 차이를 적지 않는다(값 나열만)
+      if (list.some((c) => c.h)) {
+        history.push(t);
+        continue;
+      }
       const vals = list.map((c) => Number(c.value)).filter((x) => Number.isFinite(x));
       // 2026-12-15: 같은 이름이어도 해마다 척도가 다를 수 있다(서울과기대 70%컷 2024 881.79 · 2026 85.17, 경희대 548.89 · 382.53) — 1.1배 넘게 다르면 차이를 적지 않는다(만점 800→900 같은 변경도 1.125배, 실제 해마다 움직임은 대개 몇 % 안쪽. 값 나열은 그대로)
       const sameScale = vals.length >= 2 && Math.min(...vals) > 0 && Math.max(...vals) / Math.min(...vals) <= 1.1;

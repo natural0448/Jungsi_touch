@@ -31,7 +31,7 @@ export function P1YearCell({ year, note = null }: { year: number; note?: History
       {note ? <span className="m">{note.text}</span> : null}
       {stats.map((s, i) => (
         <span key={i} className="m">
-          {s.label} <b className="num">{s.value}{s.unit ?? ""}</b>
+          {s.label} {s.h === "mask" ? <span className="na">확인 중</span> : <b className="num">{s.value}{s.unit ?? ""}</b>}
         </span>
       ))}
     </>
@@ -64,7 +64,7 @@ export function PublishedHistory({ pk, year, metrics, note }: {
   const all = useContext(P1YearsContext);
   const source = useExtra(pk, year);
   const rows = (all ?? []).filter(y => y.year === year);
-  const stats = metrics.length ? metrics.map(m => ({ label: m.metric_name, value: m.value, unit: m.unit }))
+  const stats: { label: string; value: string | number | null; unit: string | null; h?: "mask" | "nodiff" }[] = metrics.length ? metrics.map(m => ({ label: m.metric_name, value: m.value, unit: m.unit }))
     : rows.flatMap(y => y.stats);
   if (!source) {
     if (!metrics.length) return <P1YearCell year={year} note={note} />;
@@ -81,6 +81,7 @@ export function PublishedHistory({ pk, year, metrics, note }: {
       const seventy = /70\s*%?\s*(컷|cut)/i.test(s.label) && !/최초|전체합격|평균점수/.test(s.label);
       if (primary?.compared && seventy && (equalStat(s.value,primary.compared) || equalStat(s.value,primary.value))) return null;
       const avg = !!conv && seventy && equalStat(s.value,conv.average);
+      if (s.h === "mask") return <span key={i} className="m">{s.label} <span className="na">확인 중</span></span>;
       return <span key={i} className="m">
         {avg ? "과목평균 백분위 70%컷" : s.label} <b className="num">{avg && conv ? conv.average : s.value ?? "미발표"}{s.unit ?? ""}</b>
       </span>;
@@ -110,7 +111,7 @@ export function PublishedCut({ pk, year, line, final }: {
  * 2026-12-14 회신20(하태성 님 결정): '차이' 칸을 뺀다. 연도마다 모형·산식·분모가 달라 올해 위치에서 지난 합격선 위치를 빼 보이지 않는다.
  * 발표 값만 있고 위치가 없으면 이유를, 위치만 있고 점수가 없으면 지표 이름을 적는다('자료 없음'과 위치가 한 줄에 같이 나오지 않게).
  */
-type Pub = { label: string; value: string | null; unit: string | null };
+type Pub = { label: string; value: string | null; unit: string | null; h?: "mask" | "nodiff" };
 const squash = (s: string) => s.replace(/\s/g, "");
 const sameMetric = (a: string, b: string) => {
   const x = squash(a), y = squash(b);
@@ -122,6 +123,8 @@ export function noPositionReason(label: string): string {
   if (/등급/.test(label)) return "등급 지표라 위치로 바꾸지 않음";
   return "위치 자료 없음";
 }
+/** 보류 칸(2026-12-15 담당자 회신24·25)의 위치 칸 문구 */
+const HOLD_REASON = "값 확인 중이라 위치로 바꾸지 않음";
 type Line = { pub: ReactNode; cut: string | null; mine: string | null; reason: string | null };
 
 export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note }: {
@@ -134,7 +137,7 @@ export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note
   // 대학 발표 값: 판정 근거 지표가 있으면 그것, 없으면 1페이지 ①②, 둘 다 없으면 분리·명칭 변경 전 공통 입결(history-notes)
   let pubs: Pub[] = metrics.length
     ? metrics.map((m) => ({ label: m.metric_name, value: m.value === null ? null : String(m.value), unit: m.unit }))
-    : rows.flatMap((y) => y.stats.map((s) => ({ label: s.label, value: s.value, unit: s.unit })));
+    : rows.flatMap((y) => y.stats.map((s) => ({ label: s.label, value: s.value, unit: s.unit, ...(s.h ? { h: s.h } : {}) })));
   const notes: ReactNode[] = [];
   if (pubs.length === 0 && note) pubs = note.stats.map(([label, value]) => ({ label, value, unit: null }));
   if (note) notes.push(<span key="n" className="m">{note.text}</span>);
@@ -150,6 +153,7 @@ export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note
   const pubText = (s: Pub) => {
     const seventy = /70\s*%?\s*(컷|cut)/i.test(s.label) && !/최초|전체합격|평균점수/.test(s.label);
     const avg = !!conv && seventy && equalStat(s.value, conv.average);
+    if (s.h === "mask") return <>{s.label} <span className="na">확인 중</span></>;
     return <>{avg ? "과목평균 백분위 70%컷" : s.label} {s.value === null ? <span className="na">미발표</span> : <b className="num">{avg && conv ? conv.average : s.value}{s.unit ?? ""}</b>}</>;
   };
   const used = new Set<number>();
@@ -164,6 +168,11 @@ export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note
       ? <>최종등록자 수능 70%컷 · 대학 환산 <b className="num">{conv.converted}</b>점 기준</>
       : at >= 0 ? pubText(pubs[at])
       : <>{l.metric}{l.publishedValue ? <> <b className="num">{l.publishedValue}</b></> : null}</>;
+    // 2026-12-15 담당자 회신24·25: 보류 칸(mask·nodiff)은 값만 두고 위치·내 위치를 붙이지 않는다
+    if (at >= 0 && !special && pubs[at].h) {
+      out.push({ pub: <>{pub}{l.scope && <span className="cl-s"> · {l.scope}</span>}</>, cut: null, mine: null, reason: HOLD_REASON });
+      continue;
+    }
     out.push({
       pub: <>{pub}{l.scope && <span className="cl-s"> · {l.scope}</span>}</>,
       cut: `상위 ${l.cutoff}%`,
@@ -172,7 +181,7 @@ export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note
     });
   }
   pubs.forEach((s, i) => {
-    if (!used.has(i)) out.push({ pub: pubText(s), cut: null, mine: null, reason: s.value === null ? "—" : noPositionReason(s.label) });
+    if (!used.has(i)) out.push({ pub: pubText(s), cut: null, mine: null, reason: s.h ? HOLD_REASON : s.value === null ? "—" : noPositionReason(s.label) });
   });
   // 모집·경쟁·충원(1페이지와 같은 값). 0 과 미발표(—) 를 나눈다
   const quota = rows.map((y) => y.quota ?? null).find((v) => v !== null) ?? null;

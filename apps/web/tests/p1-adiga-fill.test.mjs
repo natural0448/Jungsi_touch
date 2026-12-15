@@ -186,3 +186,25 @@ test("채움 표 v2 recruit: 빈 모집인원·경쟁률만 채우고 'undisclos
   // 모르는 최상위 키는 무시한다(옛 화면 호환)
   assert.ok(parseAdigaFill(JSON.stringify({ format: ADIGA_FILL_FORMAT, cells: { "2026|1|50%컷": "600" }, future: { a: 1 } })));
 });
+
+test("이상값 보류 mask·nodiff: DB 원본·cells 값 모두에 표시, 모르는 키는 무시, 형식이 틀리면 표 전체를 버린다 (2026-12-15 회신24·25)", () => {
+  const shown = { v: "0", s: "verified_official", r: null, u: null, l: "50%컷", b: "대학 환산점수", co: "final_registrants" };
+  const text = JSON.stringify({
+    format: ADIGA_FILL_FORMAT,
+    cells: { "2024|7|70%컷": "5.5" },
+    mask: { "2024|7|50%컷": 1, "2024|7|70%컷": 1 },
+    nodiff: { "2025|7|70%컷": 1, "2024|7|70%컷": 1 },
+    future_key: { anything: true },
+  });
+  const fill = parseAdigaFill(text);
+  assert.ok(fill);
+  const [a, b, c] = applyAdigaFill([row(2024, "7", { c50: shown }), row(2025, "7", { c70: { ...shown, v: "88", l: "70%컷" } }), row(2026, "7")], fill);
+  assert.deepEqual([a.c50.v, a.c50.h, a.c70.v, a.c70.h], ["0", "mask", "5.5", "mask"]); // 원값은 그대로, mask 가 nodiff 보다 앞선다
+  assert.deepEqual([b.c70.v, b.c70.h, b.c50.h], ["88", "nodiff", undefined]);
+  assert.equal(c.c50.h, undefined);
+  const [p1] = publishedStats(a);
+  assert.equal(p1.cell.h, "mask");
+  for (const bad of [{ mask: { "2024|7|50%컷": 2 } }, { mask: { "2024|7|평균": 1 } }, { nodiff: ["2024|7|50%컷"] }]) {
+    assert.equal(parseAdigaFill(JSON.stringify({ format: ADIGA_FILL_FORMAT, cells: { "2024|7|70%컷": "5.5" }, ...bad })), null);
+  }
+});
