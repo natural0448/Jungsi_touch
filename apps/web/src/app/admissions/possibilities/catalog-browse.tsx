@@ -460,7 +460,10 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
       let rows = adj.inRows;
       let outN = adj.outCount;
       // 판정을 받아 둔다(필터는 단계로 거르고, 덧붙인 쪽은 보이는 줄의 판정이 필요하다)
-      const need = cur.st ? [...adj.inRows, ...(adj.outRows ?? [])] : rgCur ? adj.inRows.slice((rgCur.k - 1) * LIMIT, rgCur.k * LIMIT) : [];
+      // 서버 쪽 줄이 모두 빠지는 조합(예: '경기'+한국외대)은 덧붙인 줄을 1쪽부터 보인다(2026-12-15 화면팀: 빈 쪽 건너뛰기)
+      const serverLeft = !cur.st && typeof serverCount === "number" ? Math.max(0, serverCount - adj.outCount) : null;
+      const k = rgCur ? rgCur.k : serverLeft === 0 && adj.inRows.length > 0 ? 1 : 0;
+      const need = cur.st ? [...adj.inRows, ...(adj.outRows ?? [])] : k ? adj.inRows.slice((k - 1) * LIMIT, k * LIMIT) : [];
       const ids = need.map((o) => o.offering_id).filter((id) => !report?.provisional_bands?.[id]);
       // 판정 요청은 한 번에 100곳까지라 나눠서 차례로 받는다(계정당 동시 요청 한도)
       const baseR: ReportDto = report;
@@ -482,19 +485,22 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
       const stPaged = !!cur.st && !pro && cur.st.includes("none") === cur.st.includes("ineligible");
       const numbered = cur.st ? stPaged && scanDone : typeof res.matching_offering_count === "number";
       const serverTotal = cur.st ? serverMatched : serverCount;
-      const S = rgCur ? rgCur.s : numbered && typeof serverTotal === "number" ? Math.ceil(serverTotal / LIMIT) : 0;
-      if (rgCur) {
-        shown = rows.slice((rgCur.k - 1) * LIMIT, rgCur.k * LIMIT);
-        nextCursor = !numbered && rows.length > rgCur.k * LIMIT ? `rg:${rgCur.k + 1}:0` : null;
-        scanned = null;
-      } else {
-        if (scanned !== null && scanDone && stPaged) scanned = Math.max(0, scanned - outN) + rows.length;
-        if (!cur.st && typeof res.matching_offering_count === "number") res = { ...res, matching_offering_count: Math.max(0, res.matching_offering_count - outN) + rows.length, matching_school_count: res.matching_school_count == null ? null : res.matching_school_count + adj.inSchools };
+      const S = rgCur ? rgCur.s : k ? 0 : numbered && typeof serverTotal === "number" ? Math.ceil(serverTotal / LIMIT) : 0;
+      if (k) {
+        shown = rows.slice((k - 1) * LIMIT, k * LIMIT);
+        nextCursor = !numbered && rows.length > k * LIMIT ? `rg:${k + 1}:0` : null;
+        if (rgCur) scanned = null;
+      }
+      if (!rgCur && scanned !== null && scanDone && stPaged) scanned = Math.max(0, scanned - outN) + rows.length;
+      // 개수는 모든 쪽에서 같게: 서버 수 − 뺀 수 + 더한 수(덧붙인 쪽도 첫 검색과 같은 서버 수를 받는다)
+      if (!cur.st && typeof serverCount === "number") {
+        const outSchools = adj.outRows ? new Set(adj.outRows.map((o) => `${o.university_name}|${o.campus ?? ""}`)).size : 0;
+        res = { ...res, matching_offering_count: Math.max(0, serverCount - outN) + rows.length, matching_school_count: res.matching_school_count == null ? null : Math.max(0, res.matching_school_count - (serverLeft === 0 ? outSchools : 0)) + adj.inSchools };
       }
       if (extraPages > 0 && numbered) {
         const serverHref = pages?.href;
-        pages = { current: rgCur ? S + rgCur.k : (pages?.current ?? 1), total: S + extraPages, href: (n) => (n <= S ? (serverHref ? serverHref(n) : link({ cursor: undefined, open: undefined })) : link({ cursor: `rg:${n - S}:${S}`, open: undefined })) };
-      } else if (extraPages > 0 && !rgCur && !nextCursor) {
+        pages = S + extraPages > 1 ? { current: k ? S + k : (pages?.current ?? 1), total: S + extraPages, href: (n) => (n <= S ? (serverHref ? serverHref(n) : link({ cursor: undefined, open: undefined })) : S === 0 && n === 1 ? link({ cursor: undefined, open: undefined }) : link({ cursor: `rg:${n - S}:${S}`, open: undefined })) } : null;
+      } else if (extraPages > 0 && !rgCur && !nextCursor && !k) {
         nextCursor = "rg:1:0";
       }
     }
