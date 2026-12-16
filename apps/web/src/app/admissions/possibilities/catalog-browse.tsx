@@ -20,6 +20,10 @@ import { PaidGate } from "@/components/paid-gate";
 import { AccessDenied, ConnectionError, type Caller, type JungsiSource } from "@/lib/api";
 import type { CatalogSearchDto, OfferingDto, OverallAnalysisDto, ReferenceBandDto, ReportDto } from "@/lib/dto";
 import { SCAN_EMPTY_HOPS, SCAN_PAGES, STATUS_KEYS, statusKeyOf, statusLabel, toggleStatus, type StatusKey } from "@/lib/status-filter";
+import { SCHOOL_RECORD_REQUIRED } from "@/lib/csat-conditions";
+/** 서버 훑기에서는 모두 'none'(판정 없음)인 화면 열쇠. 일부만 고르면 화면에서 다시 거른다 */
+const NO_BAND_KEYS: readonly string[] = ["none", "ineligible", "record"];
+const noBandSplit = (st: readonly string[]) => { const n = NO_BAND_KEYS.filter((k) => st.includes(k)).length; return n > 0 && n < NO_BAND_KEYS.length; };
 import { Suspense } from "react";
 import { asOfDate } from "@/lib/format";
 import { REGIONS } from "@/lib/regions";
@@ -107,8 +111,8 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
   // 이 화면만 (리포트+성적 상태) → (훑기+검색) 순서로 보낸다. 훑기 요청은 아래 쪽 번호 방식 분기와 같은 값으로 미리 만든다
   const scanFirst = !pro && !!cur.st && !cur.fav && !cur.university_q && !cur.department_q;
   const SCAN_STAGES = ["stable", "downward", "target", "aspirational", "upward", "challenge", "outside"];
-  const scanCodes = cur.st ? [...new Set(cur.st.flatMap((k) => (SCAN_STAGES.includes(k) ? [k] : k === "none" || k === "ineligible" ? ["none"] : [])))] : [];
-  const scanPageMode = scanFirst && !cur.region && !!cur.st && cur.st.includes("none") === cur.st.includes("ineligible") && scanCodes.length > 0;
+  const scanCodes = cur.st ? [...new Set(cur.st.flatMap((k) => (SCAN_STAGES.includes(k) ? [k] : NO_BAND_KEYS.includes(k) ? ["none"] : [])))] : [];
+  const scanPageMode = scanFirst && !cur.region && !!cur.st && !noBandSplit(cur.st) && scanCodes.length > 0;
   const scanPageNo = cur.cursor?.startsWith("sp:") ? Math.max(1, Math.min(10000, Number.parseInt(cur.cursor.slice(3), 10) || 1)) : 1;
   const scanReq = { codes: scanCodes, offset: (scanPageNo - 1) * LIMIT, limit: LIMIT, ...(cur.region ? { region: cur.region } : {}), ...(cur.group ? { group: cur.group } : {}) };
   const mineFirst = scanFirst ? startMine(src, caller, Promise.resolve()) : null;
@@ -298,7 +302,8 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
     const display = dispAll[id];
     const rowOverall = overallA && display ? { ...overallA, provisional_school_display: { [id]: display } } : overallA;
     const v = csatNoJudgmentView(id, rowOverall, minAll[id]);
-    return v && v.cls === "inel" ? "ineligible" : "none";
+    // 2026-12-17: 내신 미입력(서버 school_record_input_required)은 '판정 준비 중'과 섞지 않는다 — 펼친 줄·필터 칩 '내신 입력 필요'
+    return v && v.cls === "inel" ? "ineligible" : v?.label === SCHOOL_RECORD_REQUIRED.label ? "record" : "none";
   };
   // 서버 dep_r38 전국 필터(2026-11-24 대표님 지적: 120개만 보고 멈췄다). 대학·학과 검색어가 없고 즐겨찾기 보기가 아닐 때만
   let scanDone = false;
@@ -370,9 +375,9 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
   if (!privateRegionDone && cur.st && report && provisional && !cur.fav && !cur.university_q && !cur.department_q) {
     const want = new Set<StatusKey>(cur.st);
     const STAGES = ["stable", "downward", "target", "aspirational", "upward", "challenge", "outside"];
-    const codes = [...new Set(cur.st.flatMap((k) => (STAGES.includes(k) ? [k] : k === "none" || k === "ineligible" ? ["none"] : [])))];
+    const codes = [...new Set(cur.st.flatMap((k) => (STAGES.includes(k) ? [k] : NO_BAND_KEYS.includes(k) ? ["none"] : [])))];
     // 판정 없음(서버 'none')을 화면 규칙으로 '판정 근거 부족'과 '지원 조건 미충족' 중 하나만 고르면 화면에서 다시 거른다
-    const client = cur.st.includes("none") !== cur.st.includes("ineligible");
+    const client = noBandSplit(cur.st);
     // 쪽 번호 방식: 서버가 고른 단계만 정확히 돌려주는 경우(판정 없음을 둘로 나눠 고르지 않을 때). 전문가용은 예전 방식
     const pageMode = !pro && !client;
     if (codes.length && pageMode) {
@@ -900,7 +905,7 @@ function StatusChips({ cur, destination, final = false }: { cur: Query; destinat
           전체
         </Link>
         {/* '합격선 대비 위치'·'그 밖'은 필터로 쓰지 않는다(2026-11-24 대표님) */}
-        {STATUS_KEYS.filter((k) => k !== "line" && k !== "other").map((k) => (
+        {STATUS_KEYS.filter((k) => k !== "line" && k !== "other" && (k !== "record" || final)).map((k) => (
           <Link key={k} href={link({ st: toggleStatus(cur.st, k), open: undefined })} className={on.has(k) ? "on" : undefined} aria-pressed={on.has(k)} scroll={false}>
             {statusLabel(k, final)}
           </Link>

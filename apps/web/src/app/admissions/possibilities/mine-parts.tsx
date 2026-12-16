@@ -47,7 +47,7 @@ const prov = (final: boolean) => <span className="st check" title={POSITION_NONE
 const DASH = <span className="need" aria-label="해당 없음">─</span>;
 /** 판정 없음 사유(담당자 D1 11-23): 지원 조건 미충족 / 비교 기준 확인 필요 */
 /** inputId: 개인 실채점 화면이면 '내신 입력 필요' 옆에 2페이지 '입력하기'(전문가용은 서버가 없어 표시만, 2026-12-17) */
-const noJudgmentBadge = (v: NoJudgmentView | null, final = false, inputId?: string) => (v ? <>{<span className={`st ${v.cls}`} title={v.desc}>{v.label}</span>}{inputId && v.label === SCHOOL_RECORD_REQUIRED.label && <Link className="sr-go" href={schoolRecordHref(inputId)}>입력하기</Link>}</> : prov(final));
+const noJudgmentBadge = (v: NoJudgmentView | null, final = false, inputId?: string) => (v ? <>{<span className={`st ${v.cls}`} title={v.desc}>{v.label}</span>}{inputId && v.label === SCHOOL_RECORD_REQUIRED.label && <Link className="sr-go" href={schoolRecordHref(inputId)}>내신 입력하기</Link>}</> : prov(final));
 
 // '이 범위 다시 확인' 띠·버튼은 두지 않는다(2026-11-21 대표님 지적: 자료판이 바뀔 때마다 모든 고객에게 떴다).
 // 첫 분석·옛 자료판 재확인은 화면을 그리기 전에 서버가 조용히 끝낸다(report-ops settleAnalyses)

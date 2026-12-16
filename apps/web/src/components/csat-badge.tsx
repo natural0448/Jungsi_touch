@@ -6,7 +6,7 @@ import { csatGainTone, type CsatGainTone } from "@/lib/report-pure";
 import { csatComboNote } from "@/lib/csat-combo";
 import { CSAT_SCOPE_BASIS_NOTE, csatScopeBasis } from "@/lib/csat-scope-basis";
 import { generalBasis } from "@/lib/medical-general-basis";
-import { SCHOOL_RECORD_APPLIED_NOTE, isSchoolRecordApplied, schoolRecordSplit } from "@/lib/school-record";
+import { SCHOOL_RECORD_APPLIED_NOTE, assumptionDetail, assumptionLine, isSchoolRecordApplied, recordAssumptionOf, schoolRecordSplit } from "@/lib/school-record";
 
 /*
   수능 가채점 7단계 배지(3페이지 유리한 대학 찾기·4페이지 가능성 보기 공용, 2026-11-23 4페이지로 옮김).
@@ -20,9 +20,11 @@ export function CsatScore({ band, final = false }: { band?: ReferenceBandDto | n
   // 2026-12-17 서버 dep_r148: 내신 넣은 줄은 '총점 (수능 X + 내신 Y)'
   const split = schoolRecordSplit(band);
   if (split) return (
-    <span className="score" title={`대학 환산 총점입니다. 성적표 성적을 이 대학 방식으로 계산한 수능 반영분 ${split.csat}점에 입력한 내신 ${split.record}점을 더했습니다.`}>
+    <span className="score" title={split.assumed
+      ? `대학 환산 총점입니다. 수능 반영분 ${split.csat}점에 학생부 가정 점수 ${split.record}점을 더했습니다(에듀터치 추정).`
+      : `대학 환산 총점입니다. 성적표 성적을 이 대학 방식으로 계산한 수능 반영분 ${split.csat}점에 입력한 내신 ${split.record}점을 더했습니다.`}>
       <b className="num">{split.total}</b>
-      <small className="sr-split">(수능 {split.csat} + 내신 {split.record})</small>
+      <small className="sr-split">{split.assumed ? `(수능 ${split.csat} + 학생부 ${split.record} 가정)` : `(수능 ${split.csat} + 내신 ${split.record})`}</small>
     </span>
   );
   const range = s.low === s.high ? s.low : `${s.low}~${s.high}`;
@@ -57,6 +59,12 @@ export function CsatBadge({ band, id, final = false }: { band?: ReferenceBandDto
     ? `${final ? "대학 환산 기준" : "가채점 점수"}에 따라 ${BAND[band.code].label}부터 ${BAND[upper].label}까지 나옵니다. 지원 자격은 모집요강에서 확인하세요`
     : `${tone.desc} 지원 자격은 모집요강에서 확인하세요`) + (combo ? ` ${combo}` : "");
   // 2026-12-13 하태성 님 지적: 목록 배지 뒤 근거 꼬리표(수능 기준·유사 학과 기준·일반전형 기준·비교)를 뺀다. 근거는 상세 설명과 마우스 설명에
+  // 2026-12-17 서버 dep_r149: 정성 가정 학교는 단계 옆 노란 '정성 가정', 아래 '학생부 98.5/100점 가정'
+  const ra = recordAssumptionOf(band);
+  if (ra) {
+    const note = `${assumptionDetail(ra)} 에듀터치 추정`;
+    return <><span className={`st ${tone.cls}`} title={`${note} ${title}`}>{csatBandText(band)}</span><small className="sr-tag ra" title={note}>정성 가정</small><small className="ra-line">{assumptionLine(ra)}</small></>;
+  }
   // 2026-12-17: 내신을 넣어 판정한 줄은 단계 옆에 '내신 반영'
   return sr ? <><span className={`st ${tone.cls}`} title={title}>{csatBandText(band)}</span><small className="sr-tag" title={SCHOOL_RECORD_APPLIED_NOTE}>내신 반영</small></> : <span className={`st ${tone.cls}`} title={title}>{csatBandText(band)}</span>;
 }

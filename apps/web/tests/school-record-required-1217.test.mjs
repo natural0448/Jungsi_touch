@@ -25,7 +25,7 @@ test("새 사유는 '내신 입력 필요'와 정해진 안내", () => {
   const v = csatNoJudgmentView(id, overall(d));
   assert.equal(v.label, "내신 입력 필요");
   assert.equal(v.cls, "check");
-  assert.equal(v.desc, "이 대학은 학생부(내신) 점수를 함께 반영합니다. 대학별 내신 환산점수를 입력하면 판정을 볼 수 있습니다. 입력 기능은 곧 열립니다.");
+  assert.equal(v.desc, "이 학과는 학생부 점수를 함께 반영합니다. 대학별 내신 점수를 넣으면 판정합니다.");
   assert.equal(SCHOOL_RECORD_REQUIRED.label, "내신 입력 필요");
 });
 

@@ -54,13 +54,42 @@ const short = (c: number) => { const t = (c / 100).toFixed(2); return t.replace(
  * 2026-12-17 서버 dep_r148(하태성 님 결정): 내신 넣은 줄의 '내 환산점수' = 수능 반영분 + 입력 내신.
  * school_score.central(대학 총점) − school_record_points(입력 내신) = 수능 반영분. 값이 없거나 모양이 다르면 null(점수 칸은 총점만)
  */
-export function schoolRecordSplit(b: { score_scope?: string | null; school_record_points?: string | null; school_score?: { central: string | null } | null } | null | undefined): { total: string; csat: string; record: string } | null {
-  if (!isSchoolRecordApplied(b)) return null;
-  const total = b?.school_score?.central, pts = b?.school_record_points;
+export type RecordAssumption = { component: string; cap: string; assumed: string; in_total: boolean };
+type SplitBand = { score_scope?: string | null; school_record_points?: string | null; school_score?: { central: string | null } | null; record_assumption?: unknown } | null | undefined;
+/**
+ * 2026-12-17 서버 dep_r149(하태성 님 결정, 견본 승인안): 정성평가 학교는 학생부를 만점의 98.5%로 가정해 비교한다('정성 가정').
+ * 모양이 다르면 null(표시하지 않는다)
+ */
+export function recordAssumptionOf(b: { record_assumption?: unknown } | null | undefined): RecordAssumption | null {
+  const a = b?.record_assumption as Partial<RecordAssumption> | null | undefined;
+  if (!a || typeof a !== "object" || typeof a.component !== "string" || typeof a.cap !== "string" || typeof a.assumed !== "string" || typeof a.in_total !== "boolean") return null;
+  if (!CENTS.test(a.cap) || !CENTS.test(a.assumed) || cents(a.assumed) > cents(a.cap)) return null;
+  return { component: a.component.trim(), cap: a.cap, assumed: a.assumed, in_total: a.in_total };
+}
+/** 4페이지 줄 아래 한 줄: '학생부 98.5/100점 가정' */
+export const assumptionLine = (a: RecordAssumption) => `학생부 ${short(cents(a.assumed))}/${short(cents(a.cap))}점 가정`;
+/** 서울대 정성 가정(기본 + 평가) 덧붙임 */
+function snuParts(a: RecordAssumption): string {
+  const c = cents(a.cap), v = cents(a.assumed);
+  if (c === 2000 && v === 1970) return "(기본 15점 + 평가 4.7점)";
+  if (c === 4000 && v === 3940) return "(기본 30점 + 평가 9.4점)";
+  return "";
+}
+/** 상세 문장(견본 승인안). 끝의 '에듀터치 추정'은 화면이 따로 붙인다 */
+export function assumptionDetail(a: RecordAssumption): string {
+  return `${a.component || "학생부"} ${short(cents(a.cap))}점 중 ${short(cents(a.assumed))}점 가정${snuParts(a)}. 합격선 학생도 같은 점수로 보고 수능 성적만으로 비교한 결과입니다. 실제 평가 점수에 따라 달라질 수 있습니다.`;
+}
+
+export function schoolRecordSplit(b: SplitBand): { total: string; csat: string; record: string; assumed: boolean } | null {
+  // 정성 가정 학교 중 총점에 가정 점수를 더한 줄(in_total)도 같은 모양 — 더한 값은 assumed
+  const ra = recordAssumptionOf(b);
+  const assumed = !isSchoolRecordApplied(b) && !!ra?.in_total;
+  if (!isSchoolRecordApplied(b) && !assumed) return null;
+  const total = b?.school_score?.central, pts = assumed ? (b?.school_record_points ?? ra!.assumed) : b?.school_record_points;
   if (typeof total !== "string" || typeof pts !== "string" || !CENTS.test(total) || !CENTS.test(pts)) return null;
   const c = cents(total) - cents(pts);
   if (c < 0) return null;
-  return { total, csat: (c / 100).toFixed(2), record: short(cents(pts)) };
+  return { total, csat: (c / 100).toFixed(2), record: short(cents(pts)), assumed };
 }
 /** 내신 넣은 줄의 위치·유불리는 수능 반영분 분포 기준(다른 지원자 학생부 자료 없음) */
 export const SCHOOL_RECORD_RANK_NOTE = "수능 반영분 기준";
@@ -140,10 +169,16 @@ export function departmentName(d: SchoolRecordDepartment): string | null {
   return (d.department ?? d.name ?? null)?.trim() || null;
 }
 
-/** 열린 묶음 가운데 아직 값이 없는 것이 있으면 '입력 필요' */
-export const needsInput = (s: SchoolRecordSchoolDto) => s.groups.some((g) => g.input_open && (g.value === null || g.value === undefined || g.value === ""));
+const hasValue = (g: SchoolRecordGroupDto) => !(g.value === null || g.value === undefined || g.value === "");
+/** 열린 묶음 수와 값을 넣은 묶음 수 */
+export function entryCount(s: SchoolRecordSchoolDto): { open: number; filled: number } {
+  const open = s.groups.filter((g) => g.input_open);
+  return { open: open.length, filled: open.filter(hasValue).length };
+}
+/** 열린 묶음이 있는데 하나도 넣지 않았으면 '입력 필요'(하나라도 넣었으면 아니다 — 2026-12-17 운영 확인) */
+export const needsInput = (s: SchoolRecordSchoolDto) => { const c = entryCount(s); return c.open > 0 && c.filled === 0; };
 /** 모든 열린 묶음에 값이 있으면 '입력함' */
-export const allEntered = (s: SchoolRecordSchoolDto) => s.groups.some((g) => g.input_open) && !needsInput(s);
+export const allEntered = (s: SchoolRecordSchoolDto) => { const c = entryCount(s); return c.open > 0 && c.filled === c.open; };
 
 /** 모집단위 번호 → 그 학교 번호(4페이지 '입력하기' 연결) */
 export function schoolOfOffering(schools: SchoolRecordSchoolDto[], offeringId: string): string | null {

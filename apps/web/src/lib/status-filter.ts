@@ -9,7 +9,7 @@ import { positionNoteOf } from "./position-note";
   - 정식 판정(ready)의 7단계(band), 지원 조건 미충족(ineligible)
   - 그 밖(판정 준비 중·정식 판정의 옛 3구분·분석 없음)은 other
 */
-export const STATUS_KEYS = ["stable", "downward", "target", "aspirational", "upward", "challenge", "outside", "line", "none", "ineligible", "other"] as const;
+export const STATUS_KEYS = ["stable", "downward", "target", "aspirational", "upward", "challenge", "outside", "line", "none", "ineligible", "record", "other"] as const;
 export type StatusKey = (typeof STATUS_KEYS)[number];
 
 /** 칩 이름(실채점 리포트면 none 만 '실채점 판정 준비 중', 2026-11-30) */
@@ -26,6 +26,7 @@ export const STATUS_LABEL: Record<StatusKey, string> = {
   line: "합격선 대비 위치",
   none: "가채점 판정 준비 중",
   ineligible: "지원 조건 미충족",
+  record: "내신 입력 필요",
   other: "그 밖",
 };
 

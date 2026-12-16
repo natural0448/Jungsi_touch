@@ -363027,6 +363027,13 @@
         "REQ-12"
       ],
       "summary": "내신 넣은 줄의 내 환산점수(수능+내신)·위치 수능 반영분 기준 표시(서버 dep_r148)"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "정성 가정 표시(서버 dep_r149), 내신 미입력 줄 따로 펼침·필터 칩, 학교 카드 일부 입력 표시"
     }
   ],
   "p1_recruitment_score_review_verification": {

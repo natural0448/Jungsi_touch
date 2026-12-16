@@ -34,7 +34,8 @@ function rankText(b?: ReferenceBandDto | null): string | null {
   const range = r.best && r.worst && r.best !== r.worst ? `${r.best}~${r.worst}` : null;
   const t = r.central && range ? `상위 ${main}% (${range})` : range ? `상위 ${range}%` : `상위 ${main}%`;
   // 2026-12-17 서버 dep_r148: 내신 넣은 줄의 위치는 수능 반영분 분포 기준
-  return b?.score_scope === "school_record_applied" ? `${t} · 수능 반영분 기준` : t;
+  const ra = b?.record_assumption as { in_total?: unknown } | undefined;
+  return b?.score_scope === "school_record_applied" || ra?.in_total === true ? `${t} · 수능 반영분 기준` : t;
 }
 
 export function CsatPickedTable({ items, bands, a, print = false, min = {}, single = false, limits = {} }: { items: PickedItem[]; bands: Record<string, ReferenceBandDto>; a: OverallAnalysisDto; print?: boolean; min?: Record<string, CsatMinimum>; single?: boolean; limits?: PickedLimits }) {
@@ -79,7 +80,7 @@ export function CsatPickedTable({ items, bands, a, print = false, min = {}, sing
                           {o.track && <small> · {o.track}</small>}
                         </th>
                         <td data-l="지원가능성">
-                          {band && !ineligible ? <><CsatBadge band={band} id={it.offering_id} final={isCsatFinalOverall(a)} />{scope==="component" && <small> · {conditions(it.offering_id)||"수능 성분만 비교"}</small>}</> : ex ? <span className={`st ${exceptionCls(ex)}`} title={ex.desc}>{ex.label}</span> : <><span className={`st ${nj?.cls ?? "check"}`} title={nj?.desc ?? POSITION_NONE_DESC}>{nj?.label ?? positionNoneLabel(isCsatFinalOverall(a))}</span>{single && nj?.label === "내신 입력 필요" && <Link className="sr-go" href={schoolRecordHref(it.offering_id)}>입력하기</Link>}</>}
+                          {band && !ineligible ? <><CsatBadge band={band} id={it.offering_id} final={isCsatFinalOverall(a)} />{scope==="component" && <small> · {conditions(it.offering_id)||"수능 성분만 비교"}</small>}</> : ex ? <span className={`st ${exceptionCls(ex)}`} title={ex.desc}>{ex.label}</span> : <><span className={`st ${nj?.cls ?? "check"}`} title={nj?.desc ?? POSITION_NONE_DESC}>{nj?.label ?? positionNoneLabel(isCsatFinalOverall(a))}</span>{single && nj?.label === "내신 입력 필요" && <Link className="sr-go" href={schoolRecordHref(it.offering_id)}>내신 입력하기</Link>}</>}
                         </td>
                         <td className="r" data-l="내 환산점수">{band?.school_score ? <CsatScore band={band} /> : c1 ? <span className="score" title={c1.label}><b className="num">{c1.central ?? `${c1.low}~${c1.high}`}</b></span> : "—"}</td>
                         <td className="r num" data-l={TERM.school}>{rank ?? "—"}</td>

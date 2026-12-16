@@ -1,6 +1,6 @@
 import { AccessDenied, ConnectionError, type Caller, type JungsiSource } from "@/lib/api";
 import {
-  SCHOOL_RECORD_INTRO, allEntered, correctionsLeft, orderSchoolRecords, schoolOfOffering, schoolRecordLocked, schoolRecordsOf,
+  SCHOOL_RECORD_INTRO, allEntered, correctionsLeft, entryCount, orderSchoolRecords, schoolOfOffering, schoolRecordLocked, schoolRecordsOf,
   type SchoolRecordSchoolDto,
 } from "@/lib/school-record";
 import { SchoolRecordForm } from "./school-record-form";
@@ -52,7 +52,7 @@ export async function SchoolRecords({ src, caller, picked, focus, saved }: { src
               <summary>
                 <b>{s.school}</b>
                 {p && <span className="tag pick">담은 학교</span>}
-                {n ? <span className="tag need">입력 필요</span> : allEntered(s) ? <span className="tag done">입력함</span> : null}
+                {n ? <span className="tag need">입력 필요</span> : allEntered(s) ? <span className="tag done">입력함</span> : entryCount(s).filled > 0 ? <span className="tag part">일부 입력 {entryCount(s).filled}/{entryCount(s).open}</span> : null}
                 <small className="sr-left">{left === null ? "한도 없음(관리자 미리보기)" : schoolRecordLocked(s) ? "정정 횟수 소진" : s.saves_used === 0 ? `첫 입력 전 · 정정 ${left}회` : `남은 정정 ${left}회`}</small>
               </summary>
               {f && saved && <p className="sr-done" role="status">저장했습니다. 3·4·5페이지 결과는 새 내신 점수로 다시 계산됩니다.</p>}

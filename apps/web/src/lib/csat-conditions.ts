@@ -62,7 +62,7 @@ export function csatNoJudgmentView(offeringId: string, a: OverallAnalysisDto | n
   return note ? { ...v, note } : v;
 }
 /** 내신 입력 전 안내(4페이지 줄·상세, 3페이지·리포트·전문가 같은 문구) */
-export const SCHOOL_RECORD_REQUIRED: NoJudgmentView = { label: "내신 입력 필요", cls: "check", desc: "이 대학은 학생부(내신) 점수를 함께 반영합니다. 대학별 내신 환산점수를 입력하면 판정을 볼 수 있습니다. 입력 기능은 곧 열립니다." };
+export const SCHOOL_RECORD_REQUIRED: NoJudgmentView = { label: "내신 입력 필요", cls: "check", desc: "이 학과는 학생부 점수를 함께 반영합니다. 대학별 내신 점수를 넣으면 판정합니다." };
 const MOKPO_PHARM = new Set(["2027:1000000542", "2027:1000008002"]);
 const SANGJI_A = new Set(["2027:1000007220", "2027:1000007222"]);
 function noJudgmentView(offeringId: string, a: OverallAnalysisDto | null | undefined, min?: CsatMinimum | null): NoJudgmentView | null {

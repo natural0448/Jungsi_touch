@@ -504,3 +504,4 @@
 .rp .sr-confirm p{margin:0 0 10px;font-size:14px}
 .rp .sr-confirm .acts{display:flex;gap:8px;flex-wrap:wrap}
 @media (max-width:560px){.rp .sr-groups>li{grid-template-columns:minmax(0,1fr)}.rp .sr-groups>li input,.rp .sr-groups>li select,.rp .sr-groups>li>.st{grid-column:1;grid-row:auto}}
+.rp .sr-card .tag.part{border-color:var(--brand);color:var(--brand)}

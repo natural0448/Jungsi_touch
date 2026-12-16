@@ -24,7 +24,7 @@ import { POSITION_LINE_DESC, POSITION_NONE_DESC, positionNoneLabel, positionNote
 import { ckuOfficialHistory } from "@/lib/cku-official-history";
 import { REFERENCE_PERCENTILE_NOTE, REFERENCE_PERCENTILE_TITLE, referencePercentText } from "@/lib/reference-percentile";
 import { page } from "@/lib/routes";
-import { SCHOOL_RECORD_RANK_NOTE, isSchoolRecordApplied, schoolRecordHref, schoolRecordSplit } from "@/lib/school-record";
+import { SCHOOL_RECORD_RANK_NOTE, assumptionDetail, isSchoolRecordApplied, recordAssumptionOf, schoolRecordHref, schoolRecordSplit } from "@/lib/school-record";
 import { SchoolReflectedLine } from "@/components/school-reflected";
 import { IssueItem } from "./recruit-parts";
 import { YearEvidence } from "./p1-year-cell";
@@ -144,6 +144,9 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
   // 2026-12-17 서버 dep_r148: 내신 넣은 줄(school_record_applied)은 점수 = 수능 반영분 + 입력 내신, 위치·유불리는 수능 반영분 기준
   const srApplied = isSchoolRecordApplied(band);
   const split = schoolRecordSplit(band);
+  // 2026-12-17 서버 dep_r149: 정성 가정 학교(record_assumption). 총점에 더한 줄(in_total)도 위치·유불리는 수능 반영분 기준
+  const ra = judged ? recordAssumptionOf(band) : null;
+  const rankNote = srApplied || !!ra?.in_total;
   const tone = judged ? BAND[judged.code] : null;
   const upper = judged?.upper_code && judged.upper_code !== judged.code ? BAND[judged.upper_code] : null;
   // 무료 공개 응답(2026-11-26)은 정확한 위치 대신 같은 단계 점수대 안 위치(position_share)만 온다
@@ -211,10 +214,10 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
           {s ? (
             <>
               <div className="big num">{s.central ?? range}</div>
-              {split && <p className="key num">수능 {split.csat} + 내신 {split.record}</p>}
+              {split && <p className="key num">{split.assumed ? `수능 ${split.csat} + 학생부 ${split.record} 가정` : `수능 ${split.csat} + 내신 ${split.record}`}</p>}
               <p>
                 {s.central !== null && s.low !== s.high && <>범위 {range} · </>}
-                <span className="tag">{srApplied ? "수능 반영분 + 입력 내신" : "학교 수능 반영분"} · 2027 {EXAM}</span>
+                <span className="tag">{srApplied ? "수능 반영분 + 입력 내신" : split?.assumed ? "수능 반영분 + 학생부 가정" : "학교 수능 반영분"} · 2027 {EXAM}</span>
               </p>
               <p>{final ? "성적표 성적을 이 대학 방식으로 계산한 값입니다." : "가채점 성적을 이 대학 방식으로 계산한 값입니다. 성적표가 나오면 달라질 수 있습니다."}</p>
             </>
@@ -247,7 +250,7 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
                 {rk.central !== null && rkRange && <>범위 상위 {rkRange}%</>}
               </p>
               <p className="rk-dir">숫자가 작을수록 앞</p>
-              {srApplied && <p className="key">{SCHOOL_RECORD_RANK_NOTE}(다른 지원자의 학생부 자료가 없어 내신은 넣지 않은 위치)</p>}
+              {rankNote && <p className="key">{SCHOOL_RECORD_RANK_NOTE}(다른 지원자의 학생부 자료가 없어 학생부는 넣지 않은 위치)</p>}
               <p>{POSITION_NOTE}</p>
               <span className="note">{GROUP.schoolShort} · 같은 점수 포함</span>
             </>
@@ -280,6 +283,7 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
               </div>
               <p>{component ? "수능 반영분 기준입니다. 전형 전체의 최종 판정은 제공하지 않습니다." : tone.desc}</p>
               {srApplied && <p className="key">입력한 내신 점수를 함께 넣어 판정했습니다. 자동 추천·와일드카드에는 넣지 않습니다.</p>}
+              {ra && <p className="key ra-detail"><span className="sr-tag ra">정성 가정</span> {assumptionDetail(ra)} <small>에듀터치 추정</small></p>}
               {why?.exact && <p className="key num">{why.exact}</p>}
               {upper && <p>{final ? "대학 환산 기준에 따라" : "가채점 점수 범위에 따라"} {tone.label}부터 {upper.label}까지 나옵니다.</p>}
             </>
@@ -294,7 +298,7 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
               <p>{noJudgment?.desc ?? "이 모집단위는 판정 근거가 아직 없어 단계를 내지 않았습니다."}</p>
               {noJudgment?.note && <p className="key">{noJudgment.note}</p>}
               {/* 2026-12-17: 개인 실채점(policy 있음)만 2페이지 내신 입력으로. 전문가용은 표시만 */}
-              {policy && noJudgment?.label === "내신 입력 필요" && <p><Link className="btn" href={schoolRecordHref(o.offering_id)}>내신 점수 입력하기</Link></p>}
+              {policy && noJudgment?.label === "내신 입력 필요" && <p><Link className="btn p" href={schoolRecordHref(o.offering_id)}>내신 입력하기</Link></p>}
             </>
           )}
         </section>
@@ -304,7 +308,7 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
             <>
               <div className={`big num ${gain.tone}`}><span className="advw">{gain.tone === "split" && final ? "환산 기준에 따라 갈림" : CSAT_GAIN_WORD[gain.tone]}</span>{gain.locked ? null : <> {gain.text}<small>%p</small></>}</div>
               {gain.locked && <p className="lock-note">유불리 크기(%p)와 비교 근거는 {FREE_LOCK_NOTE}</p>}
-              {srApplied && <p className="key">{SCHOOL_RECORD_RANK_NOTE}</p>}
+              {rankNote && <p className="key">{SCHOOL_RECORD_RANK_NOTE}</p>}
               <p>
                 {gain.tone === "split" ? (final ? "적용 가능한 대학 환산 기준에 따라 유불리가 달라집니다." : "가채점 결과에 따라 이 대학 방식이 유리할 수도, 불리할 수도 있습니다. 성적표가 나오면 한쪽으로 정해집니다.") : gain.range && <>범위 {gain.range}%p</>}
               </p>
