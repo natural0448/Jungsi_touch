@@ -362964,6 +362964,13 @@
         "REQ-12"
       ],
       "summary": "4페이지 판정 나온 학교 먼저 끔"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "모집군 칩 여러 개 선택"
     }
   ],
   "p1_recruitment_score_review_verification": {

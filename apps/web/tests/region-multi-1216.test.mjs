@@ -32,7 +32,8 @@ test("수업지 보정은 목록 포함으로", () => {
 
 test("칩은 켜고 끄기, 안내 한 줄", () => {
   const s = readFileSync(new URL("../src/app/admissions/possibilities/catalog-browse.tsx", import.meta.url), "utf8");
-  assert.match(s, /const next = regionValue\(isOn \? sel\.filter\(\(x\) => x !== i\.v\) : \[\.\.\.sel, i\.v\]\);/);
-  assert.match(s, /여러 지역 함께 선택 가능/);
+  assert.match(s, /const next = value\(isOn \? sel\.filter\(\(x\) => x !== i\.v\) : \[\.\.\.sel, i\.v\]\);/);
+  assert.match(s, /label="지역" cur=\{cur\} destination=\{destination\} k="region" multi/);
+  assert.match(s, /여러 \{label\} 함께 선택 가능/);
   assert.match(readFileSync(new URL("../src/app/admissions/possibilities/query.ts", import.meta.url), "utf8"), /region: regionValue\(regionList\(one\(sp\.region, 100\)\)\)/);
 });

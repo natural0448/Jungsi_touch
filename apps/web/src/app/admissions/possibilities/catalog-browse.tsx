@@ -34,7 +34,7 @@ import { ItemShell } from "./item-shell";
 import { PrefetchLater, PrefetchLink } from "@/components/prefetch-later";
 import { expandUniversityQuery } from "../../../lib/university-alias";
 import { MineBasis, MineCells, MineConds, MineDetail, MineLegend, MineTray, cellOf } from "./mine-parts";
-import { cursorAt, cursorIndex, GROUPS, hrefWith, LIMIT, parseQuery, skipEmptyPages, toSearch, type CatalogDestination, type Query, YEAR } from "./query";
+import { cursorAt, cursorIndex, GROUPS, groupList, groupValue, hrefWith, LIMIT, parseQuery, skipEmptyPages, toSearch, type CatalogDestination, type Query, YEAR } from "./query";
 import "./possibilities.css";
 
 /**
@@ -591,7 +591,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
             <button className="btn p" type="submit">검색</button>
           </Form>
           <ChipRow label="지역" cur={cur} destination={destination} k="region" multi items={REGIONS.map((r) => ({ v: r, label: r }))} />
-          <ChipRow label="모집군" cur={cur} destination={destination} k="group" items={GROUPS.map((g) => ({ v: g, label: `${g}군` }))} />
+          <ChipRow label="모집군" cur={cur} destination={destination} k="group" multi items={GROUPS.map((g) => ({ v: g, label: `${g}군` }))} />
           {report && <StatusChips cur={cur} destination={destination} final={csatFinalOnly(report)} />}
           {favs && (
             <div className="cfilter">
@@ -830,7 +830,7 @@ function StatusChips({ cur, destination, final = false }: { cur: Query; destinat
 function favoriteResult(f: Favorites | null, cur: Query): CatalogSearchDto<OfferingDto> {
   const has = (v: string | null | undefined, q?: string) => !q || (v ?? "").includes(q);
   const items = (f?.items ?? [])
-    .filter((o) => o.academic_year === YEAR && has(o.university_name, expandUniversityQuery(cur.university_q)) && has(o.department, cur.department_q) && (!cur.region || regionList(cur.region).includes(o.region ?? "")) && (!cur.group || o.group.startsWith(cur.group)))
+    .filter((o) => o.academic_year === YEAR && has(o.university_name, expandUniversityQuery(cur.university_q)) && has(o.department, cur.department_q) && (!cur.region || regionList(cur.region).includes(o.region ?? "")) && (!cur.group || groupList(cur.group).some((g) => o.group.startsWith(g))))
     .sort((a, b) => uniSortName(a.university_name).localeCompare(uniSortName(b.university_name), "ko") || a.department.localeCompare(b.department, "ko"));
   return { status: "ready", reason_code: null, items, matching_offering_count: items.length, matching_school_count: new Set(items.map((o) => o.university_id)).size, catalog_version: null, as_of: null, next_cursor: null };
 }
@@ -841,13 +841,14 @@ function ChipRow({ label, cur, destination, k, items, multi = false }: {
   destination: CatalogDestination;
   k: "region" | "group";
   items: { v: string; label: string }[];
-  /** 2026-12-16 지역: 여러 개 켜고 끄기('전체'는 모두 해제) */
+  /** 2026-12-16 지역·모집군: 여러 개 켜고 끄기('전체'는 모두 해제) */
   multi?: boolean;
 }) {
   const on = cur[k];
   const link = (patch: Partial<Query>) => hrefWith(cur, patch, destination);
   if (multi) {
-    const sel = regionList(on);
+    const [list, value] = k === "group" ? [groupList, groupValue] : [regionList, regionValue];
+    const sel = list(on);
     return (
       <div className="cfilter">
         <span className="lab">{label}</span>
@@ -857,14 +858,14 @@ function ChipRow({ label, cur, destination, k, items, multi = false }: {
           </Link>
           {items.map((i) => {
             const isOn = sel.includes(i.v);
-            const next = regionValue(isOn ? sel.filter((x) => x !== i.v) : [...sel, i.v]);
+            const next = value(isOn ? sel.filter((x) => x !== i.v) : [...sel, i.v]);
             return (
               <Link key={i.v} href={link({ [k]: next, open: undefined })} className={isOn ? "on" : undefined} aria-pressed={isOn} scroll={false}>
                 {i.label}
               </Link>
             );
           })}
-          <small className="chip-hint">여러 지역 함께 선택 가능</small>
+          <small className="chip-hint">여러 {label} 함께 선택 가능</small>
         </div>
       </div>
     );
