@@ -65,3 +65,10 @@ test("전문가용(dep_pro_r117): ① 학교 카드·저장 동작·'내신 입�
   assert.match(read("src/app/admissions/possibilities/catalog-browse.tsx"), /srBase=\{pro\?\.srBase\}/);
   assert.match(read("src/app/pro/students/[studentId]/possibilities/page.tsx"), /srBase: proTabHref\(v\.svc\.org_id, v\.student\.student_id, ""\)/);
 });
+
+test("영역 클래스는 화면 읽기 전용 숨김 .sr 과 겹치지 않는다(전문가 pro.css .et .pro .sr, 2026-12-17 운영)", () => {
+  const r = read("src/app/reports/me/school-records.tsx");
+  assert.match(r, /className="rp-sec rp-srec"/);
+  assert.doesNotMatch(r, /className="[^"]*\bsr\b[^"-]*"/);
+  assert.doesNotMatch(read("src/app/reports/me/report.css"), /\.rp \.sr /);
+});

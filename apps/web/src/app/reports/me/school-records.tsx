@@ -100,7 +100,7 @@ export async function SchoolRecords({ src, caller, picked, focus, saved, read: r
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <section aria-labelledby="sr-h" className="rp-sec sr" id="school-record">
+    <section aria-labelledby="sr-h" className="rp-sec rp-srec" id="school-record">
       <h2 id="sr-h">대학별 내신 점수</h2>
       {children}
     </section>

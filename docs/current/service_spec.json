@@ -363041,6 +363041,13 @@
         "REQ-12"
       ],
       "summary": "2페이지 학생부 입력 학교마다 한 칸(서버 dep_r151), 전문가 ① 대학별 내신 점수·내신 입력하기 연결(dep_pro_r117)"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "전문가 ① 대학별 내신 점수 영역이 숨김 클래스(.sr)와 겹쳐 안 보이던 것 고침"
     }
   ],
   "p1_recruitment_score_review_verification": {
