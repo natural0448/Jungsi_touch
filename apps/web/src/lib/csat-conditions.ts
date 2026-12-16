@@ -62,6 +62,7 @@ export function csatNoJudgmentView(offeringId: string, a: OverallAnalysisDto | n
   return note ? { ...v, note } : v;
 }
 const MOKPO_PHARM = new Set(["2027:1000000542", "2027:1000008002"]);
+const SANGJI_A = new Set(["2027:1000007220", "2027:1000007222"]);
 function noJudgmentView(offeringId: string, a: OverallAnalysisDto | null | undefined, min?: CsatMinimum | null): NoJudgmentView | null {
   if (!a) return null;
   // 2026-11-25: 서버 일시 장애로 판정을 받지 못한 행을 '비교 기준 확인 필요'로 보이지 않는다(11-24 22:09 운영 503)
@@ -76,9 +77,9 @@ function noJudgmentView(offeringId: string, a: OverallAnalysisDto | null | undef
     if (why === "C") return { label: "지원 조건 미충족", cls: "inel", desc: "이 모집단위는 2027 모집요강에서 사회탐구 1과목 이상 응시를 필수로 합니다(지정과목 미응시 시 선발 제외)." };
     // 2026-11-29: 고려대 세종 약학(2441·2442)은 서버가 수학 확통·과탐 1과목 이하를 '조건'으로 알린다
     if (KU_SEJONG_PHARM.has(offeringId)) return { label: "지원 조건 미충족", cls: "inel", desc: "이 모집단위는 2027 모집요강에서 수학 미적분 또는 기하와 과학탐구 2과목 응시를 지원 자격으로 합니다(과탐 2과목 필수)." };
-    // 2026-12-16 회신28 후속 3절(서버 dep_r143): R03·R04 선택과목 제한·S2(과탐 2과목 미만)로 탈락한 행은 '지원 조건 미충족'(7222는 비교축 보류가 먼저라 여기 오지 않음)
+    // 2026-12-16 회신28 후속 3절(서버 dep_r143): R03·R04 선택과목 제한·S2(과탐 2과목 미만)로 탈락한 행은 '지원 조건 미충족'(7222는 dep_r143부터 R04 실패가 보류라 여기 오는 것은 S2뿐 — 7220과 같은 문구, 12-16 추가 요청)
     if (MOKPO_PHARM.has(offeringId)) return { label: "지원 조건 미충족", cls: "inel", desc: "국립목포대 약학과는 수학 미적분 또는 기하와 과학탐구 2과목(화학·생명과학 계열 1과목 이상) 응시를 지원 자격으로 합니다. 지금 입력한 과목은 이 조건을 채우지 않습니다." };
-    if (offeringId === "2027:1000007220") return { label: "지원 조건 미충족", cls: "inel", desc: "상지대 한의예과 A형은 수학 미적분 또는 기하와 서로 다른 과학탐구 2과목 응시를 지원 자격으로 합니다. 지금 입력한 과목은 이 조건을 채우지 않습니다." };
+    if (SANGJI_A.has(offeringId)) return { label: "지원 조건 미충족", cls: "inel", desc: "상지대 한의예과 A형은 수학 미적분 또는 기하와 서로 다른 과학탐구 2과목 응시를 지원 자격으로 합니다. 지금 입력한 과목은 이 조건을 채우지 않습니다." };
     // 서울대 간호·식품영양·의류는 유형Ⅰ 점수 안내가 먼저다(유형Ⅱ-2 경로가 이 조합을 받지 않아 서버가 '조건'으로 알린다)
     if (!SNU_TYPE1.has(offeringId)) return MISMATCH("이 모집단위는 2027 반영 과목(과학탐구 분야·과목, 수학 선택 등)이 정해져 있습니다.");
   }
