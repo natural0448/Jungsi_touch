@@ -125,7 +125,15 @@ export function noPositionReason(label: string): string {
 }
 /** 보류 칸(2026-12-15 담당자 회신24·25)의 위치 칸 문구 */
 const HOLD_REASON = "값 확인 중이라 위치로 바꾸지 않음";
-type Line = { pub: ReactNode; cut: string | null; mine: string | null; reason: string | null };
+type Line = { pub: ReactNode; cut: string | null; mine: ReactNode | null; reason: string | null };
+/** 2026-12-16 하태성 님 지적: '내 위치와 비교' 칸은 방향을 말로(상위 %는 작을수록 앞). 내 위치 숫자는 표 밖에 한 번만 */
+export function cmpText(c: NonNullable<CutoffLine["cmp"]>): string {
+  return c.dir === "ahead" ? `${c.gap}%p 앞` : c.dir === "behind" ? `${c.gap}%p 뒤` : c.dir === "same" ? "같음" : "비슷(범위 걸침)";
+}
+function cmpCell(l: CutoffLine): ReactNode {
+  if (!l.cmp) return null;
+  return <span className={`yt-cmp ${l.cmp.dir}`}>{cmpText(l.cmp)}{l.basis === "overall" ? <small> 전체 성적 기준</small> : null}</span>;
+}
 
 /** 모형 추정 위치 칸 문구(서버 label 은 따로, 화면에 '참고'를 쓰지 않음 11-22)(2026-12-15 회신26 답신). 내 위치와 견주지 않는다 */
 function refText(r: YearCutoffRefDto): string {
@@ -191,7 +199,7 @@ export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note
     out.push({
       pub: <>{pub}{l.scope && <span className="cl-s"> · {l.scope}</span>}</>,
       cut: `상위 ${l.cutoff}%`,
-      mine: suppress || !l.mine ? null : `상위 ${l.mine}%${l.basis === "overall" ? " (전체 성적)" : ""}`,
+      mine: suppress || !l.mine ? null : cmpCell(l),
       reason: null,
     });
   }

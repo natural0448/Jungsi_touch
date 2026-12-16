@@ -223,6 +223,7 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
               <p>
                 {rk.central !== null && rkRange && <>범위 상위 {rkRange}%</>}
               </p>
+              <p className="rk-dir">숫자가 작을수록 앞</p>
               <p>{POSITION_NOTE}</p>
               <span className="note">{GROUP.schoolShort} · 같은 점수 포함</span>
             </>
@@ -503,6 +504,7 @@ function PercentileCard({ a }: { a: AssessmentDto }) {
             상위 {top}
             <small>%</small>
           </div>
+          <p className="rk-dir">숫자가 작을수록 앞</p>
           {(kind || pop) && (
             <p className="tags">
               {kind && <span className="tag">{kind.label}</span>}
@@ -812,8 +814,15 @@ function Years({ a, overall, final = false, schoolMine = null }: { final?: boole
   const cut = yearCutoffLines(a, overall, schoolMine);
   const past = (y: number) => y >= 2024 && y <= 2026;
   const all = Array.from(new Set([2026, 2025, 2024, ...metrics.map((m) => m.academic_year).filter(past), ...cut.map((c) => c.year)])).sort((x, y) => y - x);
+  // 2026-12-16 하태성 님 지적: 내 위치는 표 밖에 한 번만, 숫자가 작을수록 앞이라는 안내와 함께
+  const me = cut.flatMap((c) => c.lines).find((l) => l.mine);
   return (
     <div className="years">
+      {me && (
+        <p className="yt-me">
+          상위 %는 숫자가 작을수록 앞입니다. 내 위치: <b className="num">상위 {me.mine}%</b>({me.basis === "overall" ? TERM.overall : "이 대학 방식"})
+        </p>
+      )}
       <table className="yt">
         {/* 2026-11-29 담당자 회신(관동대 905점): 이 표의 값은 과거 입결이라 2027 내 점수와 성격이 다르다는 것을 표 이름에 적는다 */}
         <caption>연도별 근거 · 과거 입시결과</caption>
@@ -825,7 +834,7 @@ function Years({ a, overall, final = false, schoolMine = null }: { final?: boole
             <th scope="col" className="r">충원인원</th>
             <th scope="col">{TERM.published}</th>
             <th scope="col" className="r">{TERM.pastCut}</th>
-            <th scope="col" className="r">{TERM.school}</th>
+            <th scope="col" className="r">내 위치와 비교</th>
           </tr>
         </thead>
         {all.map((yr) => {

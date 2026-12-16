@@ -362915,6 +362915,13 @@
         "REQ-12"
       ],
       "summary": "비교점 이름표·설명 서버 값 그대로(eq12)"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "연도별 근거 내 위치와 비교(앞·뒤)"
     }
   ],
   "p1_recruitment_score_review_verification": {

@@ -44,6 +44,11 @@ export interface CutoffLine {
   /** 2026-12-14 하태성 님 요청: 견준 내 누적 백분위(소수 첫째 자리, 범위면 '하한~상한'). 내 값이 없으면 없음 */
   mine?: string;
   side: "above" | "below" | "same" | null;
+  /**
+   * 2026-12-16 하태성 님 지적(건국대 건축학부): 표에서 두 '상위 %'를 나란히 두면 큰 숫자를 좋은 쪽으로 거꾸로 읽는다.
+   * 내 위치를 지난 합격선 위치와 견준 방향(상위 %는 작을수록 앞). 보이는 두 값(소수 둘째 자리)끼리 뺀 폭. 범위가 합격선에 걸치면 overlap
+   */
+  cmp?: { dir: "ahead" | "behind" | "same" | "overlap"; gap: string | null };
   /** 내 위치의 잣대. school = 이 학과 환산 기준, overall = 국·수·탐 표준점수 합 전체 위치(참고, 대표님 결정 2026-11-17 2-나) */
   basis?: "school" | "overall";
 }
@@ -64,7 +69,10 @@ export function cutoffLine(c: YearCutoffDto, mine: string | null, mineUpper: str
   const hi = up !== null && up > me ? up : me;
   const meH = hund(me), hiH = hund(hi);
   const mineText = hiH === meH ? fmt2(meH) : `${fmt2(meH)}~${fmt2(hiH)}`;
-  const withMine = (l: CutoffLine): CutoffLine => ({ ...l, mine: mineText });
+  const dir: NonNullable<CutoffLine["cmp"]>["dir"] = hiH < cutH ? "ahead" : meH > cutH ? "behind" : meH === cutH && hiH === cutH ? "same" : "overlap";
+  const span = (a: bigint, b: bigint) => (a === b ? fmt2(a) : `${fmt2(a)}~${fmt2(b)}`);
+  const gap = dir === "ahead" ? span(cutH - hiH, cutH - meH) : dir === "behind" ? span(meH - cutH, hiH - cutH) : null;
+  const withMine = (l: CutoffLine): CutoffLine => ({ ...l, mine: mineText, cmp: { dir, gap } });
   // 2026-12-14 회신20: 연도마다 모형·산식·분모가 달라 두 위치의 차이를 만들지 않는다(차이 문장·색 없음)
   return withMine({ ...base, gap: null, side: null });
 }
