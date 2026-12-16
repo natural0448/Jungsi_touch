@@ -362971,6 +362971,13 @@
         "REQ-12"
       ],
       "summary": "모집군 칩 여러 개 선택"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "목포 약학·상지 7220 지원 조건 미충족"
     }
   ],
   "p1_recruitment_score_review_verification": {
