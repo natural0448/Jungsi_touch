@@ -362985,6 +362985,13 @@
         "REQ-12"
       ],
       "summary": "상지 7222 지원 조건 미충족"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "회신28 후속 09 전문가 ② 다시 찾기·연도별 근거 정밀도"
     }
   ],
   "p1_recruitment_score_review_verification": {

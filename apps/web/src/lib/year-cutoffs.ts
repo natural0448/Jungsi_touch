@@ -4,16 +4,18 @@ import type { AssessmentDto, OverallResultDto, YearCutoffDto } from "./dto";
  * 연도별 근거(대표님 결정 2026-11-15): 지난 학년도 합격선의 위치(그해 수능 응시자 모형 기준)와 내 위치를 나란히 보인다.
  * 2026-12-14 회신20: 연도마다 모형·산식·분모가 달라 두 값을 빼지 않는다. 숫자는 문자열 정수로 계산한다.
  */
-// 내 누적 백분위는 서버가 정확한 소수(6자리 넘음)로 보낸다. 6자리까지 반올림해 견준다(11-16 운영: 6자리 초과를 버려 '내 누적 백분위 없음'으로 나옴)
+// 내 누적 백분위는 서버가 정확한 소수(6자리 넘음)로 보낸다. 12자리까지 반올림해 견준다(11-16 운영: 6자리 초과를 버려 '내 누적 백분위 없음'으로 나옴)
+// 2026-12-16 담당자 회신28 후속 09-7: 차이는 원래 정밀도로 뺀 뒤 표시 단위(소수 둘째 자리)로 반올림한다(6자리 → 12자리)
 const DEC = /^(\d{1,3})(?:\.(\d+))?$/;
-const SCALE = BigInt(1000000), ZERO = BigInt(0), TWO = BigInt(2), HUNDRED = BigInt(100);
+const DIGITS = 12;
+const SCALE = BigInt(10) ** BigInt(DIGITS), ZERO = BigInt(0), TWO = BigInt(2), HUNDRED = BigInt(100);
 
 function micro(s: string | null | undefined): bigint | null {
   const m = typeof s === "string" ? DEC.exec(s.trim()) : null;
   if (!m) return null;
   const frac = m[2] ?? "";
-  const up = frac.length > 6 && frac[6] >= "5" ? BigInt(1) : ZERO;
-  return BigInt(m[1]) * SCALE + BigInt(frac.slice(0, 6).padEnd(6, "0")) + up;
+  const up = frac.length > DIGITS && frac[DIGITS] >= "5" ? BigInt(1) : ZERO;
+  return BigInt(m[1]) * SCALE + BigInt(frac.slice(0, DIGITS).padEnd(DIGITS, "0")) + up;
 }
 /** 소수 둘째 자리(셋째 자리에서 반올림)한 값을 1/100 단위 정수로 */
 function hund(v: bigint): bigint {
@@ -63,7 +65,6 @@ export function cutoffLine(c: YearCutoffDto, mine: string | null, mineUpper: str
   const cut = micro(c.cutoff_top_percent);
   if (cut === null || cut > HUNDRED * SCALE) return null;
   const me = micro(mine);
-  // 2026-12-14: 보이는 두 위치(소수 둘째 자리)끼리 뺀 값을 차이로 적는다(정확값 차이를 따로 반올림하면 눈으로 안 맞음)
   const cutH = hund(cut);
   const base = { metric: metricName(c), scope: c.published_scope === "combined_tracks" ? "전형 통합 발표" : null, cutoff: fmt2(cutH) };
   if (me === null) return { ...base, gap: null, side: null };
@@ -71,12 +72,21 @@ export function cutoffLine(c: YearCutoffDto, mine: string | null, mineUpper: str
   const hi = up !== null && up > me ? up : me;
   const meH = hund(me), hiH = hund(hi);
   const mineText = hiH === meH ? fmt2(meH) : `${fmt2(meH)}~${fmt2(hiH)}`;
-  const dir: NonNullable<CutoffLine["cmp"]>["dir"] = hiH < cutH ? "ahead" : meH > cutH ? "behind" : meH === cutH && hiH === cutH ? "same" : "overlap";
-  const gapH = dir === "ahead" ? cutH - hiH : dir === "behind" ? meH - cutH : dir === "same" ? BigInt(0) : null;
-  const cmp: NonNullable<CutoffLine["cmp"]> = gapH === null ? { dir } : { dir, gap: fmt2(gapH) };
+  // 2026-12-16 담당자 회신28 후속 09-7: 방향·차이는 원래 정밀도 값으로 정하고, 차이만 표시 단위로 반올림한다(표시값 0 이면 '같은 수준')
+  const dir: NonNullable<CutoffLine["cmp"]>["dir"] = hi < cut ? "ahead" : me > cut ? "behind" : me === cut && hi === cut ? "same" : "overlap";
+  const gapX = dir === "ahead" ? cut - hi : dir === "behind" ? me - cut : dir === "same" ? ZERO : null;
+  const cmp: NonNullable<CutoffLine["cmp"]> = gapX === null ? { dir } : { dir, gap: fmt2(hund(gapX)) };
   const withMine = (l: CutoffLine): CutoffLine => ({ ...l, mine: mineText, cmp });
   // 2026-12-14 회신20: 연도마다 모형·산식·분모가 달라 두 위치의 차이를 만들지 않는다(차이 문장·색 없음)
   return withMine({ ...base, gap: null, side: null });
+}
+
+/**
+ * 2026-12-16 담당자 회신28 후속 09-6: 합격선 위치는 있는데 내 위치와 견주지 않는 줄은 '—' 대신 까닭을 적는다(대학 발표 값은 그대로).
+ * suppress: 지표가 다른 줄(전체 성적 잣대·전형 총점·환산점수 기준 70%컷)
+ */
+export function noCmpReason(suppress: boolean, hasMine: boolean): string {
+  return suppress ? "지표가 달라 비교 안 함" : hasMine ? "비교 자료 없음" : "내 위치 없음";
 }
 
 /** 학년도별 합격선 줄(최신 학년도부터). 자료가 없으면 빈 배열 */

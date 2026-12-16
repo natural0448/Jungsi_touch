@@ -88,3 +88,16 @@ export function currentCampusRecommendation(value: CampusRecommendationDto | nul
         (offering.judgment === "stable" && value.widened === true))))
     ? value : broken;
 }
+
+/**
+ * 2026-12-16 담당자 회신28 후속 09-1~4: 전문가용 ② 저장본을 열 때 다시 찾을지·옛 추천을 보일지.
+ * - 옛 규칙 판(rules < CAMPUS_RULES)이고 담당 교사면 한 번 다시 찾는다(no_match·unavailable 포함). unavailable 이면 옛 추천·카드를 감춘다
+ * - 옛 규칙 판인데 읽기 전용(담당 교사 아님·전문가 실채점 꺼짐)이면 다시 찾지 않고 옛 추천·카드도 감춘다
+ * - 지금 판이면(widened 와 상관없이) 다시 찾지 않는다
+ * 다시 찾기 횟수(성적·규칙 판마다 한 번)는 AutoFind 가 sessionStorage 로 막는다
+ */
+export function proCampusRefind(campus: CampusRecommendationDto | null, o: { final: boolean; canEdit: boolean; enabled: boolean }, rulesNow: number = CAMPUS_RULES): { refind: boolean; hideOld: boolean } {
+  if (!o.final || !campus || (campus.rules ?? 0) >= rulesNow) return { refind: false, hideOld: false };
+  if (!o.canEdit || !o.enabled) return { refind: false, hideOld: true };
+  return { refind: true, hideOld: campus.state === "unavailable" };
+}

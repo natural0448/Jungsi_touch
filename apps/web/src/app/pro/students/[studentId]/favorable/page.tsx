@@ -21,7 +21,7 @@ import { CsatGroups } from "../../../../admissions/favorable/csat-groups";
 import { CsatCandidates } from "../../../../admissions/favorable/csat-candidates";
 import { CampusRecommendationPanel } from "../../../../admissions/favorable/campus-recommendation-panel";
 import { FinalWildcardDeck } from "../../../../admissions/favorable/final-wildcards";
-import { CAMPUS_RULES, currentCampusRecommendation } from "@/lib/p4-campus-recommendation.dto";
+import { CAMPUS_RULES, currentCampusRecommendation, proCampusRefind } from "@/lib/p4-campus-recommendation.dto";
 import { autoFindCandidates, findCandidates } from "../../../actions";
 import { ActionButton } from "../../../action-button";
 import { AutoFind } from "../../../auto-find";
@@ -86,11 +86,19 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const favs = (await proFavorites(v.svc.org_id, v.student.student_id))?.ids ?? null;
   // 실채점 캠퍼스 추천(서버 dep_pro_r79). 없으면(옛 리포트·가채점) 기존 도전·핵심·여유 목록
   const campus = final ? currentCampusRecommendation(report.candidates?.campus_recommendation) : null;
-  const finalWild = campus?.wildcards ?? null;
   const refind = final && !campus && v.canEdit && proCsatEnabled() && !!report.candidates?.reference_threshold_summary;
   // 2026-12-14 서버 dep_pro_r84·r85: 고르는 규칙이 바뀌기 전에 저장된 결과(rules 판이 옛것)는 담당 교사가 열 때 한 번 다시 찾는다
   // (최상위권 범위 넓히기, 위쪽 경계가 빈 판정 제외). 다시 찾기는 판마다 한 번(같은 판에서 되풀이하지 않는다)
-  const refindWide = final && !!campus && campus.state !== "unavailable" && (campus.rules ?? 0) < CAMPUS_RULES && v.canEdit && proCsatEnabled();
+  // 2026-12-16 담당자 회신28 후속 09-1~4: no_match·unavailable 옛 판도 다시 찾고(unavailable 은 옛 추천·카드 감춤), 읽기 전용이면 옛 판 추천·카드를 보이지 않는다
+  const stale = proCampusRefind(campus, { final, canEdit: v.canEdit, enabled: proCsatEnabled() });
+  const refindWide = stale.refind;
+  const finalWild = stale.hideOld ? null : campus?.wildcards ?? null;
+  const staleNotice = (
+    <section className="gate flat">
+      <h2>추천 규칙이 바뀌어 다시 찾아야 합니다</h2>
+      <p>{v.canEdit ? "다시 찾지 못했습니다. 화면을 새로 고치거나 잠시 뒤 다시 열어 주세요." : "담당 교사가 이 학생 화면을 열면 새 규칙으로 다시 찾습니다."}</p>
+    </section>
+  );
   const lists = (
     <section className="fv-main fv-refmode" aria-label="유리한 대학">
       <CsatCandidates pointBased={!final} final={final} c={report.candidates} favs={favs} p3Label={p3.label} allHref={(st) => proTabHref(orgParam, studentId, "possibilities", `st=${st}`)} />
@@ -106,11 +114,15 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       <ProScopeProvider scope={scope}>
         <div className="wrap pg-body fv">
           <ScoreBasis overall={report.overall} emptyText="" />
-          {campus && refindWide ? (
-            <AutoFind act={autoFindCandidates} keySuffix={`:rules${CAMPUS_RULES}`} fields={{ org_id: v.svc.org_id, student_id: v.student.student_id, profile_id: v.shown.profile_id, profile_version: v.shown.profile_id, idem: crypto.randomUUID() }}>
-              <section className="fv-main fv-refmode" aria-label="유리한 대학">
-                <CampusRecommendationPanel value={campus} catalogHref={proTabHref(orgParam, studentId, "possibilities")} favs={favs} final prefetch={false} />
-              </section>
+          {campus && stale.hideOld && !refindWide ? (
+            staleNotice
+          ) : campus && refindWide ? (
+            <AutoFind key={`${v.student.student_id}:${v.shown.profile_id}:rules`} act={autoFindCandidates} keySuffix={`:rules${CAMPUS_RULES}`} fields={{ org_id: v.svc.org_id, student_id: v.student.student_id, profile_id: v.shown.profile_id, profile_version: v.shown.profile_id, idem: crypto.randomUUID() }}>
+              {stale.hideOld ? staleNotice : (
+                <section className="fv-main fv-refmode" aria-label="유리한 대학">
+                  <CampusRecommendationPanel value={campus} catalogHref={proTabHref(orgParam, studentId, "possibilities")} favs={favs} final prefetch={false} />
+                </section>
+              )}
             </AutoFind>
           ) : campus ? (
             // 2026-12-14 서버 dep_pro_r79: 개인용과 같은 실채점 캠퍼스 추천·와일드카드(비장의 한 수)
@@ -127,7 +139,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           ) : csat.universities.length > 0 ? (
             refind ? (
               // 실채점 결과가 캠퍼스 추천 이전(dep_pro_r79 전)에 만들어졌으면 담당 교사가 열 때 한 번 다시 찾는다
-              <AutoFind act={autoFindCandidates} keySuffix=":campus" fields={{ org_id: v.svc.org_id, student_id: v.student.student_id, profile_id: v.shown.profile_id, profile_version: v.shown.profile_id, idem: crypto.randomUUID() }}>
+              <AutoFind key={`${v.student.student_id}:${v.shown.profile_id}:campus`} act={autoFindCandidates} keySuffix=":campus" fields={{ org_id: v.svc.org_id, student_id: v.student.student_id, profile_id: v.shown.profile_id, profile_version: v.shown.profile_id, idem: crypto.randomUUID() }}>
                 {lists}
               </AutoFind>
             ) : lists
@@ -136,7 +148,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               {/* 성적 저장 때 자동으로 한 번 찾는다. 결과가 없을 때만 찾기 버튼(담당 교사) */}
               {/* 2026-11-24: 대학 찾기 결과(판정 요약)가 아예 없으면(저장 때 찾기 실패 — 전체 위치 판은 빈 후보 칸만 가진다) 열 때 한 번 자동으로 찾는다 */}
               {v.canEdit && csatJudged(report) && proCsatEnabled() && !report.candidates?.reference_threshold_summary ? (
-                <AutoFind act={autoFindCandidates} fields={{ org_id: v.svc.org_id, student_id: v.student.student_id, profile_id: v.shown.profile_id, profile_version: v.shown.profile_id, idem: crypto.randomUUID() }}>
+                <AutoFind key={`${v.student.student_id}:${v.shown.profile_id}`} act={autoFindCandidates} fields={{ org_id: v.svc.org_id, student_id: v.student.student_id, profile_id: v.shown.profile_id, profile_version: v.shown.profile_id, idem: crypto.randomUUID() }}>
                   <div className="pro-sechd">
                     <ActionButton act={findCandidates} primary label="이 학생에게 유리한 대학 찾기" busy="찾는 중…" fields={{ org_id: v.svc.org_id, student_id: v.student.student_id, profile_id: v.shown.profile_id, profile_version: v.shown.profile_id, idem: crypto.randomUUID() }} />
                   </div>

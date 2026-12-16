@@ -4,7 +4,7 @@ import { createContext, useContext, type ReactNode } from "react";
 import { ratioText } from "@/lib/format";
 import type { P1Year } from "./extras-actions";
 import type { HistoricalMetricDto } from "@/lib/dto";
-import type { CutoffLine } from "@/lib/year-cutoffs";
+import { noCmpReason, type CutoffLine } from "@/lib/year-cutoffs";
 import type { YearCutoffRefDto } from "@/lib/dto";
 import type { HistoryNote } from "@/lib/history-notes";
 import { ALT_NO_POSITION, altForLine, dropAltDuplicates, sameMetric, type P1YearStat } from "@/lib/p1-published-stats";
@@ -129,13 +129,15 @@ type Line = { pub: ReactNode; cut: string | null; mine: ReactNode | null; reason
 /** 2026-12-16 하태성 님 지적: '내 위치와 비교' 칸은 방향을 말로(상위 %는 작을수록 앞). 내 위치 숫자는 표 밖에 한 번만. 같은 날 절충안: 차이(%p)도 함께 */
 export function cmpText(c: NonNullable<CutoffLine["cmp"]>): string {
   if (c.dir === "overlap") return "비슷(범위 걸침)";
-  if (c.dir === "same" || c.gap === "0.00") return "합격선과 같음";
+  // 2026-12-16 담당자 회신28 후속 09-7: 표시값이 0 이면 '같은 수준'
+  if (c.dir === "same" || c.gap === "0.00") return "같은 수준";
   const amt = c.gap ? `${c.gap}%p ` : "";
   return c.dir === "ahead" ? `합격선보다 ${amt}앞` : `합격선보다 ${amt}뒤`;
 }
 function cmpCell(l: CutoffLine): ReactNode {
   if (!l.cmp) return null;
-  return <span className={`yt-cmp ${l.cmp.dir}`}>{cmpText(l.cmp)}{l.basis === "overall" ? <small> 전체 성적 기준</small> : null}</span>;
+  const cls = l.cmp.gap === "0.00" ? "same" : l.cmp.dir;
+  return <span className={`yt-cmp ${cls}`}>{cmpText(l.cmp)}{l.basis === "overall" ? <small> 전체 성적 기준</small> : null}</span>;
 }
 
 /** 모형 추정 위치 칸 문구(서버 label 은 따로, 화면에 '참고'를 쓰지 않음 11-22)(2026-12-15 회신26 답신). 내 위치와 견주지 않는다 */
@@ -202,7 +204,7 @@ export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note
     out.push({
       pub: <>{pub}{l.scope && <span className="cl-s"> · {l.scope}</span>}</>,
       cut: `상위 ${l.cutoff}%`,
-      mine: suppress || !l.mine ? null : cmpCell(l),
+      mine: suppress || !l.mine || !l.cmp ? <span className="na">{noCmpReason(suppress, !!l.mine)}</span> : cmpCell(l),
       reason: null,
     });
   }

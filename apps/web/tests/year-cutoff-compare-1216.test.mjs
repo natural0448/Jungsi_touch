@@ -31,7 +31,7 @@ test("표 머리·안내 줄·카드 문구", () => {
 test("칸 문구: N%p 앞/뒤, 0이면 같음, 걸치면 비슷(12-16 절충안)", () => {
   const y = readFileSync(new URL("../src/app/admissions/possibilities/p1-year-cell.tsx", import.meta.url), "utf8");
   assert.match(y, /if \(c\.dir === "overlap"\) return "비슷\(범위 걸침\)";/);
-  assert.match(y, /if \(c\.dir === "same" \|\| c\.gap === "0\.00"\) return "합격선과 같음";/);
+  assert.match(y, /if \(c\.dir === "same" \|\| c\.gap === "0\.00"\) return "같은 수준";/);
   assert.match(y, /const amt = c\.gap \? `\$\{c\.gap\}%p ` : "";/);
   assert.match(y, /`합격선보다 \$\{amt\}앞` : `합격선보다 \$\{amt\}뒤`/);
 });
