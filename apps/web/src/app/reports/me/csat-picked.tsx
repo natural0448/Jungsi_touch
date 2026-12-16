@@ -32,7 +32,9 @@ function rankText(b?: ReferenceBandDto | null): string | null {
   const main = r.central ?? r.best ?? r.worst;
   if (!main) return null;
   const range = r.best && r.worst && r.best !== r.worst ? `${r.best}~${r.worst}` : null;
-  return r.central && range ? `상위 ${main}% (${range})` : range ? `상위 ${range}%` : `상위 ${main}%`;
+  const t = r.central && range ? `상위 ${main}% (${range})` : range ? `상위 ${range}%` : `상위 ${main}%`;
+  // 2026-12-17 서버 dep_r148: 내신 넣은 줄의 위치는 수능 반영분 분포 기준
+  return b?.score_scope === "school_record_applied" ? `${t} · 수능 반영분 기준` : t;
 }
 
 export function CsatPickedTable({ items, bands, a, print = false, min = {}, single = false, limits = {} }: { items: PickedItem[]; bands: Record<string, ReferenceBandDto>; a: OverallAnalysisDto; print?: boolean; min?: Record<string, CsatMinimum>; single?: boolean; limits?: PickedLimits }) {

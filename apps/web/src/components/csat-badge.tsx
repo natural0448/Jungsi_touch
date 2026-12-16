@@ -6,7 +6,7 @@ import { csatGainTone, type CsatGainTone } from "@/lib/report-pure";
 import { csatComboNote } from "@/lib/csat-combo";
 import { CSAT_SCOPE_BASIS_NOTE, csatScopeBasis } from "@/lib/csat-scope-basis";
 import { generalBasis } from "@/lib/medical-general-basis";
-import { SCHOOL_RECORD_APPLIED_NOTE, isSchoolRecordApplied } from "@/lib/school-record";
+import { SCHOOL_RECORD_APPLIED_NOTE, isSchoolRecordApplied, schoolRecordSplit } from "@/lib/school-record";
 
 /*
   수능 가채점 7단계 배지(3페이지 유리한 대학 찾기·4페이지 가능성 보기 공용, 2026-11-23 4페이지로 옮김).
@@ -17,6 +17,14 @@ import { SCHOOL_RECORD_APPLIED_NOTE, isSchoolRecordApplied } from "@/lib/school-
 export function CsatScore({ band, final = false }: { band?: ReferenceBandDto | null; final?: boolean }) {
   const s = band?.school_score;
   if (!s) return null;
+  // 2026-12-17 서버 dep_r148: 내신 넣은 줄은 '총점 (수능 X + 내신 Y)'
+  const split = schoolRecordSplit(band);
+  if (split) return (
+    <span className="score" title={`대학 환산 총점입니다. 성적표 성적을 이 대학 방식으로 계산한 수능 반영분 ${split.csat}점에 입력한 내신 ${split.record}점을 더했습니다.`}>
+      <b className="num">{split.total}</b>
+      <small className="sr-split">(수능 {split.csat} + 내신 {split.record})</small>
+    </span>
+  );
   const range = s.low === s.high ? s.low : `${s.low}~${s.high}`;
   const source = final
     ? "2027학년도 수능 성적표의 성적을 이 대학 환산 기준에 적용한 점수입니다."

@@ -47,6 +47,24 @@ export const SCHOOL_RECORD_APPLIED_NOTE = "입력한 대학별 내신 환산점�
 /** 4페이지 '내신 입력 필요' 줄의 '입력하기' → 2페이지 그 학교 카드(모집단위 번호로 학교를 찾는다) */
 export const schoolRecordHref = (offeringId: string) => `/reports/me?sr=${encodeURIComponent(`o:${offeringId}`)}#school-record`;
 
+const CENTS = /^-?[0-9]{1,5}(?:\.[0-9]{1,2})?$/;
+const cents = (v: string) => Math.round(Number(v) * 100);
+const short = (c: number) => { const t = (c / 100).toFixed(2); return t.replace(/\.00$/, "").replace(/(\.[0-9])0$/, "$1"); };
+/**
+ * 2026-12-17 서버 dep_r148(하태성 님 결정): 내신 넣은 줄의 '내 환산점수' = 수능 반영분 + 입력 내신.
+ * school_score.central(대학 총점) − school_record_points(입력 내신) = 수능 반영분. 값이 없거나 모양이 다르면 null(점수 칸은 총점만)
+ */
+export function schoolRecordSplit(b: { score_scope?: string | null; school_record_points?: string | null; school_score?: { central: string | null } | null } | null | undefined): { total: string; csat: string; record: string } | null {
+  if (!isSchoolRecordApplied(b)) return null;
+  const total = b?.school_score?.central, pts = b?.school_record_points;
+  if (typeof total !== "string" || typeof pts !== "string" || !CENTS.test(total) || !CENTS.test(pts)) return null;
+  const c = cents(total) - cents(pts);
+  if (c < 0) return null;
+  return { total, csat: (c / 100).toFixed(2), record: short(cents(pts)) };
+}
+/** 내신 넣은 줄의 위치·유불리는 수능 반영분 분포 기준(다른 지원자 학생부 자료 없음) */
+export const SCHOOL_RECORD_RANK_NOTE = "수능 반영분 기준";
+
 export const SCHOOL_RECORD_INTRO = "대학별 환산 방식으로 계산한 학생부 점수를 입력합니다. 합격선은 학생부 만점의 98.5%로 가정했습니다.";
 
 /** 응답 모양 확인. 맞지 않으면 null(화면은 '불러오지 못함' 한 줄) */

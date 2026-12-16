@@ -384,6 +384,8 @@ export interface ReferenceBandDto {
    */
   /** 2026-12-17 서버 dep_r147: school_record_applied = 학생이 넣은 내신 점수로 판정(automatic_candidate false, 점수·위치·유불리 칸 없음) */
   score_scope?: "csat_component" | "school_record_applied";
+  /** 2026-12-17 서버 dep_r148: school_record_applied 줄의 입력 내신 합(소수 둘째 자리 문자열). school_score 는 수능 반영분 + 이 값 */
+  school_record_points?: string;
   /** 화면 전용: 판정 보류 모집단위(lib/csat-held.ts). 환산점수만 쓰고 단계는 쓰지 않는다 */
   held?: boolean;
   /** 2026-12-13 서버 dep_r105: 실채점 상세 '연도별 근거'의 지난 학년도 합격선 누적 백분위(판정 응답 candidates.csat_year_cutoffs 에서 화면이 옮겨 담음) */

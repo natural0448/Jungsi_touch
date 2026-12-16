@@ -589,7 +589,7 @@ Root는 P1/P3의 새 안내와 관리자 머리글 표시만 읽기 전용으로
 
 
 
-<!-- jungsi:generated spec_sha256=23668cb76d5b16ce5f980137d9e908b8cf66162c76837baaa98114d70eda6afa -->
+<!-- jungsi:generated spec_sha256=56110d4dd81a7628c9c97bdc29028c5f4bc1f781712bc61762f8c4fd25fd9db7 -->
 
 
 ## 기존 운영 조회의 후속 검수
