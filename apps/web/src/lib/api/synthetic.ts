@@ -92,7 +92,7 @@ function match<T extends OfferingDto>(rows: T[], q: { academic_year?: number; un
       (!q.academic_year || h.academic_year === q.academic_year) &&
       (!u || h.university_name.replace(/\s/g, "").includes(u)) &&
       (!d || h.department.replace(/\s/g, "").includes(d)) &&
-      (!q.region || h.region === q.region) &&
+      (!q.region || q.region.split(",").includes(h.region ?? "")) &&
       (!q.group || h.group === q.group),
   );
 }

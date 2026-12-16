@@ -1,4 +1,5 @@
 import { expandUniversityQuery } from "../../../lib/university-alias";
+import { regionList, regionValue } from "../../../lib/teaching-region";
 import type { Caller, JungsiSource, OfferingSearchQuery } from "@/lib/api";
 import type { CatalogSearchDto, OfferingDto } from "@/lib/dto";
 // 상대 경로: 이 파일은 테스트(national-catalog-navigation)가 별칭 없이 바로 읽는다
@@ -35,7 +36,8 @@ export function parseQuery(sp: Record<string, string | string[] | undefined>): Q
   return {
     university_q: one(sp.university),
     department_q: one(sp.unit),
-    region: one(sp.region),
+    // 2026-12-16: 여러 지역(쉼표). 시·도 이름만, 칩 순서로 고정(서버 상한 100자)
+    region: regionValue(regionList(one(sp.region, 100))),
     group: group && GROUPS.includes(group) ? group : undefined,
     // 서버 커서는 200자를 넘는다(10-26 운영: 200자에서 잘려 다음 쪽이 400 invalid_cursor). 서버 상한 4096자까지 그대로 보낸다
     cursor: one(sp.cursor, 4096),

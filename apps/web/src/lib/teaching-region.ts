@@ -25,6 +25,20 @@ export const TEACHING_REGION: readonly (readonly [string, string, string, string
   ["한국외국어대학교", "서울", "글로벌", "경기", 42],
 ];
 type Row = { university_name: string; campus?: string | null; region?: string | null };
+/**
+ * 2026-12-16 하태성 님 요청(서버 dep_r138·dep_pro_r108): 지역 여러 개를 쉼표로(region=서울,경기).
+ * 화면 지역 값 하나 → 고른 지역 목록. 시·도 이름만 남기고 칩 순서(REGIONS)로 고정해 같은 조건이면 같은 주소
+ */
+// lib/regions.ts REGIONS 와 같은 순서(이 파일은 확장자 없는 가져오기 없이 시험에서 바로 읽힌다. 같은지 tests/region-multi-1216 이 확인)
+const REGIONS = ["서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종", "경기", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주"];
+export function regionList(region: string | null | undefined): string[] {
+  const set = new Set((region ?? "").split(/[,，]/).map((s) => s.trim()).filter(Boolean));
+  return REGIONS.filter((r) => set.has(r));
+}
+export function regionValue(list: readonly string[]): string | undefined {
+  const v = REGIONS.filter((r) => list.includes(r)).join(",");
+  return v || undefined;
+}
 const entryOf = (o: Row) => TEACHING_REGION.find(([u, r, c]) => u === o.university_name && c === (o.campus ?? "") && r === (o.region ?? ""));
 /** 화면에 보일 지역: 표에 있는 묶음이면 실제 시도, 아니면 서버 값 */
 export function shownRegion(o: Row): string | null {
@@ -32,17 +46,19 @@ export function shownRegion(o: Row): string | null {
 }
 /** 서버가 지역 X로 돌려준 줄 가운데 실제 시도가 X가 아닌 묶음인가(지역 필터에서 뺀다) */
 export function movedOut(o: Row, region: string | null | undefined): boolean {
-  if (!region) return false;
+  const S = regionList(region);
+  if (!S.length) return false;
   const e = entryOf(o);
-  return !!e && e[1] === region && e[3] !== region;
+  return !!e && S.includes(e[1]) && !S.includes(e[3]);
 }
 /** 검색어(쉼표로 여러 학교, 별칭 확장 뒤)가 이 학교를 가리키는가. 검색어가 없으면 모두 */
 export function schoolMatches(name: string, expandedQ: string | null | undefined): boolean {
   const parts = (expandedQ ?? "").split(/[,，、]/).map((s) => s.trim()).filter(Boolean);
   return parts.length === 0 || parts.some((p) => name.includes(p));
 }
-/** 지역 X 필터에서 빠지는 묶음(서버 지역 X, 실제 시도 다름)과 들어오는 묶음(실제 시도 X, 서버 지역 다름) */
+/** 고른 지역(여러 개) 필터에서 빠지는 묶음(서버 지역은 목록 안, 실제 시도는 밖)과 들어오는 묶음(실제 시도는 목록 안, 서버 지역은 밖) */
 export function regionMoves(region: string, expandedQ?: string | null) {
+  const S = regionList(region);
   const pick = (f: (e: (typeof TEACHING_REGION)[number]) => boolean) => TEACHING_REGION.filter((e) => f(e) && schoolMatches(e[0], expandedQ));
-  return { out: pick(([, r, , a]) => r === region && a !== region), in: pick(([, r, , a]) => a === region && r !== region) };
+  return { out: pick(([, r, , a]) => S.includes(r) && !S.includes(a)), in: pick(([, r, , a]) => S.includes(a) && !S.includes(r)) };
 }

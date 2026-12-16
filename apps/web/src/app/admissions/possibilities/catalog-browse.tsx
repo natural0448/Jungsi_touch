@@ -1,5 +1,5 @@
 import { isCsatHeld } from "@/lib/csat-held";
-import { movedOut, shownRegion } from "@/lib/teaching-region";
+import { movedOut, regionList, regionValue, shownRegion } from "@/lib/teaching-region";
 import { parseRegionCursor, regionAdjust, type RegionFetch } from "./region-adjust";
 import { teachingSite, TEACHING_PROVISIONAL_NOTE } from "@/lib/teaching-site";
 import { CSAT_COMBO_HELP } from "@/lib/csat-combo";
@@ -590,7 +590,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
             {cur.st && <input type="hidden" name="st" value={cur.st.join(",")} />}
             <button className="btn p" type="submit">검색</button>
           </Form>
-          <ChipRow label="지역" cur={cur} destination={destination} k="region" items={REGIONS.map((r) => ({ v: r, label: r }))} />
+          <ChipRow label="지역" cur={cur} destination={destination} k="region" multi items={REGIONS.map((r) => ({ v: r, label: r }))} />
           <ChipRow label="모집군" cur={cur} destination={destination} k="group" items={GROUPS.map((g) => ({ v: g, label: `${g}군` }))} />
           {report && <StatusChips cur={cur} destination={destination} final={csatFinalOnly(report)} />}
           {favs && (
@@ -626,7 +626,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
                 {/* 날짜만(YYYY-MM-DD)이든 시각까지(ISO)든 'YYYY.MM.DD'로 보인다(10-24 QA: 'T14:51:47Z'가 그대로 보였다) */}
                 {asOfDate(res.as_of) && <small> · {asOfDate(res.as_of)} 기준</small>}
                 {cur.st && scanned !== null && (scanDone ? (
-                  <small className="st-scan"> · 지원가능성 {cur.st.map((k) => statusLabel(k, csatFinalOnly(report))).join("·")}: 전국{cur.region ? `(${cur.region})` : ""} 모집단위에서 찾았습니다{cur.st.every((k) => !["none", "ineligible"].includes(k)) && <>(모두 <b className="num">{scanned}</b>개)</>}</small>
+                  <small className="st-scan"> · 지원가능성 {cur.st.map((k) => statusLabel(k, csatFinalOnly(report))).join("·")}: 전국{cur.region ? `(${regionList(cur.region).join("·")})` : ""} 모집단위에서 찾았습니다{cur.st.every((k) => !["none", "ineligible"].includes(k)) && <>(모두 <b className="num">{scanned}</b>개)</>}</small>
                 ) : (
                   <small className="st-scan"> · 지원가능성 {cur.st.map((k) => statusLabel(k, csatFinalOnly(report))).join("·")}: 모집단위 <b className="num">{scanned}</b>개를 확인해 <b className="num">{shown.length}</b>개</small>
                 ))}
@@ -657,7 +657,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
             ) : groups.length === 0 && regionMissing ? (
               <section className="gate flat">
                 <h2>이 쪽 목록을 불러오지 못했습니다</h2>
-                <p>{cur.region} 지역으로 옮겨 보이는 캠퍼스의 학과를 받는 중 시간이 부족했습니다. 잠시 뒤 다시 열어 주세요.</p>
+                <p>{regionList(cur.region).join("·")} 지역으로 옮겨 보이는 캠퍼스의 학과를 받는 중 시간이 부족했습니다. 잠시 뒤 다시 열어 주세요.</p>
                 <div className="acts"><Link className="btn p" href={link({ open: undefined })}>다시 열기</Link></div>
               </section>
             ) : groups.length === 0 && scanPartial ? (
@@ -830,20 +830,45 @@ function StatusChips({ cur, destination, final = false }: { cur: Query; destinat
 function favoriteResult(f: Favorites | null, cur: Query): CatalogSearchDto<OfferingDto> {
   const has = (v: string | null | undefined, q?: string) => !q || (v ?? "").includes(q);
   const items = (f?.items ?? [])
-    .filter((o) => o.academic_year === YEAR && has(o.university_name, expandUniversityQuery(cur.university_q)) && has(o.department, cur.department_q) && (!cur.region || o.region === cur.region) && (!cur.group || o.group.startsWith(cur.group)))
+    .filter((o) => o.academic_year === YEAR && has(o.university_name, expandUniversityQuery(cur.university_q)) && has(o.department, cur.department_q) && (!cur.region || regionList(cur.region).includes(o.region ?? "")) && (!cur.group || o.group.startsWith(cur.group)))
     .sort((a, b) => a.university_name.localeCompare(b.university_name, "ko") || a.department.localeCompare(b.department, "ko"));
   return { status: "ready", reason_code: null, items, matching_offering_count: items.length, matching_school_count: new Set(items.map((o) => o.university_id)).size, catalog_version: null, as_of: null, next_cursor: null };
 }
 
-function ChipRow({ label, cur, destination, k, items }: {
+function ChipRow({ label, cur, destination, k, items, multi = false }: {
   label: string;
   cur: Query;
   destination: CatalogDestination;
   k: "region" | "group";
   items: { v: string; label: string }[];
+  /** 2026-12-16 지역: 여러 개 켜고 끄기('전체'는 모두 해제) */
+  multi?: boolean;
 }) {
   const on = cur[k];
   const link = (patch: Partial<Query>) => hrefWith(cur, patch, destination);
+  if (multi) {
+    const sel = regionList(on);
+    return (
+      <div className="cfilter">
+        <span className="lab">{label}</span>
+        <div className="chips">
+          <Link href={link({ [k]: undefined, open: undefined })} className={sel.length ? undefined : "on"} aria-current={sel.length ? undefined : "true"} scroll={false}>
+            전체
+          </Link>
+          {items.map((i) => {
+            const isOn = sel.includes(i.v);
+            const next = regionValue(isOn ? sel.filter((x) => x !== i.v) : [...sel, i.v]);
+            return (
+              <Link key={i.v} href={link({ [k]: next, open: undefined })} className={isOn ? "on" : undefined} aria-pressed={isOn} scroll={false}>
+                {i.label}
+              </Link>
+            );
+          })}
+          <small className="chip-hint">여러 지역 함께 선택 가능</small>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="cfilter">
       <span className="lab">{label}</span>
