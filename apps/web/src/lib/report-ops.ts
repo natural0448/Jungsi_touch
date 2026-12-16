@@ -20,8 +20,19 @@ export { csatJudged, pickedIds, provisionalOnly };
 */
 
 /** 요청 키: [A-Za-z0-9._:-] 128자 이내(서버의 등록 토큰 형식) */
+/** 2026-12-17: 이 리포트의 마지막 내신 저장 표시(lib/school-record-token). 읽지 못하면 "0"(저장 전과 같은 열쇠) */
+async function schoolRecordToken(reportId: string): Promise<string> {
+  try {
+    return await (await import("@/lib/school-record-token")).schoolRecordToken(reportId);
+  } catch {
+    return "0";
+  }
+}
+
 async function key(prefix: string, report: ReportDto, body: object) {
-  const bytes = new TextEncoder().encode(JSON.stringify([prefix, report.report_id, report.report_version, body]));
+  // 2026-12-17(서버 dep_r147): 내신 저장은 리포트 판을 바꾸지 않는다 — 저장 표시를 키에 넣어 저장 뒤에는 서버가 옛 응답을 되돌려주지 않게
+  const sr = await schoolRecordToken(report.report_id);
+  const bytes = new TextEncoder().encode(JSON.stringify(sr === "0" ? [prefix, report.report_id, report.report_version, body] : [prefix, report.report_id, report.report_version, body, `sr:${sr}`]));
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
   return `${prefix}-${hex}`;
@@ -285,7 +296,7 @@ export async function provisionalScan(src: JungsiSource, caller: Caller, report:
   if (!csatJudged(report)) return null;
   // 2026-11-27: 지원가능성 필터의 전국 판정 훑기(서버 3.4초·CPU 1.5초)도 4페이지 판정과 같은 규칙으로 10분 다시 쓴다
   // (같은 리포트·성적·판·훑기 조건·미충족 확정 목록 지문, 대표님 결정 11-27). 다 훑은 결과만 넣는다
-  const epoch = await readCsatEpoch();
+  const epoch = await reuseEpoch(report);
   const sk = epoch === null ? null : JSON.stringify(["p4scan-v2", report.report_id, report.profile_id, report.report_version, scan, eligibilityFingerprint(report), epoch]);
   if (sk !== null) {
     const smemo = scanMemo.get(sk);
@@ -375,6 +386,14 @@ let epochValue: string | null = null;
 let epochCheckAgainAt = 0;
 let readingEpoch = false;
 
+/** 3·4·5페이지 재사용 열쇠: 묶음 교체 표시 + 이 리포트의 마지막 내신 저장(2026-12-17). 저장한 적 없으면 묶음 표시 그대로 */
+async function reuseEpoch(report: ReportDto): Promise<string | null> {
+  const epoch = await readCsatEpoch();
+  if (epoch === null) return null;
+  const sr = await schoolRecordToken(report.report_id);
+  return sr === "0" ? epoch : `${epoch}~sr${sr}`;
+}
+
 async function readCsatEpoch(): Promise<string | null> {
   if (Date.now() < epochCheckAgainAt) return epochValue;
   // 다른 요청의 KV 작업을 기다리지 않는다. 갱신이 겹친 요청은 일반 조회로 진행한다.
@@ -411,7 +430,7 @@ export async function provisionalBands(src: JungsiSource, caller: Caller, report
   if (targets.length === 0) return none;
   // 2026-11-27 대표님 결정: 같은 리포트·성적·판·학과 묶음·미충족 확정 목록이면 10분 다시 쓴다(이 화면 서버 기억 → 데이터센터 캐시)
   // 묶음 교체 표시(csat-epoch, 대표님 결정 11-27)가 바뀌면 열쇠가 달라져 옛 판정을 쓰지 않는다
-  const epoch = await readCsatEpoch();
+  const epoch = await reuseEpoch(report);
   const mk = epoch === null ? null : JSON.stringify(["p4-v3", report.report_id, report.profile_id, report.report_version, targets, eligibilityFingerprint(report), epoch]);
   if (mk !== null) {
     const memo = p4Memo.get(mk);
@@ -940,7 +959,7 @@ async function settleCandidateReport(src: JungsiSource, caller: Caller, report: 
   // 2026-11-27 대표님 결정: 수능 판정 리포트도 다시 쓴다. 응시 조건(지원 조건 미충족) 확정 목록의 지문을 열쇠에 넣어,
   // 그것이 바뀌면 새로 만든다. 조건 반영(withCandidateEligibility)은 다시 쓸 때도 지금 리포트로 매번 다시 한다.
   // 판정 리포트는 서버가 후보 기준값을 두지 않아 report.read 가 늘 candidates_stale 을 켜므로 그 표시는 보지 않는다
-  const epoch = csatJudged(report) ? await readCsatEpoch() : "non-csat";
+  const epoch = csatJudged(report) ? await reuseEpoch(report) : "non-csat";
   const isFinal = isCsatFinalOverall(report.overall);
   const inScope = (v: ReportDto) => v.report_id === report.report_id && v.profile_id === report.profile_id
     && isCsatFinalOverall(v.overall) && Number.isSafeInteger(v.report_version) && v.report_version >= report.report_version;

@@ -363013,6 +363013,13 @@
         "REQ-12"
       ],
       "summary": "학생부 정량 반영 학교 내신 입력 전 판정 안 함(내신 입력 필요 표시)"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "2페이지 대학별 내신 점수 입력(학교별 첫 입력 1회+정정 3회), 내신 반영 표시·입력하기 연결"
     }
   ],
   "p1_recruitment_score_review_verification": {

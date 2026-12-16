@@ -94,6 +94,10 @@ export interface JungsiSource {
   correctReport?(report: ReportDto): Promise<ReportDto>;
   /** report.list-own (일반·유료). 현재 로그인한 본인 리포트 요약만. cursor 는 받은 그대로 되돌려 준다 */
   listOwnReports(caller: Caller, q: { exam_id?: string; cursor?: string; limit?: number }): Promise<OwnReportListDto>;
+  /** 2026-12-17 서버 dep_r147: 대학별 내신 점수 목록(school_id 를 주면 그 학교 상세). jungsi.school-record/v1 */
+  readSchoolRecords?(caller: Caller, schoolId?: string): Promise<unknown>;
+  /** 2026-12-17 서버 dep_r147: 학교 하나의 내신 점수 저장(첫 입력 1회 + 정정 3회). 응답은 그 학교 상세 */
+  saveSchoolRecord?(caller: Caller, schoolId: string, values: Record<string, string | null>, idempotencyKey: string): Promise<Result<unknown>>;
   /** score-input.status.read (일반·유료). 이 시험·단계의 입력권 상태 */
   readScoreInputStatus(caller: Caller, examId: string, stage?: string): Promise<ScoreInputStatusDto>;
   /** score-input.correction.grant (고객센터·관리자 aal2). 접수 번호·대상·기대 판으로 정정권 1회 */

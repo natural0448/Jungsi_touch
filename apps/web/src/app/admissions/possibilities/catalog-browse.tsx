@@ -293,7 +293,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
     if (report && isConfirmedIneligible(report, id)) return "ineligible";
     const raw = bands?.[id];
     const band = pointBased ? personalCsatPoint(raw) : raw;
-    if (!pro && band && (limited(id)==="axis" || (limited(id)==="component" && band?.score_scope!=="csat_component"))) return "none";
+    if (!pro && band && band.score_scope!=="school_record_applied" && (limited(id)==="axis" || (limited(id)==="component" && band?.score_scope!=="csat_component"))) return "none";
     if (band && !band.held && !isCsatHeld(id)) return band.code as StatusKey;
     const display = dispAll[id];
     const rowOverall = overallA && display ? { ...overallA, provisional_school_display: { [id]: display } } : overallA;

@@ -1,6 +1,8 @@
+import Link from "@/components/link";
 import { checkInput, inputConflict } from "@/lib/personal-access";
 import { conditions, gaps } from "@/lib/personal-access";
-import { csatC1Score, csatNoJudgmentView, type NoJudgmentView } from "@/lib/csat-conditions";
+import { SCHOOL_RECORD_REQUIRED, csatC1Score, csatNoJudgmentView, type NoJudgmentView } from "@/lib/csat-conditions";
+import { isSchoolRecordApplied, schoolRecordHref } from "@/lib/school-record";
 import { holdIneligibleBand, INELIGIBLE_CANDIDATE_NOTICE, isConfirmedIneligible } from "@/lib/candidate-eligibility";
 import { csatComboConflict, csatComboNote } from "@/lib/csat-combo";
 import type { ReferenceBandDto } from "@/lib/dto";
@@ -44,7 +46,8 @@ export function MineLegend({ report }: { report: ReportDto | null }) {
 const prov = (final: boolean) => <span className="st check" title={POSITION_NONE_DESC}>{positionNoneLabel(final)}</span>;
 const DASH = <span className="need" aria-label="해당 없음">─</span>;
 /** 판정 없음 사유(담당자 D1 11-23): 지원 조건 미충족 / 비교 기준 확인 필요 */
-const noJudgmentBadge = (v: NoJudgmentView | null, final = false) => (v ? <span className={`st ${v.cls}`} title={v.desc}>{v.label}</span> : prov(final));
+/** inputId: 개인 실채점 화면이면 '내신 입력 필요' 옆에 2페이지 '입력하기'(전문가용은 서버가 없어 표시만, 2026-12-17) */
+const noJudgmentBadge = (v: NoJudgmentView | null, final = false, inputId?: string) => (v ? <>{<span className={`st ${v.cls}`} title={v.desc}>{v.label}</span>}{inputId && v.label === SCHOOL_RECORD_REQUIRED.label && <Link className="sr-go" href={schoolRecordHref(inputId)}>입력하기</Link>}</> : prov(final));
 
 // '이 범위 다시 확인' 띠·버튼은 두지 않는다(2026-11-21 대표님 지적: 자료판이 바뀔 때마다 모든 고객에게 떴다).
 // 첫 분석·옛 자료판 재확인은 화면을 그리기 전에 서버가 조용히 끝낸다(report-ops settleAnalyses)
@@ -70,17 +73,19 @@ export function MineCells({ policy, report, id, single = false }: { policy?: "ax
     const ineligible = isConfirmedIneligible(report, id);
     const raw = holdIneligibleBand(heldBand(id, report.provisional_bands?.[id]), ineligible);
     const b0 = single ? personalCsatPoint(raw) : raw;
-    const component = policy==="component" || (policy && b0?.score_scope==="csat_component");
-    const denied = policy==="axis" || (policy==="component" && b0?.score_scope!=="csat_component");
+    // 2026-12-17: 내신을 넣어 판정한 줄(school_record_applied)은 비교 제한 명부로 가리지 않는다(서버가 수능 반영분 경계에 대서 낸 판정)
+    const sr = isSchoolRecordApplied(b0);
+    const component = !sr && (policy==="component" || (policy && b0?.score_scope==="csat_component"));
+    const denied = !sr && (policy==="axis" || (policy==="component" && b0?.score_scope!=="csat_component"));
     const band = denied && b0 ? {...b0,held:true}:b0;
-    const hint = component ? (conditions(id) || "수능 성분만 비교") : policy==="axis" ? "비교 기준 확인 중" : "";
+    const hint = sr ? "" : component ? (conditions(id) || "수능 성분만 비교") : policy==="axis" ? "비교 기준 확인 중" : "";
     const gap = policy && gaps[id];
     // 예외 17곳(담당자 출시 자료 11-23): 7단계 대신 허용된 이름만(최저충족·최저미충족·최저 확인 대기·판정 준비 중)
     const ex = band || ineligible ? null : csatExceptionView(id, report.overall);
     const c1Base = band ? null : csatC1Score(id, report.overall);
     const c1 = single ? personalCsatScore(c1Base) : c1Base;
     if (ex) return <><span className="c-score r">{c1 ? <span className="score" title={c1.label}><b className="num">{c1.central ?? `${c1.low}~${c1.high}`}</b>{c1.central !== null && c1.low !== c1.high && <small>{c1.low}~{c1.high}</small>}</span> : DASH}</span><span className="c-st"><span className={`st ${exceptionCls(ex)}`} title={ex.desc}>{ex.label}</span></span><span className="c-adv r">{DASH}</span><span className="c-pick"><PickButton id={id} on={pickedIds(report).has(id)} /></span></>;
-    return <><span className="c-score r">{band?.school_score ? <CsatScore band={band} final={final} /> : c1 ? <span className="score" title={c1.label}><b className="num">{c1.central ?? `${c1.low}~${c1.high}`}</b>{c1.central !== null && c1.low !== c1.high && <small>{c1.low}~{c1.high}</small>}</span> : DASH}</span><span className="c-st">{ineligible ? noJudgmentBadge(INELIGIBLE_CANDIDATE_NOTICE) : band ? <>{denied ? <small>판정 보류</small> : <CsatBadge band={band} id={id} final={final} />}{hint && <small> · {hint}</small>}{gap && <small> · {gap} 점수 없음</small>}</> : noJudgmentBadge(csatNoJudgmentView(id, report.overall, report.provisional_min?.[id]), final)}</span><span className="c-adv r">{csatGainView(band) ? <CsatAdvantage band={band} final={final} /> : DASH}</span><span className="c-pick"><PickButton id={id} on={pickedIds(report).has(id)} /></span>{comboLine(band)}</>;
+    return <><span className="c-score r">{band?.school_score ? <CsatScore band={band} final={final} /> : c1 ? <span className="score" title={c1.label}><b className="num">{c1.central ?? `${c1.low}~${c1.high}`}</b>{c1.central !== null && c1.low !== c1.high && <small>{c1.low}~{c1.high}</small>}</span> : DASH}</span><span className="c-st">{ineligible ? noJudgmentBadge(INELIGIBLE_CANDIDATE_NOTICE) : band ? <>{denied ? <small>판정 보류</small> : <CsatBadge band={band} id={id} final={final} />}{hint && <small> · {hint}</small>}{gap && <small> · {gap} 점수 없음</small>}</> : noJudgmentBadge(csatNoJudgmentView(id, report.overall, report.provisional_min?.[id]), final, policy ? id : undefined)}</span><span className="c-adv r">{csatGainView(band) ? <CsatAdvantage band={band} final={final} /> : DASH}</span><span className="c-pick"><PickButton id={id} on={pickedIds(report).has(id)} /></span>{comboLine(band)}</>;
   }
   if (a === null) {
     return <><span className="c-score r">{NO_DATA}</span><span className="c-st">{NO_DATA}</span><span className="c-adv r">{NO_DATA}</span><span className="c-pick">{report && <PickButton id={id} on={pickedIds(report).has(id)} />}</span></>;

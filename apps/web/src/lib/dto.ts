@@ -382,7 +382,8 @@ export interface ReferenceBandDto {
    * 2026-11-25 대표님 결정(서버 dep_r46): 학생부 등을 함께 반영하는 전형의 7단계를 수능 반영분만으로 판정한 행.
    * 화면은 '수능 기준'을 함께 적고, 3페이지 자동 후보에는 오지 않는다(automatic_candidate=false)
    */
-  score_scope?: "csat_component";
+  /** 2026-12-17 서버 dep_r147: school_record_applied = 학생이 넣은 내신 점수로 판정(automatic_candidate false, 점수·위치·유불리 칸 없음) */
+  score_scope?: "csat_component" | "school_record_applied";
   /** 화면 전용: 판정 보류 모집단위(lib/csat-held.ts). 환산점수만 쓰고 단계는 쓰지 않는다 */
   held?: boolean;
   /** 2026-12-13 서버 dep_r105: 실채점 상세 '연도별 근거'의 지난 학년도 합격선 누적 백분위(판정 응답 candidates.csat_year_cutoffs 에서 화면이 옮겨 담음) */

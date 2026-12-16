@@ -325,3 +325,7 @@
 @media (max-width:420px){.et .bstrip .bs-nm{font-size:11px}.et .bstrip .bs-c.on .bs-nm{font-size:13px}.et .bstrip .bs-lab small{display:block}.et .bstrip .bs-dot{display:none}.et .bstrip .bs-me{height:50px}}
 /* 2026-12-16 지역 여러 개 선택 안내 */
 .et .cfilter .chip-hint{flex-basis:100%;font-size:12px;color:var(--muted)}
+
+/* 2026-12-17 내신 반영 판정·내신 입력 연결 */
+.sr-tag{display:inline-block;margin-left:6px;padding:1px 6px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--sub);white-space:nowrap}
+.sr-go{display:inline-block;margin-left:6px;font-size:13px;text-decoration:underline;white-space:nowrap}

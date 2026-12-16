@@ -478,3 +478,29 @@
 }
 /* 2026-12-06 본체 320px 점검: 선생님용·학생용 인쇄본 화면에서 표가 시트 밖으로 넘치지 않게(화면에서만, 종이·PDF 모양은 그대로) */
 @media screen and (max-width:640px){.et .pr-sheet table.tb{display:block;overflow-x:auto;max-width:100%}}
+
+/* 2026-12-17 대학별 내신 점수(서버 dep_r147) */
+.rp .sr .sr-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.rp .sr-card{border:1px solid var(--line);border-radius:var(--r-card);background:var(--bg);scroll-margin-top:80px}
+.rp .sr-card>summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;cursor:pointer;font-size:15px}
+.rp .sr-card>summary b{color:var(--ink)}
+.rp .sr-card .tag{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--sub)}
+.rp .sr-card .tag.pick{border-color:var(--brand);color:var(--brand)}
+.rp .sr-card .tag.need{border-color:var(--risk);color:var(--risk)}
+.rp .sr-card .sr-left{margin-left:auto;color:var(--muted);font-size:13px}
+.rp .sr-form{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
+.rp .sr-groups{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rp .sr-groups>li{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.rp .sr-groups>li .sr-gh{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;font-size:14px;color:var(--ink-2)}
+.rp .sr-groups>li .sr-gh small{color:var(--muted);font-size:13px}
+.rp .sr-groups>li .sr-depts,.rp .sr-groups>li .sr-note{grid-column:1;margin:0;font-size:13px;color:var(--sub)}
+.rp .sr-groups>li input,.rp .sr-groups>li select{grid-column:2;grid-row:1;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-sm);font-size:15px;font-variant-numeric:tabular-nums}
+.rp .sr-groups>li>.st{grid-column:2;grid-row:1;justify-self:start}
+.rp .sr-form .rp-err{margin:0;padding:10px 14px;border-radius:var(--r-sm);background:var(--risk-soft);color:var(--risk);font-size:13px}
+.rp .sr-done{margin:0 14px 10px;font-size:13px;color:var(--brand)}
+.rp .sr-form .sr-done{margin:0}
+.rp .sr-lock{margin:0;font-size:13px;color:var(--muted)}
+.rp .sr-confirm{padding:12px 14px;border:1px solid var(--brand);border-radius:var(--r-sm);background:var(--brand-soft)}
+.rp .sr-confirm p{margin:0 0 10px;font-size:14px}
+.rp .sr-confirm .acts{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:560px){.rp .sr-groups>li{grid-template-columns:minmax(0,1fr)}.rp .sr-groups>li input,.rp .sr-groups>li select,.rp .sr-groups>li>.st{grid-column:1;grid-row:auto}}

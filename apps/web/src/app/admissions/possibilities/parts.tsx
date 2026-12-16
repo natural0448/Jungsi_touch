@@ -24,6 +24,7 @@ import { POSITION_LINE_DESC, POSITION_NONE_DESC, positionNoneLabel, positionNote
 import { ckuOfficialHistory } from "@/lib/cku-official-history";
 import { REFERENCE_PERCENTILE_NOTE, REFERENCE_PERCENTILE_TITLE, referencePercentText } from "@/lib/reference-percentile";
 import { page } from "@/lib/routes";
+import { schoolRecordHref } from "@/lib/school-record";
 import { SchoolReflectedLine } from "@/components/school-reflected";
 import { IssueItem } from "./recruit-parts";
 import { YearEvidence } from "./p1-year-cell";
@@ -226,7 +227,7 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
           ) : (
             <>
               <div className="big hold">—</div>
-              <p>{noJudgment?.label === "지원 조건 미충족" ? noJudgment.desc : "지금 성적으로 이 대학 환산점수를 계산하지 못했습니다(반영 과목·선택과목 조건 등)."}</p>
+              <p>{noJudgment?.label === "지원 조건 미충족" || noJudgment?.label === "내신 입력 필요" ? noJudgment.desc : "지금 성적으로 이 대학 환산점수를 계산하지 못했습니다(반영 과목·선택과목 조건 등)."}</p>
             </>
           )}
         </section>
@@ -286,6 +287,8 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
               <div><span className={`st ${noJudgment?.cls ?? "check"}`} title={noJudgment?.desc ?? POSITION_NONE_DESC}>{noJudgment?.label ?? positionNoneLabel(final)}</span></div>
               <p>{noJudgment?.desc ?? "이 모집단위는 판정 근거가 아직 없어 단계를 내지 않았습니다."}</p>
               {noJudgment?.note && <p className="key">{noJudgment.note}</p>}
+              {/* 2026-12-17: 개인 실채점(policy 있음)만 2페이지 내신 입력으로. 전문가용은 표시만 */}
+              {policy && noJudgment?.label === "내신 입력 필요" && <p><Link className="btn" href={schoolRecordHref(o.offering_id)}>내신 점수 입력하기</Link></p>}
             </>
           )}
         </section>
