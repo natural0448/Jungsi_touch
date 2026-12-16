@@ -363006,6 +363006,13 @@
         "REQ-12"
       ],
       "summary": "회신28 후속 개인용 v4 화면 패치(비공개 명부는 배포 때만)"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "학생부 정량 반영 학교 내신 입력 전 판정 안 함(내신 입력 필요 표시)"
     }
   ],
   "p1_recruitment_score_review_verification": {

@@ -46,7 +46,7 @@ const SOCIAL = new Set(INQUIRY_SUBJECTS[0].subjects);
 const SCIENCE = new Set(INQUIRY_SUBJECTS[1].subjects);
 const kindOf = (s?: SubjectResultDto): "social" | "science" | null => (!s ? null : SOCIAL.has(s.subject) ? "social" : SCIENCE.has(s.subject) ? "science" : null);
 
-export type NoJudgmentView = { label: "응시 정보 확인 필요" | "지원 조건 미충족" | "반영 과목 불일치" | "제2외국어/한문 확인 필요" | "탐구 점수 환산 범위 확인" | "유형Ⅰ 점수만 계산" | "환산점수만 제공" | "수능 반영분만 비교" | "수능 최저 미충족" | "수능 최저 충족 여부 갈림" | "비교 기준 확인 필요" | "판정 다시 불러오기" | "비교 자료 없음"; cls: string; desc: string; note?: string };
+export type NoJudgmentView = { label: "응시 정보 확인 필요" | "지원 조건 미충족" | "반영 과목 불일치" | "제2외국어/한문 확인 필요" | "탐구 점수 환산 범위 확인" | "유형Ⅰ 점수만 계산" | "환산점수만 제공" | "수능 반영분만 비교" | "수능 최저 미충족" | "수능 최저 충족 여부 갈림" | "비교 기준 확인 필요" | "판정 다시 불러오기" | "비교 자료 없음" | "내신 입력 필요"; cls: string; desc: string; note?: string };
 /** 판정·예외 이름이 없는 모집단위의 사유. 리포트가 없으면 null */
 /** min: 서버가 알려 준 수능 최저 사유(2026-11-24) — unmet 미달 확정, partial 가채점 점수에 따라 충족 여부 갈림 */
 /**
@@ -61,6 +61,8 @@ export function csatNoJudgmentView(offeringId: string, a: OverallAnalysisDto | n
   const note = math === "확률과통계" ? "이 전형은 미적분 또는 기하를 요구합니다" : math === "" ? "수학 선택과목 확인 필요" : null;
   return note ? { ...v, note } : v;
 }
+/** 내신 입력 전 안내(4페이지 줄·상세, 3페이지·리포트·전문가 같은 문구) */
+export const SCHOOL_RECORD_REQUIRED: NoJudgmentView = { label: "내신 입력 필요", cls: "check", desc: "이 대학은 학생부(내신) 점수를 함께 반영합니다. 대학별 내신 환산점수를 입력하면 판정을 볼 수 있습니다. 입력 기능은 곧 열립니다." };
 const MOKPO_PHARM = new Set(["2027:1000000542", "2027:1000008002"]);
 const SANGJI_A = new Set(["2027:1000007220", "2027:1000007222"]);
 function noJudgmentView(offeringId: string, a: OverallAnalysisDto | null | undefined, min?: CsatMinimum | null): NoJudgmentView | null {
@@ -88,6 +90,8 @@ function noJudgmentView(offeringId: string, a: OverallAnalysisDto | null | undef
   if (min === "nocomp") return { label: "비교 자료 없음", cls: "check", desc: "이 성적 조합으로 지원한 과거 사례가 비교 모형에 없어 지원가능성을 판정하지 않았습니다. 지원 자격과는 관계없습니다." };
   if (min === "partial") return { label: "수능 최저 충족 여부 갈림", cls: "inel", desc: "가채점 점수 범위에 따라 이 모집단위의 수능 최저학력기준을 넘기도 하고 못 넘기도 합니다. 성적표가 나오면 정해집니다." };
   const display = a.provisional_school_display?.[offeringId];
+  // 2026-12-17 하태성 님 결정(서버 dep_r146): 학생부 정량 점수를 반영하는 학교는 내신을 넣기 전까지 판정·수능 반영분 단계·추천을 내지 않는다
+  if (display?.reason === "school_record_input_required") return SCHOOL_RECORD_REQUIRED;
   if (display?.reason === "non_csat_components_missing" && display.central_rank?.basis === "csat_component") {
     return { label: "수능 반영분만 비교", cls: "check", desc: "수능 반영분의 점수와 분포에서의 위치입니다. 학생부 등 다른 요소를 포함한 지원가능성은 해당 성적이 필요합니다." };
   }

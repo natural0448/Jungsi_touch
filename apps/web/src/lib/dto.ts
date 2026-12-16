@@ -260,7 +260,8 @@ export interface OverallAnalysisDto {
   /** Server-projected score for a held personal preliminary judgment. */
   provisional_school_display?: Record<string, {
     /** final_cutoffs_pending: 실채점 성적인데 실채점 판정 자료가 아직 없음(2026-11-25 실채점 전환 준비) */
-    reason: "non_csat_components_missing" | "comparison_axis_unverified" | "final_cutoffs_pending";
+    /** school_record_input_required: 2026-12-17 서버 dep_r146 — 학생부 정량(교과·출결·봉사) 반영 631행, 내신 입력 전에는 판정 없음 */
+    reason: "non_csat_components_missing" | "comparison_axis_unverified" | "final_cutoffs_pending" | "school_record_input_required";
     score_kind: "csat_component" | "university_score";
     central_score: string | null;
     central_rank?: WithheldSchoolRankDto;

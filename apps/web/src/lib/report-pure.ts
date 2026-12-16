@@ -96,11 +96,12 @@ export function schoolDisplayOf(c: CandidatesDto | null | undefined): SchoolDisp
   const out: SchoolDisplay = {};
   for (const x of c?.csat_withheld ?? []) {
     if (!x || typeof x.offering_id !== "string") continue;
-    if (x.reason !== "comparison_axis_unverified" && x.reason !== "non_csat_components_missing" && x.reason !== "final_cutoffs_pending") continue;
+    // 모르는 사유는 건너뛴다(그 행은 판정 준비 중으로 보인다). 2026-12-17 서버 dep_r146: 학생부 정량 반영 행은 school_record_input_required
+    if (x.reason !== "comparison_axis_unverified" && x.reason !== "non_csat_components_missing" && x.reason !== "final_cutoffs_pending" && x.reason !== "school_record_input_required") continue;
     const scoreKind = x.score_kind === "csat_component" ? "csat_component" : "university_score";
     const score = typeof x.central_score === "string" ? x.central_score : null;
     const rank = x.central_rank;
-    const verifiedRank = score !== null && x.reason !== "final_cutoffs_pending" && rank?.basis === scoreKind
+    const verifiedRank = score !== null && x.reason !== "final_cutoffs_pending" && x.reason !== "school_record_input_required" && rank?.basis === scoreKind
       && typeof rank.top_percent === "string" && /^(?:[0-9]{1,2}(?:\.[0-9]{1,12})?|100(?:\.0{1,12})?|<0\.01)$/.test(rank.top_percent)
       ? rank : undefined;
     const point = referencePointOf(x.reference_point), hist = historicalRefsOf(x.historical_refs);

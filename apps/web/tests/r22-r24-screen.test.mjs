@@ -7,7 +7,7 @@ const src = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
 
 test("R22: withheld rows keep the server's school position only when it is verified", () => {
   const pure = src("../src/lib/report-pure.ts");
-  assert.match(pure, /const verifiedRank = score !== null && x\.reason !== "final_cutoffs_pending" && rank\?\.basis === scoreKind/);
+  assert.match(pure, /const verifiedRank = score !== null && x\.reason !== "final_cutoffs_pending" && x\.reason !== "school_record_input_required" && rank\?\.basis === scoreKind/);
   const parts = src("../src/app/admissions/possibilities/parts.tsx");
   assert.match(parts, /const withheldRank = !final && !rk \? c1\?\.centralRank : undefined;/);
 });
