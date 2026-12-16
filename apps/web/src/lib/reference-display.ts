@@ -40,8 +40,27 @@ export const COMPARE_SHORT: Record<RefCompare, string> = { above: "기준점 위
 /** 서버가 보내는 라벨 값(비교용). 화면에는 FINAL_OFFICIAL_TEXT 를 보인다 */
 export const FINAL_OFFICIAL_LABEL = "공식 입결 기준 수능 비교점";
 export const FINAL_OFFICIAL_TEXT = "공식 입시결과 기준 수능 비교점";
-export function referenceLabel(p: Pick<ReferencePointDto, "basis" | "score_high" | "label">): string {
+/**
+ * 2026-12-16 판정판 eq12(서버 dep_r135·dep_pro_r106): 이 학과 자체 컷이 아닌 비교점은 서버 label 을 제목으로 그대로 보인다('입결'만 바꿈).
+ *  - new_unit_same_campus_department: 신설 모집단위(경북대 AI자율 10251 → 같은 캠퍼스 전자공학부)
+ *  - regional_talent_same_university: eq11 지역의사 16행(같은 대학 지역인재)
+ */
+export const NEW_UNIT_NOTE = "new_unit_same_campus_department";
+export const REGIONAL_TALENT_NOTE = "regional_talent_same_university";
+const SERVER_LABEL_NOTES = new Set([NEW_UNIT_NOTE, REGIONAL_TALENT_NOTE]);
+export function serverLabelText(label: string): string {
+  return label.replace(/입결/g, "입시결과");
+}
+export function referenceNewUnitNote(year: number | null | undefined): string {
+  return `신설 모집단위라 이 학과의 지난 입시결과가 없습니다. 같은 캠퍼스 비교 학과의 ${year ? `${year}학년도 ` : ""}70%컷 위치를 2027 수능 곡선에서 점수로 옮긴 비교값입니다. 이 학과의 지난 실적이 아니며, 판정 문턱·합격선이 아니고 자동 추천에는 쓰지 않습니다.`;
+}
+/** 근거 줄 머리. 신설 모집단위는 비교 학과의 컷임을 밝힌다 */
+export function referenceSourceHead(p: Pick<ReferencePointDto, "note">): string {
+  return p.note === NEW_UNIT_NOTE ? "근거(비교 학과)" : "근거";
+}
+export function referenceLabel(p: Pick<ReferencePointDto, "basis" | "score_high" | "label"> & { note?: string | null }): string {
   if (p.label === FINAL_OFFICIAL_LABEL) return FINAL_OFFICIAL_TEXT;
+  if (p.note && SERVER_LABEL_NOTES.has(p.note) && p.label) return serverLabelText(p.label);
   // 2026-12-15 eq11 지역의사 16행 '같은 대학 지역인재 입결 기준 수능 비교' 등: 화면에는 '입결'을 쓰지 않는다(용어 통일 12-14)
   return p.basis !== "past_cut" ? p.label.replace(/입결/g, "입시결과") : p.score_high ? "2027 수능 비교 범위" : "2027 수능 비교점";
 }

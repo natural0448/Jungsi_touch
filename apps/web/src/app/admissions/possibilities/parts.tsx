@@ -1,7 +1,7 @@
 import { TERM, GROUP, POSITION_NOTE } from "@/lib/terms";
 import type { C1Score, NoJudgmentView } from "@/lib/csat-conditions";
 import { generalBasis, needsRegionalEligibility, regionalEligibilityNote, REGIONAL_SELF_LABEL, regionalSelfNote } from "@/lib/medical-general-basis";
-import { compareWord, HISTORY_CONDITIONAL_NOTE, referenceLabel, HISTORY_NOTE, REFERENCE_NOTE_TEXT, REFERENCE_PAST_NOTE, REFERENCE_FINAL_OFFICIAL_NOTE, FINAL_OFFICIAL_LABEL, REFERENCE_POINT_NOTE, REFERENCE_SCALE_NOTE, referenceScaleDiffers, rangePercentText } from "@/lib/reference-display";
+import { compareWord, HISTORY_CONDITIONAL_NOTE, referenceLabel, NEW_UNIT_NOTE, REGIONAL_TALENT_NOTE, referenceNewUnitNote, referenceSourceHead, HISTORY_NOTE, REFERENCE_NOTE_TEXT, REFERENCE_PAST_NOTE, REFERENCE_FINAL_OFFICIAL_NOTE, FINAL_OFFICIAL_LABEL, REFERENCE_POINT_NOTE, REFERENCE_SCALE_NOTE, referenceScaleDiffers, rangePercentText } from "@/lib/reference-display";
 import { CSAT_SCOPE_BASIS_NOTE, csatScopeBasis } from "@/lib/csat-scope-basis";
 import { csatComboNote } from "@/lib/csat-combo";
 import { REPORT_TAB } from "@/lib/routes";
@@ -304,10 +304,10 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
                 {refPoint.top_percent && (refPoint.score_high && refPoint.top_percent_high
                   ? <p className="sub num">이 범위의 위치: 상위 {rangePercentText(refPoint.top_percent, refPoint.top_percent_high)}(같은 점수 포함, 2027 {EXAM} 모형)</p>
                   : <p className="sub num">이 점수의 위치: 상위 {refPoint.top_percent}%({refPoint.pct_basis === "strict" ? "이 점수 초과" : "같은 점수 포함"}, 2027 {EXAM} 모형)</p>)}
-                {(refPoint.source_cut50 || refPoint.source_cut70) && <p className="sub">근거: {refPoint.source_year}학년도 공개{refPoint.source_cut50 && <> 50%컷 <span className="num">{refPoint.source_cut50}</span></>}{refPoint.source_cut50 && refPoint.source_cut70 && " ·"}{refPoint.source_cut70 && <> 70%컷 <span className="num">{refPoint.source_cut70}</span></>}</p>}
+                {(refPoint.source_cut50 || refPoint.source_cut70) && <p className="sub">{referenceSourceHead(refPoint)}: {refPoint.source_year}학년도 공개{refPoint.source_cut50 && <> 50%컷 <span className="num">{refPoint.source_cut50}</span></>}{refPoint.source_cut50 && refPoint.source_cut70 && " ·"}{refPoint.source_cut70 && <> 70%컷 <span className="num">{refPoint.source_cut70}</span></>}</p>}
                 {refPoint.note && REFERENCE_NOTE_TEXT[refPoint.note] && <p className="sub">{REFERENCE_NOTE_TEXT[refPoint.note]}</p>}
                 {referenceScaleDiffers(refPoint) && <p className="sub">{REFERENCE_SCALE_NOTE}</p>}
-                <p className="sub">{refPoint.label === FINAL_OFFICIAL_LABEL ? REFERENCE_FINAL_OFFICIAL_NOTE : refPoint.label === REGIONAL_SELF_LABEL ? regionalSelfNote(refPoint.source_year) : refPoint.basis === "past_cut" ? REFERENCE_PAST_NOTE : REFERENCE_POINT_NOTE}</p>
+                <p className="sub">{refPoint.label === FINAL_OFFICIAL_LABEL ? REFERENCE_FINAL_OFFICIAL_NOTE : refPoint.note === NEW_UNIT_NOTE ? referenceNewUnitNote(refPoint.source_year) : refPoint.label === REGIONAL_SELF_LABEL || refPoint.note === REGIONAL_TALENT_NOTE ? regionalSelfNote(refPoint.source_year) : refPoint.basis === "past_cut" ? REFERENCE_PAST_NOTE : REFERENCE_POINT_NOTE}</p>
               </div>
             )}
             {history && (
@@ -363,7 +363,7 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
                 <p className="sub">{final ? "대학 환산 기준에 따른 판정 범위는" : "가운데 추정 점수로 본 판정입니다. 가채점 점수 범위 안에서는"} {BAND[judged.range_codes.best as keyof typeof BAND].label}부터 {BAND[judged.range_codes.worst as keyof typeof BAND].label}까지 나올 수 있습니다.</p>
               )}
               {judged.score_scope === "csat_component" && <p className="sub">{CSAT_SCOPE_NOTE} {CSAT_SCOPE_BASIS_NOTE[csatScopeBasis(o.offering_id)]}</p>}
-              {generalBasis(o.offering_id, final, refPoint) && refPoint?.label !== REGIONAL_SELF_LABEL && <p className="sub">{generalBasis(o.offering_id, final, refPoint)!.note}</p>}
+              {generalBasis(o.offering_id, final, refPoint) && refPoint?.label !== REGIONAL_SELF_LABEL && refPoint?.note !== REGIONAL_TALENT_NOTE && <p className="sub">{generalBasis(o.offering_id, final, refPoint)!.note}</p>}
             </div>
             {gain && (
               <div className="rb">

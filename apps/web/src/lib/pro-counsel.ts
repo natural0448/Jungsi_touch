@@ -2,7 +2,8 @@ import { TERM, POSITION_GUIDE } from "./terms";
 import type { BandCode } from "./dto";
 import { BAND } from "./decision-labels";
 import { ratioText } from "./format";
-import { REFERENCE_NOTE_TEXT, rangePercentText, referenceLabel, type ReferencePointDto } from "./reference-display";
+import { NEW_UNIT_NOTE, REFERENCE_NOTE_TEXT, REGIONAL_TALENT_NOTE, rangePercentText, referenceLabel, referenceNewUnitNote, referenceSourceHead, type ReferencePointDto } from "./reference-display";
+import { REGIONAL_SELF_LABEL, regionalSelfNote } from "./medical-general-basis";
 
 /*
   선생님용 상담 리포트의 학교별 상담 팁·최종 3개 선택 가이드(2026-11-22 대표님 결정, 설계 C:\j\w\pro_counsel\DESIGN.md).
@@ -180,8 +181,11 @@ export function schoolCounsel(s: CounselSchool): SchoolCounsel {
     if (rp.top_percent) chance.push(range && rp.top_percent_high
       ? `이 범위는 2027 ${s.provisional ? "가채점" : "수능"} 모형에서 상위 ${rangePercentText(rp.top_percent, rp.top_percent_high)} 위치입니다.`
       : `이 점수는 2027 ${s.provisional ? "가채점" : "수능"} 모형에서 상위 ${rp.top_percent}%(${rp.pct_basis === "strict" ? "이 점수 초과" : "같은 점수 포함"}) 위치입니다.`);
-    if (rp.source_cut50 || rp.source_cut70) chance.push(`근거: ${rp.source_year}학년도 공개${rp.source_cut50 ? ` 50%컷 ${rp.source_cut50}` : ""}${rp.source_cut50 && rp.source_cut70 ? " ·" : ""}${rp.source_cut70 ? ` 70%컷 ${rp.source_cut70}` : ""}.`);
+    if (rp.source_cut50 || rp.source_cut70) chance.push(`${referenceSourceHead(rp)}: ${rp.source_year}학년도 공개${rp.source_cut50 ? ` 50%컷 ${rp.source_cut50}` : ""}${rp.source_cut50 && rp.source_cut70 ? " ·" : ""}${rp.source_cut70 ? ` 70%컷 ${rp.source_cut70}` : ""}.`);
     if (rp.note && REFERENCE_NOTE_TEXT[rp.note]) chance.push(REFERENCE_NOTE_TEXT[rp.note]);
+    // 2026-12-16 eq12: 신설 모집단위 비교점은 이 학과의 지난 실적이 아님을 밝힌다
+    if (rp.note === NEW_UNIT_NOTE) chance.push(referenceNewUnitNote(rp.source_year));
+    else if (rp.note === REGIONAL_TALENT_NOTE || rp.label === REGIONAL_SELF_LABEL) chance.push(regionalSelfNote(rp.source_year));
   }
   // 충원 흐름(지난 학년도): 모집인원과 충원인원이 함께 있는 해만
   const ys = firstPerYear(s.years);

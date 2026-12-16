@@ -362908,6 +362908,13 @@
         "REQ-12"
       ],
       "summary": "전문가용 담기·빼기 뒤 학생 기억 새로 고침"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "비교점 이름표·설명 서버 값 그대로(eq12)"
     }
   ],
   "p1_recruitment_score_review_verification": {
