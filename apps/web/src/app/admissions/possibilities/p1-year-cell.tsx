@@ -128,7 +128,7 @@ const HOLD_REASON = "값 확인 중이라 위치로 바꾸지 않음";
 type Line = { pub: ReactNode; cut: string | null; mine: ReactNode | null; reason: string | null };
 /** 2026-12-16 하태성 님 지적: '내 위치와 비교' 칸은 방향을 말로(상위 %는 작을수록 앞). 내 위치 숫자는 표 밖에 한 번만 */
 export function cmpText(c: NonNullable<CutoffLine["cmp"]>): string {
-  return c.dir === "ahead" ? `${c.gap}%p 앞` : c.dir === "behind" ? `${c.gap}%p 뒤` : c.dir === "same" ? "같음" : "비슷(범위 걸침)";
+  return c.dir === "ahead" ? "합격선보다 앞" : c.dir === "behind" ? "합격선보다 뒤" : c.dir === "same" ? "합격선과 같음" : "비슷(범위 걸침)";
 }
 function cmpCell(l: CutoffLine): ReactNode {
   if (!l.cmp) return null;

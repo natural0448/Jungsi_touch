@@ -15,10 +15,10 @@ const O = "observation:" + "a".repeat(64);
 const c = (year, v, metric = "최종등록자 70%컷") => ({ academic_year: year, published_metric: metric, cutoff_top_percent: v, observation_id: O });
 
 test("no gap since 2026-12-14 (회신20); position values still use exact decimals: smaller top percent means above the cutoff", () => {
-  assert.deepEqual(cutoffLine(c(2026, "8.25"), "5.70"), { metric: "최종등록자 70%컷", scope: null, cutoff: "8.25", gap: null, side: null, mine: "5.70", cmp: { dir: "ahead", gap: "2.55" } });
+  assert.deepEqual(cutoffLine(c(2026, "8.25"), "5.70"), { metric: "최종등록자 70%컷", scope: null, cutoff: "8.25", gap: null, side: null, mine: "5.70", cmp: { dir: "ahead" } });
   // 2026-12-14: 내 값 범위는 하한~상한으로 함께 적는다
   assert.equal(cutoffLine(c(2026, "8.25"), "0.1", "0.3").mine, "0.10~0.30");
-  assert.deepEqual(cutoffLine(c(2026, "3.1"), "5.7"), { metric: "최종등록자 70%컷", scope: null, cutoff: "3.10", gap: null, side: null, mine: "5.70", cmp: { dir: "behind", gap: "2.60" } });
+  assert.deepEqual(cutoffLine(c(2026, "3.1"), "5.7"), { metric: "최종등록자 70%컷", scope: null, cutoff: "3.10", gap: null, side: null, mine: "5.70", cmp: { dir: "behind" } });
   assert.equal(cutoffLine(c(2026, "5.704"), "5.7").side, null);
   assert.equal(cutoffLine(c(2026, "0.1"), "0.3").gap, null);
   // 2026-12-14: 보이는 두 위치끼리 뺀 값이 차이(2.744 → 2.74, 2.084 → 2.08 → 0.66)

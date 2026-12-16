@@ -362929,6 +362929,13 @@
         "REQ-12"
       ],
       "summary": "7단계 띠와 내 위치"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "내 위치와 비교 방향만(%p 뺌)"
     }
   ],
   "p1_recruitment_score_review_verification": {

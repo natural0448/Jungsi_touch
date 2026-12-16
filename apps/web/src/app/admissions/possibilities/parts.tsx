@@ -859,7 +859,7 @@ function Years({ a, overall, final = false, schoolMine = null }: { final?: boole
         })}
       </table>
       <span className="note">
-        {POSITION_NOTE} {TERM.pastCut}는 {GROUP.pastCut}, {TERM.school}는 {GROUP.schoolShort} 위치입니다.
+        {POSITION_NOTE} {TERM.pastCut}는 {GROUP.pastCut}, {TERM.school}는 {GROUP.schoolShort} 위치입니다. 두 위치는 비교 집단이 달라 차이를 계산하지 않고 앞·뒤만 보입니다.
       </span>
       {a.year_cutoff_refs?.length ? <span className="note">모형 추정: 대학 발표 합격선을 그해 수능 모형으로 환산한 위치입니다. 대학이 공식 발표한 위치가 아닙니다.</span> : null}
     </div>
