@@ -46,10 +46,22 @@ const SOCIAL = new Set(INQUIRY_SUBJECTS[0].subjects);
 const SCIENCE = new Set(INQUIRY_SUBJECTS[1].subjects);
 const kindOf = (s?: SubjectResultDto): "social" | "science" | null => (!s ? null : SOCIAL.has(s.subject) ? "social" : SCIENCE.has(s.subject) ? "science" : null);
 
-export type NoJudgmentView = { label: "지원 조건 미충족" | "반영 과목 불일치" | "제2외국어/한문 확인 필요" | "탐구 점수 환산 범위 확인" | "유형Ⅰ 점수만 계산" | "환산점수만 제공" | "수능 반영분만 비교" | "수능 최저 미충족" | "수능 최저 충족 여부 갈림" | "비교 기준 확인 필요" | "판정 다시 불러오기" | "비교 자료 없음"; cls: string; desc: string };
+export type NoJudgmentView = { label: "지원 조건 미충족" | "반영 과목 불일치" | "제2외국어/한문 확인 필요" | "탐구 점수 환산 범위 확인" | "유형Ⅰ 점수만 계산" | "환산점수만 제공" | "수능 반영분만 비교" | "수능 최저 미충족" | "수능 최저 충족 여부 갈림" | "비교 기준 확인 필요" | "판정 다시 불러오기" | "비교 자료 없음"; cls: string; desc: string; note?: string };
 /** 판정·예외 이름이 없는 모집단위의 사유. 리포트가 없으면 null */
 /** min: 서버가 알려 준 수능 최저 사유(2026-11-24) — unmet 미달 확정, partial 가채점 점수에 따라 충족 여부 갈림 */
+/**
+ * 2026-12-16 담당자 회신28 후속 3절 3번: 상지대 한의예 A형 강원인재 7222 는 비교축 보류로 판정 전에 끝나 R04 사유가 생기지 않는다.
+ * 보류·판정 상태는 그대로 두고 수학 선택과목 안내 한 줄만 붙인다(7220 은 서버가 지원 조건 미충족, 7221 B형은 대상 아님)
+ */
+const MATH_NOTE_IDS = new Set(["2027:1000007222"]);
 export function csatNoJudgmentView(offeringId: string, a: OverallAnalysisDto | null | undefined, min?: CsatMinimum | null): NoJudgmentView | null {
+  const v = noJudgmentView(offeringId, a, min);
+  if (!v || !MATH_NOTE_IDS.has(offeringId) || v.label === "지원 조건 미충족") return v;
+  const math = a?.subjects?.find((s) => s.area === "math")?.choice?.replace(/\s+/g, "") ?? "";
+  const note = math === "확률과통계" ? "이 전형은 미적분 또는 기하를 요구합니다" : math === "" ? "수학 선택과목 확인 필요" : null;
+  return note ? { ...v, note } : v;
+}
+function noJudgmentView(offeringId: string, a: OverallAnalysisDto | null | undefined, min?: CsatMinimum | null): NoJudgmentView | null {
   if (!a) return null;
   // 2026-11-25: 서버 일시 장애로 판정을 받지 못한 행을 '비교 기준 확인 필요'로 보이지 않는다(11-24 22:09 운영 503)
   if (min === "unloaded") return { label: "판정 다시 불러오기", cls: "check", desc: "판정을 잠시 불러오지 못했습니다. 화면을 새로 고치면 다시 받아 옵니다." };

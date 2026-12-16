@@ -362943,6 +362943,13 @@
         "REQ-12"
       ],
       "summary": "검색 지역 칩 여러 개 선택"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "7222 수학 선택과목 안내"
     }
   ],
   "p1_recruitment_score_review_verification": {

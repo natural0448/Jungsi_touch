@@ -268,6 +268,7 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
             <>
               <div><span className={`st ${noJudgment?.cls ?? "check"}`} title={noJudgment?.desc ?? POSITION_NONE_DESC}>{noJudgment?.label ?? positionNoneLabel(final)}</span></div>
               <p>{noJudgment?.desc ?? "이 모집단위는 판정 근거가 아직 없어 단계를 내지 않았습니다."}</p>
+              {noJudgment?.note && <p className="key">{noJudgment.note}</p>}
             </>
           )}
         </section>
