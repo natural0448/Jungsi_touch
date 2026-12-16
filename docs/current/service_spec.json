@@ -362992,6 +362992,13 @@
         "REQ-12"
       ],
       "summary": "회신28 후속 09 전문가 ② 다시 찾기·연도별 근거 정밀도"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "내용 거절은 저장·횟수 없이 입력 화면에 머묾"
     }
   ],
   "p1_recruitment_score_review_verification": {

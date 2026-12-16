@@ -25,7 +25,7 @@ export interface ProSource {
   readStudent(caller: Caller, orgId: string, studentId: string): Promise<ProStudentDto | null>;
   updateStudent(caller: Caller, orgId: string, studentId: string, input: ProStudentInput, expectedVersion: number, key: string): Promise<Result<ProStudentDto>>;
   scoreStatus(caller: Caller, orgId: string, studentId: string, examId: string, packVersion: string, stage: string): Promise<ProScoreStatusDto | null>;
-  /** pro.score.create — 학생×시험×단계 입력 1회. 성적표에 없는 점수의 정상 거절도 1회 사용(422) */
+  /** pro.score.create — 학생×시험×단계 입력 1회. 성적표에 없는 점수 등 내용 거절은 2026-12-16 dep_pro_r114부터 저장·횟수 없이 422 */
   createScore(caller: Caller, orgId: string, studentId: string, body: { exam_id: string; pack_version: string; stage: string; scores: ScoresInput | ProvisionalScoresInput; expected_entry_version: number }, key: string): Promise<Result<{ profile: ProfileDto }>>;
   /** pro.overall.analyze — 저장한 성적으로 전체 위치(새 리포트 판) */
   analyzeOverall(caller: Caller, orgId: string, studentId: string, profileId: string, expectedProfileVersion: string | number, key: string): Promise<Result<{ report: ReportDto }>>;

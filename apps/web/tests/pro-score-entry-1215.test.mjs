@@ -21,8 +21,8 @@ test("실채점 표준점수 표: 지금 팩일 때만, 과목명 표기가 달�
 });
 
 test("두 번째 경고에 계산 안 되는 화면 줄: 개인용 2·3페이지, 전문가용 학생 이름", async () => {
-  assert.match(V.unattainablePages(), /2·3페이지\(전체 위치·유리한 대학 찾기\) 계산이 되지 않고 입력 1회가 차감/);
-  assert.match(V.unattainablePages("홍길동"), /^이 점수로 저장하면 홍길동 학생의 전체 위치·유리한 대학 찾기 계산이 되지 않고 입력 1회가 차감됩니다\.$/);
+  assert.match(V.unattainablePages(), /저장되지 않아 2·3페이지\(전체 위치·유리한 대학 찾기\)를 계산할 수 없습니다/);
+  assert.match(V.unattainablePages("홍길동"), /^이 점수는 저장되지 않아 홍길동 학생의 전체 위치·유리한 대학 찾기를 계산할 수 없습니다\.$/);
   for (const f of ["../src/app/reports/me/score-form.tsx", "../src/app/reports/me/provisional-form.tsx"]) {
     assert.match(await src(f), /unattainablePages\(subject\)/, f);
   }
@@ -57,6 +57,6 @@ test("전문가용 정정: 스위치가 켜졌고 입력 1회를 쓴 정정 전 
 test("정정·전문가용 최초 입력 확인 창 문구(개인용은 그대로)", async () => {
   const f = await src("../src/app/reports/me/score-form.tsx");
   assert.match(f, /<b>저장하면 정정 1회를 사용합니다\.<\/b> 정정한 뒤에는 다시 정정할 수 없습니다\./);
-  assert.match(f, /성적표에 없는 점수는 계산되지 않고 입력 1회가 사용됩니다\. 정정은 학생 화면에서 1회 할 수 있습니다\./);
+  assert.match(f, /성적표에 없는 점수는 저장되지 않고 입력 횟수도 그대로입니다\. 정정은 학생 화면에서 1회 할 수 있습니다\./);
   assert.match(f, /정정은 고객센터에 요청해 주세요\(1회\)\./);
 });

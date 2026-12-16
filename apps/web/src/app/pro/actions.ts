@@ -10,7 +10,7 @@ import type { ScoresInput } from "@/lib/dto";
 import { CSAT_EXAM, EXAM, csatOpen, finalOpen, proCsatEnabled } from "@/lib/exam";
 import { buildProvisionalScores, type ProvisionalValues } from "@/lib/provisional-report";
 import { checkSecondLanguage } from "@/lib/second-language";
-import { badScoreText, MISSING_STANDARD, missingStandard, UNATTAINABLE_FIRST, unattainableRaw } from "@/lib/score-validity";
+import { badScoreText, CONTENT_REJECTED, MISSING_STANDARD, missingStandard, UNATTAINABLE_FIRST, unattainableRaw } from "@/lib/score-validity";
 import type { ProvisionalFormState } from "../reports/me/provisional-actions";
 import type { ProPrintDto, ProStudentInput } from "@/lib/pro-dto";
 import type { ScoreFormState } from "../reports/me/actions";
@@ -107,7 +107,7 @@ const SCORE_MESSAGE: Record<string, string> = {
   professional_student_archived: "보관된 학생이라 성적을 저장할 수 없습니다.",
   pack_version_mismatch: "시험 자료가 새로 바뀌었습니다. 화면을 새로 고친 뒤 다시 입력해 주세요.",
 };
-/** 성적표에 없는 점수 등 정상 거절(입력 1회 사용) — 서버 SCORE_CONTENT_REJECTION_CODES */
+/** 성적표에 없는 점수 등 내용 거절 — 서버 SCORE_CONTENT_REJECTION_CODES. 2026-12-16 dep_pro_r114부터 저장·정정권 발급·횟수 없이 422 */
 const CONTENT_REJECTIONS = new Set(["unobserved_standard_score", "invalid_score", "invalid_integer", "invalid_grade", "invalid_reported_grade", "invalid_reported_percentile", "reported_grade_conflict", "reported_percentile_conflict"]);
 
 /**
@@ -158,7 +158,7 @@ export async function submitStudentScores(prev: ScoreFormState, fd: FormData): P
   try {
     const saved = await src.createScore(caller, orgId, studentId, { exam_id: EXAM.exam_id, pack_version: EXAM.pack_version, stage, scores, expected_entry_version: entry }, `${key}:profile`);
     if (!saved.ok) {
-      if (saved.status === 422 && CONTENT_REJECTIONS.has(saved.code)) return fail(`실제 성적표의 표준점수를 입력하지 않아 정상적인 계산이 불가능합니다. 이 학생의 입력 1회가 사용되었습니다. 정정은 고객센터에 요청해 주세요. (문의 번호 ${saved.code})`);
+      if (saved.status === 422 && CONTENT_REJECTIONS.has(saved.code)) return fail(`${CONTENT_REJECTED} (문의 번호 ${saved.code})`);
       return fail(SCORE_MESSAGE[saved.code] ?? MESSAGE[saved.code] ?? `저장하지 못했습니다. (문의 번호 ${saved.code})`);
     }
     step = "전체 분석";
@@ -226,9 +226,8 @@ export async function submitStudentProvisional(prev: ProvisionalFormState, fd: F
   try {
     const saved = await src.createScore(caller, orgId, studentId, { exam_id: CSAT_EXAM.exam_id, pack_version: CSAT_EXAM.pack_version, stage: "provisional", scores: built.scores, expected_entry_version: entry }, `${key}:profile`);
     if (!saved.ok) {
-      // 서버가 계산 단계에서 정상 거절한 경우만 입력 1회가 쓰인다(형식 오류는 저장 전에 422 로 막혀 쓰이지 않는다)
-      if (saved.status === 422 && CONTENT_REJECTIONS.has(saved.code))
-        return fail(`넣은 원점수로는 정상적인 계산이 되지 않았습니다. 학생 화면을 새로 고쳐 남은 입력 횟수를 확인해 주세요. 다 썼으면 정정은 고객센터에 요청해 주세요. (문의 번호 ${saved.code})`);
+      // 2026-12-16 하태성 님 결정(서버 dep_pro_r114): 내용 거절은 저장·횟수 없이 422. 입력 화면에 머문다
+      if (saved.status === 422 && CONTENT_REJECTIONS.has(saved.code)) return fail(`${CONTENT_REJECTED} (문의 번호 ${saved.code})`);
       return fail(PROVISIONAL_MESSAGE[saved.code] ?? SCORE_MESSAGE[saved.code] ?? MESSAGE[saved.code] ?? `저장하지 못했습니다. (문의 번호 ${saved.code})`);
     }
     step = "예상 위치 계산";

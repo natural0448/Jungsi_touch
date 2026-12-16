@@ -9,7 +9,7 @@ import { csatReleaseOn } from "@/lib/correction";
 import { correctionInputClosed } from "@/lib/csat-release";
 import { EXAM, csatOpen, finalOpen } from "@/lib/exam";
 import { checkSecondLanguage } from "@/lib/second-language";
-import { MISSING_STANDARD, missingStandard } from "@/lib/score-validity";
+import { CONTENT_REJECTED, MISSING_STANDARD, missingStandard } from "@/lib/score-validity";
 
 import type { ScoreDefaults } from "./score-form";
 
@@ -35,7 +35,7 @@ const MESSAGE: Record<string, string> = {
   paid_required: "성적 입력은 이용권 회원만 할 수 있습니다.",
 };
 
-/** 성적표에 없는 점수 등 정상 거절(입력 1회 소모)되는 코드 — 서버 SCORE_CONTENT_REJECTION_CODES 와 같다 */
+/** 성적표에 없는 점수 등 내용 거절(2026-12-16 서버 dep_r144부터 저장·횟수 없음)되는 코드 — 서버 SCORE_CONTENT_REJECTION_CODES 와 같다 */
 const CONTENT_REJECTIONS = new Set([
   "unobserved_standard_score", "invalid_score", "invalid_integer", "invalid_grade",
   "invalid_reported_grade", "invalid_reported_percentile", "reported_grade_conflict", "reported_percentile_conflict",
@@ -113,25 +113,13 @@ export async function submitScores(prev: ScoreFormState, fd: FormData): Promise<
   }
   // 어느 단계에서 멈췄는지(성적 저장 / 전체 분석). 성적만 저장된 부분 성공을 구분하려고 문구에 붙인다
   let step = "성적 저장";
-  let rejectedTo = false;
   try {
     const profile = await src.createScoreProfile(caller, scores, true, `${key}:profile`);
     // 문장이 없는 코드는 사유 코드를 같이 보여 준다 — 담당자가 서버 기록과 맞춰 볼 수 있게
     if (!profile.ok) {
-      // 정상 거절은 이 단계의 입력 1회를 쓴다. 남은 정정 횟수는 서버 상태를 다시 읽어 그대로 안내한다(추정하지 않는다)
-      if (profile.status === 422 && CONTENT_REJECTIONS.has(profile.code)) {
-        const st = await src.readScoreInputStatus(caller, EXAM.exam_id).catch(() => null);
-        // 실채점: 부정확 입력 상태로 남았으니 2페이지가 그 안내와 정정 길을 그린다(2026-11-22 대표님 결정)
-        if (st && st.stage !== "mock") rejectedTo = true;
-        else {
-          const left = st ? `남은 성적 정정 가능 횟수는 ${st.correction_request_remaining}회이며, 정정은 고객센터에 요청해 주세요.` : "정정은 고객센터에 요청해 주세요.";
-          return fail(`실제 성적표의 표준점수를 입력하지 않아 정상적인 계산이 불가능합니다. ${left} (문의 번호 ${profile.code})`);
-        }
-      } else return fail(MESSAGE[profile.code] ?? `저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요. (문의 번호 ${profile.code})`);
-    }
-    if (rejectedTo || !profile.ok) {
-      const viaJs = (await headers()).has("next-action");
-      redirect(viaJs ? "/reports/me" : "/jeongsi/reports/me");
+      // 2026-12-16 하태성 님 결정(서버 dep_r144): 내용 거절은 저장하지 않고 횟수도 쓰지 않는다. 입력 칸 값을 그대로 두고 입력 화면에 머문다
+      if (profile.status === 422 && CONTENT_REJECTIONS.has(profile.code)) return fail(`${CONTENT_REJECTED} (문의 번호 ${profile.code})`);
+      else return fail(MESSAGE[profile.code] ?? `저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요. (문의 번호 ${profile.code})`);
     }
     step = "전체 분석";
     const report = await src.analyzeOverall(caller, { profile_id: profile.value.profile_id, ...(reportId ? { report_id: reportId, expected_version: version } : {}) }, `${key}:report`);

@@ -1,6 +1,6 @@
 /*
   수능 실채점(2027-csat, 팩 20261211.csat-final.v1) 과목별 성적표에 실제로 나온 표준점수(채점 결과 도수분포의 점수).
-  서버(exam_pack.ts subjectResult)는 이 목록에 없는 점수를 unobserved_standard_score 로 거절하고 입력 1회를 쓴다.
+  서버(exam_pack.ts subjectResult)는 이 목록에 없는 점수를 unobserved_standard_score 로 거절한다(2026-12-16 dep_r144부터 저장하지 않고 입력 횟수도 쓰지 않는다).
   화면은 저장 전에 같은 목록으로 두 번 경고한다(2026-12-15). 팩이 바뀌면 팩 JSON 에서 다시 만든다(키: 과목명 NFKC·공백 제거).
 */
 import type { StandardTable } from "@/lib/score-validity";
