@@ -16,6 +16,7 @@ import type { AssessmentDto, OfferingDto, OverallResultDto, ReferenceBandDto, Su
 import { referenceAdvantage } from "@/lib/reference-advantage";
 import { CONDITION_MARK_TEXT, conditionLines, formal105Notice } from "@/lib/eligibility-conditions";
 import { yearCutoffLines } from "@/lib/year-cutoffs";
+import { BandStrip } from "./band-strip";
 import { boundaryNote } from "@/lib/boundary-note";
 import { FREE_LOCK_NOTE } from "@/lib/free-provisional";
 import { POSITION_LINE_DESC, POSITION_NONE_DESC, positionNoneLabel, positionNoteOf } from "@/lib/position-note";
@@ -348,6 +349,8 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
               <b>왜 {upper ? `${tone.label}~${upper.label}` : tone.label}인가요?</b>
               {why ? <p>{why.lead}</p> : null}
               {why?.exact && <p className="num sub">{why.exact}</p>}
+              {/* 2026-12-16 하태성 님 제안: 7단계 띠와 내 위치(범위 판정·위치 없는 행은 그리지 않음) */}
+              {!upper && pos && <BandStrip code={judged.code} pos={pos} />}
               {!why?.exact && why && freeView && <p className="sub lock-note">정확한 점수 차이는 {FREE_LOCK_NOTE}</p>}
               {final && upper && (o.offering_id === "2027:1000005623" || o.offering_id === "2027:1000005625") && (
                 <p className="sub">{(!freeView && s && judged.upper_code && verifiedRangeLabel(judged, s.low, s.high, [judged.code, judged.upper_code]))

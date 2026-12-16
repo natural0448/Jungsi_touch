@@ -362922,6 +362922,13 @@
         "REQ-12"
       ],
       "summary": "연도별 근거 내 위치와 비교(앞·뒤)"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "7단계 띠와 내 위치"
     }
   ],
   "p1_recruitment_score_review_verification": {
