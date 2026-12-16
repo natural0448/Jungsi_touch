@@ -362957,6 +362957,13 @@
         "REQ-12"
       ],
       "summary": "내 위치와 비교 %p·국립 정렬·지역 중복 숨김"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "4페이지 판정 나온 학교 먼저 끔"
     }
   ],
   "p1_recruitment_score_review_verification": {

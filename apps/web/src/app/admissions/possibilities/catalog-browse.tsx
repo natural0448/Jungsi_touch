@@ -548,12 +548,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
   // 학교 이름 가나다, 같은 학교 이름이면 본교(캠퍼스 없음·서울·본교) 먼저, 그다음 캠퍼스 이름 가나다
   const main = (g: { rows: OfferingDto[] }) => { const c = g.rows[0].campus ?? ""; return !c || /서울|본교/.test(c) ? 0 : 1; };
   groups.sort((x, y) => uniSortName(x.rows[0].university_name).localeCompare(uniSortName(y.rows[0].university_name), "ko") || main(x) - main(y) || x.name.localeCompare(y.name, "ko") || (regionOf(x) ?? "").localeCompare(regionOf(y) ?? "", "ko"));
-  // 2026-11-28 대표님 결정(A안): 이 쪽 안에서 가채점 판정이 나온 학과가 있는 학교를 먼저(받은 순서는 그대로 유지). 지원가능성 필터를 고르면 그대로
-  if (provisional && report && !cur.st) {
-    const hasReady = (g: { rows: OfferingDto[] }) => g.rows.some((o) => keyOf(report?.provisional_bands, o.offering_id) !== "none");
-    const anyBand = Object.keys(report.provisional_bands ?? {}).length > 0 || Object.keys(dispAll).length > 0 || Object.keys(minAll).length > 0;
-    if (anyBand) groups.sort((x, y) => Number(hasReady(y)) - Number(hasReady(x)));
-  }
+  // 2026-11-28 A안(판정 나온 학교를 쪽 앞에)은 2026-12-16 하태성 님 결정으로 끔 — 서버 쪽 나눔과 같은 가나다순(국립 빼고)만
   // 2026-11-27: 필터(scan)로 찾으면 위 provisionalJudged 계산 때는 판정을 아직 받지 않았다(ship146 scanWillRun) → 판정을 받은 뒤 값으로 다시 본다.
   // 이것이 없으면 소신 필터 결과 215개 위에 '판정 가능한 모집단위가 없습니다'가 함께 떴다
   const provisionalShown = provisionalJudged || (provisional && (
