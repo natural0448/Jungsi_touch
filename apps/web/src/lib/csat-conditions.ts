@@ -46,7 +46,7 @@ const SOCIAL = new Set(INQUIRY_SUBJECTS[0].subjects);
 const SCIENCE = new Set(INQUIRY_SUBJECTS[1].subjects);
 const kindOf = (s?: SubjectResultDto): "social" | "science" | null => (!s ? null : SOCIAL.has(s.subject) ? "social" : SCIENCE.has(s.subject) ? "science" : null);
 
-export type NoJudgmentView = { label: "지원 조건 미충족" | "반영 과목 불일치" | "제2외국어/한문 확인 필요" | "탐구 점수 환산 범위 확인" | "유형Ⅰ 점수만 계산" | "환산점수만 제공" | "수능 반영분만 비교" | "수능 최저 미충족" | "수능 최저 충족 여부 갈림" | "비교 기준 확인 필요" | "판정 다시 불러오기" | "비교 자료 없음"; cls: string; desc: string; note?: string };
+export type NoJudgmentView = { label: "응시 정보 확인 필요" | "지원 조건 미충족" | "반영 과목 불일치" | "제2외국어/한문 확인 필요" | "탐구 점수 환산 범위 확인" | "유형Ⅰ 점수만 계산" | "환산점수만 제공" | "수능 반영분만 비교" | "수능 최저 미충족" | "수능 최저 충족 여부 갈림" | "비교 기준 확인 필요" | "판정 다시 불러오기" | "비교 자료 없음"; cls: string; desc: string; note?: string };
 /** 판정·예외 이름이 없는 모집단위의 사유. 리포트가 없으면 null */
 /** min: 서버가 알려 준 수능 최저 사유(2026-11-24) — unmet 미달 확정, partial 가채점 점수에 따라 충족 여부 갈림 */
 /**

@@ -1,5 +1,6 @@
 "use server";
 
+import { outside } from "@/lib/personal-access";
 import { revalidatePath } from "next/cache";
 import { AccessDenied, ConnectionError, getCaller, source } from "@/lib/api";
 import { FAVORITE_LIMIT, setFavorite } from "@/lib/favorites";
@@ -16,6 +17,7 @@ export async function toggleFavorite(_prev: FavoriteResult, fd: FormData): Promi
   if (fd.get("pro_org")) return proToggleFavorite(fd);
   const id = String(fd.get("offering_id") ?? "");
   const on = fd.get("on") === "1";
+  if (on && outside(id)) return { error: "서비스 대상에서 제외된 모집단위입니다." };
   if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(id)) return { error: "화면을 새로 열어 다시 눌러 주세요." };
   let res;
   if (!on) {

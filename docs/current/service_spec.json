@@ -362999,6 +362999,13 @@
         "REQ-12"
       ],
       "summary": "내용 거절은 저장·횟수 없이 입력 화면에 머묾"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "회신28 후속 개인용 v4 화면 패치(비공개 명부는 배포 때만)"
     }
   ],
   "p1_recruitment_score_review_verification": {

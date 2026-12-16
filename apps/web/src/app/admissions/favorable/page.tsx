@@ -1,3 +1,4 @@
+import { personalCampus } from "@/lib/personal-quota.server";
 import { TERM } from "@/lib/terms";
 import { p34Updating } from "@/lib/p34-maintenance";
 import { P34MaintenanceNotice } from "@/components/p34-maintenance-notice";
@@ -148,7 +149,8 @@ async function Body({ src, caller, sp }: { src: JungsiSource; caller: Caller; sp
   // 9모 참고 목록과 같은 대학 → 계열 → 학과 목록·배지로 그린다. 판정 행이 하나도 없으면(판정 Secret 이 없을 때 등)
   // 지금처럼 '가채점 판정 준비 중'. 가채점에는 누백·합격선 위치·유불리·와일드카드가 없어 그 부분은 그리지 않는다
   if (csatJudged(report)) {
-    const campus = currentCampusRecommendation(report.candidates?.campus_recommendation);
+    const base = currentCampusRecommendation(report.candidates?.campus_recommendation);
+    const {campus,notes} = csatFinalOnly(report) ? await personalCampus(base ?? {state:"unavailable",reason:"comparison_unavailable",lower_percent:null,upper_percent:null,items:[],eligible_campuses:0}) : {campus:base,notes:{}};
     // 2026-12-12 실채점 와일드카드(W1): 추천과 같은 응답으로 온다. 자리는 기존처럼 오른쪽 칸(좁은 화면은 아래)
     const finalWild = csatFinalOnly(report) ? campus?.wildcards ?? null : null;
     // 2026-12-13: 학교별 기준 판정 대학 검색 칸은 4페이지에서 뺐다(5페이지 검색에서 확인)
@@ -167,11 +169,11 @@ async function Body({ src, caller, sp }: { src: JungsiSource; caller: Caller; sp
           {campus ? (
             <div className={finalWild ? "fv-grid" : undefined}>
               <section className="fv-main fv-refmode" aria-label="유리한 대학">
-                <CampusRecommendationPanel value={campus} catalogHref={`${route.path}?view=catalog`} favs={(await myFavorites())?.ids ?? null} final={csatFinalOnly(report)} />
+                <CampusRecommendationPanel notes={notes} value={campus} catalogHref={`${route.path}?view=catalog`} favs={(await myFavorites())?.ids ?? null} final={csatFinalOnly(report)} />
               </section>
               {finalWild && (
                 <aside className="fv-side" aria-label="와일드카드">
-                  <FinalWildcardDeck value={finalWild} favs={(await myFavorites())?.ids ?? null} />
+                  <FinalWildcardDeck notes={notes} value={finalWild} favs={(await myFavorites())?.ids ?? null} />
                 </aside>
               )}
             </div>
@@ -194,7 +196,7 @@ async function Body({ src, caller, sp }: { src: JungsiSource; caller: Caller; sp
             {campus ? (
               // 2026-12-02 대표 결정: 기본 추천 자리의 교체. 자료가 없거나 일부만 와도 기존 도전·핵심·여유로 대신하지 않는다.
               // 학과별 전체 판정은 '전국 대학·학과 보기'(?view=catalog)에서 본다
-              <CampusRecommendationPanel value={campus} catalogHref={`${route.path}?view=catalog`} favs={favs} final={csatFinalOnly(report)} />
+              <CampusRecommendationPanel notes={notes} value={campus} catalogHref={`${route.path}?view=catalog`} favs={favs} final={csatFinalOnly(report)} />
             ) : (
               <>
                 {/* 가채점 후보(도전·핵심·여유, 2026-11-23 대표님 결정) — 아래 7단계 목록과 같은 판정으로 묶는다 */}
@@ -205,7 +207,7 @@ async function Body({ src, caller, sp }: { src: JungsiSource; caller: Caller; sp
           </section>
           {campus && finalWild && (
             <aside className="fv-side" aria-label="와일드카드">
-              <FinalWildcardDeck value={finalWild} favs={favs} />
+              <FinalWildcardDeck notes={notes} value={finalWild} favs={favs} />
             </aside>
           )}
           </div>

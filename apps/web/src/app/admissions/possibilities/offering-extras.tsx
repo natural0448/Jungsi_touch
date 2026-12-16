@@ -26,7 +26,7 @@ export function useOfferingExtras(o: OfferingDto, initialOpen: boolean) {
   const fetchOnce = () => {
     if (asked.current) return;
     asked.current = true;
-    fetch(`/jeongsi/admissions/possibilities/p1-years?offering=${encodeURIComponent(o.offering_id)}&university=${encodeURIComponent(o.university_name)}`)
+    fetch(`/jeongsi/admissions/possibilities/p1-years?personal=${pro?"0":"1"}&offering=${encodeURIComponent(o.offering_id)}&university=${encodeURIComponent(o.university_name)}`)
       .then((r) => (r.ok ? r.json() : { p1: null }))
       .then((b: { p1?: P1Year[] | null }) => setP1Fast(Array.isArray(b.p1) ? b.p1 : null))
       .catch(() => setP1Fast(null));
@@ -61,9 +61,9 @@ export function ExtrasBody({ o, a, extras, p1Fast, detail, conds }: { o: Offerin
   return (
     <>
       {/* 받지 못했으면 값이 없는 것과 같은 확정 표시(미공개)로 그린다. 문의 번호·'불러오지 못했습니다'는 보이지 않는다 */}
-      <Recruit o={o} rec={extras.ok ? extras.rec : null} conds={conds} q27={extras.ok ? extras.q27 ?? null : null} />
+      <Recruit note={extras.ok ? extras.quotaNote : "모집 정보 재조회 필요"} o={o} rec={extras.ok ? extras.rec : null} conds={conds} q27={extras.ok ? extras.q27 ?? null : null} />
       {extras.ok && <Published f={extras.pub} same={sameRelease(a, extras.pub)} />}
-      <P1YearsContext.Provider value={p1Fast ? p1Fast : extras.ok ? extras.p1 : null}>{detail}</P1YearsContext.Provider>
+      <P1YearsContext.Provider value={extras.ok && extras.p1 ? extras.p1 : p1Fast ?? null}>{detail}</P1YearsContext.Provider>
     </>
   );
 }

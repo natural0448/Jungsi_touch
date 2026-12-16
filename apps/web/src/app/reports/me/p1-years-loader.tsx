@@ -12,7 +12,7 @@ export function P1YearsLoader({ offering, university, children }: { offering: st
   const [p1, setP1] = useState<P1Year[] | null | undefined>(undefined);
   useEffect(() => {
     let live = true;
-    fetch(`/jeongsi/admissions/possibilities/p1-years?offering=${encodeURIComponent(offering)}&university=${encodeURIComponent(university)}`)
+    fetch(`/jeongsi/admissions/possibilities/p1-years?personal=1&offering=${encodeURIComponent(offering)}&university=${encodeURIComponent(university)}`)
       .then((r) => (r.ok ? r.json() : { p1: null }))
       .then((b: { p1?: P1Year[] | null }) => { if (live) setP1(Array.isArray(b.p1) ? b.p1 : null); })
       .catch(() => { if (live) setP1(null); });

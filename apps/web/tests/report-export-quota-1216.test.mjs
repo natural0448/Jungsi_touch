@@ -36,5 +36,5 @@ test("인쇄 화면: 센 출력은 화면 도구 줄에만, 429 report_export_li
   const css = src("../src/app/reports/me/report.css");
   assert.match(css, /@media print[\s\S]*\.et \.pr-tools\{display:none\}/);
   const pc = src("../src/app/reports/me/final/print-confirm.tsx");
-  assert.match(pc, /\{!blocked && <Link className="btn p" href=\{href\} prefetch=\{false\}>출력하기<\/Link>\}/);
+  assert.match(pc, /\{!blocked && \(sent \? <span role="status">출력 요청을 보냈습니다\.[^<]*<\/span> :\s*<Link className="btn p" href=\{href\} prefetch=\{false\} onClick=/);
 });

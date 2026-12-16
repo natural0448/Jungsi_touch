@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, type ChangeEvent } from "react";
+import { useRef, useEffect, useActionState, useState, type ChangeEvent } from "react";
 import { requestCorrection, type CorrectionFormState } from "./correction-actions";
 
 /** 휴대폰 사진은 크다 — 긴 변 2000px JPEG 로 줄여 보낸다(PDF·작은 파일은 그대로). 줄이지 못하면 원본 */
@@ -25,9 +25,12 @@ async function shrink(file: File): Promise<File> {
  * 관리자가 사진으로 확인한 뒤 승인하면 이 단계의 성적을 한 번 더 입력할 수 있다.
  */
 export function CorrectionForm({ stageLabel, savedScores }: { stageLabel: string; savedScores: string }) {
+  const submitted=useRef(false);
   const [state, action, pending] = useActionState<CorrectionFormState, FormData>(requestCorrection, null);
   const [photo, setPhoto] = useState<File | null>(null);
   const [preparing, setPreparing] = useState(false);
+
+  useEffect(()=>{if(!pending && state && !state.ok)submitted.current=false;},[pending,state]);
 
   if (state?.ok) {
     return (
@@ -48,6 +51,10 @@ export function CorrectionForm({ stageLabel, savedScores }: { stageLabel: string
   return (
     <form
       className="rp-correct"
+      onSubmit={e=>{
+        if(submitted.current || preparing || pending || !photo){e.preventDefault();return;}
+        submitted.current=true;
+      }}
       action={(fd) => {
         if (photo) fd.set("photo", photo);
         return action(fd);

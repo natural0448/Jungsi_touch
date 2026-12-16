@@ -1,3 +1,4 @@
+import { conditions, gaps } from "@/lib/personal-access";
 import { TERM, GROUP, POSITION_NOTE } from "@/lib/terms";
 import type { C1Score, NoJudgmentView } from "@/lib/csat-conditions";
 import { generalBasis, needsRegionalEligibility, regionalEligibilityNote, REGIONAL_SELF_LABEL, regionalSelfNote } from "@/lib/medical-general-basis";
@@ -126,10 +127,16 @@ const HOW_TO_USE: Partial<Record<(typeof STAGE_ORDER)[number], string>> = {
   upward: "한 곳 정도 상향으로 노려 볼 수 있습니다. 추가 합격이 많이 도는 학과일수록 기대해 볼 만합니다.",
   challenge: "도전 카드입니다. 다른 군을 안정·적정으로 채운 뒤에 검토하세요.",
 };
-export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = null, extras, picked, acts = true, final = false, years = null }: { o: OfferingDto; band: ReferenceBandDto | null; exception?: ExceptionView | null; noJudgment?: NoJudgmentView | null; c1?: C1Score | null; extras: ReactNode; picked: boolean; acts?: boolean; final?: boolean; years?: { a: AssessmentDto | null; overall: OverallResultDto | null } | null }) {
+export function CsatDetail({ policy, o, band, exception = null, noJudgment = null, c1 = null, extras, picked, acts = true, final = false, years = null }: { policy?: "axis"|"component"|"open"; o: OfferingDto; band: ReferenceBandDto | null; exception?: ExceptionView | null; noJudgment?: NoJudgmentView | null; c1?: C1Score | null; extras: ReactNode; picked: boolean; acts?: boolean; final?: boolean; years?: { a: AssessmentDto | null; overall: OverallResultDto | null } | null }) {
   const EXAM = final ? "실채점" : "가채점";
   // 판정 보류 모집단위(lib/csat-held.ts): 환산점수만 보이고 단계는 내지 않는다
-  const judged = band && !band.held ? band : null;
+  const id = o.offering_id;
+  const component = policy && (policy==="component" || band?.score_scope==="csat_component");
+  const denied = policy==="axis" || (policy==="component" && band?.score_scope!=="csat_component");
+  const judged = band && !band.held && !denied ? band : null;
+  const caution = policy && conditions(id);
+  const empty = policy && gaps[id];
+  const catholic = !!policy && id==="2027:1000001750";
   const ex = band ? null : exception;
   const s = band?.school_score ?? null;
   const range = s ? (s.low === s.high ? s.low : `${s.low}~${s.high}`) : null;
@@ -164,8 +171,15 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
   })() : null;
   const short = !!judged && !!tone;
   // 2026-12-08 회신59 후속(서버 v3ah): 2027 수능 기준점·과거 공식 입결(판정·보류 모두. 보류 행은 csat_withheld 에서)
-  const refPoint = band?.reference_point ?? c1?.referencePoint ?? null;
-  const history = band?.historical_refs ?? c1?.historicalRefs ?? null;
+  const rp = band?.reference_point ?? c1?.referencePoint ?? null;
+  // No score inferred or reconstructed on unlicensed, missing or suspended responses.
+  const refPoint = !policy ? rp : denied || (id==="2027:1000007403" &&
+    (process.env.NEXT_PUBLIC_JUNGSI_REGIONAL_POINT_CONTRACT !== "eq12-qualified-v1" || Number(rp?.score)!==692.5778 || rp?.compare==null)) ||
+    (id==="2027:1000010251" && rp?.note!==NEW_UNIT_NOTE) ||
+    (id==="2027:1000011360" && (!judged || Number(rp?.score)!==509.74)) ||
+    (catholic && (!component || Number(rp?.score)!==650.66)) ? null : rp;
+  const prior = band?.historical_refs ?? c1?.historicalRefs ?? null;
+  const history = catholic && years ? prior?.filter(h=>![2025,2026].includes(Number(h.year))) : prior;
   const regionalCheck = needsRegionalEligibility(o.offering_id);
   const items = [
     { k: "점수 변환", ok: !!s || !!c1, label: s || c1 ? "계산됨" : undefined, why: `${EXAM} 성적으로 이 대학 환산점수를 계산하지 못했습니다` },
@@ -176,6 +190,9 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
   return (
     <>
       {extras}
+      {caution && <p className="note">{caution}</p>}
+      {empty && <p className="note">{empty} 단계에 해당하는 환산점수가 없습니다.</p>}
+      {denied && <p className="note">{policy==="axis"?"대학 환산점수와 입시결과의 비교 기준을 확인 중입니다.":"수능 성분만 확인할 수 있습니다. 다른 평가 요소를 포함한 최종 판정은 제공하지 않습니다."}</p>}
       <ul className="strip" aria-label="계산 준비 상태">
         {items.map((i) => (
           <li key={i.k} className={i.ok ? "ok" : "hold"}>
@@ -249,13 +266,13 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
           )}
         </section>
         <section className="card" aria-label="지원가능성">
-          <h3>지원가능성</h3>
+          <h3>{component ? "수능 성분 비교" : "지원가능성"}</h3>
           {judged && tone ? (
             <>
               <div>
                 <span className={`st ${tone.cls}`} title={tone.desc}>{upper ? `${tone.label}~${upper.label}` : tone.label}</span>
               </div>
-              <p>{tone.desc}</p>
+              <p>{component ? "수능 반영분 기준입니다. 전형 전체의 최종 판정은 제공하지 않습니다." : tone.desc}</p>
               {why?.exact && <p className="key num">{why.exact}</p>}
               {upper && <p>{final ? "대학 환산 기준에 따라" : "가채점 점수 범위에 따라"} {tone.label}부터 {upper.label}까지 나옵니다.</p>}
             </>
@@ -313,7 +330,7 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
                 <p className="sub">{refPoint.label === FINAL_OFFICIAL_LABEL ? REFERENCE_FINAL_OFFICIAL_NOTE : refPoint.note === NEW_UNIT_NOTE ? referenceNewUnitNote(refPoint.source_year) : refPoint.label === REGIONAL_SELF_LABEL || refPoint.note === REGIONAL_TALENT_NOTE ? regionalSelfNote(refPoint.source_year) : refPoint.basis === "past_cut" ? REFERENCE_PAST_NOTE : REFERENCE_POINT_NOTE}</p>
               </div>
             )}
-            {history && (
+            {history && history.length>0 && (
               <div className="rb">
                 <b>지난 입시결과(대학 공개)</b>
                 <ul className="hist">
@@ -332,7 +349,7 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
             {regionalCheck && (
               <div className="rb">
                 <b>권역·지역 지원 자격</b>
-                <p>{regionalEligibilityNote(o.offering_id)}</p>
+                <p>{policy && !judged ? "권역별 지원 자격과 응시 조건을 확인해 주세요. 현재 표시할 판정이 없습니다." : regionalEligibilityNote(o.offering_id)}</p>
               </div>
             )}
           </div>
@@ -351,14 +368,15 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
               {why ? <p>{why.lead}</p> : null}
               {why?.exact && <p className="num sub">{why.exact}</p>}
               {/* 2026-12-16 하태성 님 제안: 7단계 띠와 내 위치(범위 판정·위치 없는 행은 그리지 않음) */}
-              {!upper && pos && <BandStrip code={judged.code} pos={pos} />}
+              {!upper && pos && <BandStrip missing={empty} code={judged.code} pos={pos} />}
               {!why?.exact && why && freeView && <p className="sub lock-note">정확한 점수 차이는 {FREE_LOCK_NOTE}</p>}
               {final && upper && (o.offering_id === "2027:1000005623" || o.offering_id === "2027:1000005625") && (
                 <p className="sub">{(!freeView && s && judged.upper_code && verifiedRangeLabel(judged, s.low, s.high, [judged.code, judged.upper_code]))
                   || "두 산식의 결과가 다릅니다. 점수와 판정의 표시 순서는 서로 일치하지 않을 수 있습니다."}</p>
               )}
               {upper && <p>{final ? "대학 환산 기준에 따라" : "가채점 점수 범위에 따라"} {tone.label}부터 {upper.label}까지 나옵니다.</p>}
-              {HOW_TO_USE[judged.code as keyof typeof HOW_TO_USE] && (
+              {policy && <p className="sub">{component?"수능 기준만 비교한 결과입니다.":"지원 전에 최종 모집인원과 지원 자격을 확인하세요."}</p>}
+              {!policy && HOW_TO_USE[judged.code as keyof typeof HOW_TO_USE] && (
                 <>
                   <b className="rb-sub">지원 판단</b>
                   <p>{HOW_TO_USE[judged.code as keyof typeof HOW_TO_USE]}</p>
@@ -405,7 +423,7 @@ export function CsatDetail({ o, band, exception = null, noJudgment = null, c1 = 
       })()}
       {/* 실채점(2026-12-12): 9월 상세와 같은 연도별 근거 표. 합격선 누적 백분위를 대학 안 내 위치와 견준다 */}
       {final && years && (
-        <Years final
+        <Years final personal={!!policy} prior={prior}
           a={years.a ?? ({ offering_id: o.offering_id } as AssessmentDto)}
           overall={years.overall}
           schoolMine={rk ? (rkRange ? { lo: rk.best!, hi: rk.worst } : { lo: (rk.central ?? rk.best ?? rk.worst)!, hi: null }) : null}
@@ -813,7 +831,7 @@ function AdoptedEvidence({ a }: { a: AssessmentDto }) {
  * 연도별 근거(대표님 결정 2026-11-15): 학년도별 대학 발표 입시결과, 그 합격선의 누적 백분위(추정),
  * 이 대학 방식 내 위치. 2026-12-14 회신20: 연도마다 모형·산식·분모가 달라 두 위치를 빼서 '차이'로 보이지 않는다.
  */
-function Years({ a, overall, final = false, schoolMine = null }: { final?: boolean; a: AssessmentDto; overall: OverallResultDto | null; schoolMine?: { lo: string; hi: string | null } | null }) {
+function Years({ a, overall, personal=false, prior, final = false, schoolMine = null }: { personal?:boolean; prior?:ReferenceBandDto["historical_refs"]|null; final?: boolean; a: AssessmentDto; overall: OverallResultDto | null; schoolMine?: { lo: string; hi: string | null } | null }) {
   const metrics = a.decision_evidence?.historical_metrics ?? [];
   const cut = yearCutoffLines(a, overall, schoolMine);
   const past = (y: number) => y >= 2024 && y <= 2026;
@@ -846,6 +864,9 @@ function Years({ a, overall, final = false, schoolMine = null }: { final?: boole
           const isFill = (m: { metric_name: string }) => /충원|추가\s*합격|예비/.test(m.metric_name);
           return (
             <YearEvidence
+              personal={personal}
+              catholic={personal && a.offering_id==="2027:1000001750" && (yr===2025 || yr===2026) ?
+                (prior ?? []).filter(h=>Number(h.year)===yr).map(h=>({label:h.statistic,score:String(h.score)})):undefined}
               key={yr}
               pk={a.offering_id}
               year={yr}
@@ -866,4 +887,3 @@ function Years({ a, overall, final = false, schoolMine = null }: { final?: boole
     </div>
   );
 }
-

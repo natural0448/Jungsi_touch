@@ -1,3 +1,4 @@
+import { outside } from "./personal-access";
 import { expandUniversityTerm } from "./university-alias";
 import "server-only";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
@@ -594,11 +595,18 @@ export async function searchSnapshot(ready: Ready, q: { university?: string; uni
   const search = preparedSearch(ix);
   const schoolHit = search.schoolNames.map(names => !uq.length || anyHit(uq, names));
   const matched = new Map<number, Set<string>>(); let units = 0, pending = 0;
+  const excludedKeys = new Map<number, Set<string>>();
   for (const [si, key, deps, groups, regions, names] of search.units) {
     if (!schoolHit[si] && !anyHit(uq, names)) continue;
     if (dq.length && !anyHit(dq, deps)) continue;
     if (q.group && !groups.includes(q.group)) continue;
     if (q.region && !regions.includes(q.region)) continue;
+    const entry = ix.schools[si];
+    if (entry.names.some(n => /^(대전|수원)가톨릭대/.test(n))) {
+      if (!excludedKeys.has(si)) excludedKeys.set(si, new Set((await school(ready,entry.id))
+        .filter(r => r.y === 2027 && r.pk && outside(r.pk)).map(r => unitKey(r))));
+      if (excludedKeys.get(si)?.has(key)) continue;
+    }
     let set = matched.get(si); if (!set) matched.set(si, set = new Set()); set.add(key);
     if (key.startsWith("ob:")) pending++; else units++;
   }
@@ -646,6 +654,6 @@ export async function schoolUnitRows(ready: Ready, schoolId: string, keys: reado
   const wanted = new Set(keys), by = new Map<string, Row[]>();
   for (const r of allRows) { const k = unitKey(r); if (wanted.has(k)) by.set(k, [...(by.get(k) ?? []), r]); }
   const out: Record<string, Row[]> = {};
-  for (const k of wanted) { const rows = by.get(k) ?? []; out[k] = isR27 && !hasCurrentRecruitment(rows, scopes) ? [] : rows; }
+  for (const k of wanted) { const rows = by.get(k) ?? []; out[k] = rows.some(r => r.y === 2027 && r.pk && outside(r.pk)) || (isR27 && !hasCurrentRecruitment(rows, scopes)) ? [] : rows; }
   return out;
 }

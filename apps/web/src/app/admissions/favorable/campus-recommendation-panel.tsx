@@ -52,7 +52,7 @@ function campusFields(item: Item) {
   return referenceUniversities({ items, below: 0, noCutoff: 0, ineligible: 0, outsideBand: 0 })[0] ?? null;
 }
 
-export function CampusRecommendationPanel({ value, catalogHref, favs, final = false, prefetch = true }: { value?: CampusRecommendationDto | null; catalogHref: string; favs: Set<string> | null; final?: boolean; prefetch?: boolean }) {
+export function CampusRecommendationPanel({ notes = {}, value, catalogHref, favs, final = false, prefetch = true }: { notes?:Record<string,string>; value?: CampusRecommendationDto | null; catalogHref: string; favs: Set<string> | null; final?: boolean; prefetch?: boolean }) {
   if (!value) return null;
   const cards = value.state === "ready" ? value.items.flatMap(item => {
     const u = campusFields(item);
@@ -115,7 +115,7 @@ export function CampusRecommendationPanel({ value, catalogHref, favs, final = fa
                       rows={f.items.map(({ offering: o, band }) => ({
                         id: o.offering_id,
                         department: o.department,
-                        sub: [o.group ? `${o.group}군` : null, o.track].filter(Boolean).join(" · "),
+                        sub: [o.group ? `${o.group}군` : null, o.track, notes[o.offering_id]].filter(Boolean).join(" · "),
                         name: `${item.campus_name} ${o.department}`,
                         band: band ?? null,
                         fav: !!favs?.has(o.offering_id),

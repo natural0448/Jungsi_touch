@@ -1,15 +1,17 @@
 "use server";
 
+import { outside } from "@/lib/personal-access";
+import { quotaViews } from "@/lib/personal-quota.server";
 import { AccessDenied, ConnectionError, getCaller, source } from "@/lib/api";
 import { logContentView } from "@/lib/content-view";
 import type { ForecastPublicDto, RecruitmentDto } from "@/lib/dto";
 import { currentSnapshot } from "@/lib/p1-snapshot";
-import { p1Quota27, p1Years, type P1Year } from "@/lib/p1-years";
+import { p1Years, type P1Year } from "@/lib/p1-years";
 import { page } from "@/lib/routes";
 
 export type { P1Year };
 export type Extras =
-  | { ok: true; rec: RecruitmentDto | null; pub: ForecastPublicDto | null; p1: P1Year[] | null; q27?: number | null }
+  | { ok: true; rec: RecruitmentDto | null; pub: ForecastPublicDto | null; p1: P1Year[] | null; q27?: number | null; quotaNote?:string }
   | { ok: false; code: string };
 
 
@@ -21,20 +23,24 @@ export type Extras =
  */
 export async function loadExtras(offeringId: string, university = ""): Promise<Extras> {
   if (!/^[A-Za-z0-9._:-]{1,128}$/.test(offeringId) || typeof university !== "string" || university.length > 100) return { ok: false, code: "invalid_request" };
+  if (outside(offeringId)) return { ok:false,code:"invalid_request" };
   const caller = await getCaller();
   const src = source();
   try {
     // 유료 계정의 승인 동시성은 2 — 서비스 조회는 두 개만 함께 보낸다. 1페이지 성적은 화면 서버 저장본이라 같이 읽는다
-    const [rec, pub, fast] = await Promise.all([src.readRecruitment(caller, offeringId), src.readPublishedForecast(caller, offeringId), p1Years(offeringId, university)]);
+    const [rec, pub, fast] = await Promise.all([src.readRecruitment(caller, offeringId), src.readPublishedForecast(caller, offeringId), p1Years(offeringId, university, undefined, true)]);
     // 저장된 준비본이 없을 때만 예전처럼 1페이지와 같은 확인을 거쳐 읽는다(서비스 조회 두 개가 끝난 뒤 — 동시성 2 유지)
     const p1 = fast ?? await p1Years(offeringId, university, async () => {
       const snap = await currentSnapshot(src, caller);
       return snap.state === "ready" ? snap.ready : null;
-    });
+    },true);
     // 2026-11-25: 서버가 단계 없는 모집요강 인원을 '미공개'로 주는 행은 1페이지와 같은 2027 인원을 쓴다(저장본만 읽음)
-    const q27 = rec?.status === "ready" ? null : await p1Quota27(offeringId, university);
+    const flag=(await quotaViews([offeringId]))[offeringId];
+    const q27=flag?.count ?? null;
+    const finalCount=rec?.status==="ready"?rec.recruitment?.final_count:null;
+    const quotaNote=finalCount!=null ? (finalCount===0?"최종 미모집":"최종 "+finalCount+"명") : flag?.note;
     await logContentView("analysis", `${page("PAGE-03").path}?open=${encodeURIComponent(offeringId)}`);
-    return { ok: true, rec, pub, p1, q27 };
+    return { ok: true, rec, pub, p1, q27, quotaNote };
   } catch (e) {
     if (e instanceof AccessDenied || e instanceof ConnectionError) return { ok: false, code: e.code };
     throw e;

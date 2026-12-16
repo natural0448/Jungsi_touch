@@ -1,5 +1,6 @@
 "use server";
 
+import { outside } from "@/lib/personal-access";
 import { revalidatePath } from "next/cache";
 import { AccessDenied, ConnectionError, getCaller, source } from "@/lib/api";
 import { MAYBE_SAVED, connectionText } from "@/lib/connection-text";
@@ -20,6 +21,7 @@ export async function togglePick(_prev: PickResult, fd: FormData): Promise<PickR
   if (fd.get("pro_org")) return proTogglePick(fd);
   const id = String(fd.get("offering_id") ?? "");
   const selected = fd.get("selected") === "1";
+  if (selected && outside(id)) return { error: "서비스 대상에서 제외된 모집단위입니다." };
   const failed = selected ? "담지 못했습니다" : "빼지 못했습니다";
   if (!id) return { error: `${failed}. 화면을 새로 열어 다시 눌러 주세요.` };
   const caller = await getCaller();

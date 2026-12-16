@@ -24,7 +24,7 @@ const pp = (v: string) => v.replace(/^\+/, "").replace(/(\.\d*?)0+$/, "$1").repl
 
 type Card = FinalWildcardsDto["cards"][number];
 
-export function FinalWildcardDeck({ value, favs }: { value?: FinalWildcardsDto | null; favs: Set<string> | null }) {
+export function FinalWildcardDeck({ value, favs, notes = {} }: { notes?: Record<string,string>; value?: FinalWildcardsDto | null; favs: Set<string> | null }) {
   if (!value || !Array.isArray(value.cards)) return null;
   const cards = value.cards.filter((c) => c && SUIT[c.wildcard_group] && typeof c.offering_id === "string");
   return (
@@ -51,7 +51,7 @@ export function FinalWildcardDeck({ value, favs }: { value?: FinalWildcardsDto |
           <ol className="wd-deck">
             {cards.slice(0, 1).map((c, i) => (
               <li key={c.offering_id} style={{ "--i": i } as React.CSSProperties}>
-                <FinalWildCard c={c} fav={favs ? favs.has(c.offering_id) : null} />
+                <FinalWildCard note={notes[c.offering_id]} c={c} fav={favs ? favs.has(c.offering_id) : null} />
               </li>
             ))}
           </ol>
@@ -59,7 +59,7 @@ export function FinalWildcardDeck({ value, favs }: { value?: FinalWildcardsDto |
             <FinalWildcardRest count={cards.length - 1}>
               {cards.slice(1).map((c, i) => (
                 <li key={c.offering_id} style={{ "--i": i + 1 } as React.CSSProperties}>
-                  <FinalWildCard c={c} fav={favs ? favs.has(c.offering_id) : null} />
+                  <FinalWildCard note={notes[c.offering_id]} c={c} fav={favs ? favs.has(c.offering_id) : null} />
                 </li>
               ))}
             </FinalWildcardRest>
@@ -71,7 +71,7 @@ export function FinalWildcardDeck({ value, favs }: { value?: FinalWildcardsDto |
   );
 }
 
-function FinalWildCard({ c, fav }: { c: Card; fav: boolean | null }) {
+function FinalWildCard({ c, fav, note }: { note?:string; c: Card; fav: boolean | null }) {
   const suit = SUIT[c.wildcard_group];
   const n = Number(c.school_gain);
   const name = [c.university_name, c.campus].filter(Boolean).join(" ");
@@ -92,7 +92,7 @@ function FinalWildCard({ c, fav }: { c: Card; fav: boolean | null }) {
       <p className="wc-univ">{name}</p>
       <h3 className="wc-unit">{c.department}</h3>
       <p className="wc-field">
-        <FieldTag id={c.offering_id} />
+        <FieldTag id={c.offering_id} />{note && <small> · {note}</small>}
         {fav !== null && <StarButton id={c.offering_id} on={fav} name={`${name} ${c.department ?? ""}`} />}
       </p>
       <p className="wc-why">

@@ -32,7 +32,10 @@ export type Cell = {
   /** 2026-12-15 회신26 답신(채움 표 v15 scale): 그해 만점(예: "600"). 값 옆에 'N점 만점' */
   fs?: string;
 };
+export type WkPublic = { quota: number; page: number; priorName:string; change:string; kind:"small"|"cut"|"zero";
+  extra?: { applicants: number; ratio: string; rank: number; score:string|null; avg:string|null } };
 export type Row = {
+  wk?: WkPublic;
   y: number;
   pk: string | null; // 원래 PK(연결된 행만)
   ob: string | null; // PK 미연결 관측 주소

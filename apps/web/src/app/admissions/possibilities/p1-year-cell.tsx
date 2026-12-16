@@ -1,5 +1,6 @@
 "use client";
 
+import { WkDescription } from "@/components/wk-description";
 import { createContext, useContext, type ReactNode } from "react";
 import { ratioText } from "@/lib/format";
 import type { P1Year } from "./extras-actions";
@@ -47,6 +48,7 @@ export function P1FillCell({ year }: { year: number }) {
   const all = useContext(P1YearsContext);
   if (all === undefined) return <span className="na sk" aria-busy="true" />;
   const rows = (all ?? []).filter((y) => y.year === year);
+  if (rows.length===1 && rows[0].wk) return <span className="na">—</span>;
   if (rows.filter(r => "fill" in r || r.stats.length || !r.history).length === 0) return <span className="na">—</span>;
   const fill = rows.map((y) => y.fill ?? null).find((v) => v !== null) ?? null;
   return fill === null ? <span className="na">미발표</span> : <b className="num">{fill}</b>;
@@ -146,7 +148,8 @@ function refText(r: YearCutoffRefDto): string {
   return `모형 추정 · 상위 ${Number.isFinite(n) ? n.toFixed(2) : r.reference_top_percent}%`;
 }
 
-export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note, refs = [] }: {
+export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note, refs = [], personal, catholic }: {
+  personal?:boolean; catholic?:{label:string;score:string}[];
   pk: string; year: number; metrics: HistoricalMetricDto[]; fillMetric: HistoricalMetricDto | null; lines: CutoffLine[]; final: boolean; note?: HistoryNote | null;
   /** 그해 참고 모형 추정(표시 전용) */
   refs?: YearCutoffRefDto[];
@@ -232,6 +235,24 @@ export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note
   // 2026-12-15 회신26 답신: 원서접수 기준 등 모집인원·경쟁률 꼬리 문구(1페이지와 같게)
   const rnote = rows.map((y) => y.rnote ?? null).find((v) => v !== null) ?? null;
   const tail = rnote ? <small className="yt-rn">{rnote}</small> : null;
+  if (catholic && !pubs.some(s=>s.h==="mask")) {
+    // Keep only response-backed statistics. Do not infer a missing or suppressed result.
+    const pairs = year===2025 ? [657.7,656.5] : [667.7,666.5];
+    const seen = new Set<number>();
+    const was = out.slice();
+    out.length=0;
+    for(const s of [...catholic,...pubs.map(p=>({label:p.label,score:String(p.value)}))]){
+      const i=s.label.includes("평균")?0:/70/.test(s.label)?1:-1;
+      if (i===-1 || seen.has(i) || Number(s.score)!==pairs[i]) continue;
+      seen.add(i);
+      out.push({pub:<>{i===0?"수능 평균":"수능 70%컷"} <b>{s.score}점</b></>,cut:null,mine:null,reason:"수능 반영분"});
+    }
+    if (!seen.size) for(const w of was) out.push({...w,cut:null,mine:null,reason:"수능 반영분"});
+    else for(const s of pubs) {
+      if(s.label.includes("평균") || /70/.test(s.label))continue;
+      out.push({pub:pubText(s),cut:null,mine:null,reason:"별도 발표 지표"});
+    }
+  }
   const span = Math.max(out.length, 1);
   const head = (
     <>
@@ -244,6 +265,14 @@ export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note
     </>
   );
   const extra = notes.length ? <span className="yt-n">{notes}</span> : null;
+  if (personal && pk==="2027:1000010774" && year===2026 && !out.length && !metrics.length && !loading) {
+    return <tbody><tr>{head}<td colSpan={3}>동일 지역의사 전형의 2026학년도 입시결과를 확인할 수 없습니다.</td></tr></tbody>;
+  }
+  if (rows.length === 1 && rows[0].wk && !out.length && !metrics.length && !refs.length && !note) {
+    const wk = rows[0].wk;
+    return <tbody><tr>{head}<td colSpan={3}><WkDescription value={wk} />
+      {wk.extra && <> · 지원 {wk.extra.applicants}명</>}</td></tr></tbody>;
+  }
   if (out.length === 0) {
     return (
       <tbody>

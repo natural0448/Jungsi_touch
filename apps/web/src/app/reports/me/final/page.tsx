@@ -1,3 +1,5 @@
+import { limitsOf } from "@/lib/personal-restrictions.server";
+import { outside } from "@/lib/personal-access";
 import { ConnectionNotice } from "@/components/connection-notice";
 import { isFreeProvisional } from "@/lib/free-provisional";
 import { MemberMark } from "@/components/member-mark";
@@ -75,7 +77,7 @@ export default async function Page() {
   const provisional = provisionalOnly(report);
   // 담은 학교 표는 가채점·실채점 모두 학교별 수능 판정 표
   const judgedCsat = csatJudged(report);
-  const picked = [...pickedIds(report)];
+  const picked = [...pickedIds(report)].filter(id=>!outside(id));
   // 리포트 출력 횟수(2026-12-16, 서버 dep_r131q). 없으면(옛 서버·기록 못 읽음) 안내 없이 예전처럼
   const quota = quotaOf(report.export_quota);
   return (
@@ -85,7 +87,7 @@ export default async function Page() {
       <div className="wrap pg-body rp">
         <div className="rp-meta">
           <span>{a.exam.academic_year}학년도 {examTypeLabel(a.exam.exam_type)} 기준</span>
-          <span>{seoulDateTime(report.updated_at)} 리포트 갱신</span>
+          <span>{seoulDateTime(report.updated_at)} 리포트 갱신 <small>· 성적 입력 후 분석 갱신 시각 포함</small></span>
           <Link className="btn" href={p2.path}>성적 보기·고치기</Link>
           {quota ? (
             <>
@@ -144,7 +146,7 @@ export default async function Page() {
 async function CsatPicked({ src, caller, report }: { src: JungsiSource; caller: Caller; report: ReportDto }) {
   let items;
   try {
-    items = await readPicks(src, caller, report);
+    items = (await readPicks(src, caller, report)).filter(it=>!outside(it.offering_id));
   } catch (e) {
     if (e instanceof ConnectionError) return <ConnectionNotice e={e} />;
     if (!(e instanceof AccessDenied)) throw e;
@@ -155,8 +157,8 @@ async function CsatPicked({ src, caller, report }: { src: JungsiSource; caller: 
   const a = withSchoolDisplay(report.overall, display)!;
   return (
     <>
-      <CsatPickedTable single items={items} bands={bands} a={a} min={min} />
-      <CsatPickedDetails single items={items} bands={bands} a={a} min={min} />
+      <CsatPickedTable single items={items} bands={bands} a={a} min={min} limits={limitsOf(items.map((x) => x.offering_id))} />
+      <CsatPickedDetails single items={items} bands={bands} a={a} min={min} limits={limitsOf(items.map((x) => x.offering_id))} />
     </>
   );
 }

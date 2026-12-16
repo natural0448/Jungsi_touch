@@ -15,11 +15,11 @@ test("전문가용 ③ 조건 없는/검색어 목록은 pg:N → offset=(N-1)*3
 });
 
 test("지역 보정: 전문가용 쪽 번호 목록은 전문가용 검색으로 학교 줄을 받고 덧붙인 쪽 판정을 따로 받는다", () => {
-  assert.match(src, /regionAdjust\(fetchRows, pro \? "pro" : "me"[^\n]*\{ outRows: !!pro \}\)/);
+  assert.match(src, /regionAdjust\(fetchRows, pro \? "pro" : "me"[^\n]*\{ outRows: true \}\)/);
   assert.match(src, /cur\.fav \|\| regionRows \? await pro\.byIds/);
   // 같은 보정을 두 번 하지 않는다(아래 필터·커서 방식 블록은 쪽 번호 목록이 아닐 때만)
-  assert.match(src, /if \(cur\.region && !listPaged && !cur\.fav && provisional && report\)/);
-  assert.match(src, /const rgCur = cur\.region && !listPaged \? parseRegionCursor/);
+  assert.match(src, /if \(!privateRegionDone && cur\.region && !listPaged && !cur\.fav && provisional && report\)/);
+  assert.match(src, /const rgCur = cur\.region && !listPaged && \(pro \|\| !cur\.st\) \? parseRegionCursor/);
   // 서버 줄이 모두 빠지면 덧붙인 줄을 1쪽부터
   assert.match(src, /const serverPages = allOut \? 0 : Math\.ceil/);
 });

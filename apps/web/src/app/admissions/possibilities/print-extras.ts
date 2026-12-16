@@ -24,10 +24,10 @@ export async function loadPrintExtras(src: JungsiSource, caller: Caller, offerin
     offerings,
     PRINT_EXTRAS_CONCURRENCY,
     async (o): Promise<[string, Extras]> => {
-      const fastP = p1Years(o.offering_id, o.university_name);
+      const fastP = p1Years(o.offering_id, o.university_name,undefined,true);
       const rec = await src.readRecruitment(caller, o.offering_id).catch(() => null);
       const pub = await src.readPublishedForecast(caller, o.offering_id).catch(() => null);
-      const p1 = (await fastP) ?? (await p1Years(o.offering_id, o.university_name, ready));
+      const p1 = (await fastP) ?? (await p1Years(o.offering_id, o.university_name, ready,true));
       return [o.offering_id, { ok: true, rec, pub, p1 }];
     },
     (_e, o): [string, Extras] => [o.offering_id, { ok: false, code: "request_failed" }],

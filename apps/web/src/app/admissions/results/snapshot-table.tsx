@@ -1,3 +1,4 @@
+import { WkDescription } from "@/components/wk-description";
 import { TERM } from "@/lib/terms";
 import { asOfDate, ratioText } from "@/lib/format";
 import { FILL_UNDISCLOSED, noRecruit, OFFICIAL_NOT_PUBLISHED, RECRUIT_UNDISCLOSED, STATS_CODE_TEXT, STATS_LE3 } from "@/lib/p1-adiga-fill";
@@ -109,7 +110,7 @@ export function YearTable({ rows: all, schoolName }: { rows: Row[]; schoolName: 
   // 2026-12-15 하태성 님 지적: 한쪽(모집·경쟁률 / 입시결과)만 있는 줄. 대학 미발표가 원문 대조로 확인된 학년도만 표 아래에 한 줄로 적는다
   const statsCode = (r: Row) => ((r.c50.r ?? "").startsWith(`${STATS_LE3}:`) ? (r.c50.r ?? "").slice(STATS_LE3.length + 1) : null);
   const has = (c: Row["rc"]) => c.v !== null && c.v.trim() !== "";
-  const noResultYears = [...new Set(rows.filter((r) => !noRecruit(r) && !altStats(r)?.length && (statsCode(r) === "undisclosed" || statsCode(r) === "le3") && !publishedStats(r)[0] && !publishedStats(r)[1] && (has(r.rc) || has(r.cr))).map((r) => r.y))].sort((a, b) => b - a);
+  const noResultYears = [...new Set(rows.filter((r) => !r.wk && !noRecruit(r) && !altStats(r)?.length && (statsCode(r) === "undisclosed" || statsCode(r) === "le3") && !publishedStats(r)[0] && !publishedStats(r)[1] && (has(r.rc) || has(r.cr))).map((r) => r.y))].sort((a, b) => b - a);
   const noRecruitYears = [...new Set(rows.filter((r) => (r.rc.r === RECRUIT_UNDISCLOSED || r.cr.r === RECRUIT_UNDISCLOSED) && (publishedStats(r)[0] || publishedStats(r)[1])).map((r) => r.y))].sort((a, b) => b - a);
   // 과거 입결 참고 관측: 서버가 이 모집단위에 실제로 붙인 행이 있을 때만 열을 보인다. 대학 발표값·합격 판정이 아니다
   // 추정 상위 누백(참고)은 1페이지에 보이지 않는다(2026-11-16 대표님 결정). 정리본 자료(hr)는 보존한다
@@ -135,6 +136,12 @@ export function YearTable({ rows: all, schoolName }: { rows: Row[]; schoolName: 
           <tbody>
             {years.flatMap((y) =>
               byYear.get(y)!.map((r, i) => {
+                if (r.wk) {
+                  const {quota,extra} = r.wk;
+                  return <tr key={"wk"+y}><th scope="row">{y}</th><td>{quota}명</td><td>{extra ? extra.ratio+"대 1" : "—"}</td>
+                    <td>{extra ? extra.applicants+"명 (발표)" : "—"}</td><td>—</td><td>—</td>
+                    <td colSpan={2}><WkDescription value={r.wk} /></td></tr>;
+                }
                 const none = noRecruit(r);
                 const dv = none ? { applicants: null, dropped: null, fill: null, rank: null } : derived(r);
                 const ps = publishedStats(r);

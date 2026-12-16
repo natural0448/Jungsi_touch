@@ -1,3 +1,4 @@
+import { outside } from "@/lib/personal-access";
 import "server-only";
 import { ShortlistTray } from "@/components/shortlist-tray";
 import { AccessDenied, ConnectionError, type Caller, type JungsiSource } from "@/lib/api";
@@ -12,7 +13,7 @@ import type { PickedItem } from "@/lib/shortlist";
 */
 export async function StreamTray({ report, known, src, caller, other, links, fetchMissing }: { report: ReportDto; known: OfferingDto[]; src: JungsiSource; caller: Caller; other: "PAGE-03" | "PAGE-04"; links?: { other: string; report: string; reportLabel?: string }; fetchMissing?: (ids: string[]) => Promise<OfferingDto[]> }) {
   const byId = new Map(known.map((o) => [o.offering_id, o]));
-  const entries = Object.entries(report.shortlist ?? {}).filter(([, e]) => e && typeof e === "object" && e.selected);
+  const entries = Object.entries(report.shortlist ?? {}).filter(([id, e]) => (fetchMissing || !outside(id)) && e && typeof e === "object" && e.selected);
   // 2026-12-15: 전문가용은 교사 계정이라 개인용 offering.read로 이름을 못 읽는다 — 전문가용 서버로 한 번에 받는다
   if (fetchMissing) {
     const missing = entries.map(([id]) => id).filter((id) => !byId.has(id));

@@ -1,3 +1,5 @@
+import { outside } from "./personal-access";
+import { wkCandidate, wkMatch } from "./wk-result.server";
 import { verifiedHistory } from "./history-publication.server";
 import { applyAdigaFill, noRecruit } from "@/lib/p1-adiga-fill";
 import { fillNumber } from "@/lib/p1-derived";
@@ -14,18 +16,19 @@ export type HistoryExtra = {
 };
 /** quota·ratio: 2026-12-14 연도별 근거 표에 모집인원·경쟁률(옛 상담 학년도 표 counselYearOf 와 같은 규칙) */
 /** rnote: 모집인원·경쟁률 꼬리 문구(채움 표 v15 rnote, 예: '원서접수 기준') */
-export type P1Year = { year: number; sourcePk?: string; history?: HistoryExtra; stats: P1YearStat[]; fill?: number | null; quota?: number | null; ratio?: string | null; rnote?: string };
+export type P1Year = { wk?: import("./p1-shape").WkPublic; year: number; sourcePk?: string; history?: HistoryExtra; stats: P1YearStat[]; fill?: number | null; quota?: number | null; ratio?: string | null; rnote?: string };
 /**
  * 1페이지 정리본에서 이 2027 모집행의 과거 행을 찾아 1페이지와 같은 규칙(①②)으로 고른 성적.
  * 정리본이 준비되지 않았거나 읽지 못하면 null — 연도별 근거 칸은 '자료 없음'으로 남는다.
  */
-export async function p1Years(offeringId: string, university: string, readyOf: () => Promise<Ready | null> = displayReady): Promise<P1Year[] | null> {
+export async function p1Years(offeringId: string, university: string, readyOf: () => Promise<Ready | null> = displayReady, personal = false): Promise<P1Year[] | null> {
   const m = /^2027:([0-9]{1,12})$/.exec(offeringId);
   if (!m || !university) return null;
   try {
     // 서비스 API를 부르지 않고 화면 서버의 저장된 준비본만 읽는다(유료 계정 동시성 2와 겹치지 않음)
     const [ready, fill] = await Promise.all([readyOf(), loadAdigaFill()]);
     if (!ready) return null;
+    if (personal && outside(offeringId)) return null;
     const rows = applyAdigaFill(await pastRowsFor2027(ready, university, m[1]), fill);
     const byYear = verifiedHistory(offeringId);
     const years: P1Year[] = rows.map((r) => ({
@@ -51,6 +54,10 @@ export async function p1Years(offeringId: string, university: string, readyOf: (
       y.history = { extra: show && note ? [note,...history.extra] : history.extra, ...(history.conversion ? {conversion:history.conversion} : {}) };
       y.sourcePk = offeringId;
       if (!matches.length) years.push(y);
+    }
+    if (personal && wkCandidate(m[1]) && !years.some(r => r.year === 2026)) {
+      const wk = wkMatch(await row2027For(ready,university,m[1]));
+      if (wk) years.push({year:2026,wk,stats:[],quota:wk.quota,ratio:wk.extra?.ratio ?? null});
     }
     return years;
   } catch {

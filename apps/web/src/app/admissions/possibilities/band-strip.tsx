@@ -20,7 +20,7 @@ export function stripMarker(code: BandCode, pos: BoundaryPosition): { idx: numbe
   return { idx, at: ((idx + (s === null ? 50 : s) / 100) / STRIP_ORDER.length) * 100, center: s === null };
 }
 
-export function BandStrip({ code, pos }: { code: BandCode; pos: BoundaryPosition }) {
+export function BandStrip({ code, pos, missing }: { missing?:string; code: BandCode; pos: BoundaryPosition }) {
   const m = stripMarker(code, pos);
   if (!m) return null;
   const n = STRIP_ORDER.length;
@@ -44,7 +44,7 @@ export function BandStrip({ code, pos }: { code: BandCode; pos: BoundaryPosition
       </div>
       <ol className="bs-row" aria-hidden="true">
         {STRIP_ORDER.map((c, i) => (
-          <li key={c} className={`bs-c ${BAND[c].cls}${i === m.idx ? " on" : ""}`}><span className="bs-bar" /><span className="bs-nm">{BAND[c].label}</span></li>
+          <li key={c} className={`bs-c ${BAND[c].cls}${i === m.idx ? " on" : ""}`}><span className="bs-bar" /><span className="bs-nm">{missing?.split(" · ").includes(BAND[c].label)?"—":BAND[c].label}</span></li>
         ))}
       </ol>
       {(lowEdge || upEdge) && (

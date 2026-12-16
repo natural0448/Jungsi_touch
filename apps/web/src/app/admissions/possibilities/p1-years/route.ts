@@ -10,6 +10,6 @@ import { p1Years } from "@/lib/p1-years";
 export async function GET(request: NextRequest) {
   const q = request.nextUrl.searchParams, offering = q.get("offering") ?? "", university = q.get("university") ?? "";
   const ok = /^2027:[0-9]{1,12}$/.test(offering) && university.length > 0 && university.length <= 100;
-  const p1 = ok ? await p1Years(offering, university) : null;
+  const p1 = ok ? await p1Years(offering, university, undefined, q.get("personal")==="1") : null;
   return NextResponse.json({ p1 }, { headers: { "Cache-Control": "private, max-age=60", "X-Robots-Tag": "noindex, nofollow" } });
 }

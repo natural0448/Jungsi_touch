@@ -22,5 +22,5 @@ test("share_pct 로 칸 안 위치, null 이면 가운데와 방향 글", () => 
 });
 
 test("범위 판정·위치 없는 행은 띠 없음", () => {
-  assert.match(src("../src/app/admissions/possibilities/parts.tsx"), /\{!upper && pos && <BandStrip code=\{judged\.code\} pos=\{pos\} \/>\}/);
+  assert.match(src("../src/app/admissions/possibilities/parts.tsx"), /\{!upper && pos && <BandStrip missing=\{empty\} code=\{judged\.code\} pos=\{pos\} \/>\}/);
 });

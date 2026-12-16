@@ -1,3 +1,5 @@
+import { limitsOf } from "@/lib/personal-restrictions.server";
+import { outside } from "@/lib/personal-access";
 import { ConnectionNotice } from "@/components/connection-notice";
 import { examTypeLabel } from "@/lib/exam";
 import { MemberMark } from "@/components/member-mark";
@@ -85,7 +87,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
       const same = !!read && read.report_id === snap.report.report_id && read.report_version === snap.report.report_version;
       const base = same && read ? { ...snap.report, analyses: read.analyses } : snap.report;
       // 고정된 revision 의 shortlist 를 그대로 쓴다. 이름만 offering.read 로 붙인다
-      shortlist = await readPicks(src, caller, base);
+      shortlist = (await readPicks(src, caller, base)).filter(it=>!outside(it.offering_id));
       if (isCsatJudgedOverall(base.overall) && read && same && shortlist.length) {
         const got = await provisionalBands(src, caller, read, shortlist.map((s) => s.offering_id)).catch(() => ({ bands: {}, min: {}, display: {} }));
         csatBands = got.bands;
@@ -191,8 +193,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
           <>
             {shortlist.length === 0 ? <p className="rp-foot">담은 학교가 없습니다.</p> : (
               <>
-                <CsatPickedTable single items={shortlist} bands={csatBands} a={a} print min={csatMin} />
-                <CsatPickedDetails single items={shortlist} bands={csatBands} a={a} print min={csatMin} wrap={(s, detail) => <PrintDetail o={s.offering!} a={s.assessment} extras={extras[s.offering_id]} csat={detail} />} />
+                <CsatPickedTable single items={shortlist} bands={csatBands} a={a} print min={csatMin} limits={limitsOf(shortlist.map((x) => x.offering_id))} />
+                <CsatPickedDetails single items={shortlist} bands={csatBands} a={a} print min={csatMin} limits={limitsOf(shortlist.map((x) => x.offering_id))} wrap={(s, detail) => <PrintDetail o={s.offering!} a={s.assessment} extras={extras[s.offering_id]} csat={detail} />} />
               </>
             )}
           </>
