@@ -19,6 +19,8 @@ const mocks = new Map([
   ["@/lib/provisional-report", new URL("../src/lib/provisional-report.ts", import.meta.url).href],
   ["@/lib/score-validity", new URL("../src/lib/score-validity.ts", import.meta.url).href],
   ["@/lib/second-language", new URL("../src/lib/second-language.ts", import.meta.url).href],
+  ["@/lib/school-record", new URL("../src/lib/school-record.ts", import.meta.url).href],
+  ["@/lib/pro-p4", data("export function proTabHref(o, s, t, e = ''){ return `/pro/students/${s}${t ? '/' + t : ''}?org=${o}${e ? '&' + e : ''}`; }")],
 ]);
 registerHooks({
   resolve(spec, ctx, next) {

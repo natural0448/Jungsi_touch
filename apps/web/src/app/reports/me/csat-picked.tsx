@@ -110,7 +110,7 @@ export function CsatPickedTable({ items, bands, a, print = false, min = {}, sing
 }
 
 /** 담은 학교 하나의 가채점 상세 카드(4페이지 펼친 상세와 같음, 담기 단추 없음) */
-export function csatDetailOf(it: PickedItem, bands: Record<string, ReferenceBandDto>, a: OverallAnalysisDto, min: Record<string, CsatMinimum> = {}, single = false, withYears = false, limits: PickedLimits = {}): ReactNode {
+export function csatDetailOf(it: PickedItem, bands: Record<string, ReferenceBandDto>, a: OverallAnalysisDto, min: Record<string, CsatMinimum> = {}, single = false, withYears = false, limits: PickedLimits = {}, srBase?: string): ReactNode {
   if (!it.offering) return null;
   const ineligible = isIneligibleAssessment(it.assessment);
   const raw = holdIneligibleBand(heldBand(it.offering_id, bands[it.offering_id]), ineligible);
@@ -122,14 +122,14 @@ export function csatDetailOf(it: PickedItem, bands: Record<string, ReferenceBand
   const cuts = raw?.year_cutoffs ?? a.provisional_school_display?.[it.offering_id]?.year_cutoffs;
   const refs = raw?.year_cutoff_refs ?? a.provisional_school_display?.[it.offering_id]?.year_cutoff_refs;
   const yearsA = cuts || refs?.length ? ({ offering_id: it.offering_id, ...(cuts ? { year_cutoffs: cuts } : {}), ...(refs?.length ? { year_cutoff_refs: refs } : {}) } as AssessmentDto) : null;
-  return <CsatDetail policy={single && isCsatFinalOverall(a)?(limits[it.offering_id]??"open"):undefined} years={final ? { a: yearsA, overall: a.overall ?? null } : null} o={it.offering} band={band} exception={ineligible ? null : csatExceptionView(it.offering_id, a)} noJudgment={ineligible ? INELIGIBLE_CANDIDATE_NOTICE : csatNoJudgmentView(it.offering_id, a, min[it.offering_id])} c1={point ? personalCsatScore(c1) : c1} extras={null} picked acts={false} final={isCsatFinalOverall(a)} />;
+  return <CsatDetail srBase={srBase} policy={single && isCsatFinalOverall(a)?(limits[it.offering_id]??"open"):undefined} years={final ? { a: yearsA, overall: a.overall ?? null } : null} o={it.offering} band={band} exception={ineligible ? null : csatExceptionView(it.offering_id, a)} noJudgment={ineligible ? INELIGIBLE_CANDIDATE_NOTICE : csatNoJudgmentView(it.offering_id, a, min[it.offering_id])} c1={point ? personalCsatScore(c1) : c1} extras={null} picked acts={false} final={isCsatFinalOverall(a)} />;
 }
 
 /**
  * 담은 학교별 상세(2026-11-24 대표님 지적: 리포트·인쇄본에 학과 상세가 없었다). 표 아래에 학교마다 4페이지와 같은 상세 카드를 붙인다.
  * 인쇄본(print)은 접지 않고 모두 펼치고, 리포트 탭은 학교마다 접어 둔다. wrap 이 있으면 카드를 감싼다(인쇄본: 모집 정보·연도별 입결)
  */
-export function CsatPickedDetails({ items, bands, a, print = false, wrap, min = {}, single = false, limits = {} }: { items: PickedItem[]; bands: Record<string, ReferenceBandDto>; a: OverallAnalysisDto; print?: boolean; wrap?: (it: PickedItem, detail: ReactNode) => ReactNode; min?: Record<string, CsatMinimum>; single?: boolean; limits?: PickedLimits }) {
+export function CsatPickedDetails({ items, bands, a, print = false, wrap, min = {}, single = false, limits = {}, srBase }: { items: PickedItem[]; bands: Record<string, ReferenceBandDto>; a: OverallAnalysisDto; print?: boolean; wrap?: (it: PickedItem, detail: ReactNode) => ReactNode; min?: Record<string, CsatMinimum>; single?: boolean; limits?: PickedLimits; srBase?: string }) {
   const rows = items.filter((it) => it.offering);
   if (!rows.length) return null;
   return (
@@ -139,7 +139,7 @@ export function CsatPickedDetails({ items, bands, a, print = false, wrap, min = 
         const o = it.offering!;
         const title = <><b>{siteName(o)}</b> {o.department}{o.track && <small> · {o.track}</small>}{o.group && <small> · {o.group}군</small>}</>;
         // 2026-12-14 하태성 님 지적: 인쇄본(wrap)에도 연도별 근거·과거 입결 표. 1페이지 값은 PrintDetail 의 받은 자료(extras.p1)로 채운다
-        const body = wrap ? wrap(it, csatDetailOf(it, bands, a, min, single, true, limits)) : <div className="ps rp-ps"><div className="detail"><P1YearsLoader offering={it.offering_id} university={o.university_name}>{csatDetailOf(it, bands, a, min, single, true, limits)}</P1YearsLoader></div></div>;
+        const body = wrap ? wrap(it, csatDetailOf(it, bands, a, min, single, true, limits, srBase)) : <div className="ps rp-ps"><div className="detail"><P1YearsLoader offering={it.offering_id} university={o.university_name}>{csatDetailOf(it, bands, a, min, single, true, limits, srBase)}</P1YearsLoader></div></div>;
         return print ? (
           <section key={it.offering_id} className="rp-cpd-i" aria-label={`${siteName(o)} ${o.department} 상세`}>
             <h4>{title}</h4>

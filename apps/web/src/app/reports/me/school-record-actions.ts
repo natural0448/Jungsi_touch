@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { AccessDenied, ConnectionError, getCaller, source } from "@/lib/api";
-import { SCHOOL_RECORD_ERROR, checkSchoolRecordValue, groupTitle, schoolRecordsOf } from "@/lib/school-record";
+import { SCHOOL_RECORD_ERROR, checkSchoolRecordValue, fieldOf, groupTitle, schoolRecordsOf } from "@/lib/school-record";
 import { bumpSchoolRecordToken } from "@/lib/school-record-token";
 import { page } from "@/lib/routes";
 import { EXAM } from "@/lib/exam";
@@ -25,22 +25,34 @@ export async function saveSchoolRecord(_prev: SchoolRecordState, fd: FormData): 
   const idem = String(fd.get("idem") ?? "");
   const raw: Record<string, string> = {};
   for (const [k, v] of fd.entries()) if (k.startsWith("g:") && typeof v === "string") raw[k.slice(2)] = v;
+  // 2026-12-17 서버 dep_r151: 학교마다 한 칸(mode=one) — 값은 values.value 로 돌려준다
+  const one = fd.get("mode") === "one";
+  if (one) raw.value = String(fd.get("value") ?? "");
   const fail = (error: string): SchoolRecordState => ({ ok: false, error, values: raw });
   if (!/^[0-9]{3}$/.test(schoolId) || !/^[A-Za-z0-9-]{8,80}$/.test(idem)) return fail("화면을 새로 고친 뒤 다시 저장해 주세요.");
   const src = source();
   const caller = await getCaller();
   if (!src.readSchoolRecords || !src.saveSchoolRecord) return fail("지금은 내신 점수를 저장할 수 없습니다.");
   // 열린 묶음만 보낸다(닫힌 묶음은 서버가 422). 묶음 목록은 서버 기준으로 다시 읽는다
-  let groups;
+  let groups, school;
   try {
     const now = schoolRecordsOf(await src.readSchoolRecords(caller, schoolId));
-    groups = now?.schools.find((s) => s.school_id === schoolId)?.groups ?? null;
+    school = now?.schools.find((s) => s.school_id === schoolId) ?? null;
+    groups = school?.groups ?? null;
   } catch (e) {
     if (e instanceof AccessDenied) return fail("로그인이 끝났습니다. 다시 로그인한 뒤 저장해 주세요.");
     if (e instanceof ConnectionError) return fail(`지금은 저장할 수 없습니다. 잠시 뒤 다시 시도해 주세요. (문의 번호 ${e.code ?? e.kind})`);
     throw e;
   }
-  if (!groups) return fail("이 학교의 내신 입력 정보를 찾지 못했습니다. 화면을 새로 고쳐 주세요.");
+  if (!groups || !school) return fail("이 학교의 내신 입력 정보를 찾지 못했습니다. 화면을 새로 고쳐 주세요.");
+  if (one) {
+    const f = fieldOf(school);
+    if (!f || !f.input_open) return fail("이 학교는 아직 입력할 수 없습니다. 화면을 새로 고쳐 주세요.");
+    const r = checkSchoolRecordValue(f, raw.value);
+    if (!r.ok) return fail(r.error);
+    if (r.value === null) return fail("점수를 넣어 주세요.");
+    return send(src, caller, schoolId, { value: r.value }, JSON.stringify([schoolId, "one", r.value]), idem, fail);
+  }
   const values: Record<string, string | null> = {};
   for (const g of groups) {
     if (!g.input_open) continue;
@@ -50,9 +62,16 @@ export async function saveSchoolRecord(_prev: SchoolRecordState, fd: FormData): 
   }
   if (!Object.values(values).some((v) => v !== null)) return fail("저장할 점수를 하나 이상 넣어 주세요.");
   const body = JSON.stringify([schoolId, Object.entries(values).sort(([a], [b]) => a.localeCompare(b))]);
+  return send(src, caller, schoolId, { values }, body, idem, fail);
+}
+
+async function send(
+  src: ReturnType<typeof source>, caller: Awaited<ReturnType<typeof getCaller>>, schoolId: string,
+  payload: { values: Record<string, string | null> } | { value: string | null }, body: string, idem: string, fail: (e: string) => SchoolRecordState,
+): Promise<SchoolRecordState> {
   let res;
   try {
-    res = await src.saveSchoolRecord(caller, schoolId, values, `sr-${idem}-${await sha(body)}`);
+    res = await src.saveSchoolRecord!(caller, schoolId, payload, `sr-${idem}-${await sha(body)}`);
   } catch (e) {
     if (e instanceof AccessDenied) return fail("로그인이 끝났습니다. 다시 로그인한 뒤 저장해 주세요.");
     if (e instanceof ConnectionError) return fail(`저장 결과를 확인하지 못했습니다. 화면을 새로 고쳐 저장됐는지 먼저 확인해 주세요. (문의 번호 ${e.code ?? e.kind})`);

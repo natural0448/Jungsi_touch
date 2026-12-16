@@ -27,6 +27,10 @@ export interface ProSource {
   scoreStatus(caller: Caller, orgId: string, studentId: string, examId: string, packVersion: string, stage: string): Promise<ProScoreStatusDto | null>;
   /** pro.score.create — 학생×시험×단계 입력 1회. 성적표에 없는 점수 등 내용 거절은 2026-12-16 dep_pro_r114부터 저장·횟수 없이 422 */
   createScore(caller: Caller, orgId: string, studentId: string, body: { exam_id: string; pack_version: string; stage: string; scores: ScoresInput | ProvisionalScoresInput; expected_entry_version: number }, key: string): Promise<Result<{ profile: ProfileDto }>>;
+  /** 2026-12-17 dep_pro_r117: 학생 대학별 내신(개인용과 같은 jungsi.school-record/v1). school_id 없으면 학교 한 칸(field)만 */
+  schoolRecords?(caller: Caller, orgId: string, studentId: string, examId: string, packVersion: string, stage: string, schoolId?: string): Promise<unknown>;
+  /** 학교 한 칸 저장(담당 교사만). 학교마다 입력 1 + 정정 3 */
+  saveSchoolRecord?(caller: Caller, orgId: string, studentId: string, body: { exam_id: string; pack_version: string; stage: string; school_record: { school_id: string; value: string } }, key: string): Promise<Result<unknown>>;
   /** pro.overall.analyze — 저장한 성적으로 전체 위치(새 리포트 판) */
   analyzeOverall(caller: Caller, orgId: string, studentId: string, profileId: string, expectedProfileVersion: string | number, key: string): Promise<Result<{ report: ReportDto }>>;
   listReports(caller: Caller, orgId: string, studentId: string): Promise<ProStudentReportPageDto>;
@@ -319,6 +323,17 @@ const liveSource: ProSource = {
     thenForget(caller, `/organizations/${enc(orgId)}/students/${enc(id)}`, thenBump(orgId, id, write(caller, "PATCH", `/organizations/${enc(orgId)}/students/${enc(id)}`, { ...input, expected_version: v }, key))),
   scoreStatus: (caller, orgId, id, examId, packVersion, stage) =>
     studentGet(caller, orgId, id, `/organizations/${enc(orgId)}/students/${enc(id)}/score-input-status${qs({ exam_id: examId, pack_version: packVersion, stage })}`),
+  schoolRecords: async (caller, orgId, id, examId, packVersion, stage, schoolId) => {
+    let d: { school_record?: unknown } | null;
+    try {
+      d = await get<{ school_record?: unknown }>(caller, `/organizations/${enc(orgId)}/students/${enc(id)}/score-input-status${qs({ exam_id: examId, pack_version: packVersion, stage, view: "school_records", school_id: schoolId })}`);
+    } catch (e) {
+      if (e instanceof AccessDenied || e instanceof ConnectionError) throw e;
+      throw new ConnectionError("unavailable", "pro_school_record_read");
+    }
+    return d?.school_record ?? null;
+  },
+  saveSchoolRecord: (caller, orgId, id, body, key) => thenBump(orgId, id, write(caller, "POST", `/organizations/${enc(orgId)}/students/${enc(id)}/score-profiles`, body, key)),
   createScore: (caller, orgId, id, body, key) => thenBump(orgId, id, write(caller, "POST", `/organizations/${enc(orgId)}/students/${enc(id)}/score-profiles`, { ...body, confirmed: true }, key)),
   analyzeOverall: (caller, orgId, id, profileId, v, key) =>
     thenBump(orgId, id, write(caller, "POST", `/organizations/${enc(orgId)}/students/${enc(id)}/overall-analysis`, { profile_id: profileId, expected_profile_version: v }, key)),

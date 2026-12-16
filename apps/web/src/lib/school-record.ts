@@ -32,6 +32,23 @@ export type SchoolRecordSchoolDto = {
   corrections_left: number | null;
   updated_at: string | null;
   groups: SchoolRecordGroupDto[];
+  /** 2026-12-17 서버 dep_r151: 학교마다 한 칸 */
+  field?: SchoolRecordFieldDto | null;
+};
+/**
+ * 2026-12-17 서버 dep_r151(하태성 님 결정): 학교마다 한 칸 직접 입력.
+ * value = 열린 묶음 값이 모두 같을 때 그 값, 아니면 null. 저장 { school_id, value } → 서버가 열린 묶음 모두에 같은 값
+ */
+export type SchoolRecordFieldDto = {
+  component: string | null;
+  cap: string | number | null;
+  min: string | number | null;
+  step: string | number | null;
+  allowed: (string | number)[] | null;
+  input_open: boolean;
+  open_groups: number;
+  closed_groups: number;
+  value: string | number | null;
 };
 export type SchoolRecordsDto = {
   format: "jungsi.school-record/v1";
@@ -45,7 +62,8 @@ export const SCHOOL_RECORD_APPLIED = "school_record_applied";
 export const isSchoolRecordApplied = (b: { score_scope?: string | null } | null | undefined) => b?.score_scope === SCHOOL_RECORD_APPLIED;
 export const SCHOOL_RECORD_APPLIED_NOTE = "입력한 대학별 내신 환산점수를 함께 넣어 판정했습니다. 이 줄은 자동 추천·와일드카드에 넣지 않습니다.";
 /** 4페이지 '내신 입력 필요' 줄의 '입력하기' → 2페이지 그 학교 카드(모집단위 번호로 학교를 찾는다) */
-export const schoolRecordHref = (offeringId: string) => `/reports/me?sr=${encodeURIComponent(`o:${offeringId}`)}#school-record`;
+export const schoolRecordHref = (offeringId: string, base?: string) =>
+  base ? `${base}${base.includes("?") ? "&" : "?"}sr=${encodeURIComponent(`o:${offeringId}`)}#school-record` : `/reports/me?sr=${encodeURIComponent(`o:${offeringId}`)}#school-record`;
 
 const CENTS = /^-?[0-9]{1,5}(?:\.[0-9]{1,2})?$/;
 const cents = (v: string) => Math.round(Number(v) * 100);
@@ -140,22 +158,66 @@ const num = (v: string | number | null | undefined): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 /** 허용 값 목록(문자열로). 비어 있으면 null(=min~cap 자유 입력) */
-export function allowedOf(g: SchoolRecordGroupDto): string[] | null {
+export function allowedOf(g: Pick<SchoolRecordGroupDto, "allowed">): string[] | null {
   return Array.isArray(g.allowed) && g.allowed.length ? g.allowed.map((x) => String(x)) : null;
 }
 /** 저장한 값(문자열) 또는 "" */
 export const valueText = (v: string | number | null | undefined) => (v === null || v === undefined ? "" : String(v));
 
 /** 입력 한 칸 확인. 빈 칸은 null(입력 안 함). 허용 목록 밖·범위 밖·소수 셋째 자리는 거절 */
-export function checkSchoolRecordValue(g: SchoolRecordGroupDto, raw: string): { ok: true; value: string | null } | { ok: false; error: string } {
+export function checkSchoolRecordValue(g: Pick<SchoolRecordGroupDto, "allowed" | "min" | "cap"> & { step?: string | number | null }, raw: string): { ok: true; value: string | null } | { ok: false; error: string } {
   const t = raw.trim();
   if (t === "") return { ok: true, value: null };
   const allowed = allowedOf(g);
-  if (allowed) return allowed.includes(t) ? { ok: true, value: t } : { ok: false, error: "목록에 있는 값만 고를 수 있습니다." };
-  if (!/^[0-9]{1,4}(\.[0-9]{1,2})?$/.test(t)) return { ok: false, error: "숫자로, 소수 둘째 자리까지 넣어 주세요." };
-  const n = Number(t), lo = num(g.min) ?? 0, hi = num(g.cap);
+  if (!/^[0-9]{1,4}(\.[0-9]{1,2})?$/.test(t)) return { ok: false, error: allowed ? `${fieldHint(g)} 가운데 하나를 넣어 주세요.` : "숫자로, 소수 둘째 자리까지 넣어 주세요." };
+  // 허용 값은 숫자로 맞춘다(99.5 = 99.50). 보낼 때는 서버가 준 글자 그대로
+  if (allowed) {
+    const hit = allowed.find((a) => CENTS.test(a) && cents(a) === cents(t));
+    return hit !== undefined ? { ok: true, value: hit } : { ok: false, error: `${fieldHint(g)} 가운데 하나를 넣어 주세요.` };
+  }
+  const n = Number(t), lo = num(g.min) ?? 0, hi = num(g.cap), st = num(g.step ?? null);
   if (n < lo || (hi !== null && n > hi)) return { ok: false, error: hi !== null ? `${fmt(lo)}~${fmt(hi)} 사이로 넣어 주세요.` : `${fmt(lo)} 이상으로 넣어 주세요.` };
+  if (st && st > 0 && (Math.round(n * 100) - Math.round(lo * 100)) % Math.round(st * 100) !== 0) return { ok: false, error: `${fmt(st)}점 단위로 넣어 주세요.` };
   return { ok: true, value: t };
+}
+
+/**
+ * 숫자 칸 아래 안내: 허용 값 9개 이하면 '가능한 점수: 99, 99.5, 100', 넘으면 '270~300, 1점 단위'처럼 줄인다.
+ * 허용 값이 없으면 하한~만점(단위가 있으면 함께)
+ */
+export function fieldHint(f: Pick<SchoolRecordGroupDto, "allowed" | "min" | "cap"> & { step?: string | number | null }): string {
+  const a = allowedOf(f);
+  if (a) {
+    const ns = a.map(Number);
+    if (a.length <= 9 || !ns.every(Number.isFinite)) return `가능한 점수: ${a.map((x) => (CENTS.test(x) ? short(cents(x)) : x)).join(", ")}`;
+    const s = [...ns].sort((x, y) => x - y);
+    const d = Math.round((s[1] - s[0]) * 100);
+    const even = d > 0 && s.every((v, i) => i === 0 || Math.round((v - s[i - 1]) * 100) === d);
+    return even ? `가능한 점수: ${fmt(s[0])}~${fmt(s[s.length - 1])}, ${fmt(d / 100)}점 단위` : `가능한 점수: ${fmt(s[0])}~${fmt(s[s.length - 1])} 중 정해진 값`;
+  }
+  const lo = num(f.min) ?? 0, hi = num(f.cap), st = num(f.step ?? null);
+  if (hi === null) return "";
+  return `가능한 점수: ${fmt(lo)}~${fmt(hi)}${st ? `, ${fmt(st)}점 단위` : ""}`;
+}
+/** '/ 만점' 칸 글자(소수 끝 0 빼고) */
+export function fieldCapText(f: Pick<SchoolRecordFieldDto, "cap">): string {
+  const c = num(f.cap);
+  return c === null ? "" : fmt(c);
+}
+/** 응답의 field 확인. 모양이 다르면 null(묶음별 양식으로 그린다) */
+export function fieldOf(s: SchoolRecordSchoolDto): SchoolRecordFieldDto | null {
+  const f = s.field as Partial<SchoolRecordFieldDto> | null | undefined;
+  if (!f || typeof f !== "object" || typeof f.input_open !== "boolean") return null;
+  const sn = (v: unknown) => (typeof v === "string" || typeof v === "number" ? v : null);
+  return {
+    component: typeof f.component === "string" ? f.component.trim() || null : null,
+    cap: sn(f.cap), min: sn(f.min), step: sn(f.step),
+    allowed: Array.isArray(f.allowed) ? f.allowed.filter((x): x is string | number => typeof x === "string" || typeof x === "number") : null,
+    input_open: f.input_open,
+    open_groups: Number(f.open_groups) || 0,
+    closed_groups: Number(f.closed_groups) || 0,
+    value: sn(f.value),
+  };
 }
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100));
 
@@ -176,9 +238,19 @@ export function entryCount(s: SchoolRecordSchoolDto): { open: number; filled: nu
   return { open: open.length, filled: open.filter(hasValue).length };
 }
 /** 열린 묶음이 있는데 하나도 넣지 않았으면 '입력 필요'(하나라도 넣었으면 아니다 — 2026-12-17 운영 확인) */
-export const needsInput = (s: SchoolRecordSchoolDto) => { const c = entryCount(s); return c.open > 0 && c.filled === 0; };
-/** 모든 열린 묶음에 값이 있으면 '입력함' */
-export const allEntered = (s: SchoolRecordSchoolDto) => { const c = entryCount(s); return c.open > 0 && c.filled === c.open; };
+export const needsInput = (s: SchoolRecordSchoolDto) => {
+  // 2026-12-17 서버 dep_r151: 한 칸(field)이 있으면 그 값으로만 판단
+  const f = fieldOf(s);
+  if (f) return f.input_open && !hasField(f.value);
+  const c = entryCount(s); return c.open > 0 && c.filled === 0;
+};
+/** 모든 열린 묶음에 값이 있으면 '입력함'(한 칸이면 그 칸에 값이 있으면) */
+export const allEntered = (s: SchoolRecordSchoolDto) => {
+  const f = fieldOf(s);
+  if (f) return hasField(f.value);
+  const c = entryCount(s); return c.open > 0 && c.filled === c.open;
+};
+const hasField = (v: string | number | null) => !(v === null || v === "");
 
 /** 모집단위 번호 → 그 학교 번호(4페이지 '입력하기' 연결) */
 export function schoolOfOffering(schools: SchoolRecordSchoolDto[], offeringId: string): string | null {
@@ -207,4 +279,5 @@ export const SCHOOL_RECORD_ERROR: Record<string, string> = {
   school_record_corrections_exhausted: "이 학교의 내신 점수는 저장 4번(첫 입력 1회·정정 3회)을 모두 썼습니다. 더 고칠 수 없습니다.",
   school_record_conflict: "같은 저장 요청이 다른 내용으로 먼저 처리됐습니다. 화면을 새로 고친 뒤 다시 저장해 주세요.",
   paid_required: "내신 점수 입력은 실채점 이용권 회원만 할 수 있습니다.",
+  professional_storage_unavailable: "전문가용 내신 저장을 아직 열지 않았습니다. 잠시 뒤 다시 시도해 주세요. 저장되지 않았고 횟수도 그대로입니다.",
 };

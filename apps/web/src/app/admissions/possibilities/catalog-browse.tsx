@@ -68,6 +68,8 @@ export interface ProBrowse {
   /** 담은 곳(이 화면 밖 모집단위). 2026-11-28: 목록 판정과 함께 받으려고 약속(Promise)으로도 받는다 */
   picked: OfferingDto[] | Promise<OfferingDto[]>;
   tray: { other: string; report: string; reportLabel?: string };
+  /** 학생 ① 주소('내신 입력하기' 연결, 2026-12-17) */
+  srBase?: string;
 }
 
 export async function CatalogBrowse({ src, caller, sp, route, features, catalogView = false, pro }: {
@@ -801,7 +803,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
                             cells={
                               <>
                                 <span className="c-grp"><span className="grp">{o.group}</span></span>
-                                <MineCells policy={pro || !report || !csatFinalOnly(report) ? undefined : (limited(o.offering_id) ?? "open")} report={report} id={o.offering_id} single={pointBased} />
+                                <MineCells policy={pro || !report || !csatFinalOnly(report) ? undefined : (limited(o.offering_id) ?? "open")} report={report} id={o.offering_id} single={pointBased} srBase={pro?.srBase} />
                                 {star(o)}
                               </>
                             }
@@ -811,7 +813,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
                                 <span>{o.group}군</span>
                               </span>
                             }
-                            detail={<MineDetail policy={pro || !report || !csatFinalOnly(report) ? undefined : (limited(o.offering_id) ?? "open")} report={report} o={o} single={pointBased} />}
+                            detail={<MineDetail policy={pro || !report || !csatFinalOnly(report) ? undefined : (limited(o.offering_id) ?? "open")} report={report} o={o} single={pointBased} srBase={pro?.srBase} />}
                             conds={<MineConds report={report} o={o} />}
                           />
                         );

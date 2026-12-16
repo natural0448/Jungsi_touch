@@ -505,3 +505,21 @@
 .rp .sr-confirm .acts{display:flex;gap:8px;flex-wrap:wrap}
 @media (max-width:560px){.rp .sr-groups>li{grid-template-columns:minmax(0,1fr)}.rp .sr-groups>li input,.rp .sr-groups>li select,.rp .sr-groups>li>.st{grid-column:1;grid-row:auto}}
 .rp .sr-card .tag.part{border-color:var(--brand);color:var(--brand)}
+/* 2026-12-17 서버 dep_r151: 학교마다 한 칸 — 학교 카드 격자 */
+.rp .sr .sr-list.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.rp .sr-card.one{display:flex;flex-direction:column;gap:8px;padding:14px;min-width:0}
+.rp .sr-card.one.focus{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
+.rp .sr-card.one .sr-ch{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:15px}
+.rp .sr-card.one .sr-ch b{color:var(--ink)}
+.rp .sr-card.one .sr-left{margin-left:0}
+.rp .sr-card.one .sr-form{padding:0;gap:8px}
+.rp .sr-card.one>.sr-done{margin:0}
+.rp .sr-field{display:flex;flex-direction:column;gap:4px}
+.rp .sr-comp{font-size:13px;color:var(--sub)}
+.rp .sr-inp{display:flex;align-items:center;gap:6px}
+.rp .sr-inp input{width:110px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-sm);font-size:16px;font-variant-numeric:tabular-nums;text-align:right}
+.rp .sr-cap{color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums}
+.rp .sr-hint{margin:0;font-size:13px;color:var(--muted)}
+.rp .sr-more summary{font-size:13px;color:var(--sub);cursor:pointer}
+.rp .sr-more ul{margin:6px 0 0;padding-left:16px;font-size:13px;color:var(--sub);display:flex;flex-direction:column;gap:4px}
+.rp .sr-card.one .btn{align-self:flex-start}

@@ -363034,6 +363034,13 @@
         "REQ-12"
       ],
       "summary": "정성 가정 표시(서버 dep_r149), 내신 미입력 줄 따로 펼침·필터 칩, 학교 카드 일부 입력 표시"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "2페이지 학생부 입력 학교마다 한 칸(서버 dep_r151), 전문가 ① 대학별 내신 점수·내신 입력하기 연결(dep_pro_r117)"
     }
   ],
   "p1_recruitment_score_review_verification": {

@@ -73,7 +73,7 @@ test("저장: 요청 키 = 화면 키 + 내용 지문, 성공 뒤 재사용 표�
   const a = read("src/app/reports/me/school-record-actions.ts");
   assert.match(a, /`sr-\$\{idem\}-\$\{await sha\(body\)\}`/);
   assert.match(a, /bumpSchoolRecordToken\(/);
-  assert.match(read("src/lib/api/live.ts"), /\{ school_record: \{ school_id: schoolId, values \} \}/);
+  assert.match(read("src/lib/api/live.ts"), /\{ school_record: \{ school_id: schoolId, \.\.\.payload \} \}/);
   assert.match(read("src/lib/api/live.ts"), /view: "school_records", school_id: schoolId/);
 });
 
@@ -88,7 +88,7 @@ test("비교 제한 명부는 내신 반영 판정을 가리지 않는다, 입�
   assert.match(read("src/app/admissions/possibilities/mine-parts.tsx"), /const denied = !sr && \(/);
   assert.match(read("src/app/admissions/possibilities/catalog-browse.tsx"), /band\.score_scope!=="school_record_applied" && \(limited\(id\)==="axis"/);
   assert.match(read("src/app/reports/me/csat-picked.tsx"), /sourceBand\.score_scope!=="school_record_applied" && \(scope==="axis"/);
-  assert.match(read("src/app/admissions/possibilities/mine-parts.tsx"), /final, policy \? id : undefined\)/);
-  assert.match(read("src/app/admissions/possibilities/parts.tsx"), /\{policy && noJudgment\?\.label === "내신 입력 필요" &&/);
+  assert.match(read("src/app/admissions/possibilities/mine-parts.tsx"), /final, policy \|\| srBase \? id : undefined, srBase\)/);
+  assert.match(read("src/app/admissions/possibilities/parts.tsx"), /\{\(policy \|\| srBase\) && noJudgment\?\.label === "내신 입력 필요" &&/);
   assert.match(read("src/components/csat-badge.tsx"), />내신 반영<\/small>/);
 });

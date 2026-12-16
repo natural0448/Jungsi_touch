@@ -65,6 +65,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     scan: (q) => afterList(proP4(caller, v, { search: { st: q.codes.join(","), limit: String(q.limit), ...(q.after ? { after: q.after } : {}), ...(q.region ? { region: q.region } : {}), ...(q.group ? { group: q.group } : {}) } })),
     picked: pickedItems,
     tray: { other: proTabHref(v.svc.org_id, v.student.student_id, "favorable"), report: proTabHref(v.svc.org_id, v.student.student_id, "report"), reportLabel: "정시 리포트에서 정리" },
+    srBase: proTabHref(v.svc.org_id, v.student.student_id, ""),
   };
   const scope = v.shown ? { org_id: v.svc.org_id, student_id: v.student.student_id, report_id: v.shown.report_id, can_remove: proBookmarkRemoveEnabled() } : null;
   return (

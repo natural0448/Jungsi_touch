@@ -14,6 +14,9 @@ import { badScoreText, CONTENT_REJECTED, MISSING_STANDARD, missingStandard, UNAT
 import type { ProvisionalFormState } from "../reports/me/provisional-actions";
 import type { ProPrintDto, ProStudentInput } from "@/lib/pro-dto";
 import type { ScoreFormState } from "../reports/me/actions";
+import type { SchoolRecordState } from "../reports/me/school-record-actions";
+import { SCHOOL_RECORD_ERROR, checkSchoolRecordValue, fieldOf, schoolRecordsOf } from "@/lib/school-record";
+import { proTabHref } from "@/lib/pro-p4";
 import type { ScoreDefaults } from "../reports/me/score-form";
 
 export type StudentFormState = { error: string; values: Record<string, string> } | null;
@@ -408,4 +411,42 @@ export async function archiveStudentAction(_prev: ProActionState, fd: FormData):
     throw e;
   }
   return back(`/pro/management?org=${encodeURIComponent(orgId)}`);
+}
+
+/**
+ * 2026-12-17 서버 dep_pro_r117: 학생 대학별 내신 한 칸 저장(담당 교사). 개인용과 같은 검사·횟수(학교마다 입력 1 + 정정 3).
+ * 학교 정보는 서버 기준으로 다시 읽어 확인한다. 요청 키는 화면 값 + 학교 + 값(같은 내용 재시도는 다시 세지 않는다)
+ */
+export async function saveProSchoolRecord(_prev: SchoolRecordState, fd: FormData): Promise<SchoolRecordState> {
+  const raw = { value: String(fd.get("value") ?? "") };
+  const fail = (error: string): SchoolRecordState => ({ ok: false, error, values: raw });
+  const orgId = String(fd.get("org_id") ?? ""), studentId = String(fd.get("student_id") ?? ""), schoolId = String(fd.get("school_id") ?? ""), idem = String(fd.get("idem") ?? "");
+  if (!validId(orgId) || !validId(studentId) || !/^[0-9]{3}$/.test(schoolId) || !/^[A-Za-z0-9-]{8,80}$/.test(idem)) return fail("화면을 새로 고친 뒤 다시 저장해 주세요.");
+  if (!finalOpen()) return fail("실채점 성적 입력 기간에만 저장할 수 있습니다.");
+  const src = proSource();
+  const caller = await getCaller();
+  if (!src.schoolRecords || !src.saveSchoolRecord) return fail("지금은 내신 점수를 저장할 수 없습니다.");
+  let school;
+  try {
+    school = schoolRecordsOf(await src.schoolRecords(caller, orgId, studentId, EXAM.exam_id, EXAM.pack_version, "final", schoolId))?.schools.find((s) => s.school_id === schoolId) ?? null;
+  } catch (e) {
+    if (e instanceof AccessDenied) return fail("로그인이 끝났거나 이 학생을 담당하지 않습니다. 다시 로그인한 뒤 저장해 주세요.");
+    if (e instanceof ConnectionError) return fail(`지금은 저장할 수 없습니다. 잠시 뒤 다시 시도해 주세요. (문의 번호 ${e.code})`);
+    throw e;
+  }
+  const f = school ? fieldOf(school) : null;
+  if (!f || !f.input_open) return fail("이 학교는 아직 입력할 수 없습니다. 화면을 새로 고쳐 주세요.");
+  const r = checkSchoolRecordValue(f, raw.value);
+  if (!r.ok) return fail(r.error);
+  if (r.value === null) return fail("점수를 넣어 주세요.");
+  let res;
+  try {
+    res = await src.saveSchoolRecord(caller, orgId, studentId, { exam_id: EXAM.exam_id, pack_version: EXAM.pack_version, stage: "final", school_record: { school_id: schoolId, value: r.value } }, `sr-${idem}-${schoolId}-${r.value}`);
+  } catch (e) {
+    if (e instanceof AccessDenied) return fail("로그인이 끝났거나 이 학생을 담당하지 않습니다. 다시 로그인한 뒤 저장해 주세요.");
+    if (e instanceof ConnectionError) return fail(`저장 결과를 확인하지 못했습니다. 화면을 새로 고쳐 저장됐는지 먼저 확인해 주세요. (문의 번호 ${e.code})`);
+    throw e;
+  }
+  if (!res.ok) return fail(`${SCHOOL_RECORD_ERROR[res.code] ?? "저장하지 못했습니다. 입력 값을 확인해 주세요."} (문의 번호 ${res.code})`);
+  redirect(`${proTabHref(orgId, studentId, "", `sr=${schoolId}&saved=1`)}#sr-${schoolId}`);
 }

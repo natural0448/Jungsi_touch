@@ -25,7 +25,10 @@ import { withSchoolDisplay } from "@/lib/report-pure";
 import { ProvisionalForm } from "../../../reports/me/provisional-form";
 import { ScoreForm } from "../../../reports/me/score-form";
 import { StageSteps } from "../../../reports/me/stage-steps";
-import { submitStudentProvisional, submitStudentScores } from "../../actions";
+import { saveProSchoolRecord, submitStudentProvisional, submitStudentScores } from "../../actions";
+import { Suspense } from "react";
+import { BookLoading } from "@/components/book-loading";
+import { SchoolRecords } from "../../../reports/me/school-records";
 import { PickedList } from "../../candidates-view";
 import { CsatPickedDetails } from "../../../reports/me/csat-picked";
 import type { CsatMinimum, OfferingDto, ReferenceBandDto } from "@/lib/dto";
@@ -130,6 +133,7 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
   // 담은 학교의 이름은 같은 판의 후보 목록에서 찾는다(별도 조회 없음)
   // 가채점 학교별 판정(서버 dep_pro_r27, source g). 없으면 빈 목록 → '가채점 판정 준비 중'
   const pickedList = shown ? pickedIds(shown.published_result.shortlist) : [];
+  const srOrg = svc.org_id, srStudent = student.student_id;
   // ④: ③에서 담은 곳이 ②의 추천 목록(저장된 후보)에 없으면 이름·판정·위치를 전문가용 서버에서 받아 채운다(2026-11-23)
   let pub = shown?.published_result;
   // 2026-12-14: 학교별 상세(연도별 근거)는 담은 학교 전부의 판정(연도별 합격선 누백 포함)을 ③과 같은 서버 판정으로 받는다
@@ -265,6 +269,23 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
           )}
           {svc.role === "org_admin" && status && status.initial_remaining > 0 && <p className="pro-note">성적 입력은 담당 교사가 합니다.</p>}
         </section>
+        {/* 2026-12-17 서버 dep_pro_r117(하태성 님 결정): 학생 대학별 내신 — 개인용 2페이지와 같은 학교 카드 격자, 학교당 한 칸 */}
+        {stage === "final" && stageOpen && status && (svc.role === "teacher" || svc.role === "org_admin") && !student.archived && src.schoolRecords && (
+          <div className="rp">
+            <Suspense fallback={<BookLoading compact text="대학별 내신 입력 정보를 불러오고 있습니다." />}>
+              <SchoolRecords
+                read={(id) => src.schoolRecords!(caller, srOrg, srStudent, EXAM.exam_id, EXAM.pack_version, "final", id)}
+                action={saveProSchoolRecord}
+                hidden={{ org_id: srOrg, student_id: srStudent }}
+                picked={new Set(pickedList)}
+                focus={typeof sp.sr === "string" ? sp.sr.slice(0, 40) : null}
+                saved={sp.saved === "1"}
+                where="②③"
+                savedWhere="②③④"
+              />
+            </Suspense>
+          </div>
+        )}
         </>}
         {tab === "report" && !shown && (
           <section className="gate flat">
@@ -334,6 +355,7 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
                 bands={detailBands}
                 a={pub.overall}
                 min={detailMin}
+                srBase={proTabHref(svc.org_id, student.student_id, "")}
               />
             )}
           </section>
