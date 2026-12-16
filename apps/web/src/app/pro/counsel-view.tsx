@@ -1,6 +1,6 @@
 import { proBookmarkRemoveEnabled } from "@/lib/exam";
 import { TERM } from "@/lib/terms";
-import { shownRegion } from "@/lib/teaching-region";
+import { regionBesideCampus, shownRegion } from "@/lib/teaching-region";
 import { siteName } from "@/lib/teaching-site";
 import { Fragment } from "react";
 import { BAND } from "@/components/offering-parts";
@@ -153,7 +153,7 @@ export function CsatCandidates({ rows, shortlist, fields }: { rows: CsatRow[]; s
               <td><CsatBadge code={r.band.code} upper={r.band.upper_code} scope={r.band.score_scope} /></td>
               <th scope="row">
                 {o.university_name} {o.department}
-                <small>{[o.track, o.campus, shownRegion(o)].filter(Boolean).join(" · ")}</small>
+                <small>{[o.track, o.campus, regionBesideCampus(o.campus, shownRegion(o))].filter(Boolean).join(" · ")}</small>
               </th>
               <td>{positionShort(r)}</td>
               <td className="r">

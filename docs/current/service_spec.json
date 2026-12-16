@@ -362950,6 +362950,13 @@
         "REQ-12"
       ],
       "summary": "7222 수학 선택과목 안내"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "내 위치와 비교 %p·국립 정렬·지역 중복 숨김"
     }
   ],
   "p1_recruitment_score_review_verification": {

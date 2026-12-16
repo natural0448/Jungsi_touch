@@ -1,5 +1,5 @@
 import { isCsatHeld } from "@/lib/csat-held";
-import { movedOut, regionList, regionValue, shownRegion } from "@/lib/teaching-region";
+import { movedOut, regionBesideCampus, regionList, regionValue, shownRegion } from "@/lib/teaching-region";
 import { parseRegionCursor, regionAdjust, type RegionFetch } from "./region-adjust";
 import { teachingSite, TEACHING_PROVISIONAL_NOTE } from "@/lib/teaching-site";
 import { CSAT_COMBO_HELP } from "@/lib/csat-combo";
@@ -43,6 +43,11 @@ import "./possibilities.css";
  * - 검색·판정: 선생님 계정은 개인용 검색(이용권 회원 전용)을 쓸 수 없어 전문가용 서버가 검색과 학교별 판정을 함께 한다(dep_pro_r28)
  * - 별표·담기·펼친 상세 버튼은 페이지가 감싼 ProScopeProvider 로 학생 쪽에 저장된다
  */
+/** 2026-12-16: 서버(dep_r141·dep_pro_r111)가 쪽을 나눌 때와 같은 기준 — 이름 앞 '국립'을 빼고 견줌(국립부경대는 백석대 다음·부산대 앞) */
+export function uniSortName(n: string): string {
+  return n.replace(/^국립/, "");
+}
+
 export interface ProBrowse {
   path: string;
   params: Record<string, string>;
@@ -542,7 +547,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
   const regionOf = (g: { rows: OfferingDto[] }) => { const o = g.rows.find((x) => x.region); return o ? shownRegion(o) : null; };
   // 학교 이름 가나다, 같은 학교 이름이면 본교(캠퍼스 없음·서울·본교) 먼저, 그다음 캠퍼스 이름 가나다
   const main = (g: { rows: OfferingDto[] }) => { const c = g.rows[0].campus ?? ""; return !c || /서울|본교/.test(c) ? 0 : 1; };
-  groups.sort((x, y) => x.rows[0].university_name.localeCompare(y.rows[0].university_name, "ko") || main(x) - main(y) || x.name.localeCompare(y.name, "ko") || (regionOf(x) ?? "").localeCompare(regionOf(y) ?? "", "ko"));
+  groups.sort((x, y) => uniSortName(x.rows[0].university_name).localeCompare(uniSortName(y.rows[0].university_name), "ko") || main(x) - main(y) || x.name.localeCompare(y.name, "ko") || (regionOf(x) ?? "").localeCompare(regionOf(y) ?? "", "ko"));
   // 2026-11-28 대표님 결정(A안): 이 쪽 안에서 가채점 판정이 나온 학과가 있는 학교를 먼저(받은 순서는 그대로 유지). 지원가능성 필터를 고르면 그대로
   if (provisional && report && !cur.st) {
     const hasReady = (g: { rows: OfferingDto[] }) => g.rows.some((o) => keyOf(report?.provisional_bands, o.offering_id) !== "none");
@@ -679,7 +684,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
                   <section key={`${g.id}-${g.rows[0].offering_id}`} className="univ" aria-label={g.name}>
                     <header>
                       <h2>{g.name}</h2>
-                      <span className="meta">{regionOf(g) ?? ""}</span>
+                      <span className="meta">{regionBesideCampus(g.rows[0].campus, regionOf(g)) ?? ""}</span>
                     </header>
                     <div className="thead" aria-hidden="true">
                       <span>학과 · 전형</span>
@@ -831,7 +836,7 @@ function favoriteResult(f: Favorites | null, cur: Query): CatalogSearchDto<Offer
   const has = (v: string | null | undefined, q?: string) => !q || (v ?? "").includes(q);
   const items = (f?.items ?? [])
     .filter((o) => o.academic_year === YEAR && has(o.university_name, expandUniversityQuery(cur.university_q)) && has(o.department, cur.department_q) && (!cur.region || regionList(cur.region).includes(o.region ?? "")) && (!cur.group || o.group.startsWith(cur.group)))
-    .sort((a, b) => a.university_name.localeCompare(b.university_name, "ko") || a.department.localeCompare(b.department, "ko"));
+    .sort((a, b) => uniSortName(a.university_name).localeCompare(uniSortName(b.university_name), "ko") || a.department.localeCompare(b.department, "ko"));
   return { status: "ready", reason_code: null, items, matching_offering_count: items.length, matching_school_count: new Set(items.map((o) => o.university_id)).size, catalog_version: null, as_of: null, next_cursor: null };
 }
 

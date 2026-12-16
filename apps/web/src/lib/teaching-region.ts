@@ -62,3 +62,9 @@ export function regionMoves(region: string, expandedQ?: string | null) {
   const pick = (f: (e: (typeof TEACHING_REGION)[number]) => boolean) => TEACHING_REGION.filter((e) => f(e) && schoolMatches(e[0], expandedQ));
   return { out: pick(([, r, , a]) => S.includes(r) && !S.includes(a)), in: pick(([, r, , a]) => S.includes(a) && !S.includes(r)) };
 }
+
+/** 2026-12-16 하태성 님 지적('건국대학교 서울 서울'): 캠퍼스 글자에 지역 이름이 들어 있으면 지역 태그는 숨긴다(표시 전용) */
+export function regionBesideCampus(campus: string | null | undefined, region: string | null | undefined): string | null {
+  if (!region) return null;
+  return (campus ?? "").includes(region) ? null : region;
+}
