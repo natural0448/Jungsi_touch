@@ -556,7 +556,7 @@ export function calcBreakdown(c: CalcFieldDto): string | null {
   const s = c.source;
   if (!s) return null;
   const n = (v: unknown) => (typeof v === "string" && /^-?[0-9]{1,4}(?:\.[0-9]{1,4})?$/.test(v)) || (typeof v === "number" && Number.isFinite(v)) ? String(v) : null;
-  const parts = ([["course", "교과"], ["attendance", "출결"], ["career_points", "진로"], ["units_points", "단위 가산"]] as const)
+  const parts = ([["course", "교과"], ["attendance", "출결"], ["career_points", "진로"], ["unit_points", "단위"]] as const)
     .map(([k, l]) => { const v = n(s[k]); return v === null ? null : `${l} ${v}`; }).filter(Boolean);
   return parts.length ? parts.join(" + ") : null;
 }

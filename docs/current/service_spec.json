@@ -363125,6 +363125,13 @@
         "REQ-12"
       ],
       "summary": "광주대·호남대 내신 원자료 입력 칸(점수는 서버 계산)"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "호남대 계산 내역 단위 가산 칸 이름 맞춤"
     }
   ],
   "p1_recruitment_score_review_verification": {

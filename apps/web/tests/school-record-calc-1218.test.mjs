@@ -45,6 +45,7 @@ test("저장된 원자료 → 양식 초깃값, 서버 계산 내역", () => {
   assert.deepEqual(calcDefaults(c), { calc_kind: "domestic2015", calc_average: "4.20", calc_career1: "A", calc_career2: "B", calc_units70: "yes" });
   assert.equal(calcBreakdown({ mode: "gw_domestic", hold: null, source: { kind: "domestic", average: "3.27", absent: 1, course: "180", attendance: "24" } }), "교과 180 + 출결 24");
   assert.equal(calcBreakdown({ mode: "gw_domestic", hold: null, source: null }), null);
+  assert.equal(calcBreakdown({ mode: "hn_domestic2015", hold: null, source: { kind: "domestic2015", average: "4.20", career: ["A", "B"], units70: true, course: "21", career_points: "1.67", unit_points: "3" } }), "교과 21 + 진로 1.67 + 단위 3");
 });
 
 test("양식·저장: 원자료 학교는 calc 만 보낸다", () => {
