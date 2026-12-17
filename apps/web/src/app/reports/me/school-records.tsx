@@ -113,9 +113,9 @@ export async function SchoolRecords({ src, caller, picked: pickedBase, pickedExt
             <span>가능한 점수</span>
             <span>상태</span>
           </div>
-          {mine.length > 0 && <h3 className="sr-group">내가 담은 학교 <span className="num">{mine.length}</span></h3>}
+          {mine.length > 0 && <h3 className="sr-group">내가 담은 학교 {groupCount(mine)}</h3>}
           {mine.map((s) => row(s, true))}
-          {rest.length > 0 && <h3 className="sr-group">{mine.length ? "그 밖에 입력할 학교" : "입력할 학교"} <span className="num">{rest.length}</span></h3>}
+          {rest.length > 0 && <h3 className="sr-group">{mine.length ? "그 밖에 입력할 학교" : "입력할 학교"} {groupCount(rest)}</h3>}
           {rest.map((s) => row(s, false))}
         </div>
       )}
@@ -151,6 +151,12 @@ export async function SchoolRecords({ src, caller, picked: pickedBase, pickedExt
       )}
     </Shell>
   );
+}
+
+/** 묶음 머리 숫자: '22곳 · 입력함 1'(위 '아직 넣지 않은 학교 N곳'과 헷갈리지 않게, 2026-12-17 화면팀) */
+function groupCount(list: SchoolRecordSchoolDto[]) {
+  const done = list.filter((s) => { const f = fieldOf(s); return !!f && f.value !== null && String(f.value).trim() !== ""; }).length;
+  return <span className="num">{list.length}곳{done > 0 && ` · 입력함 ${done}`}</span>;
 }
 
 /** 수능 저장 직후 알림에 넣을 학교 이름: field.input_open 참이고 field.value 가 빈 학교 */

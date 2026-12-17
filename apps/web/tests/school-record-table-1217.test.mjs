@@ -37,6 +37,7 @@ test("화면: 어디서 계산·확인 중 접힘·상태·저장 확인·결과
   assert.match(s, /학생부 반영 점수\(최종\)/);
   assert.match(s, /반영 방식 확인 중인 학교 \{closed\.length\}곳 — 확인되면 입력칸이 열립니다/);
   assert.match(s, /이 학교 학과 \$\{n\}곳이 다시 판정됩니다/);
+  assert.match(s, /\{list\.length\}곳\{done > 0 && ` · 입력함 \$\{done\}`\}/);
   const form = read("src/app/reports/me/school-record-field-form.tsx");
   assert.match(form, /입력함 \{entered\}점 · /);
   assert.match(form, /className="sr-st need">입력 전/);
