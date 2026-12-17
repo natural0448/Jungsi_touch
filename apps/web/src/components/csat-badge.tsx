@@ -6,7 +6,7 @@ import { csatGainTone, type CsatGainTone } from "@/lib/report-pure";
 import { csatComboNote } from "@/lib/csat-combo";
 import { CSAT_SCOPE_BASIS_NOTE, csatScopeBasis } from "@/lib/csat-scope-basis";
 import { generalBasis } from "@/lib/medical-general-basis";
-import { SCHOOL_RECORD_APPLIED_NOTE, assumptionDetail, assumptionLine, isRecordEstimate, isSchoolRecordApplied, recordAssumptionOf, schoolRecordSplit } from "@/lib/school-record";
+import { SCHOOL_RECORD_APPLIED_NOTE, assumptionDetail, assumptionLine, isRecordEstimate, isSchoolRecordApplied, isTwoLanesDiffer, recordAssumptionOf, schoolRecordSplit, TWO_LANES_NOTE } from "@/lib/school-record";
 import { SrInputHint, SrInputLink } from "./sr-input";
 
 /*
@@ -20,6 +20,13 @@ export function CsatScore({ band, final = false }: { band?: ReferenceBandDto | n
   if (!s) return null;
   // 2026-12-17 서버 dep_r148: 내신 넣은 줄은 '총점 (수능 X + 내신 Y)'
   const split = schoolRecordSplit(band);
+  // 2026-12-17 서버 dep_r164: 초당대 총점 1,000점 상한
+  if (split?.capped) return (
+    <span className="score" title={`대학 환산 총점입니다. 수능 반영분과 입력한 내신 ${split.record}점의 합이 1,000점을 넘어 1,000점으로 계산했습니다.`}>
+      <b className="num">{split.total}</b>
+      <small className="sr-split">(내신 {split.record} 포함 · 1,000점 상한)</small>
+    </span>
+  );
   if (split) return (
     <span className="score" title={split.assumed
       ? `대학 환산 총점입니다. 수능 반영분 ${split.csat}점에 학생부 ${split.word} 점수 ${split.record}점을 더했습니다(에듀터치 추정).`
@@ -68,6 +75,8 @@ export function CsatBadge({ band, id, final = false }: { band?: ReferenceBandDto
     const est = isRecordEstimate(ra);
     return <><span className={`st ${tone.cls}`} title={`${note} ${title}`}>{csatBandText(band)}</span><small className="sr-tag ra" title={note}>{est ? "학생부 추정" : "정성 가정"}</small>{est && id && <SrInputLink id={id} />}<small className="ra-line">{assumptionLine(ra)}</small></>;
   }
+  // 2026-12-17 서버 dep_r164: 두 계산 방식 단계가 달라 입력 내신을 반영하지 않은 줄(광주여)
+  if (isTwoLanesDiffer(band)) return <><span className={`st ${tone.cls}`} title={`${TWO_LANES_NOTE}. ${title}`}>{csatBandText(band)}</span><small className="sr-tag" title={TWO_LANES_NOTE}>내신 미반영</small></>;
   // 2026-12-17: 내신을 넣어 판정한 줄은 단계 옆에 '내신 반영'
   if (sr) return <><span className={`st ${tone.cls}`} title={title}>{csatBandText(band)}</span><small className="sr-tag" title={SCHOOL_RECORD_APPLIED_NOTE}>내신 반영</small></>;
   // 2026-12-17 담당자 회신 r2.1: 내신을 안 넣은 학생부 반영 줄(수능 성분 7단계)은 입력칸이 열린 곳만 '수능 성분 비교' + '내신 넣으면 반영'

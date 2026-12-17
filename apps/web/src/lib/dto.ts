@@ -272,8 +272,13 @@ export interface OverallAnalysisDto {
     year_cutoffs?: YearCutoffDto[];
     /** 2026-12-15 회신26 답신: 참고 모형 추정(표시 전용) */
     year_cutoff_refs?: YearCutoffRefDto[];
+    /** 2026-12-17 서버 dep_r164: 비교축 보류 행의 참고 총점(부산대 의예·치의예 4행). 판정·추천에는 쓰지 않는다 */
+    record_supplement?: RecordSupplementDto;
   }>;
 }
+
+/** 2026-12-17 서버 dep_r164: 보류 줄 참고 총점 = 수능 환산점수 + 학생부 추정치(score_only, 표시 전용) */
+export type RecordSupplementDto = { scope: "score_only"; component: string; assumed: string; total: string };
 
 /** 수능 가채점 원점수로 만든 전체 분석인가(서버 PROVISIONAL_SCORE_BASIS). 이때 표준점수 칸은 범위로만 온다 */
 export const PROVISIONAL_SCORE_BASIS = "provisional_estimate";
@@ -388,6 +393,8 @@ export interface ReferenceBandDto {
   school_record_points?: string;
   /** 2026-12-17 서버 dep_r149: 정성평가 학교(담당자 '예상' 143행)의 학생부 가정 점수. in_total 이면 school_score 에 assumed 가 더해져 있다 */
   record_assumption?: { component: string; cap: string; assumed: string; in_total: boolean };
+  /** 2026-12-17 서버 dep_r164: two_lanes_differ = 두 계산 방식(A·B)에 입력 내신을 더한 단계가 달라 입력을 반영하지 않고 기존 판정 유지(광주여 9행) */
+  school_record_note?: "two_lanes_differ";
   /** 화면 전용: 판정 보류 모집단위(lib/csat-held.ts). 환산점수만 쓰고 단계는 쓰지 않는다 */
   held?: boolean;
   /** 2026-12-13 서버 dep_r105: 실채점 상세 '연도별 근거'의 지난 학년도 합격선 누적 백분위(판정 응답 candidates.csat_year_cutoffs 에서 화면이 옮겨 담음) */
@@ -641,7 +648,7 @@ export interface CandidatesDto {
   /** 2026-11-25 담당자 R21 B: 지원은 가능하나 이 성적 조합의 비교 모형 범위 밖(비교 자료 없음) */
   csat_no_comparison?: string[] | null;
   /** 2026-11-24 담당자 v3(서버 v334~): 7단계를 내지 않은 모집단위와 가운데 환산점수·사유 */
-  csat_withheld?: { offering_id: string; reason: string; score_kind: string; central_score: string | null; central_rank?: WithheldSchoolRankDto; reference_point?: unknown; historical_refs?: unknown }[] | null;
+  csat_withheld?: { offering_id: string; reason: string; score_kind: string; central_score: string | null; central_rank?: WithheldSchoolRankDto; reference_point?: unknown; historical_refs?: unknown; record_supplement?: unknown }[] | null;
   /** 2026-12-13 서버 dep_r105: 요청한 모집단위의 지난 학년도 합격선 누적 백분위(유료) */
   csat_year_cutoffs?: Record<string, YearCutoffDto[]> | null;
   /** 2026-12-15 서버 dep_r126·dep_pro_r93: 지난 합격선 참고 모형 추정(성균관대 2026 50·70%컷). 표시 전용 */

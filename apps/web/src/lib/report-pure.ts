@@ -92,6 +92,18 @@ export function withYearCuts<T extends object>(b: T, c: CandidatesDto | null | u
   return cuts || refs ? { ...b, ...(cuts ? { year_cutoffs: cuts } : {}), ...(refs ? { year_cutoff_refs: refs } : {}) } : b;
 }
 
+/**
+ * 2026-12-17 서버 dep_r164: 보류 줄 참고 총점(부산대 의예·치의예). 모양이 다르면 undefined.
+ * 비교축 보류는 그대로, 판정·추천에는 쓰지 않는다
+ */
+export function recordSupplementOf(v: unknown): { scope: "score_only"; component: string; assumed: string; total: string } | undefined {
+  const x = v as { scope?: unknown; component?: unknown; assumed?: unknown; total?: unknown } | null | undefined;
+  const ok = (t: unknown): t is string => typeof t === "string" && /^[0-9]{1,5}(?:\.[0-9]{1,2})?$/.test(t);
+  if (!x || typeof x !== "object" || x.scope !== "score_only" || typeof x.component !== "string" || !x.component.trim()) return undefined;
+  if (!ok(x.assumed) || !ok(x.total) || Number(x.assumed) > Number(x.total)) return undefined;
+  return { scope: "score_only", component: x.component.trim(), assumed: x.assumed, total: x.total };
+}
+
 export function schoolDisplayOf(c: CandidatesDto | null | undefined): SchoolDisplay {
   const out: SchoolDisplay = {};
   for (const x of c?.csat_withheld ?? []) {
@@ -106,7 +118,9 @@ export function schoolDisplayOf(c: CandidatesDto | null | undefined): SchoolDisp
       ? rank : undefined;
     const point = referencePointOf(x.reference_point), hist = historicalRefsOf(x.historical_refs);
     const cuts = yearCutoffsOf(c, x.offering_id), refs = yearCutoffRefsOf(c, x.offering_id);
-    out[x.offering_id] = { ...(refs ? { year_cutoff_refs: refs } : {}), reason: x.reason, score_kind: scoreKind, central_score: score, ...(verifiedRank ? { central_rank: verifiedRank } : {}), ...(point ? { reference_point: point } : {}), ...(hist ? { historical_refs: hist } : {}), ...(cuts ? { year_cutoffs: cuts } : {}) };
+    // 2026-12-17 서버 dep_r164: 부산대 의예·치의예 보류 줄 참고 총점(표시 전용)
+    const sup = recordSupplementOf(x.record_supplement);
+    out[x.offering_id] = { ...(sup ? { record_supplement: sup } : {}), ...(refs ? { year_cutoff_refs: refs } : {}), reason: x.reason, score_kind: scoreKind, central_score: score, ...(verifiedRank ? { central_rank: verifiedRank } : {}), ...(point ? { reference_point: point } : {}), ...(hist ? { historical_refs: hist } : {}), ...(cuts ? { year_cutoffs: cuts } : {}) };
   }
   return out;
 }

@@ -4,7 +4,7 @@ import { useActionState, useRef, useState } from "react";
 import Link from "@/components/link";
 import { saveSchoolRecord, type SchoolRecordState } from "./school-record-actions";
 import {
-  checkSchoolRecordValue, correctionsAfterSave, correctionsLeft, fieldCapText, fieldRange, fieldValueText, fieldWhat, schoolRecordLocked, valueText,
+  checkSchoolRecordValue, correctionsAfterSave, correctionsLeft, fieldCapText, fieldRange, allowedFull, fieldValueText, fieldWhat, schoolRecordLocked, valueText,
   type SchoolRecordFieldDto, type SchoolRecordSchoolDto,
 } from "@/lib/school-record";
 
@@ -86,7 +86,8 @@ export function SchoolRecordFieldForm({ s, f, idem, action = saveSchoolRecord, h
         {locked && <p className="sr-lock">저장 4번(첫 입력 1회·정정 3회)을 모두 써서 더 고칠 수 없습니다.</p>}
       </div>
 
-      <div className="c-hint"><span className="c-lb">가능한 점수</span>{fieldRange(f) || "-"}</div>
+      {/* 2026-12-17 서버 dep_r164: 간격이 고르지 않은 허용 값(광주여 교과+출결 합계)은 마우스를 올리면 전체 */}
+      <div className="c-hint" title={allowedFull(f) ?? undefined}><span className="c-lb">가능한 점수</span>{fieldRange(f) || "-"}</div>
 
       <div className="c-state">
         {entered ? (

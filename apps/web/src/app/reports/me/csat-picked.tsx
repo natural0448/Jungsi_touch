@@ -4,7 +4,7 @@ export type PickedLimits = Record<string, "component" | "axis">;
 import { TERM, GROUP, POSITION_GUIDE } from "@/lib/terms";
 import { siteName } from "@/lib/teaching-site";
 import { csatC1Score, csatNoJudgmentView } from "@/lib/csat-conditions";
-import { schoolRecordHref } from "@/lib/school-record";
+import { schoolRecordHref, supplementNote } from "@/lib/school-record";
 import { P1YearsLoader } from "./p1-years-loader";
 import { holdIneligibleBand, INELIGIBLE_CANDIDATE_NOTICE, isIneligibleAssessment } from "@/lib/candidate-eligibility";
 import Link from "@/components/link";
@@ -82,7 +82,7 @@ export function CsatPickedTable({ items, bands, a, print = false, min = {}, sing
                         <td data-l="지원가능성">
                           {band && !ineligible ? <><CsatBadge band={band} id={it.offering_id} final={isCsatFinalOverall(a)} />{scope==="component" && (conditions(it.offering_id) ? <small> · {conditions(it.offering_id)}</small> : <small className="cmp-note"> · 수능 성분만 비교</small>)}</> : ex ? <span className={`st ${exceptionCls(ex)}`} title={ex.desc}>{ex.label}</span> : <><span className={`st ${nj?.cls ?? "check"}`} title={nj?.desc ?? POSITION_NONE_DESC}>{nj?.label ?? positionNoneLabel(isCsatFinalOverall(a))}</span>{single && nj?.label === "내신 입력 필요" && <Link className="sr-go" href={schoolRecordHref(it.offering_id)}>내신 입력하기</Link>}</>}
                         </td>
-                        <td className="r" data-l="내 환산점수">{band?.school_score ? <CsatScore band={band} /> : c1 ? <span className="score" title={c1.label}><b className="num">{c1.central ?? `${c1.low}~${c1.high}`}</b></span> : "—"}</td>
+                        <td className="r" data-l="내 환산점수">{band?.school_score ? <CsatScore band={band} /> : c1 ? <span className="score" title={c1.label}><b className="num">{c1.central ?? `${c1.low}~${c1.high}`}</b>{c1.recordSupplement && <small className="sr-split" title={supplementNote(c1.recordSupplement)}>추정 총점 {c1.recordSupplement.total}</small>}</span> : "—"}</td>
                         <td className="r num" data-l={TERM.school}>{rank ?? "—"}</td>
                         <td className="r" data-l="환산 유불리">{csatGainView(band) ? <CsatAdvantage band={band} /> : "—"}</td>
                       </tr>

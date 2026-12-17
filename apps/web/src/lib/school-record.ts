@@ -107,7 +107,7 @@ export function assumptionDetail(a: RecordAssumption): string {
   return `${a.component || "학생부"} ${short(cents(a.cap))}점 중 ${short(cents(a.assumed))}점 가정${snuParts(a)}. 합격선 학생도 같은 점수로 보고 수능 성적만으로 비교한 결과입니다. 실제 평가 점수에 따라 달라질 수 있습니다.`;
 }
 
-export function schoolRecordSplit(b: SplitBand): { total: string; csat: string; record: string; assumed: boolean; word: "가정" | "추정" } | null {
+export function schoolRecordSplit(b: SplitBand): { total: string; csat: string; record: string; assumed: boolean; word: "가정" | "추정"; capped?: boolean } | null {
   // 정성 가정 학교 중 총점에 가정 점수를 더한 줄(in_total)도 같은 모양 — 더한 값은 assumed
   const ra = recordAssumptionOf(b);
   const assumed = !isSchoolRecordApplied(b) && !!ra?.in_total;
@@ -116,8 +116,17 @@ export function schoolRecordSplit(b: SplitBand): { total: string; csat: string; 
   if (typeof total !== "string" || typeof pts !== "string" || !CENTS.test(total) || !CENTS.test(pts)) return null;
   const c = cents(total) - cents(pts);
   if (c < 0) return null;
+  // 2026-12-17 서버 dep_r164: 초당대 총점은 min(1000, 수능 + 학생부). 1,000점이면 상한에 걸렸을 수 있어 수능 몫을 빼서 보이지 않는다
+  if (!assumed && cents(total) === 100000) return { total, csat: "", record: short(cents(pts)), assumed, word: "가정", capped: true };
   return { total, csat: (c / 100).toFixed(2), record: short(cents(pts)), assumed, word: ra && assumed ? recordWord(ra) : "가정" };
 }
+/** 참고 총점 설명(담당자 권장 문구) */
+export const supplementNote = (s: { component: string; assumed: string }) =>
+  `수능 환산점수와 ${s.component} 추정치 ${short(cents(s.assumed))}점을 합산한 추정 총점입니다. 대학의 실제 평가와 다를 수 있습니다.`;
+/** 2026-12-17 서버 dep_r164: 두 계산 방식(A·B)의 단계가 달라 입력 내신을 반영하지 않은 줄(광주여) */
+export const isTwoLanesDiffer = (b: { school_record_note?: string | null } | null | undefined) => b?.school_record_note === "two_lanes_differ";
+export const TWO_LANES_NOTE = "입력 내신 미반영: 두 계산 방식의 단계가 달라 기존 판정 유지";
+
 /** 내신 넣은 줄의 위치·유불리는 수능 반영분 분포 기준(다른 지원자 학생부 자료 없음) */
 export const SCHOOL_RECORD_RANK_NOTE = "수능 반영분 기준";
 
@@ -182,7 +191,7 @@ export function checkSchoolRecordValue(g: Pick<SchoolRecordGroupDto, "allowed" |
   // 허용 값은 숫자로 맞춘다(99.5 = 99.50). 보낼 때는 서버가 준 글자 그대로
   if (allowed) {
     const hit = allowed.find((a) => CENTS.test(a) && cents(a) === cents(t));
-    return hit !== undefined ? { ok: true, value: hit } : { ok: false, error: `${fieldHint(g)} 가운데 하나를 넣어 주세요.` };
+    return hit !== undefined ? { ok: true, value: hit } : { ok: false, error: `${allowedFull(g) ?? fieldHint(g)} 가운데 하나를 넣어 주세요.` };
   }
   const n = Number(t), lo = num(g.min) ?? 0, hi = num(g.cap), st = num(g.step ?? null);
   if (n < lo || (hi !== null && n > hi)) return { ok: false, error: hi !== null ? `${fmt(lo)}~${fmt(hi)} 사이로 넣어 주세요.` : `${fmt(lo)} 이상으로 넣어 주세요.` };
@@ -207,6 +216,13 @@ export function fieldHint(f: Pick<SchoolRecordGroupDto, "allowed" | "min" | "cap
   const lo = num(f.min) ?? 0, hi = num(f.cap), st = num(f.step ?? null);
   if (hi === null) return "";
   return `가능한 점수: ${fmt(lo)}~${fmt(hi)}${st ? `, ${fmt(st)}점 단위` : ""}`;
+}
+/** 허용 값이 10~60개이고 간격이 고르지 않으면 전부(예: 광주여 교과+출결 합계). 아니면 null */
+export function allowedFull(f: Pick<SchoolRecordGroupDto, "allowed">): string | null {
+  const a = allowedOf(f);
+  if (!a || a.length <= 9 || a.length > 60 || !a.every((x) => CENTS.test(x))) return null;
+  if (fieldHint({ allowed: a, min: null, cap: null }).includes("단위")) return null;
+  return `가능한 점수: ${[...a].sort((x, y) => cents(x) - cents(y)).map((x) => short(cents(x))).join(", ")}`;
 }
 /** '/ 만점' 칸 글자(소수 끝 0 빼고) */
 export function fieldCapText(f: Pick<SchoolRecordFieldDto, "cap">): string {
