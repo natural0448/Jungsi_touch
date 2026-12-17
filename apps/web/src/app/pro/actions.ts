@@ -177,7 +177,8 @@ export async function submitStudentScores(prev: ScoreFormState, fd: FormData): P
     if (t) return fail(t);
     throw e;
   }
-  return back(`/pro/students/${encodeURIComponent(studentId)}?org=${encodeURIComponent(orgId)}`);
+  // scored=1: ① 내신 영역이 입력이 남은 학교를 알림 창으로 띄운다(2026-12-17)
+  return back(`/pro/students/${encodeURIComponent(studentId)}?org=${encodeURIComponent(orgId)}&scored=1`);
 }
 
 const PROVISIONAL_MESSAGE: Record<string, string> = {

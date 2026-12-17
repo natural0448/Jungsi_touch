@@ -5,6 +5,7 @@ import {
 } from "@/lib/school-record";
 import { SchoolRecordForm } from "./school-record-form";
 import { SchoolRecordFieldForm } from "./school-record-field-form";
+import { SchoolRecordNotice } from "./school-record-notice";
 import type { SchoolRecordState } from "./school-record-actions";
 
 /**
@@ -13,8 +14,10 @@ import type { SchoolRecordState } from "./school-record-actions";
  * 목록 응답에는 학과·안내가 없어(64KB 한도) 연결로 온 학교 하나만 상세를 따로 받는다.
  * focus: 학교 번호(3자리) 또는 'o:모집단위 번호'(4페이지 '입력하기')
  */
-export async function SchoolRecords({ src, caller, picked, focus, saved, read: readOverride, action, hidden, where = "3·4페이지", savedWhere = "3·4·5페이지" }: {
+export async function SchoolRecords({ src, caller, picked, focus, saved, scored = false, read: readOverride, action, hidden, where = "3·4페이지", savedWhere = "3·4·5페이지" }: {
   src?: JungsiSource; caller?: Caller; picked: ReadonlySet<string>; focus: string | null; saved: boolean;
+  /** 2026-12-17: 수능 성적 저장 직후(scored=1) — 내신 입력이 남은 학교를 알림 창으로 */
+  scored?: boolean;
   /** 2026-12-17 전문가용(dep_pro_r117): 학생별 조회·저장. hidden 은 org_id·student_id */
   read?: (schoolId?: string) => Promise<unknown>; action?: (prev: SchoolRecordState, fd: FormData) => Promise<SchoolRecordState>; hidden?: Record<string, string>;
   where?: string; savedWhere?: string;
@@ -44,8 +47,11 @@ export async function SchoolRecords({ src, caller, picked, focus, saved, read: r
   const rows = orderSchoolRecords(list.schools.map((s) => (detail && s.school_id === detail.school_id ? detail : s)), picked, want);
   const idem = crypto.randomUUID();
   const needed = rows.filter((r) => r.needed).length;
+  // 알림 창 학교: 입력 칸이 열려 있고 값이 없는 학교(서버 field 그대로)
+  const pending = scored ? scoredPending(rows.map((r) => r.s)) : [];
   return (
     <Shell>
+      {pending.length > 0 && <SchoolRecordNotice schools={pending} where={where} href="#school-record" />}
       <p className="rp-note">{SCHOOL_RECORD_INTRO}</p>
       <p className="rp-foot">
         학생부 점수를 함께 반영하는 {rows.length}개 학교입니다. 이 학교들은 내신 점수를 넣기 전까지 지원가능성을 판정하지 않습니다({where} &lsquo;내신 입력 필요&rsquo;).
@@ -96,6 +102,14 @@ export async function SchoolRecords({ src, caller, picked, focus, saved, read: r
       </div>
     </Shell>
   );
+}
+
+/** 수능 저장 직후 알림에 넣을 학교 이름: field.input_open 참이고 field.value 가 빈 학교 */
+export function scoredPending(schools: SchoolRecordSchoolDto[]): string[] {
+  return schools.filter((s) => {
+    const f = fieldOf(s);
+    return !!f && f.input_open && (f.value === null || String(f.value).trim() === "");
+  }).map((s) => s.school);
 }
 
 function Shell({ children }: { children: React.ReactNode }) {

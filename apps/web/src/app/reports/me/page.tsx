@@ -368,7 +368,7 @@ export default async function Page({ searchParams }: PageProps<"/reports/me">) {
         {/* 2026-12-17 하태성 님 결정(서버 dep_r147): 실채점 성적 입력 단계의 '대학별 내신 점수'. 학생부 정량 반영 학교는 내신을 넣어야 판정한다 */}
         {stage === "final" && !provisional && (
           <Suspense fallback={<BookLoading compact text="대학별 내신 입력 정보를 불러오고 있습니다." />}>
-            <SchoolRecords src={src} caller={caller} picked={new Set(pickedList)} focus={typeof sp.sr === "string" ? sp.sr.slice(0, 40) : null} saved={sp.saved === "1"} />
+            <SchoolRecords src={src} caller={caller} picked={new Set(pickedList)} focus={typeof sp.sr === "string" ? sp.sr.slice(0, 40) : null} saved={sp.saved === "1"} scored={sp.scored === "1"} />
           </Suspense>
         )}
 

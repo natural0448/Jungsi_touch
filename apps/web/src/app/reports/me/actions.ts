@@ -142,5 +142,6 @@ export async function submitScores(prev: ScoreFormState, fd: FormData): Promise<
   }
   // 자바스크립트 없이 보낸 양식은 basePath 가 붙지 않은 주소로 돌아가므로 직접 붙인다
   const viaJs = (await headers()).has("next-action");
-  redirect(viaJs ? "/reports/me" : "/jeongsi/reports/me");
+  // scored=1: 2페이지가 내신 입력이 남은 학교를 알림 창으로 띄운다(2026-12-17)
+  redirect(viaJs ? "/reports/me?scored=1" : "/jeongsi/reports/me?scored=1");
 }

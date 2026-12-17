@@ -363048,6 +363048,13 @@
         "REQ-12"
       ],
       "summary": "전문가 ① 대학별 내신 점수 영역이 숨김 클래스(.sr)와 겹쳐 안 보이던 것 고침"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "수능 성적 저장 직후 내신 입력이 남은 학교 알림 창(개인 2페이지·전문가 ①)"
     }
   ],
   "p1_recruitment_score_review_verification": {

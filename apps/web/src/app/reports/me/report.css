@@ -108,6 +108,8 @@
 .et .sf-dialog-note{font-size:12px!important;color:var(--muted)}
 .et .sf-dialog-acts{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .et .sf-dialog-acts .btn{height:44px;padding:0 20px;font-weight:800}
+.et .sr-notice .sr-notice-list{padding:10px 12px;border-radius:var(--r-sm);background:var(--sub);font-weight:700;color:var(--deep)}
+.et .sr-notice .sf-dialog-acts a.btn{display:inline-flex;align-items:center;text-decoration:none}
 
 /* ── 리포트 ── */
 .et .rp-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}

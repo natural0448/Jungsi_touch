@@ -280,6 +280,7 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
                 picked={new Set(pickedList)}
                 focus={typeof sp.sr === "string" ? sp.sr.slice(0, 40) : null}
                 saved={sp.saved === "1"}
+                scored={sp.scored === "1"}
                 where="②③"
                 savedWhere="②③④"
               />
