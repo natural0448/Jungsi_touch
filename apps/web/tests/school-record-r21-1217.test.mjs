@@ -41,3 +41,8 @@ test("'내신 입력 필요' 칩 걷음, 수능 성분 줄에 '내신 넣으면 
   assert.doesNotMatch(g, /학생부 성적을 받지 않습니다/);
   assert.match(g, /label: "학생부 추정"/);
 });
+
+test("배지 '수능 성분 비교'가 붙으면 줄 아래 '· 수능 성분만 비교'는 숨김", () => {
+  assert.match(read("src/app/reports/me/csat-picked.tsx"), /<small className="cmp-note"> · 수능 성분만 비교<\/small>/);
+  assert.match(read("src/app/admissions/possibilities/possibilities.css"), /\.sr-tag\.cmp ~ \.cmp-note\{display:none\}/);
+});

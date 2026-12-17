@@ -339,3 +339,5 @@
 /* 2026-12-17 담당자 회신 r2.1: 내신 미입력 학생부 반영 줄 '수능 성분 비교' + '내신 넣으면 반영' */
 .sr-tag.cmp{border-color:var(--brand);color:var(--brand);background:var(--bg)}
 @media print{.sr-go{display:none!important}}
+/* 배지 옆 '수능 성분 비교'가 붙은 줄은 아래 '· 수능 성분만 비교'를 빼서 두 번 나오지 않게(2026-12-17 화면팀) */
+.sr-tag.cmp ~ .cmp-note{display:none}
