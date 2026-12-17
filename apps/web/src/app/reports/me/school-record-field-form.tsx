@@ -1,77 +1,119 @@
 "use client";
 
 import { useActionState, useRef, useState } from "react";
+import Link from "@/components/link";
 import { saveSchoolRecord, type SchoolRecordState } from "./school-record-actions";
 import {
-  checkSchoolRecordValue, correctionsAfterSave, fieldCapText, fieldHint, schoolRecordLocked, valueText,
+  checkSchoolRecordValue, correctionsAfterSave, correctionsLeft, fieldCapText, fieldRange, fieldValueText, fieldWhat, schoolRecordLocked, valueText,
   type SchoolRecordFieldDto, type SchoolRecordSchoolDto,
 } from "@/lib/school-record";
 
 /**
- * 2026-12-17 서버 dep_r151(하태성 님 결정): 학교마다 한 칸 직접 입력(고르기 상자 없음).
- * 학교 카드: 반영 요소 + 숫자 칸 + '/ 만점', 아래 가능한 점수. 틀린 값은 저장 확인 전에 막는다(횟수를 쓰지 않게)
+ * 2026-12-17 하태성 님 의견: 학교 한 줄 표(휴대폰은 한 줄 카드).
+ * 학교 | 넣을 점수 | 입력칸 | 가능한 점수 | 상태. 틀린 값은 칸 바로 아래 빨간 글씨로 저장 전에 막는다(횟수를 쓰지 않게).
+ * 저장 확인 창에는 학교·점수를 크게. 서버 dep_r151 한 칸(field) 저장 { value }
  */
-export function SchoolRecordFieldForm({ s, f, idem, action = saveSchoolRecord, hidden }: { s: SchoolRecordSchoolDto; f: SchoolRecordFieldDto; idem: string; action?: (prev: SchoolRecordState, fd: FormData) => Promise<SchoolRecordState>; hidden?: Record<string, string> }) {
+export function SchoolRecordFieldForm({ s, f, idem, action = saveSchoolRecord, hidden, mine = false, focus = false, depts, deptCount, deptHref, done }: {
+  s: SchoolRecordSchoolDto; f: SchoolRecordFieldDto; idem: string;
+  action?: (prev: SchoolRecordState, fd: FormData) => Promise<SchoolRecordState>; hidden?: Record<string, string>;
+  mine?: boolean; focus?: boolean;
+  /** 반영 학과 이름(학교 상세를 받았을 때만). 없으면 deptHref 로 상세를 연다 */
+  depts?: string[] | null; deptCount: number; deptHref: string;
+  /** 저장 직후 한 줄 결과 */
+  done?: { text: string; href: string } | null;
+}) {
   const [state, act, pending] = useActionState<SchoolRecordState, FormData>(action, null);
-  const [confirming, setConfirming] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [pick, setPick] = useState<string | null>(null);
   const form = useRef<HTMLFormElement>(null);
+  const dlg = useRef<HTMLDialogElement>(null);
   const locked = schoolRecordLocked(s);
   const after = correctionsAfterSave(s);
+  const left = correctionsLeft(s);
   const def = state && !state.ok ? state.values.value ?? "" : valueText(f.value);
-  const hint = fieldHint(f);
   const cap = fieldCapText(f);
+  const entered = fieldValueText(f.value);
+  const errText = err ?? (state && !state.ok ? state.error : null);
 
   const check = () => {
     const r = checkSchoolRecordValue(f, String(new FormData(form.current!).get("value") ?? ""));
     if (!r.ok) return setErr(r.error);
     if (r.value === null) return setErr("점수를 넣어 주세요.");
     setErr(null);
-    setConfirming(true);
+    setPick(fieldValueText(r.value));
+    dlg.current?.showModal();
   };
 
   return (
-    <form ref={form} action={act} className="sr-form" onSubmit={() => setConfirming(false)}>
+    <form ref={form} action={act} id={`sr-${s.school_id}`} className={`sr-row${focus ? " focus" : ""}${entered ? " is-done" : " is-need"}`} onSubmit={() => dlg.current?.close()}>
       <input type="hidden" name="school_id" value={s.school_id} />
       <input type="hidden" name="idem" value={idem} />
       <input type="hidden" name="mode" value="one" />
       {hidden && Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-      <label className="sr-field">
-        <span className="sr-comp">{f.component || "학생부"}</span>
-        {f.input_open ? (
-          <span className="sr-inp">
-            <input
-              name="value"
-              inputMode="decimal"
-              autoComplete="off"
-              defaultValue={def}
-              disabled={locked || pending}
-              onChange={() => { setErr(null); setConfirming(false); }}
-              aria-label={`${s.school} 내신 점수`}
-            />
-            {cap && <span className="sr-cap">/ {cap}</span>}
-          </span>
+
+      <div className="c-school">
+        <b>{s.school}</b>
+        {mine && <span className="tag pick">담은 학교</span>}
+        {deptCount > 0 && (depts && depts.length ? (
+          <details className="sr-depts" open={focus || undefined}>
+            <summary>반영 학과 {deptCount}곳</summary>
+            <p>{depts.join(", ")}</p>
+          </details>
         ) : (
-          <span className="st check" title="대학 자료를 확인하고 있어 아직 입력할 수 없습니다">확인 중</span>
+          <Link className="sr-depts-link" href={deptHref}>반영 학과 {deptCount}곳</Link>
+        ))}
+        {f.closed_groups > 0 && <small className="sr-foot">일부 학과는 반영 방식 확인 중</small>}
+      </div>
+
+      <div className="c-what"><span className="c-lb">넣을 점수</span>{fieldWhat(f)}</div>
+
+      <div className="c-input">
+        <span className="sr-inp">
+          <input
+            name="value"
+            inputMode="decimal"
+            autoComplete="off"
+            defaultValue={def}
+            disabled={locked || pending}
+            onChange={() => setErr(null)}
+            aria-invalid={errText ? true : undefined}
+            aria-label={`${s.school} ${fieldWhat(f)}`}
+          />
+          {cap && <span className="sr-cap">/ {cap}</span>}
+          {!locked && <button type="button" className="btn p" onClick={check} disabled={pending}>{pending ? "저장 중" : entered ? "고쳐 저장" : "저장"}</button>}
+        </span>
+        {errText && <p className="sr-err" role="alert">{errText}</p>}
+        {locked && <p className="sr-lock">저장 4번(첫 입력 1회·정정 3회)을 모두 써서 더 고칠 수 없습니다.</p>}
+      </div>
+
+      <div className="c-hint"><span className="c-lb">가능한 점수</span>{fieldRange(f) || "-"}</div>
+
+      <div className="c-state">
+        {entered ? (
+          <span className="sr-st done">입력함 {entered}점 · {left === null ? "한도 없음" : locked ? "정정 횟수 소진" : `정정 ${left}회 남음`}</span>
+        ) : (
+          <span className="sr-st need">입력 전</span>
         )}
-      </label>
-      {f.input_open && hint && <p className="sr-hint">{hint}</p>}
-      {f.closed_groups > 0 && <p className="sr-hint">일부 학과는 반영 방식 확인 중</p>}
-      {(err || (state && !state.ok)) && <p className="rp-err" role="alert">{err ?? (state && !state.ok ? state.error : null)}</p>}
-      {state?.ok && <p className="sr-done" role="status">{state.message}</p>}
-      {!f.input_open ? null : locked ? (
-        <p className="sr-lock">저장 4번(첫 입력 1회·정정 3회)을 모두 써서 더 고칠 수 없습니다.</p>
-      ) : confirming ? (
-        <div className="sr-confirm" role="dialog" aria-label="내신 점수 저장 확인">
-          <p>{after === null ? "관리자 미리보기 계정이라 저장 횟수 한도가 없습니다." : <>저장 후 정정은 <b>{after}회</b> 남습니다.{after === 0 && " 이번이 마지막 저장입니다."}</>}</p>
-          <div className="acts">
-            <button type="submit" className="btn p" disabled={pending}>{pending ? "저장 중" : "저장"}</button>
-            <button type="button" className="btn" onClick={() => setConfirming(false)} disabled={pending}>다시 보기</button>
+      </div>
+
+      {(done || state?.ok) && (
+        <p className="sr-result" role="status">
+          {done ? <>{done.text} <Link href={done.href}>결과 보기</Link></> : state?.ok ? state.message : null}
+        </p>
+      )}
+
+      <dialog ref={dlg} className="sf-dialog sr-confirm-dlg" aria-labelledby={`sr-c-${s.school_id}`}>
+        <div className="sf-dialog-in">
+          <h3 id={`sr-c-${s.school_id}`}>이 점수로 저장할까요?</h3>
+          <p className="sr-confirm-big"><b>{s.school}</b> <span className="num">{pick}점</span></p>
+          <p className="sf-dialog-note">{fieldWhat(f)}</p>
+          <p>{after === null ? "관리자 미리보기 계정이라 저장 횟수 한도가 없습니다." : <>저장 뒤 정정 <b>{after}회</b> 남음{after === 0 && " · 이번이 마지막 저장"}</>}</p>
+          <div className="sf-dialog-acts">
+            <button type="button" className="btn t" onClick={() => dlg.current?.close()} disabled={pending}>다시 보기</button>
+            <button type="submit" className="btn p" disabled={pending}>{pending ? "저장 중" : "이대로 저장"}</button>
           </div>
         </div>
-      ) : (
-        <button type="button" className="btn p" onClick={check} disabled={pending}>저장</button>
-      )}
+      </dialog>
     </form>
   );
 }

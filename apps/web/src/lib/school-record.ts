@@ -281,3 +281,52 @@ export const SCHOOL_RECORD_ERROR: Record<string, string> = {
   paid_required: "내신 점수 입력은 실채점 이용권 회원만 할 수 있습니다.",
   professional_storage_unavailable: "전문가용 내신 저장을 아직 열지 않았습니다. 잠시 뒤 다시 시도해 주세요. 저장되지 않았고 횟수도 그대로입니다.",
 };
+
+/* ── 2026-12-17 하태성 님 의견: 학생·학부모가 쉽게 넣는 표(학교 한 줄) ── */
+
+/** 반영 요소를 학생 말로: '출결 단독' → '출결 점수', '교과·출결' → '교과+출결 합산', '정량 교과' → '교과 점수' */
+export function componentPlain(c: string | null | undefined): string {
+  if (!c || !c.trim()) return "학생부 점수";
+  const parts = c
+    .split(/[·+]/)
+    .map((p) => p.replace(/정량|단독|합계|순점수|별도\s*감점/g, "").trim())
+    .map((p) => (p === "출석" ? "출결" : p))
+    .filter(Boolean);
+  const uniq = [...new Set(parts)];
+  if (!uniq.length) return "학생부 점수";
+  return uniq.length > 1 ? `${uniq.join("+")} 합산` : `${uniq[0]} 점수`;
+}
+/** '넣을 점수' 칸: '교과+출결 합산 300점 만점' */
+export function fieldWhat(f: Pick<SchoolRecordFieldDto, "component" | "cap">): string {
+  const cap = fieldCapText(f);
+  return cap ? `${componentPlain(f.component)} ${cap}점 만점` : componentPlain(f.component);
+}
+/** '가능한 점수' 칸(앞 글자 없이) */
+export const fieldRange = (f: Pick<SchoolRecordGroupDto, "allowed" | "min" | "cap"> & { step?: string | number | null }) => fieldHint(f).replace(/^가능한 점수: /, "");
+/** 입력칸이 열린 묶음의 학과(모집단위) 수 */
+export function openOfferingCount(s: SchoolRecordSchoolDto): number {
+  return new Set(s.groups.filter((g) => g.input_open).flatMap((g) => g.offering_ids)).size;
+}
+/** 저장한 값 글자(소수 끝 0 빼고) */
+export function fieldValueText(v: string | number | null | undefined): string {
+  if (v === null || v === undefined || v === "") return "";
+  const t = String(v);
+  return CENTS.test(t) ? short(cents(t)) : t;
+}
+const schoolKey = (s: SchoolRecordSchoolDto) => s.school.replace(/^국립/, "");
+/**
+ * 표 묶음: 담은 학교(담기·별표 모집단위가 이 학교에 있음) → 입력할 학교 → 반영 방식 확인 중(입력칸 닫힘).
+ * 묶음 안은 학교 이름 가나다. field 가 없는 옛 응답 학교는 legacy 로 따로(개인용 묶음별 양식)
+ */
+export function splitSchoolRecords(schools: SchoolRecordSchoolDto[], picked: ReadonlySet<string>) {
+  const by = (a: SchoolRecordSchoolDto, b: SchoolRecordSchoolDto) => schoolKey(a).localeCompare(schoolKey(b), "ko");
+  const mine: SchoolRecordSchoolDto[] = [], rest: SchoolRecordSchoolDto[] = [], closed: SchoolRecordSchoolDto[] = [], legacy: SchoolRecordSchoolDto[] = [];
+  for (const s of schools) {
+    const f = fieldOf(s);
+    if (!f) legacy.push(s);
+    else if (!f.input_open) closed.push(s);
+    else if (s.groups.some((g) => g.offering_ids.some((id) => picked.has(id)))) mine.push(s);
+    else rest.push(s);
+  }
+  return { mine: mine.sort(by), rest: rest.sort(by), closed: closed.sort(by), legacy: legacy.sort(by) };
+}

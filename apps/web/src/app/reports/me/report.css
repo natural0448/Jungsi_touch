@@ -367,7 +367,7 @@
 /* 수능 가채점 예상 성적 미리보기(2026-11-20) */
 .pv{display:grid;gap:14px;padding:18px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--bg)}
 .pv-hd h2{margin:0 0 6px;font-size:18px;color:var(--deep)}
-.pv-hd p{margin:0;font-size:15px;line-height:1.6;color:var(--sub)}
+.pv-hd p{margin:0;font-size:15px;line-height:1.6;color:var(--ink-2)}
 .pv-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;align-items:end}
 .pv-form fieldset{margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);display:grid;gap:6px;min-width:0}
 .pv-form legend{padding:0 4px;font-size:13px;font-weight:700;color:var(--ink)}
@@ -486,7 +486,7 @@
 .rp .sr-card{border:1px solid var(--line);border-radius:var(--r-card);background:var(--bg);scroll-margin-top:80px}
 .rp .sr-card>summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;cursor:pointer;font-size:15px}
 .rp .sr-card>summary b{color:var(--ink)}
-.rp .sr-card .tag{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--sub)}
+.rp .sr-card .tag{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2)}
 .rp .sr-card .tag.pick{border-color:var(--brand);color:var(--brand)}
 .rp .sr-card .tag.need{border-color:var(--risk);color:var(--risk)}
 .rp .sr-card .sr-left{margin-left:auto;color:var(--muted);font-size:13px}
@@ -495,7 +495,7 @@
 .rp .sr-groups>li{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .rp .sr-groups>li .sr-gh{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;font-size:14px;color:var(--ink-2)}
 .rp .sr-groups>li .sr-gh small{color:var(--muted);font-size:13px}
-.rp .sr-groups>li .sr-depts,.rp .sr-groups>li .sr-note{grid-column:1;margin:0;font-size:13px;color:var(--sub)}
+.rp .sr-groups>li .sr-depts,.rp .sr-groups>li .sr-note{grid-column:1;margin:0;font-size:13px;color:var(--ink-2)}
 .rp .sr-groups>li input,.rp .sr-groups>li select{grid-column:2;grid-row:1;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-sm);font-size:15px;font-variant-numeric:tabular-nums}
 .rp .sr-groups>li>.st{grid-column:2;grid-row:1;justify-self:start}
 .rp .sr-form .rp-err{margin:0;padding:10px 14px;border-radius:var(--r-sm);background:var(--risk-soft);color:var(--risk);font-size:13px}
@@ -517,11 +517,57 @@
 .rp .sr-card.one .sr-form{padding:0;gap:8px}
 .rp .sr-card.one>.sr-done{margin:0}
 .rp .sr-field{display:flex;flex-direction:column;gap:4px}
-.rp .sr-comp{font-size:13px;color:var(--sub)}
+.rp .sr-comp{font-size:13px;color:var(--ink-2)}
 .rp .sr-inp{display:flex;align-items:center;gap:6px}
 .rp .sr-inp input{width:110px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-sm);font-size:16px;font-variant-numeric:tabular-nums;text-align:right}
 .rp .sr-cap{color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums}
 .rp .sr-hint{margin:0;font-size:13px;color:var(--muted)}
-.rp .sr-more summary{font-size:13px;color:var(--sub);cursor:pointer}
-.rp .sr-more ul{margin:6px 0 0;padding-left:16px;font-size:13px;color:var(--sub);display:flex;flex-direction:column;gap:4px}
+.rp .sr-more summary{font-size:13px;color:var(--ink-2);cursor:pointer}
+.rp .sr-more ul{margin:6px 0 0;padding-left:16px;font-size:13px;color:var(--ink-2);display:flex;flex-direction:column;gap:4px}
 .rp .sr-card.one .btn{align-self:flex-start}
+/* 2026-12-17 하태성 님 의견: 대학별 내신 점수 — 학교 한 줄 표(휴대폰은 한 줄 카드) */
+.rp .rp-srec .sr-lead{margin:0;font-size:15px;line-height:1.6;color:var(--ink)}
+.rp .rp-srec .sr-lead b{color:var(--risk)}
+.rp .sr-how{margin-top:10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--bg)}
+.rp .sr-how>summary{padding:10px 14px;cursor:pointer;font-size:14px;font-weight:700;color:var(--brand)}
+.rp .sr-how ul{margin:0;padding:0 14px 12px 30px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.6;color:var(--ink)}
+.rp .sr-table{margin-top:14px;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden}
+.rp .sr-head,.rp .sr-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.2fr) minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.1fr);gap:12px;align-items:start}
+.rp .sr-head{padding:10px 14px;background:var(--sub);font-size:13px;font-weight:700;color:var(--ink)}
+.rp .sr-group{margin:0;padding:10px 14px 6px;border-top:1px solid var(--line);font-size:14px;font-weight:800;color:var(--deep)}
+.rp .sr-group .num{color:var(--brand)}
+.rp .sr-row{padding:12px 14px;border-top:1px solid var(--line);background:var(--bg);scroll-margin-top:80px}
+.rp .sr-row.focus{box-shadow:inset 3px 0 0 var(--brand);background:var(--brand-soft)}
+.rp .sr-row .c-school{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:15px;min-width:0}
+.rp .sr-row .c-school b{color:var(--ink)}
+.rp .sr-row .tag{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--brand);color:var(--brand);font-weight:700}
+.rp .sr-row .sr-depts,.rp .sr-row .sr-depts-link,.rp .sr-row .sr-foot{flex-basis:100%;font-size:13px}
+.rp .sr-row .sr-depts summary,.rp .sr-row .sr-depts-link{color:var(--brand);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.rp .sr-row .sr-depts p{margin:4px 0 0;color:var(--ink);line-height:1.6}
+.rp .sr-row .sr-foot{color:var(--ink-2)}
+.rp .sr-row .c-what,.rp .sr-row .c-hint{font-size:14px;color:var(--ink);line-height:1.5}
+.rp .sr-row .c-lb{display:none}
+.rp .sr-row .c-input{display:flex;flex-direction:column;gap:6px;min-width:0}
+.rp .sr-row .sr-inp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rp .sr-row .sr-inp input{width:96px;padding:8px 10px;border:1.5px solid var(--line);border-radius:var(--r-sm);font-size:16px;font-variant-numeric:tabular-nums;text-align:right;color:var(--ink);background:var(--bg)}
+.rp .sr-row.is-need .sr-inp input{border-color:var(--risk)}
+.rp .sr-row .sr-inp input[aria-invalid]{border-color:var(--risk);background:var(--risk-soft)}
+.rp .sr-row .sr-inp .btn{height:38px;padding:0 14px;font-weight:800}
+.rp .sr-row .sr-err{margin:0;font-size:13px;font-weight:700;color:var(--risk)}
+.rp .sr-row .sr-lock{margin:0;font-size:13px;color:var(--ink-2)}
+.rp .sr-st{display:inline-block;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:800;line-height:1.4}
+.rp .sr-st.need{border:1.5px solid var(--risk);color:var(--risk);background:var(--bg)}
+.rp .sr-st.done{border:1.5px solid var(--safe);color:var(--safe);background:var(--safe-soft)}
+.rp .sr-row .sr-result{grid-column:1/-1;margin:0;padding:8px 12px;border-radius:var(--r-sm);background:var(--safe-soft);color:var(--ink);font-size:14px;font-weight:700}
+.rp .sr-row .sr-result a{margin-left:6px;color:var(--brand)}
+.et .sr-confirm-dlg .sr-confirm-big{font-size:20px!important;font-weight:800;color:var(--deep)}
+.et .sr-confirm-dlg .sr-confirm-big .num{color:var(--brand)}
+.rp .sr-closed{margin-top:12px;border:1px dashed var(--line);border-radius:var(--r-sm)}
+.rp .sr-closed>summary{padding:10px 14px;cursor:pointer;font-size:14px;color:var(--ink-2)}
+.rp .sr-closed p{margin:0;padding:0 14px 12px;font-size:14px;line-height:1.6;color:var(--ink)}
+@media (max-width:760px){
+  .rp .sr-head{display:none}
+  .rp .sr-row{grid-template-columns:minmax(0,1fr);gap:8px}
+  .rp .sr-row .c-lb{display:inline-block;min-width:72px;margin-right:6px;font-size:13px;color:var(--ink-2)}
+  .rp .sr-row .c-state{order:-1;justify-self:start}
+}

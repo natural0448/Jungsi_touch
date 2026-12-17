@@ -327,11 +327,11 @@
 .et .cfilter .chip-hint{flex-basis:100%;font-size:12px;color:var(--muted)}
 
 /* 2026-12-17 내신 반영 판정·내신 입력 연결 */
-.sr-tag{display:inline-block;margin-left:6px;padding:1px 6px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--sub);white-space:nowrap}
+.sr-tag{display:inline-block;margin-left:6px;padding:1px 6px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--ink-2);white-space:nowrap}
 .sr-go{display:inline-block;margin-left:6px;font-size:13px;text-decoration:underline;white-space:nowrap}
 
 /* 2026-12-17 정성 가정(서버 dep_r149, 견본 승인안: 노란 표시) */
 .sr-tag.ra{border-color:#e3b200;background:#fff4c2;color:#6b4e00}
-.ra-line{display:block;margin-top:2px;font-size:12px;color:var(--sub)}
-.ra-detail small{color:var(--sub)}
+.ra-line{display:block;margin-top:2px;font-size:12px;color:var(--ink-2)}
+.ra-detail small{color:var(--ink-2)}
 .sr-go{padding:2px 8px;border:1px solid var(--brand);border-radius:999px;text-decoration:none;color:var(--brand)}

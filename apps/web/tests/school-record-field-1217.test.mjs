@@ -49,7 +49,7 @@ test("화면·저장: 숫자 칸(고르기 상자 없음)·'/ 만점'·확인 �
   assert.doesNotMatch(f, /placeholder/);
   assert.match(read("src/app/reports/me/school-record-actions.ts"), /\{ value: r\.value \}/);
   assert.match(read("src/lib/api/live.ts"), /school_record: \{ school_id: schoolId, \.\.\.payload \}/);
-  assert.match(read("src/app/reports/me/school-records.tsx"), /sr-list\$\{rows\.every\(\(r\) => fieldOf\(r\.s\)\) \? " grid" : ""\}/);
+  assert.match(read("src/app/reports/me/school-records.tsx"), /className="sr-table"/);
 });
 
 test("전문가용(dep_pro_r117): ① 학교 카드·저장 동작·'내신 입력하기'는 학생 ① 영역으로", async () => {

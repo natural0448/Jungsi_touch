@@ -29,6 +29,7 @@ import { saveProSchoolRecord, submitStudentProvisional, submitStudentScores } fr
 import { Suspense } from "react";
 import { BookLoading } from "@/components/book-loading";
 import { SchoolRecords } from "../../../reports/me/school-records";
+import { proFavorites } from "@/lib/pro-favorites";
 import { PickedList } from "../../candidates-view";
 import { CsatPickedDetails } from "../../../reports/me/csat-picked";
 import type { CsatMinimum, OfferingDto, ReferenceBandDto } from "@/lib/dto";
@@ -281,6 +282,9 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
                 focus={typeof sp.sr === "string" ? sp.sr.slice(0, 40) : null}
                 saved={sp.saved === "1"}
                 scored={sp.scored === "1"}
+                pickedExtra={proFavorites(srOrg, srStudent).then((f) => f?.ids ?? null)}
+                selfHref={(extra) => proTabHref(srOrg, srStudent, "", extra)}
+                resultHref={(school) => proTabHref(srOrg, srStudent, "possibilities", `university=${encodeURIComponent(school)}`)}
                 where="②③"
                 savedWhere="②③④"
               />
