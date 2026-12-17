@@ -20,9 +20,9 @@ test("내신 줄이 아니거나 값이 이상하면 나누지 않는다", () =>
   assert.equal(schoolRecordSplit(b({ school_record_points: "700.00" })), null);
 });
 test("화면: 목록 점수 칸·상세·담은 학교 위치에 수능 반영분 기준", () => {
-  assert.match(read("src/components/csat-badge.tsx"), /`\(수능 \$\{split\.csat\} \+ 내신 \$\{split\.record\}\)`/);
+  assert.match(read("src/components/csat-badge.tsx"), /`\(\$\{splitText\(split\)\}\)`/);
   const p = read("src/app/admissions/possibilities/parts.tsx");
-  assert.match(p, /`수능 \$\{split\.csat\} \+ 내신 \$\{split\.record\}`/);
+  assert.match(p, /splitText\(split\)\}<\/p>/);
   assert.match(p, /\{rankNote && <p className="key">\{SCHOOL_RECORD_RANK_NOTE\}/);
   assert.match(read("src/app/reports/me/csat-picked.tsx"), /· 수능 반영분 기준/);
 });

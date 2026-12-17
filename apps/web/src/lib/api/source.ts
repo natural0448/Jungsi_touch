@@ -98,7 +98,7 @@ export interface JungsiSource {
   readSchoolRecords?(caller: Caller, schoolId?: string): Promise<unknown>;
   /** 2026-12-17 서버 dep_r147: 학교 하나의 내신 점수 저장(첫 입력 1회 + 정정 3회). 응답은 그 학교 상세 */
   /** 2026-12-17 서버 dep_r151: { value } 는 학교 한 칸(열린 묶음 모두 같은 값), { values } 는 묶음별 */
-  saveSchoolRecord?(caller: Caller, schoolId: string, payload: { values: Record<string, string | null> } | { value: string | null }, idempotencyKey: string): Promise<Result<unknown>>;
+  saveSchoolRecord?(caller: Caller, schoolId: string, payload: { values: Record<string, string | null> } | { value: string | null; deduction?: import("@/lib/school-record").DeductionInput }, idempotencyKey: string): Promise<Result<unknown>>;
   /** score-input.status.read (일반·유료). 이 시험·단계의 입력권 상태 */
   readScoreInputStatus(caller: Caller, examId: string, stage?: string): Promise<ScoreInputStatusDto>;
   /** score-input.correction.grant (고객센터·관리자 aal2). 접수 번호·대상·기대 판으로 정정권 1회 */

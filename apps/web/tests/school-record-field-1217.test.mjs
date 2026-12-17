@@ -60,7 +60,7 @@ test("전문가용(dep_pro_r117): ① 학교 카드·저장 동작·'내신 입�
   assert.match(v, /action=\{saveProSchoolRecord\}/);
   assert.match(v, /srBase=\{proTabHref\(svc\.org_id, student\.student_id, ""\)\}/);
   const a = read("src/app/pro/actions.ts");
-  assert.match(a, /school_record: \{ school_id: schoolId, value: r\.value \}/);
+  assert.match(a, /school_record: \{ school_id: schoolId, value: r\.value(, \.\.\.\(d\.value \? \{ deduction: d\.value \} : \{\}\))? \}/);
   assert.match(read("src/lib/api/pro-source.ts"), /view: "school_records", school_id: schoolId/);
   assert.match(read("src/app/admissions/possibilities/catalog-browse.tsx"), /srBase=\{pro\?\.srBase\}/);
   assert.match(read("src/app/pro/students/[studentId]/possibilities/page.tsx"), /srBase: proTabHref\(v\.svc\.org_id, v\.student\.student_id, ""\)/);

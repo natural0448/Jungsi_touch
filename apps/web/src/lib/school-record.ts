@@ -49,6 +49,10 @@ export type SchoolRecordFieldDto = {
   open_groups: number;
   closed_groups: number;
   value: string | number | null;
+  /** 2026-12-17 서버 dep_r165: 0점(상지대 9등급)도 받는다 */
+  zero_allowed?: boolean;
+  /** 2026-12-17 서버 dep_r165: 상지대 출결 감점 */
+  deduction?: DeductionFieldDto | null;
 };
 export type SchoolRecordsDto = {
   format: "jungsi.school-record/v1";
@@ -127,6 +131,13 @@ export const supplementNote = (s: { component: string; assumed: string }) =>
 export const isTwoLanesDiffer = (b: { school_record_note?: string | null } | null | undefined) => b?.school_record_note === "two_lanes_differ";
 export const TWO_LANES_NOTE = "입력 내신 미반영: 두 계산 방식의 단계가 달라 기존 판정 유지";
 
+/**
+ * 2026-12-17 서버 dep_r165: 상지대 school_record_points = 교과 − 출결 감점(9등급·감점이면 음수).
+ * '수능 X + 내신 Y', 음수면 '수능 X − 내신 감점 25'
+ */
+export const splitText = (sp: { csat: string; record: string }) =>
+  sp.record.startsWith("-") ? `수능 ${sp.csat} − 내신 감점 ${sp.record.slice(1)}` : `수능 ${sp.csat} + 내신 ${sp.record}`;
+
 /** 내신 넣은 줄의 위치·유불리는 수능 반영분 분포 기준(다른 지원자 학생부 자료 없음) */
 export const SCHOOL_RECORD_RANK_NOTE = "수능 반영분 기준";
 
@@ -183,7 +194,7 @@ export function allowedOf(g: Pick<SchoolRecordGroupDto, "allowed">): string[] | 
 export const valueText = (v: string | number | null | undefined) => (v === null || v === undefined ? "" : String(v));
 
 /** 입력 한 칸 확인. 빈 칸은 null(입력 안 함). 허용 목록 밖·범위 밖·소수 셋째 자리는 거절 */
-export function checkSchoolRecordValue(g: Pick<SchoolRecordGroupDto, "allowed" | "min" | "cap"> & { step?: string | number | null }, raw: string): { ok: true; value: string | null } | { ok: false; error: string } {
+export function checkSchoolRecordValue(g: Pick<SchoolRecordGroupDto, "allowed" | "min" | "cap"> & { step?: string | number | null; zero_allowed?: boolean }, raw: string): { ok: true; value: string | null } | { ok: false; error: string } {
   const t = raw.trim();
   if (t === "") return { ok: true, value: null };
   const allowed = allowedOf(g);
@@ -194,6 +205,8 @@ export function checkSchoolRecordValue(g: Pick<SchoolRecordGroupDto, "allowed" |
     return hit !== undefined ? { ok: true, value: hit } : { ok: false, error: `${allowedFull(g) ?? fieldHint(g)} 가운데 하나를 넣어 주세요.` };
   }
   const n = Number(t), lo = num(g.min) ?? 0, hi = num(g.cap), st = num(g.step ?? null);
+  // 2026-12-17 서버 dep_r165: 상지대 9등급은 0점
+  if (g.zero_allowed && n === 0) return { ok: true, value: "0" };
   if (n < lo || (hi !== null && n > hi)) return { ok: false, error: hi !== null ? `${fmt(lo)}~${fmt(hi)} 사이로 넣어 주세요.` : `${fmt(lo)} 이상으로 넣어 주세요.` };
   if (st && st > 0 && (Math.round(n * 100) - Math.round(lo * 100)) % Math.round(st * 100) !== 0) return { ok: false, error: `${fmt(st)}점 단위로 넣어 주세요.` };
   return { ok: true, value: t };
@@ -203,7 +216,7 @@ export function checkSchoolRecordValue(g: Pick<SchoolRecordGroupDto, "allowed" |
  * 숫자 칸 아래 안내: 허용 값 9개 이하면 '가능한 점수: 99, 99.5, 100', 넘으면 '270~300, 1점 단위'처럼 줄인다.
  * 허용 값이 없으면 하한~만점(단위가 있으면 함께)
  */
-export function fieldHint(f: Pick<SchoolRecordGroupDto, "allowed" | "min" | "cap"> & { step?: string | number | null }): string {
+export function fieldHint(f: Pick<SchoolRecordGroupDto, "allowed" | "min" | "cap"> & { step?: string | number | null; zero_allowed?: boolean }): string {
   const a = allowedOf(f);
   if (a) {
     const ns = a.map(Number);
@@ -215,7 +228,7 @@ export function fieldHint(f: Pick<SchoolRecordGroupDto, "allowed" | "min" | "cap
   }
   const lo = num(f.min) ?? 0, hi = num(f.cap), st = num(f.step ?? null);
   if (hi === null) return "";
-  return `가능한 점수: ${fmt(lo)}~${fmt(hi)}${st ? `, ${fmt(st)}점 단위` : ""}`;
+  return `가능한 점수: ${fmt(lo)}~${fmt(hi)}${st ? `, ${fmt(st)}점 단위` : ""}${f.zero_allowed ? " 또는 0" : ""}`;
 }
 /** 허용 값이 10~60개이고 간격이 고르지 않으면 전부(예: 광주여 교과+출결 합계). 아니면 null */
 export function allowedFull(f: Pick<SchoolRecordGroupDto, "allowed">): string | null {
@@ -242,6 +255,8 @@ export function fieldOf(s: SchoolRecordSchoolDto): SchoolRecordFieldDto | null {
     open_groups: Number(f.open_groups) || 0,
     closed_groups: Number(f.closed_groups) || 0,
     value: sn(f.value),
+    zero_allowed: f.zero_allowed === true,
+    deduction: deductionFieldOf(f.deduction),
   };
 }
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100));
@@ -327,7 +342,7 @@ export function fieldWhat(f: Pick<SchoolRecordFieldDto, "component" | "cap">): s
   return cap ? `${componentPlain(f.component)} ${cap}점 만점` : componentPlain(f.component);
 }
 /** '가능한 점수' 칸(앞 글자 없이) */
-export const fieldRange = (f: Pick<SchoolRecordGroupDto, "allowed" | "min" | "cap"> & { step?: string | number | null }) => fieldHint(f).replace(/^가능한 점수: /, "");
+export const fieldRange = (f: Pick<SchoolRecordGroupDto, "allowed" | "min" | "cap"> & { step?: string | number | null; zero_allowed?: boolean }) => fieldHint(f).replace(/^가능한 점수: /, "");
 /** 입력칸이 열린 묶음의 학과(모집단위) 수 */
 export function openOfferingCount(s: SchoolRecordSchoolDto): number {
   return new Set(s.groups.filter((g) => g.input_open).flatMap((g) => g.offering_ids)).size;
@@ -355,3 +370,108 @@ export function splitSchoolRecords(schools: SchoolRecordSchoolDto[], picked: Rea
   }
   return { mine: mine.sort(by), rest: rest.sort(by), closed: closed.sort(by), legacy: legacy.sort(by) };
 }
+
+/* ── 2026-12-17 서버 dep_r165·dep_pro_r131: 상지대 28행 교과 + 출결 감점(담당자 v3 team_a/05 1절) ── */
+
+/** 조회 응답 field.deduction */
+export type SangjiDeductionSource =
+  | { kind: "school"; absent: number; late: number; early: number; missed: number }
+  | { kind: "ged"; average: string }
+  | { kind: "direct"; points: string };
+export type DeductionFieldDto = { mode: "sangji_attendance"; points: string | null; source: SangjiDeductionSource | null };
+/** 저장 본문 school_record.deduction */
+export type DeductionInput = SangjiDeductionSource;
+
+const DIRECT_POINTS = ["0", "5", "10", "15", "25"] as const;
+const intOk = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 999;
+
+/** 응답 field.deduction 모양 확인. 상지대 방식이 아니면 null */
+export function deductionFieldOf(v: unknown): DeductionFieldDto | null {
+  const d = v as { mode?: unknown; points?: unknown; source?: unknown } | null | undefined;
+  if (!d || typeof d !== "object" || d.mode !== "sangji_attendance") return null;
+  const points = typeof d.points === "string" && (DIRECT_POINTS as readonly string[]).includes(String(Number(d.points))) ? String(Number(d.points)) : null;
+  return { mode: "sangji_attendance", points, source: deductionSourceOf(d.source) };
+}
+function deductionSourceOf(v: unknown): SangjiDeductionSource | null {
+  const s = v as Record<string, unknown> | null | undefined;
+  if (!s || typeof s !== "object") return null;
+  if (s.kind === "school" && intOk(s.absent) && intOk(s.late) && intOk(s.early) && intOk(s.missed)) return { kind: "school", absent: s.absent, late: s.late, early: s.early, missed: s.missed };
+  if (s.kind === "ged" && typeof s.average === "string" && /^[0-9]{1,3}(?:\.[0-9]{1,2})?$/.test(s.average)) return { kind: "ged", average: s.average };
+  if (s.kind === "direct" && typeof s.points === "string" && (DIRECT_POINTS as readonly string[]).includes(String(Number(s.points)))) return { kind: "direct", points: String(Number(s.points)) };
+  return null;
+}
+
+/** 환산 결석 = 결석 + ⌊(지각 + 조퇴 + 결과) ÷ 3⌋ */
+export const sangjiAbsence = (s: { absent: number; late: number; early: number; missed: number }) => s.absent + Math.floor((s.late + s.early + s.missed) / 3);
+/** 감점(점). 검정고시 60 미만은 null(서버가 거절) */
+export function sangjiDeduction(s: SangjiDeductionSource): number | null {
+  if (s.kind === "direct") return Number(s.points);
+  if (s.kind === "ged") {
+    const a = Number(s.average);
+    if (!Number.isFinite(a) || a < 60 || a > 100) return null;
+    return a >= 95 ? 0 : a >= 85 ? 5 : a >= 70 ? 10 : 15;
+  }
+  const n = sangjiAbsence(s);
+  return n <= 3 ? 0 : n <= 6 ? 5 : n <= 10 ? 10 : n <= 19 ? 15 : 25;
+}
+
+/**
+ * 교과 반영 평균석차등급 → 교과점수. (105 − 5 × 등급) × 2, 등급 1.00~8.99 → 200~120.1, 9.00 → 0.
+ * 등급은 소수 둘째 자리까지. 아니면 null
+ */
+export function sangjiGradeScore(raw: string): string | null {
+  const t = raw.trim();
+  if (!/^[1-9](?:\.[0-9]{1,2})?$/.test(t)) return null;
+  const g = Math.round(Number(t) * 100);
+  if (g < 100 || g > 900) return null;
+  if (g === 900) return "0";
+  const c = (10500 - 5 * g) * 2; // 1/100 점
+  return (c / 100).toFixed(2).replace(/\.?0+$/, "");
+}
+
+/** 양식 칸 이름(개인·전문가 같은 양식) */
+export const DED_KEYS = ["ded_kind", "ded_absent", "ded_late", "ded_early", "ded_missed", "ded_average", "ded_points"] as const;
+/**
+ * 양식 값 → 저장 본문 deduction. 고르지 않았으면 null(감점 없이 저장 — 판정은 그대로).
+ * 학생부: 네 칸 모두 0 이상 정수 필수(빈칸을 0으로 바꾸지 않는다). 검정고시: 60~100 소수 둘째 자리까지. 직접: 0·5·10·15·25
+ */
+export function checkDeduction(get: (k: string) => string): { ok: true; value: DeductionInput | null } | { ok: false; error: string } {
+  const kind = get("ded_kind").trim();
+  if (!kind) return { ok: true, value: null };
+  if (kind === "school") {
+    const names: [string, string][] = [["ded_absent", "미인정 결석"], ["ded_late", "미인정 지각"], ["ded_early", "미인정 조퇴"], ["ded_missed", "미인정 결과"]];
+    const n: number[] = [];
+    for (const [k, label] of names) {
+      const t = get(k).trim();
+      if (t === "") return { ok: false, error: `${label} 횟수를 넣어 주세요. 없으면 0을 넣습니다.` };
+      if (!/^[0-9]{1,3}$/.test(t)) return { ok: false, error: `${label} 횟수는 0 이상의 정수로 넣어 주세요.` };
+      n.push(Number(t));
+    }
+    return { ok: true, value: { kind: "school", absent: n[0], late: n[1], early: n[2], missed: n[3] } };
+  }
+  if (kind === "ged") {
+    const t = get("ded_average").trim();
+    if (!/^[0-9]{1,3}(?:\.[0-9]{1,2})?$/.test(t)) return { ok: false, error: "검정고시 평균을 소수 둘째 자리까지 넣어 주세요." };
+    const a = Number(t);
+    if (a > 100) return { ok: false, error: "검정고시 평균은 100 이하로 넣어 주세요." };
+    if (a < 60) return { ok: false, error: "검정고시 평균 60 미만은 상지대 반영 기준에 없습니다." };
+    return { ok: true, value: { kind: "ged", average: t } };
+  }
+  if (kind === "direct") {
+    const t = get("ded_points").trim();
+    if (!(DIRECT_POINTS as readonly string[]).includes(t)) return { ok: false, error: "감점은 0, 5, 10, 15, 25 가운데 하나를 골라 주세요." };
+    return { ok: true, value: { kind: "direct", points: t } };
+  }
+  return { ok: false, error: "출결 감점 입력 방법을 다시 골라 주세요." };
+}
+/** 요청 지문용 짧은 글자(같은 내용 재시도는 같은 키) */
+export const deductionKey = (d: DeductionInput | null) =>
+  !d ? "n" : d.kind === "school" ? `s${d.absent}x${d.late}x${d.early}x${d.missed}` : d.kind === "ged" ? `g${d.average.replace(".", "p")}` : `d${d.points}`;
+/** 확인 창·상태 한 줄 */
+export function deductionText(d: SangjiDeductionSource): string {
+  const p = sangjiDeduction(d);
+  if (d.kind === "school") return `학생부 출결: 결석 ${d.absent}·지각 ${d.late}·조퇴 ${d.early}·결과 ${d.missed} → 환산 결석 ${sangjiAbsence(d)}일, 감점 ${p}점`;
+  if (d.kind === "ged") return `검정고시 평균 ${d.average} → 감점 ${p ?? "-"}점`;
+  return `대학 확인 감점 ${p}점`;
+}
+export const SANGJI_NEED_DEDUCTION = "출결 감점을 넣어야 내신이 반영됩니다";

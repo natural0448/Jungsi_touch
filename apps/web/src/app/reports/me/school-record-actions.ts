@@ -2,7 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { AccessDenied, ConnectionError, getCaller, source } from "@/lib/api";
-import { SCHOOL_RECORD_ERROR, checkSchoolRecordValue, fieldOf, groupTitle, schoolRecordsOf } from "@/lib/school-record";
+import { DED_KEYS, SCHOOL_RECORD_ERROR, checkDeduction, checkSchoolRecordValue, deductionKey, fieldOf, groupTitle, schoolRecordsOf } from "@/lib/school-record";
+import type { DeductionInput } from "@/lib/school-record";
 import { bumpSchoolRecordToken } from "@/lib/school-record-token";
 import { page } from "@/lib/routes";
 import { EXAM } from "@/lib/exam";
@@ -28,6 +29,8 @@ export async function saveSchoolRecord(_prev: SchoolRecordState, fd: FormData): 
   // 2026-12-17 서버 dep_r151: 학교마다 한 칸(mode=one) — 값은 values.value 로 돌려준다
   const one = fd.get("mode") === "one";
   if (one) raw.value = String(fd.get("value") ?? "");
+  // 2026-12-17 서버 dep_r165: 상지대 출결 감점 칸
+  if (one) for (const k of DED_KEYS) { const v = fd.get(k); if (typeof v === "string") raw[k] = v; }
   const fail = (error: string): SchoolRecordState => ({ ok: false, error, values: raw });
   if (!/^[0-9]{3}$/.test(schoolId) || !/^[A-Za-z0-9-]{8,80}$/.test(idem)) return fail("화면을 새로 고친 뒤 다시 저장해 주세요.");
   const src = source();
@@ -51,7 +54,11 @@ export async function saveSchoolRecord(_prev: SchoolRecordState, fd: FormData): 
     const r = checkSchoolRecordValue(f, raw.value);
     if (!r.ok) return fail(r.error);
     if (r.value === null) return fail("점수를 넣어 주세요.");
-    return send(src, caller, schoolId, { value: r.value }, JSON.stringify([schoolId, "one", r.value]), idem, fail);
+    // 상지대만 deduction(다른 학교에 보내면 서버 422)
+    const d = f.deduction ? checkDeduction((k) => raw[k] ?? "") : { ok: true as const, value: null };
+    if (!d.ok) return fail(d.error);
+    const payload = d.value ? { value: r.value, deduction: d.value } : { value: r.value };
+    return send(src, caller, schoolId, payload, JSON.stringify([schoolId, "one", r.value, deductionKey(d.value)]), idem, fail);
   }
   const values: Record<string, string | null> = {};
   for (const g of groups) {
@@ -67,7 +74,7 @@ export async function saveSchoolRecord(_prev: SchoolRecordState, fd: FormData): 
 
 async function send(
   src: ReturnType<typeof source>, caller: Awaited<ReturnType<typeof getCaller>>, schoolId: string,
-  payload: { values: Record<string, string | null> } | { value: string | null }, body: string, idem: string, fail: (e: string) => SchoolRecordState,
+  payload: { values: Record<string, string | null> } | { value: string | null; deduction?: DeductionInput }, body: string, idem: string, fail: (e: string) => SchoolRecordState,
 ): Promise<SchoolRecordState> {
   let res;
   try {

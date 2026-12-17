@@ -6,7 +6,7 @@ import { csatGainTone, type CsatGainTone } from "@/lib/report-pure";
 import { csatComboNote } from "@/lib/csat-combo";
 import { CSAT_SCOPE_BASIS_NOTE, csatScopeBasis } from "@/lib/csat-scope-basis";
 import { generalBasis } from "@/lib/medical-general-basis";
-import { SCHOOL_RECORD_APPLIED_NOTE, assumptionDetail, assumptionLine, isRecordEstimate, isSchoolRecordApplied, isTwoLanesDiffer, recordAssumptionOf, schoolRecordSplit, TWO_LANES_NOTE } from "@/lib/school-record";
+import { SCHOOL_RECORD_APPLIED_NOTE, assumptionDetail, assumptionLine, isRecordEstimate, isSchoolRecordApplied, isTwoLanesDiffer, recordAssumptionOf, schoolRecordSplit, splitText, TWO_LANES_NOTE } from "@/lib/school-record";
 import { SrInputHint, SrInputLink } from "./sr-input";
 
 /*
@@ -30,9 +30,9 @@ export function CsatScore({ band, final = false }: { band?: ReferenceBandDto | n
   if (split) return (
     <span className="score" title={split.assumed
       ? `대학 환산 총점입니다. 수능 반영분 ${split.csat}점에 학생부 ${split.word} 점수 ${split.record}점을 더했습니다(에듀터치 추정).`
-      : `대학 환산 총점입니다. 성적표 성적을 이 대학 방식으로 계산한 수능 반영분 ${split.csat}점에 입력한 내신 ${split.record}점을 더했습니다.`}>
+      : split.record.startsWith("-") ? `대학 환산 총점입니다. 수능 반영분 ${split.csat}점에서 입력한 내신의 출결 감점 ${split.record.slice(1)}점을 뺐습니다.` : `대학 환산 총점입니다. 성적표 성적을 이 대학 방식으로 계산한 수능 반영분 ${split.csat}점에 입력한 내신 ${split.record}점을 더했습니다.`}>
       <b className="num">{split.total}</b>
-      <small className="sr-split">{split.assumed ? `(수능 ${split.csat} + 학생부 ${split.record} ${split.word})` : `(수능 ${split.csat} + 내신 ${split.record})`}</small>
+      <small className="sr-split">{split.assumed ? `(수능 ${split.csat} + 학생부 ${split.record} ${split.word})` : `(${splitText(split)})`}</small>
     </span>
   );
   const range = s.low === s.high ? s.low : `${s.low}~${s.high}`;

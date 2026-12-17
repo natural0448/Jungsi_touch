@@ -25,7 +25,7 @@ import { ckuOfficialHistory } from "@/lib/cku-official-history";
 import { REFERENCE_PERCENTILE_NOTE, REFERENCE_PERCENTILE_TITLE, referencePercentText } from "@/lib/reference-percentile";
 import { page } from "@/lib/routes";
 import { SrInputLink } from "@/components/sr-input";
-import { SCHOOL_RECORD_RANK_NOTE, assumptionDetail, isRecordEstimate, isSchoolRecordApplied, isTwoLanesDiffer, recordAssumptionOf, schoolRecordHref, schoolRecordSplit, supplementNote, TWO_LANES_NOTE } from "@/lib/school-record";
+import { SCHOOL_RECORD_RANK_NOTE, assumptionDetail, isRecordEstimate, isSchoolRecordApplied, isTwoLanesDiffer, recordAssumptionOf, schoolRecordHref, schoolRecordSplit, splitText, supplementNote, TWO_LANES_NOTE } from "@/lib/school-record";
 import { SchoolReflectedLine } from "@/components/school-reflected";
 import { IssueItem } from "./recruit-parts";
 import { YearEvidence } from "./p1-year-cell";
@@ -215,7 +215,7 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
           {s ? (
             <>
               <div className="big num">{s.central ?? range}</div>
-              {split && <p className="key num">{split.capped ? `내신 ${split.record} 포함 · 수능+내신 합 1,000점 상한` : split.assumed ? `수능 ${split.csat} + 학생부 ${split.record} ${split.word}` : `수능 ${split.csat} + 내신 ${split.record}`}</p>}
+              {split && <p className="key num">{split.capped ? `내신 ${split.record} 포함 · 수능+내신 합 1,000점 상한` : split.assumed ? `수능 ${split.csat} + 학생부 ${split.record} ${split.word}` : splitText(split)}</p>}
               <p>
                 {s.central !== null && s.low !== s.high && <>범위 {range} · </>}
                 <span className="tag">{srApplied ? "수능 반영분 + 입력 내신" : split?.assumed ? `수능 반영분 + 학생부 ${split.word}` : "학교 수능 반영분"} · 2027 {EXAM}</span>

@@ -560,6 +560,23 @@
 .rp .sr-st.done{border:1.5px solid var(--safe);color:var(--safe);background:var(--safe-soft)}
 .rp .sr-row .sr-result{grid-column:1/-1;margin:0;padding:8px 12px;border-radius:var(--r-sm);background:var(--safe-soft);color:var(--ink);font-size:14px;font-weight:700}
 .rp .sr-row .sr-result a{margin-left:6px;color:var(--brand)}
+/* 2026-12-17 서버 dep_r165: 상지대 교과점수 계산·출결 감점 */
+.rp .sr-row .c-ded{grid-column:1/-1;display:flex;flex-direction:column;gap:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:var(--r-sm);font-size:14px;color:var(--ink)}
+.rp .sr-row .sj-grade{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.rp .sr-row .sj-lb,.rp .sr-row .sj-ded legend{font-weight:800;color:var(--ink)}
+.rp .sr-row .sj-grade input,.rp .sr-row .sj-n input,.rp .sr-row .sj-n select{width:110px;padding:6px 8px;border:1.5px solid var(--line);border-radius:var(--r-sm);font-size:15px;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg)}
+.rp .sr-row .sj-n input{width:64px;text-align:right}
+.rp .sr-row .sj-grade .btn{height:34px;padding:0 12px}
+.rp .sr-row .sj-grade small,.rp .sr-row .sj-foot{color:var(--ink-2);font-size:13px}
+.rp .sr-row .sj-msg{flex-basis:100%;color:var(--safe)!important;font-weight:700}
+.rp .sr-row .sj-ded{margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:8px;min-width:0}
+.rp .sr-row .sj-kinds{display:flex;flex-wrap:wrap;gap:6px 16px}
+.rp .sr-row .sj-kinds label{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.rp .sr-row .sj-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px}
+.rp .sr-row .sj-n{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--ink-2)}
+.rp .sr-row .sj-foot{flex-basis:100%}
+.rp .sr-row .sj-now{margin:0;font-weight:700;color:var(--ink)}
+.rp .sr-row .sj-now.need{color:var(--risk)}
 .et .sr-confirm-dlg .sr-confirm-big{font-size:20px!important;font-weight:800;color:var(--deep)}
 .et .sr-confirm-dlg .sr-confirm-big .num{color:var(--brand)}
 .rp .sr-closed{margin-top:12px;border:1px dashed var(--line);border-radius:var(--r-sm)}

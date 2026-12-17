@@ -3,8 +3,9 @@
 import { useActionState, useRef, useState } from "react";
 import Link from "@/components/link";
 import { saveSchoolRecord, type SchoolRecordState } from "./school-record-actions";
+import { SangjiDeduction } from "./sangji-deduction";
 import {
-  checkSchoolRecordValue, correctionsAfterSave, correctionsLeft, fieldCapText, fieldRange, allowedFull, fieldValueText, fieldWhat, schoolRecordLocked, valueText,
+  SANGJI_NEED_DEDUCTION, checkDeduction, checkSchoolRecordValue, correctionsAfterSave, deductionText, correctionsLeft, fieldCapText, fieldRange, allowedFull, fieldValueText, fieldWhat, schoolRecordLocked, valueText,
   type SchoolRecordFieldDto, type SchoolRecordSchoolDto,
 } from "@/lib/school-record";
 
@@ -25,6 +26,7 @@ export function SchoolRecordFieldForm({ s, f, idem, action = saveSchoolRecord, h
   const [state, act, pending] = useActionState<SchoolRecordState, FormData>(action, null);
   const [err, setErr] = useState<string | null>(null);
   const [pick, setPick] = useState<string | null>(null);
+  const [pickDed, setPickDed] = useState<string | null>(null);
   const form = useRef<HTMLFormElement>(null);
   const dlg = useRef<HTMLDialogElement>(null);
   const locked = schoolRecordLocked(s);
@@ -36,9 +38,16 @@ export function SchoolRecordFieldForm({ s, f, idem, action = saveSchoolRecord, h
   const errText = err ?? (state && !state.ok ? state.error : null);
 
   const check = () => {
-    const r = checkSchoolRecordValue(f, String(new FormData(form.current!).get("value") ?? ""));
+    const fd = new FormData(form.current!);
+    const r = checkSchoolRecordValue(f, String(fd.get("value") ?? ""));
     if (!r.ok) return setErr(r.error);
     if (r.value === null) return setErr("점수를 넣어 주세요.");
+    // 2026-12-17 서버 dep_r165: 상지대 출결 감점(고르지 않으면 감점 없이 저장 — 판정은 그대로)
+    if (f.deduction) {
+      const d = checkDeduction((k) => String(fd.get(k) ?? ""));
+      if (!d.ok) return setErr(d.error);
+      setPickDed(d.value ? deductionText(d.value) : `출결 감점 미입력 · ${SANGJI_NEED_DEDUCTION}`);
+    } else setPickDed(null);
     setErr(null);
     setPick(fieldValueText(r.value));
     dlg.current?.showModal();
@@ -97,6 +106,12 @@ export function SchoolRecordFieldForm({ s, f, idem, action = saveSchoolRecord, h
         )}
       </div>
 
+      {/* 2026-12-17 서버 dep_r165: 상지대 교과점수 계산·출결 감점(줄 전체 폭) */}
+      {f.deduction && (
+        <SangjiDeduction ded={f.deduction} values={state && !state.ok ? state.values : undefined} disabled={locked || pending}
+          onChange={() => setErr(null)} valueInput={() => form.current?.elements.namedItem("value") as HTMLInputElement | null} />
+      )}
+
       {(done || state?.ok) && (
         <p className="sr-result" role="status">
           {done ? <>{done.text} <Link href={done.href}>결과 보기</Link></> : state?.ok ? state.message : null}
@@ -108,6 +123,7 @@ export function SchoolRecordFieldForm({ s, f, idem, action = saveSchoolRecord, h
           <h3 id={`sr-c-${s.school_id}`}>이 점수로 저장할까요?</h3>
           <p className="sr-confirm-big"><b>{s.school}</b> <span className="num">{pick}점</span></p>
           <p className="sf-dialog-note">{fieldWhat(f)}</p>
+          {pickDed && <p className="sf-dialog-note">{pickDed}</p>}
           <p>{after === null ? "관리자 미리보기 계정이라 저장 횟수 한도가 없습니다." : <>저장 뒤 정정 <b>{after}회</b> 남음{after === 0 && " · 이번이 마지막 저장"}</>}</p>
           <div className="sf-dialog-acts">
             <button type="button" className="btn t" onClick={() => dlg.current?.close()} disabled={pending}>다시 보기</button>
