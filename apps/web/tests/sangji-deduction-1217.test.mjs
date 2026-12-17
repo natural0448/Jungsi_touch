@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  checkDeduction, checkSchoolRecordValue, deductionFieldOf, deductionKey, deductionText, fieldHint, sangjiAbsence, sangjiDeduction, sangjiGradeScore, splitText,
+  checkDeduction, checkSchoolRecordValue, fieldWhat, deductionFieldOf, deductionKey, deductionText, fieldHint, sangjiAbsence, sangjiDeduction, sangjiGradeScore, splitText,
 } from "../src/lib/school-record.ts";
 
 /*
@@ -93,4 +93,9 @@ test("양식·저장: 상지대만 deduction 을 보낸다(다른 학교는 서�
   const ui = src("../src/app/reports/me/sangji-deduction.tsx");
   assert.match(ui, /SANGJI_NEED_DEDUCTION/);
   assert.match(ui, /질병·인정 결석은 넣지 않습니다/);
+});
+
+test("상지대 '넣을 점수'는 교과 점수만", () => {
+  assert.equal(fieldWhat({ component: "교과·출결", cap: "200", deduction: { mode: "sangji_attendance", points: null, source: null } }), "교과 점수 200점 만점");
+  assert.equal(fieldWhat({ component: "교과·출결", cap: "200" }), "교과+출결 합산 200점 만점");
 });

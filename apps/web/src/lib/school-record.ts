@@ -337,8 +337,10 @@ export function componentPlain(c: string | null | undefined): string {
   return uniq.length > 1 ? `${uniq.join("+")} 합산` : `${uniq[0]} 점수`;
 }
 /** '넣을 점수' 칸: '교과+출결 합산 300점 만점' */
-export function fieldWhat(f: Pick<SchoolRecordFieldDto, "component" | "cap">): string {
+export function fieldWhat(f: Pick<SchoolRecordFieldDto, "component" | "cap"> & { deduction?: DeductionFieldDto | null }): string {
   const cap = fieldCapText(f);
+  // 2026-12-17 서버 dep_r165: 상지대는 숫자 칸이 교과점수만(출결은 아래 감점 칸)
+  if (f.deduction) return cap ? `교과 점수 ${cap}점 만점` : "교과 점수";
   return cap ? `${componentPlain(f.component)} ${cap}점 만점` : componentPlain(f.component);
 }
 /** '가능한 점수' 칸(앞 글자 없이) */

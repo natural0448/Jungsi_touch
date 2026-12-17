@@ -363111,6 +363111,13 @@
         "REQ-12"
       ],
       "summary": "상지대 내신 입력: 교과점수 계산 도움·출결 감점 세 방식, 순점수 음수면 내신 감점 표시"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "상지대 넣을 점수 문구를 교과 점수로"
     }
   ],
   "p1_recruitment_score_review_verification": {
