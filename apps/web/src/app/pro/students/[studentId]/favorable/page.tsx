@@ -24,6 +24,7 @@ import { FinalWildcardDeck } from "../../../../admissions/favorable/final-wildca
 import { CAMPUS_RULES, currentCampusRecommendation, proCampusRefind } from "@/lib/p4-campus-recommendation.dto";
 import { autoFindCandidates, findCandidates } from "../../../actions";
 import { ActionButton } from "../../../action-button";
+import { agreeFinalCampus } from "@/lib/final-campus-agreement";
 import { AutoFind } from "../../../auto-find";
 import { StudentBar, StudentTabs } from "../student-frame";
 import "../../../../admissions/favorable/favorable.css";
@@ -85,18 +86,23 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const csat = csatJudged(report) ? csatView(report.candidates, !final) : { universities: [], outsideBand: 0, judged: 0 };
   const favs = (await proFavorites(v.svc.org_id, v.student.student_id))?.ids ?? null;
   // 실채점 캠퍼스 추천(서버 dep_pro_r79). 없으면(옛 리포트·가채점) 기존 도전·핵심·여유 목록
-  const campus = final ? currentCampusRecommendation(report.candidates?.campus_recommendation) : null;
+  // 2026-12-17 규칙 6(dep_pro_r125): 옛 판 저장본은 카드 보류(다시 찾기), 응답 안 어긋난 학과는 뺀다
+  const rawCampus = final ? currentCampusRecommendation(report.candidates?.campus_recommendation) : null;
+  const campus = final ? agreeFinalCampus(report, rawCampus) : null;
   const refind = final && !campus && v.canEdit && proCsatEnabled() && !!report.candidates?.reference_threshold_summary;
   // 2026-12-14 서버 dep_pro_r84·r85: 고르는 규칙이 바뀌기 전에 저장된 결과(rules 판이 옛것)는 담당 교사가 열 때 한 번 다시 찾는다
   // (최상위권 범위 넓히기, 위쪽 경계가 빈 판정 제외). 다시 찾기는 판마다 한 번(같은 판에서 되풀이하지 않는다)
   // 2026-12-16 담당자 회신28 후속 09-1~4: no_match·unavailable 옛 판도 다시 찾고(unavailable 은 옛 추천·카드 감춤), 읽기 전용이면 옛 판 추천·카드를 보이지 않는다
-  const stale = proCampusRefind(campus, { final, canEdit: v.canEdit, enabled: proCsatEnabled() });
+  const stale = proCampusRefind(rawCampus, { final, canEdit: v.canEdit, enabled: proCsatEnabled() });
   const refindWide = stale.refind;
   const finalWild = stale.hideOld ? null : campus?.wildcards ?? null;
   const staleNotice = (
     <section className="gate flat">
       <h2>추천 규칙이 바뀌어 다시 찾아야 합니다</h2>
       <p>{v.canEdit ? "다시 찾지 못했습니다. 화면을 새로 고치거나 잠시 뒤 다시 열어 주세요." : "담당 교사가 이 학생 화면을 열면 새 규칙으로 다시 찾습니다."}</p>
+      {v.canEdit && proCsatEnabled() && (
+        <ActionButton act={findCandidates} primary label="다시 찾기" busy="찾는 중…" fields={{ org_id: v.svc.org_id, student_id: v.student.student_id, profile_id: v.shown.profile_id, profile_version: v.shown.profile_id, idem: crypto.randomUUID() }} />
+      )}
     </section>
   );
   const lists = (

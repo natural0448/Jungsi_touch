@@ -15,7 +15,7 @@ export interface CsatFieldRow {
   band: ReferenceBandDto | null;
   fav: boolean;
 }
-export function CsatFieldRows({ rows, stars }: { rows: CsatFieldRow[]; stars: boolean }) {
+export function CsatFieldRows({ rows, stars, final = false }: { rows: CsatFieldRow[]; stars: boolean; final?: boolean }) {
   return (
     <ul>
       {rows.map((r) => {
@@ -29,7 +29,7 @@ export function CsatFieldRows({ rows, stars }: { rows: CsatFieldRow[]; stars: bo
             </span>
             <span className="rf-m">
               <CsatBadge band={r.band} id={r.id} />
-              {r.band && upper && <small className="rf-adv">가채점 점수 범위에 따른 판정</small>}
+              {r.band && upper && <small className="rf-adv">{final ? "환산 기준에 따른 판정" : "가채점 점수 범위에 따른 판정"}</small>}
             </span>
             {stars && <StarButton id={r.id} on={r.fav} name={r.name} />}
           </li>

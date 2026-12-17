@@ -65,7 +65,7 @@ export type CampusRecommendationDto = {
  * 칸이 아예 없으면(스위치 꺼짐) null — 화면은 지금까지의 목록 그대로.
  */
 /** 화면이 아는 지금 규칙 판. 저장된 결과가 이보다 옛 판이면 전문가용 ②가 한 번 다시 찾는다 */
-export const CAMPUS_RULES = 5; // 2026-12-15 서버 dep_r128·dep_pro_r95(회신26 답신 G04: 상위 4% 이내 범위 [p−2, p+4]%p)
+export const CAMPUS_RULES = 6; // 2026-12-17 서버 dep_r158·dep_pro_r125(전국 실채점 3P 판정·4P 추천·W1 일치). 5: 12-15 dep_r128 G04
 
 /** 추천 범위 문구. 2026-12-15 서버 dep_r128(G04): 상위권은 아래쪽이 0이 되므로 '상위 0%~'가 아니라 '상위 x% 이내' */
 export function campusRangeText(lower: string, upper: string): string {
@@ -91,7 +91,7 @@ export function currentCampusRecommendation(value: CampusRecommendationDto | nul
 
 /**
  * 2026-12-16 담당자 회신28 후속 09-1~4: 전문가용 ② 저장본을 열 때 다시 찾을지·옛 추천을 보일지.
- * - 옛 규칙 판(rules < CAMPUS_RULES)이고 담당 교사면 한 번 다시 찾는다(no_match·unavailable 포함). unavailable 이면 옛 추천·카드를 감춘다
+ * - 옛 규칙 판(rules < CAMPUS_RULES)이고 담당 교사면 한 번 다시 찾는다(no_match·unavailable 포함). 2026-12-17 규칙 6부터는 다시 찾는 동안·실패해도 옛 추천·카드를 감춘다
  * - 옛 규칙 판인데 읽기 전용(담당 교사 아님·전문가 실채점 꺼짐)이면 다시 찾지 않고 옛 추천·카드도 감춘다
  * - 지금 판이면(widened 와 상관없이) 다시 찾지 않는다
  * 다시 찾기 횟수(성적·규칙 판마다 한 번)는 AutoFind 가 sessionStorage 로 막는다
@@ -99,5 +99,5 @@ export function currentCampusRecommendation(value: CampusRecommendationDto | nul
 export function proCampusRefind(campus: CampusRecommendationDto | null, o: { final: boolean; canEdit: boolean; enabled: boolean }, rulesNow: number = CAMPUS_RULES): { refind: boolean; hideOld: boolean } {
   if (!o.final || !campus || (campus.rules ?? 0) >= rulesNow) return { refind: false, hideOld: false };
   if (!o.canEdit || !o.enabled) return { refind: false, hideOld: true };
-  return { refind: true, hideOld: campus.state === "unavailable" };
+  return { refind: true, hideOld: true };
 }

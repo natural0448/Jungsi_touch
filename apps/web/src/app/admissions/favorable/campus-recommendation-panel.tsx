@@ -67,7 +67,7 @@ export function CampusRecommendationPanel({ notes = {}, value, catalogHref, favs
         </h2>
         <span>
           {value.lower_percent !== null && value.upper_percent !== null
-            ? <>{final ? "일반 학과 평균 입시결과가" : "일반 학과 평균 입시결과(의학·치의학·한의학·약학·수의학은 계열별 평균)가"} {campusRangeText(value.lower_percent, value.upper_percent)}인 대학 가운데, 내 과목 조합이 대학 환산에서 더 유리한 순서입니다. 계열을 누르면 {value.widened ? "안정·적정·소신·상향" : "적정·소신·상향"} 학과가 펼쳐집니다.</>
+            ? <>{"일반 학과 평균 입시결과(의학·치의학·한의학·약학·수의학은 계열별 평균)가"} {campusRangeText(value.lower_percent, value.upper_percent)}인 대학 가운데, 내 과목 조합이 대학 환산에서 더 유리한 순서입니다. 계열을 누르면 {value.widened ? "안정·적정·소신·상향" : "적정·소신·상향"} 학과가 펼쳐집니다.</>
             : "내 성적과 비슷한 수준의 대학 가운데, 내 과목 조합이 대학 환산에서 더 유리한 순서입니다."}
           {value.widened && <> 성적이 최상위권이라 처음 범위에 적정·소신·상향 학과가 있는 대학이 없어, 범위를 넓히고 안정 학과까지 보입니다.</>}
           {value.order_basis === "least_unfavorable" && <> 이 범위에는 환산이 유리한 대학이 없어 덜 불리한 순서로 보입니다.</>}
@@ -94,7 +94,7 @@ export function CampusRecommendationPanel({ notes = {}, value, catalogHref, favs
                 </header>
                 {/* 순위 근거(환산 이득이 가장 큰 일반 학과)는 지원 대상 학과와 따로 한 줄로 */}
                 <p className="rf-why" data-offering-id={item.offering_id}>
-                  <span>순위 근거</span>
+                  <span>{item.target_offerings.some((t) => t.offering_id === item.offering_id) ? "순위 근거" : "환산 비교 기준 · 추천 학과와 별도"}</span>
                   {item.advantage_delta_pp.startsWith("-") ? "환산 유불리" : "환산 이득"} <b>{gain(item.advantage_delta_pp)}</b> · {item.department_name}
                 </p>
                 {u.fields.map((f) => (
@@ -111,7 +111,7 @@ export function CampusRecommendationPanel({ notes = {}, value, catalogHref, favs
                     }
                   >
                     <CsatFieldRows
-                      stars={!!favs}
+                      stars={!!favs} final={final}
                       rows={f.items.map(({ offering: o, band }) => ({
                         id: o.offering_id,
                         department: o.department,

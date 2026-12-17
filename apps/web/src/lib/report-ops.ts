@@ -4,7 +4,7 @@ import type { AssessmentDto, CandidatesDto, CsatMinimum, OfferingDto, OverallAna
 import { currentReportId, screenReport } from "@/lib/report-ref";
 import { withYearCuts, csatBandsIncomplete, csatJudged, pickedIds, provisionalOnly } from "@/lib/report-pure";
 import { confirmedIneligibleIds, holdIneligibleBand, withCandidateEligibility } from "@/lib/candidate-eligibility";
-import { currentCampusRecommendation } from "@/lib/p4-campus-recommendation.dto";
+import { CAMPUS_RULES, currentCampusRecommendation } from "@/lib/p4-campus-recommendation.dto";
 // 실채점 판별(lib/dto 의 isCsatFinalOverall 과 같은 규칙). 시험이 이 모듈을 고정된 의존성으로 읽어 여기 둔다
 const isCsatFinalOverall = (a: ReportDto["overall"] | null | undefined): boolean => !!a && a.score_basis === "actual_csat";
 
@@ -297,7 +297,7 @@ export async function provisionalScan(src: JungsiSource, caller: Caller, report:
   // 2026-11-27: 지원가능성 필터의 전국 판정 훑기(서버 3.4초·CPU 1.5초)도 4페이지 판정과 같은 규칙으로 10분 다시 쓴다
   // (같은 리포트·성적·판·훑기 조건·미충족 확정 목록 지문, 대표님 결정 11-27). 다 훑은 결과만 넣는다
   const epoch = await reuseEpoch(report);
-  const sk = epoch === null ? null : JSON.stringify(["p4scan-v2", report.report_id, report.profile_id, report.report_version, scan, eligibilityFingerprint(report), epoch]);
+  const sk = epoch === null ? null : JSON.stringify(["p4scan-v3", report.report_id, report.profile_id, report.report_version, scan, eligibilityFingerprint(report), epoch]);
   if (sk !== null) {
     const smemo = scanMemo.get(sk);
     if (smemo && Date.now() - smemo.at <= P3_REUSE_TTL_MS) return smemo.v;
@@ -431,7 +431,7 @@ export async function provisionalBands(src: JungsiSource, caller: Caller, report
   // 2026-11-27 대표님 결정: 같은 리포트·성적·판·학과 묶음·미충족 확정 목록이면 10분 다시 쓴다(이 화면 서버 기억 → 데이터센터 캐시)
   // 묶음 교체 표시(csat-epoch, 대표님 결정 11-27)가 바뀌면 열쇠가 달라져 옛 판정을 쓰지 않는다
   const epoch = await reuseEpoch(report);
-  const mk = epoch === null ? null : JSON.stringify(["p4-v3", report.report_id, report.profile_id, report.report_version, targets, eligibilityFingerprint(report), epoch]);
+  const mk = epoch === null ? null : JSON.stringify(["p4-v4", report.report_id, report.profile_id, report.report_version, targets, eligibilityFingerprint(report), epoch]);
   if (mk !== null) {
     const memo = p4Memo.get(mk);
     if (memo && Date.now() - memo.at <= P3_REUSE_TTL_MS) return { ...memo.v, version: report.report_version };
@@ -802,7 +802,8 @@ function canReuseCampusComparison(r: ReportDto, value: CandidatesDto["campus_rec
   if (isCsatFinalOverall(r.overall)) {
     const onFile = currentCampusRecommendation(r.candidates?.campus_recommendation);
     const hit = currentCampusRecommendation(value);
-    if (!hit || hit.state === "unavailable") return false;
+    // 2026-12-17 규칙 6(dep_r158): 옛 규칙 판 캐시는 다시 쓰지 않는다
+    if (!hit || hit.state === "unavailable" || (hit.rules ?? 0) < CAMPUS_RULES) return false;
     // 저장된 유효 목록과 캐시가 다르면 둘을 합치지 않고 기존 후보 생성 경로로 돌아간다.
     if (onFile && onFile.state !== "unavailable" && JSON.stringify(onFile) !== JSON.stringify(hit)) return false;
     if (onFile?.state === "unavailable" && onFile.reason !== "comparison_unavailable") return false;
@@ -826,7 +827,7 @@ function eligibilityFingerprint(r: ReportDto): string {
 // 실채점 캐시만 리포트 개정 번호로 구분한다. 다른 시험의 키는 그대로 둔다.
 const memoKey = (r: ReportDto, epoch: string) => JSON.stringify([
   referenceCacheVersion, r.report_id, r.profile_id, r.candidates?.catalog_version ?? null,
-  eligibilityFingerprint(r), epoch, ...(isCsatFinalOverall(r.overall) ? ["final-v3", r.report_version] : []),
+  eligibilityFingerprint(r), epoch, ...(isCsatFinalOverall(r.overall) ? ["final-v4", CAMPUS_RULES, r.report_version] : []),
 ]);
 
 function rememberReference(r: ReportDto, epoch: string, lists: ReferenceLists) {

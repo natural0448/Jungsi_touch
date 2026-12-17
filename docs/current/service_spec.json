@@ -363083,6 +363083,13 @@
         "REQ-12"
       ],
       "summary": "담은 학교 줄에 수능 성분 비교 배지가 붙으면 아래 수능 성분만 비교 문구를 숨겨 두 번 나오지 않게"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "추천 규칙 판 6(서버 dep_r158·dep_pro_r125): 옛 판 저장본 카드 보류·전문가 다시 찾기, 응답 안 어긋난 학과 빼기, 캐시 열쇠 교체"
     }
   ],
   "p1_recruitment_score_review_verification": {

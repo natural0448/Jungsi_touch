@@ -17,7 +17,7 @@ const teacher = { final: true, canEdit: true, enabled: true }, reader = { final:
 
 test("09-1 담당 교사·옛 판 no_match·widened 없음 → 한 번 다시 찾기, 지금 판으로 바뀐 뒤에는 안 찾음", () => {
   const old = res({ state: "no_match", items: [], rules: CAMPUS_RULES - 1 });
-  assert.deepEqual(proCampusRefind(old, teacher), { refind: true, hideOld: false });
+  assert.deepEqual(proCampusRefind(old, teacher), { refind: true, hideOld: true }); // 2026-12-17 규칙 6: 다시 찾는 동안 옛 카드 감춤
   assert.deepEqual(proCampusRefind(res({ state: "no_match", items: [], rules: CAMPUS_RULES }), teacher), { refind: false, hideOld: false });
   // 한 번만: 성적·규칙 판 열쇠를 sessionStorage 에 남기고, 남아 있으면 건너뛴다(실패해도 다시 돌지 않음)
   assert.match(page, /keySuffix=\{`:rules\$\{CAMPUS_RULES\}`\}/);
