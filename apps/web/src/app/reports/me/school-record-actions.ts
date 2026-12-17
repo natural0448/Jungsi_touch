@@ -2,8 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { AccessDenied, ConnectionError, getCaller, source } from "@/lib/api";
-import { DED_KEYS, SCHOOL_RECORD_ERROR, checkDeduction, checkSchoolRecordValue, deductionKey, fieldOf, groupTitle, schoolRecordsOf } from "@/lib/school-record";
-import type { DeductionInput } from "@/lib/school-record";
+import { CALC_KEYS, DED_KEYS, SCHOOL_RECORD_ERROR, calcKey, checkCalc, checkDeduction, checkSchoolRecordValue, deductionKey, fieldOf, groupTitle, schoolRecordsOf } from "@/lib/school-record";
+import type { CalcInput, DeductionInput } from "@/lib/school-record";
 import { bumpSchoolRecordToken } from "@/lib/school-record-token";
 import { page } from "@/lib/routes";
 import { EXAM } from "@/lib/exam";
@@ -30,7 +30,7 @@ export async function saveSchoolRecord(_prev: SchoolRecordState, fd: FormData): 
   const one = fd.get("mode") === "one";
   if (one) raw.value = String(fd.get("value") ?? "");
   // 2026-12-17 서버 dep_r165: 상지대 출결 감점 칸
-  if (one) for (const k of DED_KEYS) { const v = fd.get(k); if (typeof v === "string") raw[k] = v; }
+  if (one) for (const k of [...DED_KEYS, ...CALC_KEYS]) { const v = fd.get(k); if (typeof v === "string") raw[k] = v; }
   const fail = (error: string): SchoolRecordState => ({ ok: false, error, values: raw });
   if (!/^[0-9]{3}$/.test(schoolId) || !/^[A-Za-z0-9-]{8,80}$/.test(idem)) return fail("화면을 새로 고친 뒤 다시 저장해 주세요.");
   const src = source();
@@ -51,6 +51,12 @@ export async function saveSchoolRecord(_prev: SchoolRecordState, fd: FormData): 
   if (one) {
     const f = fieldOf(school);
     if (!f || !f.input_open) return fail("이 학교는 아직 입력할 수 없습니다. 화면을 새로 고쳐 주세요.");
+    // 2026-12-18 서버 dep_r166: 원자료 학교(광주대·호남대)는 calc 만(value·deduction 같이 보내면 422)
+    if (f.calc) {
+      const c = checkCalc(f.calc.mode, (k) => raw[k] ?? "");
+      if (!c.ok) return fail(c.error);
+      return send(src, caller, schoolId, { calc: c.value }, JSON.stringify([schoolId, "calc", calcKey(c.value)]), idem, fail);
+    }
     const r = checkSchoolRecordValue(f, raw.value);
     if (!r.ok) return fail(r.error);
     if (r.value === null) return fail("점수를 넣어 주세요.");
@@ -74,7 +80,7 @@ export async function saveSchoolRecord(_prev: SchoolRecordState, fd: FormData): 
 
 async function send(
   src: ReturnType<typeof source>, caller: Awaited<ReturnType<typeof getCaller>>, schoolId: string,
-  payload: { values: Record<string, string | null> } | { value: string | null; deduction?: DeductionInput }, body: string, idem: string, fail: (e: string) => SchoolRecordState,
+  payload: { values: Record<string, string | null> } | { value: string | null; deduction?: DeductionInput } | { calc: CalcInput }, body: string, idem: string, fail: (e: string) => SchoolRecordState,
 ): Promise<SchoolRecordState> {
   let res;
   try {

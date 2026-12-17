@@ -363118,6 +363118,13 @@
         "REQ-12"
       ],
       "summary": "상지대 넣을 점수 문구를 교과 점수로"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "광주대·호남대 내신 원자료 입력 칸(점수는 서버 계산)"
     }
   ],
   "p1_recruitment_score_review_verification": {

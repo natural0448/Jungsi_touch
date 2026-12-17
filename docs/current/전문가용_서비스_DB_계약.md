@@ -1255,4 +1255,4 @@ DB 적용: APPLIED_ADDITIVE_SCHEMA_READBACK / 별도 소스 등록: CODE_REGISTE
 ]
 ```
 
-<!-- jungsi:generated spec_sha256=146d7b58555d29f180308123fda3d19a52488364fd295f051073e6cb0e748db2 -->
+<!-- jungsi:generated spec_sha256=d1cbc23c2b2326b73588ef2f3e80bb2432d1c8b6dbce2356f53a02e6bc56e3df -->

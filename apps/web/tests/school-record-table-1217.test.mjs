@@ -39,7 +39,7 @@ test("화면: 어디서 계산·확인 중 접힘·상태·저장 확인·결과
   assert.match(s, /이 학교 학과 \$\{n\}곳이 다시 판정됩니다/);
   assert.match(s, /\{list\.length\}곳\{done > 0 && ` · 입력함 \$\{done\}`\}/);
   const form = read("src/app/reports/me/school-record-field-form.tsx");
-  assert.match(form, /입력함 \{entered\}점 · /);
+  assert.match(form, /입력함 \{entered\}점(\{f\.calc \? " \(대학 계산\)" : ""\})? · /);
   assert.match(form, /className="sr-st need">입력 전/);
   assert.match(form, /저장 뒤 정정 <b>\{after\}회<\/b> 남음/);
   assert.match(form, /className="sr-err" role="alert"/);

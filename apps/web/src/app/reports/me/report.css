@@ -577,6 +577,11 @@
 .rp .sr-row .sj-foot{flex-basis:100%}
 .rp .sr-row .sj-now{margin:0;font-weight:700;color:var(--ink)}
 .rp .sr-row .sj-now.need{color:var(--risk)}
+/* 2026-12-18 서버 dep_r166: 원자료 입력(광주대·호남대) */
+.rp .sr-row .sr-calc-note{font-size:13px;color:var(--ink-2)}
+.rp .sr-row .sj-ded legend small{margin-left:6px;font-weight:400;color:var(--ink-2);font-size:13px}
+.rp .sr-row .sj-chk{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--ink);cursor:pointer}
+.rp .sr-row .sj-n input[name="calc_average"]{width:84px}
 .et .sr-confirm-dlg .sr-confirm-big{font-size:20px!important;font-weight:800;color:var(--deep)}
 .et .sr-confirm-dlg .sr-confirm-big .num{color:var(--brand)}
 .rp .sr-closed{margin-top:12px;border:1px dashed var(--line);border-radius:var(--r-sm)}

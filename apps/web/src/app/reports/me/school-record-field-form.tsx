@@ -4,8 +4,9 @@ import { useActionState, useRef, useState } from "react";
 import Link from "@/components/link";
 import { saveSchoolRecord, type SchoolRecordState } from "./school-record-actions";
 import { SangjiDeduction } from "./sangji-deduction";
+import { CalcFields } from "./calc-fields";
 import {
-  SANGJI_NEED_DEDUCTION, checkDeduction, checkSchoolRecordValue, correctionsAfterSave, deductionText, correctionsLeft, fieldCapText, fieldRange, allowedFull, fieldValueText, fieldWhat, schoolRecordLocked, valueText,
+  HN_OVER_CAP, SANGJI_NEED_DEDUCTION, calcText, checkCalc, checkDeduction, checkSchoolRecordValue, correctionsAfterSave, deductionText, correctionsLeft, fieldCapText, fieldRange, allowedFull, fieldValueText, fieldWhat, schoolRecordLocked, valueText,
   type SchoolRecordFieldDto, type SchoolRecordSchoolDto,
 } from "@/lib/school-record";
 
@@ -27,6 +28,7 @@ export function SchoolRecordFieldForm({ s, f, idem, action = saveSchoolRecord, h
   const [err, setErr] = useState<string | null>(null);
   const [pick, setPick] = useState<string | null>(null);
   const [pickDed, setPickDed] = useState<string | null>(null);
+  const [blocked, setBlocked] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const dlg = useRef<HTMLDialogElement>(null);
   const locked = schoolRecordLocked(s);
@@ -39,6 +41,15 @@ export function SchoolRecordFieldForm({ s, f, idem, action = saveSchoolRecord, h
 
   const check = () => {
     const fd = new FormData(form.current!);
+    // 2026-12-18 서버 dep_r166: 원자료 학교(광주대·호남대)는 점수 칸 없이 원자료만 보낸다
+    if (f.calc) {
+      const c = checkCalc(f.calc.mode, (k) => String(fd.get(k) ?? ""));
+      if (!c.ok) return setErr(c.error);
+      setErr(null);
+      setPick(null);
+      setPickDed(calcText(c.value));
+      return dlg.current?.showModal();
+    }
     const r = checkSchoolRecordValue(f, String(fd.get("value") ?? ""));
     if (!r.ok) return setErr(r.error);
     if (r.value === null) return setErr("점수를 넣어 주세요.");
@@ -78,7 +89,7 @@ export function SchoolRecordFieldForm({ s, f, idem, action = saveSchoolRecord, h
 
       <div className="c-input">
         <span className="sr-inp">
-          <input
+          {!f.calc && <input
             name="value"
             inputMode="decimal"
             autoComplete="off"
@@ -87,25 +98,32 @@ export function SchoolRecordFieldForm({ s, f, idem, action = saveSchoolRecord, h
             onChange={() => setErr(null)}
             aria-invalid={errText ? true : undefined}
             aria-label={`${s.school} ${fieldWhat(f)}`}
-          />
-          {cap && <span className="sr-cap">/ {cap}</span>}
-          {!locked && <button type="button" className="btn p" onClick={check} disabled={pending}>{pending ? "저장 중" : entered ? "고쳐 저장" : "저장"}</button>}
+          />}
+          {f.calc && <span className="sr-calc-note">원자료 입력 뒤 저장</span>}
+          {cap && !f.calc && <span className="sr-cap">/ {cap}</span>}
+          {!locked && <button type="button" className="btn p" onClick={check} disabled={pending || (!!f.calc && blocked)}>{pending ? "저장 중" : entered ? "고쳐 저장" : "저장"}</button>}
         </span>
         {errText && <p className="sr-err" role="alert">{errText}</p>}
         {locked && <p className="sr-lock">저장 4번(첫 입력 1회·정정 3회)을 모두 써서 더 고칠 수 없습니다.</p>}
       </div>
 
       {/* 2026-12-17 서버 dep_r164: 간격이 고르지 않은 허용 값(광주여 교과+출결 합계)은 마우스를 올리면 전체 */}
-      <div className="c-hint" title={allowedFull(f) ?? undefined}><span className="c-lb">가능한 점수</span>{fieldRange(f) || "-"}</div>
+      <div className="c-hint" title={allowedFull(f) ?? undefined}><span className="c-lb">가능한 점수</span>{f.calc ? "대학 방식 자동 계산" : fieldRange(f) || "-"}</div>
 
       <div className="c-state">
         {entered ? (
-          <span className="sr-st done">입력함 {entered}점 · {left === null ? "한도 없음" : locked ? "정정 횟수 소진" : `정정 ${left}회 남음`}</span>
+          <span className="sr-st done">입력함 {entered}점{f.calc ? " (대학 계산)" : ""} · {left === null ? "한도 없음" : locked ? "정정 횟수 소진" : `정정 ${left}회 남음`}</span>
+        ) : f.calc?.hold === "over_cap" ? (
+          <span className="sr-st need" title={HN_OVER_CAP}>저장함 · 판정 미반영</span>
         ) : (
           <span className="sr-st need">입력 전</span>
         )}
       </div>
 
+      {f.calc && (
+        <CalcFields calc={f.calc} values={state && !state.ok ? state.values : undefined} disabled={locked || pending}
+          onChange={() => setErr(null)} onBlocked={setBlocked} />
+      )}
       {/* 2026-12-17 서버 dep_r165: 상지대 교과점수 계산·출결 감점(줄 전체 폭) */}
       {f.deduction && (
         <SangjiDeduction ded={f.deduction} values={state && !state.ok ? state.values : undefined} disabled={locked || pending}
@@ -120,8 +138,8 @@ export function SchoolRecordFieldForm({ s, f, idem, action = saveSchoolRecord, h
 
       <dialog ref={dlg} className="sf-dialog sr-confirm-dlg" aria-labelledby={`sr-c-${s.school_id}`}>
         <div className="sf-dialog-in">
-          <h3 id={`sr-c-${s.school_id}`}>이 점수로 저장할까요?</h3>
-          <p className="sr-confirm-big"><b>{s.school}</b> <span className="num">{pick}점</span></p>
+          <h3 id={`sr-c-${s.school_id}`}>{f.calc ? "이 내용으로 저장할까요?" : "이 점수로 저장할까요?"}</h3>
+          <p className="sr-confirm-big"><b>{s.school}</b> {pick !== null && <span className="num">{pick}점</span>}</p>
           <p className="sf-dialog-note">{fieldWhat(f)}</p>
           {pickDed && <p className="sf-dialog-note">{pickDed}</p>}
           <p>{after === null ? "관리자 미리보기 계정이라 저장 횟수 한도가 없습니다." : <>저장 뒤 정정 <b>{after}회</b> 남음{after === 0 && " · 이번이 마지막 저장"}</>}</p>

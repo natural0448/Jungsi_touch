@@ -30,7 +30,7 @@ export interface ProSource {
   /** 2026-12-17 dep_pro_r117: 학생 대학별 내신(개인용과 같은 jungsi.school-record/v1). school_id 없으면 학교 한 칸(field)만 */
   schoolRecords?(caller: Caller, orgId: string, studentId: string, examId: string, packVersion: string, stage: string, schoolId?: string): Promise<unknown>;
   /** 학교 한 칸 저장(담당 교사만). 학교마다 입력 1 + 정정 3 */
-  saveSchoolRecord?(caller: Caller, orgId: string, studentId: string, body: { exam_id: string; pack_version: string; stage: string; school_record: { school_id: string; value: string; deduction?: import("@/lib/school-record").DeductionInput } }, key: string): Promise<Result<unknown>>;
+  saveSchoolRecord?(caller: Caller, orgId: string, studentId: string, body: { exam_id: string; pack_version: string; stage: string; school_record: { school_id: string; value: string; deduction?: import("@/lib/school-record").DeductionInput } | { school_id: string; calc: import("@/lib/school-record").CalcInput } }, key: string): Promise<Result<unknown>>;
   /** pro.overall.analyze — 저장한 성적으로 전체 위치(새 리포트 판) */
   analyzeOverall(caller: Caller, orgId: string, studentId: string, profileId: string, expectedProfileVersion: string | number, key: string): Promise<Result<{ report: ReportDto }>>;
   listReports(caller: Caller, orgId: string, studentId: string): Promise<ProStudentReportPageDto>;

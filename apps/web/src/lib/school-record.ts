@@ -53,6 +53,8 @@ export type SchoolRecordFieldDto = {
   zero_allowed?: boolean;
   /** 2026-12-17 서버 dep_r165: 상지대 출결 감점 */
   deduction?: DeductionFieldDto | null;
+  /** 2026-12-18 서버 dep_r166: 원자료 입력 학교(광주대·호남대). 있으면 점수 칸 대신 원자료 칸 */
+  calc?: CalcFieldDto | null;
 };
 export type SchoolRecordsDto = {
   format: "jungsi.school-record/v1";
@@ -257,6 +259,7 @@ export function fieldOf(s: SchoolRecordSchoolDto): SchoolRecordFieldDto | null {
     value: sn(f.value),
     zero_allowed: f.zero_allowed === true,
     deduction: deductionFieldOf(f.deduction),
+    calc: calcFieldOf(f.calc),
   };
 }
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100));
@@ -337,8 +340,10 @@ export function componentPlain(c: string | null | undefined): string {
   return uniq.length > 1 ? `${uniq.join("+")} 합산` : `${uniq[0]} 점수`;
 }
 /** '넣을 점수' 칸: '교과+출결 합산 300점 만점' */
-export function fieldWhat(f: Pick<SchoolRecordFieldDto, "component" | "cap"> & { deduction?: DeductionFieldDto | null }): string {
+export function fieldWhat(f: Pick<SchoolRecordFieldDto, "component" | "cap"> & { deduction?: DeductionFieldDto | null; calc?: CalcFieldDto | null }): string {
   const cap = fieldCapText(f);
+  // 2026-12-18 서버 dep_r166: 원자료 학교는 대학 계산 점수
+  if (f.calc) return cap ? `대학 계산 점수 ${cap}점 만점` : "대학 계산 점수";
   // 2026-12-17 서버 dep_r165: 상지대는 숫자 칸이 교과점수만(출결은 아래 감점 칸)
   if (f.deduction) return cap ? `교과 점수 ${cap}점 만점` : "교과 점수";
   return cap ? `${componentPlain(f.component)} ${cap}점 만점` : componentPlain(f.component);
@@ -477,3 +482,81 @@ export function deductionText(d: SangjiDeductionSource): string {
   return `대학 확인 감점 ${p}점`;
 }
 export const SANGJI_NEED_DEDUCTION = "출결 감점을 넣어야 내신이 반영됩니다";
+
+/* ── 2026-12-18 서버 dep_r166·dep_pro_r132: 원자료 입력(광주대 032·호남대 182). 점수는 서버가 계산, 직접 점수는 422 ── */
+export type CalcMode = "gw_domestic" | "hn_domestic2015";
+export type CalcFieldDto = { mode: CalcMode; source: Record<string, unknown> | null; hold: "over_cap" | null };
+export type CalcInput =
+  | { kind: "domestic"; average: string; absent: number; school_violence: false }
+  | { kind: "domestic2015"; average: string; career: ("A" | "B" | "C")[]; units70: boolean };
+
+export function calcFieldOf(v: unknown): CalcFieldDto | null {
+  const c = v as { mode?: unknown; source?: unknown; hold?: unknown } | null | undefined;
+  if (!c || typeof c !== "object" || (c.mode !== "gw_domestic" && c.mode !== "hn_domestic2015")) return null;
+  const source = c.source && typeof c.source === "object" && !Array.isArray(c.source) ? (c.source as Record<string, unknown>) : null;
+  return { mode: c.mode, source, hold: c.hold === "over_cap" ? "over_cap" : null };
+}
+/** 평균등급: 1~9, 소수 둘째 자리까지 */
+const GRADE = /^[1-9](?:\.[0-9]{1,2})?$/;
+const gradeOk = (t: string) => GRADE.test(t) && Number(t) >= 1 && Number(t) <= 9;
+
+export const CALC_KEYS = ["calc_kind", "calc_average", "calc_absent", "calc_violence", "calc_career1", "calc_career2", "calc_career3", "calc_units70"] as const;
+export const GW_EXCLUDED = "검정고시·외국고·학폭 감점 해당자는 대학 환산 결과 확인이 필요해 수능 성분으로만 비교합니다";
+export const HN_EXCLUDED = "2015 개정 교육과정 이전 학력·검정고시는 대학 환산 결과 확인이 필요해 수능 성분으로만 비교합니다";
+export const HN_OVER_CAP = "가산 합이 30점을 넘어 대학 환산 결과 확인 필요, 수능 성분으로만 비교";
+
+/** 양식 값 → 저장 본문 calc. 대상 밖(검정고시·외국고·학폭 감점·2015 이전)은 저장하지 않는다 */
+export function checkCalc(mode: CalcMode, get: (k: string) => string): { ok: true; value: CalcInput } | { ok: false; error: string } {
+  const kind = get("calc_kind").trim();
+  const avg = get("calc_average").trim();
+  if (mode === "gw_domestic") {
+    if (kind !== "domestic") return { ok: false, error: kind ? GW_EXCLUDED : "학력 구분을 골라 주세요." };
+    if (get("calc_violence") === "on") return { ok: false, error: GW_EXCLUDED };
+    if (!gradeOk(avg)) return { ok: false, error: "평균등급을 1~9 사이, 소수 둘째 자리까지 넣어 주세요." };
+    const a = get("calc_absent").trim();
+    if (a === "") return { ok: false, error: "결석일수를 넣어 주세요. 없으면 0을 넣습니다." };
+    if (!/^[0-9]{1,3}$/.test(a)) return { ok: false, error: "결석일수는 0 이상의 정수로 넣어 주세요." };
+    return { ok: true, value: { kind: "domestic", average: avg, absent: Number(a), school_violence: false } };
+  }
+  if (kind !== "domestic2015") return { ok: false, error: kind ? HN_EXCLUDED : "학력 구분을 골라 주세요." };
+  if (!gradeOk(avg)) return { ok: false, error: "평균등급을 1~9 사이, 소수 둘째 자리까지 넣어 주세요." };
+  const career: ("A" | "B" | "C")[] = [];
+  for (const k of ["calc_career1", "calc_career2", "calc_career3"]) {
+    const t = get(k).trim();
+    if (t === "") continue;
+    if (t !== "A" && t !== "B" && t !== "C") return { ok: false, error: "진로선택 성취도는 A·B·C 가운데 골라 주세요." };
+    career.push(t);
+  }
+  const u = get("calc_units70").trim();
+  if (u !== "yes" && u !== "no") return { ok: false, error: "이수단위 합이 70 이상인지 골라 주세요." };
+  return { ok: true, value: { kind: "domestic2015", average: avg, career, units70: u === "yes" } };
+}
+/** 요청 지문용 */
+export const calcKey = (c: CalcInput) =>
+  c.kind === "domestic" ? `gw${c.average.replace(".", "p")}a${c.absent}` : `hn${c.average.replace(".", "p")}c${c.career.join("") || "0"}u${c.units70 ? 1 : 0}`;
+/** 확인 창 한 줄 */
+export function calcText(c: CalcInput): string {
+  if (c.kind === "domestic") return `국내고 · 평균등급 ${c.average} · 결석 ${c.absent}일`;
+  return `2015 개정 국내고 · 평균등급 ${c.average} · 진로선택 ${c.career.length ? c.career.join("·") : "없음"} · 이수단위 70 ${c.units70 ? "이상" : "미만"}`;
+}
+/** 저장된 원자료(source)를 양식 초깃값으로 */
+export function calcDefaults(c: CalcFieldDto): Record<string, string> {
+  const s = c.source ?? {};
+  const str = (v: unknown) => (typeof v === "string" || typeof v === "number" ? String(v) : "");
+  const out: Record<string, string> = {};
+  if (s.kind === "domestic" || s.kind === "domestic2015") out.calc_kind = String(s.kind);
+  if (s.average !== undefined) out.calc_average = str(s.average);
+  if (s.absent !== undefined) out.calc_absent = str(s.absent);
+  if (Array.isArray(s.career)) s.career.slice(0, 3).forEach((x, i) => { out[`calc_career${i + 1}`] = str(x); });
+  if (typeof s.units70 === "boolean") out.calc_units70 = s.units70 ? "yes" : "no";
+  return out;
+}
+/** 서버 계산 내역 한 줄(있는 항목만): 교과·출결·진로·단위 가산 */
+export function calcBreakdown(c: CalcFieldDto): string | null {
+  const s = c.source;
+  if (!s) return null;
+  const n = (v: unknown) => (typeof v === "string" && /^-?[0-9]{1,4}(?:\.[0-9]{1,4})?$/.test(v)) || (typeof v === "number" && Number.isFinite(v)) ? String(v) : null;
+  const parts = ([["course", "교과"], ["attendance", "출결"], ["career_points", "진로"], ["units_points", "단위 가산"]] as const)
+    .map(([k, l]) => { const v = n(s[k]); return v === null ? null : `${l} ${v}`; }).filter(Boolean);
+  return parts.length ? parts.join(" + ") : null;
+}
