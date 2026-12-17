@@ -54,6 +54,13 @@ export function agreeFinalCampus(r: ReportDto, value: Campus | null): Campus | n
   const cards = raw.filter((w) => !!w && ok(w.offering_id) && isCode(w.band_code) && LABEL[w.band_code] === w.band_label && agrees(w.offering_id, w.band_code)
     && (w.band_code !== "stable" || w.wildcard_group === "medical" || w.wildcard_group === "pharmacy"));
   const lost = value.state === "ready" && items.length === 0;
+  // 2026-12-17 화면팀 확인: 첫 열기 '비교를 끝내지 못함' 원인 구분용(학과 번호·성적 없이 건수만)
+  const rowsIn = value.items.reduce((n, x) => n + x.target_offerings.length, 0), rowsOut = items.reduce((n, x) => n + x.target_offerings.length, 0);
+  if (rowsIn !== rowsOut || raw.length !== cards.length || value.state !== "ready") {
+    try {
+      console.info(`[jungsi-campus] agree state=${value.state} reason=${value.reason ?? "-"} rules=${value.rules ?? 0} items=${value.items.length}->${lost ? 0 : items.length} rows=${rowsIn}->${rowsOut} cards=${raw.length}->${cards.length} deny=${deny.size} stages=${stage.size}`);
+    } catch { /* 기록 실패는 화면에 영향 없음 */ }
+  }
   return {
     ...(lost ? { ...value, ...campusUnavailable() } : { ...value, items }),
     ...(wild ? { wildcards: { ...wild, cards, ...(raw.length > 0 && cards.length === 0 ? { state: "unavailable" as const } : {}) } } : {}),

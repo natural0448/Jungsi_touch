@@ -39,6 +39,7 @@ import { ReferenceGroups } from "./reference-groups";
 import { CsatGroups } from "./csat-groups";
 import { CsatCandidates } from "./csat-candidates";
 import { CampusRecommendationPanel } from "./campus-recommendation-panel";
+import { CampusRetry } from "./campus-retry";
 import { FinalWildcardDeck } from "./final-wildcards";
 import { currentCampusRecommendation } from "@/lib/p4-campus-recommendation.dto";
 import { csatView } from "@/lib/provisional-view";
@@ -154,6 +155,8 @@ async function Body({ src, caller, sp }: { src: JungsiSource; caller: Caller; sp
     const {campus,notes} = csatFinalOnly(report) ? await personalCampus(agreeFinalCampus(report, base) ?? campusUnavailable()) : {campus:base,notes:{}};
     // 2026-12-12 실채점 와일드카드(W1): 추천과 같은 응답으로 온다. 자리는 기존처럼 오른쪽 칸(좁은 화면은 아래)
     const finalWild = csatFinalOnly(report) ? campus?.wildcards ?? null : null;
+    // 2026-12-17: 첫 열기 비교 실패면 한 번만 다시 불러온다(campus-retry.tsx)
+    const retry = csatFinalOnly(report) && campus?.state === "unavailable" && campus.reason === "comparison_unavailable" ? <CampusRetry k={`${report.report_id}:${report.report_version}`} /> : null;
     // 2026-12-13: 학교별 기준 판정 대학 검색 칸은 4페이지에서 뺐다(5페이지 검색에서 확인)
     let csat: ReturnType<typeof csatView> = { universities: [], outsideBand: 0, judged: 0 };
     try {
@@ -170,7 +173,7 @@ async function Body({ src, caller, sp }: { src: JungsiSource; caller: Caller; sp
           {campus ? (
             <div className={finalWild ? "fv-grid" : undefined}>
               <section className="fv-main fv-refmode" aria-label="유리한 대학">
-                <CampusRecommendationPanel notes={notes} value={campus} catalogHref={`${route.path}?view=catalog`} favs={(await myFavorites())?.ids ?? null} final={csatFinalOnly(report)} />
+                {retry}<CampusRecommendationPanel notes={notes} value={campus} catalogHref={`${route.path}?view=catalog`} favs={(await myFavorites())?.ids ?? null} final={csatFinalOnly(report)} />
               </section>
               {finalWild && (
                 <aside className="fv-side" aria-label="와일드카드">
@@ -197,7 +200,7 @@ async function Body({ src, caller, sp }: { src: JungsiSource; caller: Caller; sp
             {campus ? (
               // 2026-12-02 대표 결정: 기본 추천 자리의 교체. 자료가 없거나 일부만 와도 기존 도전·핵심·여유로 대신하지 않는다.
               // 학과별 전체 판정은 '전국 대학·학과 보기'(?view=catalog)에서 본다
-              <CampusRecommendationPanel notes={notes} value={campus} catalogHref={`${route.path}?view=catalog`} favs={favs} final={csatFinalOnly(report)} />
+              <>{retry}<CampusRecommendationPanel notes={notes} value={campus} catalogHref={`${route.path}?view=catalog`} favs={favs} final={csatFinalOnly(report)} /></>
             ) : (
               <>
                 {/* 가채점 후보(도전·핵심·여유, 2026-11-23 대표님 결정) — 아래 7단계 목록과 같은 판정으로 묶는다 */}

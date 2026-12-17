@@ -80,3 +80,13 @@ test("전문가 ②: 옛 판은 다시 찾는 동안·실패해도 옛 카드 �
   assert.match(ops, /\(hit\.rules \?\? 0\) < CAMPUS_RULES/);
   assert.match(ops, /"final-v4", CAMPUS_RULES/);
 });
+
+test("첫 열기 비교 실패면 한 번만 다시 불러오고, 뺀 건수를 기록한다", () => {
+  const r = read("src/app/admissions/favorable/campus-retry.tsx");
+  assert.match(r, /sessionStorage\.getItem\(key\)\) return;/);
+  assert.match(r, /setTimeout\(\(\) => router\.refresh\(\), 1500\)/);
+  const p = read("src/app/admissions/favorable/page.tsx");
+  assert.match(p, /campus\.reason === "comparison_unavailable" \? <CampusRetry k=\{`\$\{report\.report_id\}:\$\{report\.report_version\}`\} \/>/);
+  assert.equal((p.match(/\{retry\}<CampusRecommendationPanel/g) ?? []).length, 2);
+  assert.match(read("src/lib/final-campus-agreement.ts"), /\[jungsi-campus\] agree state=/);
+});
