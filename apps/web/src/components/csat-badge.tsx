@@ -6,7 +6,8 @@ import { csatGainTone, type CsatGainTone } from "@/lib/report-pure";
 import { csatComboNote } from "@/lib/csat-combo";
 import { CSAT_SCOPE_BASIS_NOTE, csatScopeBasis } from "@/lib/csat-scope-basis";
 import { generalBasis } from "@/lib/medical-general-basis";
-import { SCHOOL_RECORD_APPLIED_NOTE, assumptionDetail, assumptionLine, isSchoolRecordApplied, recordAssumptionOf, schoolRecordSplit } from "@/lib/school-record";
+import { SCHOOL_RECORD_APPLIED_NOTE, assumptionDetail, assumptionLine, isRecordEstimate, isSchoolRecordApplied, recordAssumptionOf, schoolRecordSplit } from "@/lib/school-record";
+import { SrInputHint, SrInputLink } from "./sr-input";
 
 /*
   수능 가채점 7단계 배지(3페이지 유리한 대학 찾기·4페이지 가능성 보기 공용, 2026-11-23 4페이지로 옮김).
@@ -21,10 +22,10 @@ export function CsatScore({ band, final = false }: { band?: ReferenceBandDto | n
   const split = schoolRecordSplit(band);
   if (split) return (
     <span className="score" title={split.assumed
-      ? `대학 환산 총점입니다. 수능 반영분 ${split.csat}점에 학생부 가정 점수 ${split.record}점을 더했습니다(에듀터치 추정).`
+      ? `대학 환산 총점입니다. 수능 반영분 ${split.csat}점에 학생부 ${split.word} 점수 ${split.record}점을 더했습니다(에듀터치 추정).`
       : `대학 환산 총점입니다. 성적표 성적을 이 대학 방식으로 계산한 수능 반영분 ${split.csat}점에 입력한 내신 ${split.record}점을 더했습니다.`}>
       <b className="num">{split.total}</b>
-      <small className="sr-split">{split.assumed ? `(수능 ${split.csat} + 학생부 ${split.record} 가정)` : `(수능 ${split.csat} + 내신 ${split.record})`}</small>
+      <small className="sr-split">{split.assumed ? `(수능 ${split.csat} + 학생부 ${split.record} ${split.word})` : `(수능 ${split.csat} + 내신 ${split.record})`}</small>
     </span>
   );
   const range = s.low === s.high ? s.low : `${s.low}~${s.high}`;
@@ -63,10 +64,14 @@ export function CsatBadge({ band, id, final = false }: { band?: ReferenceBandDto
   const ra = recordAssumptionOf(band);
   if (ra) {
     const note = `${assumptionDetail(ra)} 에듀터치 추정`;
-    return <><span className={`st ${tone.cls}`} title={`${note} ${title}`}>{csatBandText(band)}</span><small className="sr-tag ra" title={note}>정성 가정</small><small className="ra-line">{assumptionLine(ra)}</small></>;
+    // 2026-12-17 r2.1: 정량 추정(157행)은 '학생부 추정' + 내신 입력 링크
+    const est = isRecordEstimate(ra);
+    return <><span className={`st ${tone.cls}`} title={`${note} ${title}`}>{csatBandText(band)}</span><small className="sr-tag ra" title={note}>{est ? "학생부 추정" : "정성 가정"}</small>{est && id && <SrInputLink id={id} />}<small className="ra-line">{assumptionLine(ra)}</small></>;
   }
   // 2026-12-17: 내신을 넣어 판정한 줄은 단계 옆에 '내신 반영'
-  return sr ? <><span className={`st ${tone.cls}`} title={title}>{csatBandText(band)}</span><small className="sr-tag" title={SCHOOL_RECORD_APPLIED_NOTE}>내신 반영</small></> : <span className={`st ${tone.cls}`} title={title}>{csatBandText(band)}</span>;
+  if (sr) return <><span className={`st ${tone.cls}`} title={title}>{csatBandText(band)}</span><small className="sr-tag" title={SCHOOL_RECORD_APPLIED_NOTE}>내신 반영</small></>;
+  // 2026-12-17 담당자 회신 r2.1: 내신을 안 넣은 학생부 반영 줄(수능 성분 7단계)은 입력칸이 열린 곳만 '수능 성분 비교' + '내신 넣으면 반영'
+  return <><span className={`st ${tone.cls}`} title={title}>{csatBandText(band)}</span>{band.score_scope === "csat_component" && id && <SrInputHint id={id} />}</>;
 }
 
 /** 가채점 환산 유불리 보기 값(서버 dep_r31 school_gain). 보류 모집단위(held)·값 없음이면 null */

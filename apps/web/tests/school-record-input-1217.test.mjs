@@ -62,7 +62,7 @@ test("입력하기 연결·내신 반영 판정", () => {
 test("2페이지: 실채점 리포트에 '대학별 내신 점수' 영역, 안내 문구", () => {
   const p = read("src/app/reports/me/page.tsx");
   assert.match(p, /stage === "final" && !provisional && \([\s\S]*<SchoolRecords /);
-  assert.match(read("src/lib/school-record.ts"), /합격선은 학생부 만점의 98\.5%로 가정했습니다/);
+  assert.match(read("src/lib/school-record.ts"), /내신을 넣기 전에는 수능 성분만 비교합니다\. 넣으면 그 점수로 다시 판정합니다/);
   const f = read("src/app/reports/me/school-record-form.tsx");
   assert.match(f, /저장 후 정정은 <b>\{after\}회<\/b> 남습니다/);
   assert.match(f, /disabled=\{locked \|\| pending\}/);

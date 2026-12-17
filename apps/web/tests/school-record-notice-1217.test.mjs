@@ -19,7 +19,7 @@ test("알림 창은 입력 칸이 열려 있고 값이 빈 학교만, 0곳이면
 
 test("알림 문구·단추·주소 정리", () => {
   const n = read("src/app/reports/me/school-record-notice.tsx");
-  assert.ok(n.includes("아래 대학은 학생부 점수를 함께 반영합니다. 대학 어디가 성적 분석, 대학별 성적 산출기로 계산한 학교별 점수를 넣어야 지원 가능성이 나옵니다."));
+  assert.ok(n.includes("아래 대학은 학생부 점수를 함께 반영합니다. 대학 어디가 성적 분석, 대학별 성적 산출기로 계산한 학교별 점수를 넣으면 그 점수로 다시 판정합니다."));
   assert.ok(n.includes("내신 점수 입력하기"));
   assert.match(n, /외 \$\{rest\}곳/);
   assert.match(n, /searchParams\.delete\("scored"\)/);

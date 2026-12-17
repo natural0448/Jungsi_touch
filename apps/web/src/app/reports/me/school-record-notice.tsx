@@ -28,12 +28,12 @@ export function SchoolRecordNotice({ schools, where, href }: { schools: string[]
     <dialog ref={ref} className="sf-dialog sr-notice" aria-labelledby="sr-notice-h">
       <div className="sf-dialog-in">
         <h3 id="sr-notice-h">성적 저장 완료</h3>
-        <p>아래 대학은 학생부 점수를 함께 반영합니다. 대학 어디가 성적 분석, 대학별 성적 산출기로 계산한 학교별 점수를 넣어야 지원 가능성이 나옵니다.</p>
+        <p>아래 대학은 학생부 점수를 함께 반영합니다. 대학 어디가 성적 분석, 대학별 성적 산출기로 계산한 학교별 점수를 넣으면 그 점수로 다시 판정합니다.</p>
         <p className="sr-notice-list">
           {shown.join(", ")}
           {rest > 0 && ` 외 ${rest}곳`}
         </p>
-        <p className="sf-dialog-note">입력 전에는 이 대학들은 {where}에 &lsquo;내신 입력 필요&rsquo;로 나옵니다.</p>
+        <p className="sf-dialog-note">내신을 넣기 전에는 {where}에서 수능 성분만 비교합니다.</p>
         <div className="sf-dialog-acts">
           <button type="button" className="btn t" onClick={() => ref.current?.close()}>닫기</button>
           <a

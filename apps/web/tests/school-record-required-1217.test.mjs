@@ -43,5 +43,5 @@ test("모르는 사유는 오류 없이 건너뛴다(판정 준비 중)", () => 
 });
 
 test("안내 화면 표시 목록에도 있다", () => {
-  assert.match(readFileSync(new URL("../src/app/guide/page.tsx", import.meta.url), "utf8"), /label: "내신 입력 필요"/);
+  assert.match(readFileSync(new URL("../src/app/guide/page.tsx", import.meta.url), "utf8"), /label: "수능 성분 비교"/);
 });

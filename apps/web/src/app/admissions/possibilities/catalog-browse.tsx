@@ -907,7 +907,8 @@ function StatusChips({ cur, destination, final = false }: { cur: Query; destinat
           전체
         </Link>
         {/* '합격선 대비 위치'·'그 밖'은 필터로 쓰지 않는다(2026-11-24 대표님) */}
-        {STATUS_KEYS.filter((k) => k !== "line" && k !== "other" && (k !== "record" || final)).map((k) => (
+        {/* 2026-12-17 담당자 회신 r2.1(서버 dep_r156): 내신 미입력 판정을 다시 열어 '내신 입력 필요' 칩을 걷었다 */}
+        {STATUS_KEYS.filter((k) => k !== "line" && k !== "other" && k !== "record").map((k) => (
           <Link key={k} href={link({ st: toggleStatus(cur.st, k), open: undefined })} className={on.has(k) ? "on" : undefined} aria-pressed={on.has(k)} scroll={false}>
             {statusLabel(k, final)}
           </Link>

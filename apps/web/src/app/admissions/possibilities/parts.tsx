@@ -24,7 +24,8 @@ import { POSITION_LINE_DESC, POSITION_NONE_DESC, positionNoneLabel, positionNote
 import { ckuOfficialHistory } from "@/lib/cku-official-history";
 import { REFERENCE_PERCENTILE_NOTE, REFERENCE_PERCENTILE_TITLE, referencePercentText } from "@/lib/reference-percentile";
 import { page } from "@/lib/routes";
-import { SCHOOL_RECORD_RANK_NOTE, assumptionDetail, isSchoolRecordApplied, recordAssumptionOf, schoolRecordHref, schoolRecordSplit } from "@/lib/school-record";
+import { SrInputLink } from "@/components/sr-input";
+import { SCHOOL_RECORD_RANK_NOTE, assumptionDetail, isRecordEstimate, isSchoolRecordApplied, recordAssumptionOf, schoolRecordHref, schoolRecordSplit } from "@/lib/school-record";
 import { SchoolReflectedLine } from "@/components/school-reflected";
 import { IssueItem } from "./recruit-parts";
 import { YearEvidence } from "./p1-year-cell";
@@ -214,10 +215,10 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
           {s ? (
             <>
               <div className="big num">{s.central ?? range}</div>
-              {split && <p className="key num">{split.assumed ? `수능 ${split.csat} + 학생부 ${split.record} 가정` : `수능 ${split.csat} + 내신 ${split.record}`}</p>}
+              {split && <p className="key num">{split.assumed ? `수능 ${split.csat} + 학생부 ${split.record} ${split.word}` : `수능 ${split.csat} + 내신 ${split.record}`}</p>}
               <p>
                 {s.central !== null && s.low !== s.high && <>범위 {range} · </>}
-                <span className="tag">{srApplied ? "수능 반영분 + 입력 내신" : split?.assumed ? "수능 반영분 + 학생부 가정" : "학교 수능 반영분"} · 2027 {EXAM}</span>
+                <span className="tag">{srApplied ? "수능 반영분 + 입력 내신" : split?.assumed ? `수능 반영분 + 학생부 ${split.word}` : "학교 수능 반영분"} · 2027 {EXAM}</span>
               </p>
               <p>{final ? "성적표 성적을 이 대학 방식으로 계산한 값입니다." : "가채점 성적을 이 대학 방식으로 계산한 값입니다. 성적표가 나오면 달라질 수 있습니다."}</p>
             </>
@@ -283,7 +284,9 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
               </div>
               <p>{component ? "수능 반영분 기준입니다. 전형 전체의 최종 판정은 제공하지 않습니다." : tone.desc}</p>
               {srApplied && <p className="key">입력한 내신 점수를 함께 넣어 판정했습니다. 자동 추천·와일드카드에는 넣지 않습니다.</p>}
-              {ra && <p className="key ra-detail"><span className="sr-tag ra">정성 가정</span> {assumptionDetail(ra)} <small>에듀터치 추정</small></p>}
+              {ra && <p className="key ra-detail"><span className="sr-tag ra">{isRecordEstimate(ra) ? "학생부 추정" : "정성 가정"}</span> {assumptionDetail(ra)} <small>에듀터치 추정</small></p>}
+              {/* 2026-12-17 담당자 회신 r2.1: 내신 입력칸이 열린 학생부 반영 줄(미입력)은 2페이지 그 학교로 */}
+              {band?.score_scope === "csat_component" && !srApplied && <SrInputLink id={o.offering_id} wrap />}
               {why?.exact && <p className="key num">{why.exact}</p>}
               {upper && <p>{final ? "대학 환산 기준에 따라" : "가채점 점수 범위에 따라"} {tone.label}부터 {upper.label}까지 나옵니다.</p>}
             </>

@@ -84,21 +84,30 @@ export function recordAssumptionOf(b: { record_assumption?: unknown } | null | u
   if (!CENTS.test(a.cap) || !CENTS.test(a.assumed) || cents(a.assumed) > cents(a.cap)) return null;
   return { component: a.component.trim(), cap: a.cap, assumed: a.assumed, in_total: a.in_total };
 }
-/** 4페이지 줄 아래 한 줄: '학생부 98.5/100점 가정' */
-export const assumptionLine = (a: RecordAssumption) => `학생부 ${short(cents(a.assumed))}/${short(cents(a.cap))}점 가정`;
+/**
+ * 2026-12-17 담당자 회신 r2.1(서버 dep_r156): 같은 record_assumption 모양으로 두 가지가 온다.
+ * 정성평가 학교(143행)는 '가정', 공식 기본점이 확인된 정량 학교(157행, 내신 미입력)는 '추정'. 반영 요소 이름으로 가른다(정성은 평가·정성·예상)
+ */
+export const isRecordEstimate = (a: RecordAssumption) => !/평가|정성|예상/.test(a.component);
+export const recordWord = (a: RecordAssumption) => (isRecordEstimate(a) ? "추정" : "가정");
+/** 4페이지 줄 아래 한 줄: '학생부 98.5/100점 가정'(정량 추정은 '추정') */
+export const assumptionLine = (a: RecordAssumption) => `학생부 ${short(cents(a.assumed))}/${short(cents(a.cap))}점 ${recordWord(a)}`;
 /** 서울대 정성 가정(기본 + 평가) 덧붙임 */
 function snuParts(a: RecordAssumption): string {
   const c = cents(a.cap), v = cents(a.assumed);
+  if (c === 2000 && v === 1993) return "(기본 15점 + 평가 4.93점)";
+  if (c === 4000 && v === 3985) return "(기본 30점 + 평가 9.85점)";
   if (c === 2000 && v === 1970) return "(기본 15점 + 평가 4.7점)";
   if (c === 4000 && v === 3940) return "(기본 30점 + 평가 9.4점)";
   return "";
 }
 /** 상세 문장(견본 승인안). 끝의 '에듀터치 추정'은 화면이 따로 붙인다 */
 export function assumptionDetail(a: RecordAssumption): string {
+  if (isRecordEstimate(a)) return `${a.component || "학생부"} ${short(cents(a.cap))}점 중 ${short(cents(a.assumed))}점 추정(대학 공식 기본점 기준). 판정은 수능 성분으로 본 결과입니다. 내신을 넣으면 그 점수로 다시 판정합니다.`;
   return `${a.component || "학생부"} ${short(cents(a.cap))}점 중 ${short(cents(a.assumed))}점 가정${snuParts(a)}. 합격선 학생도 같은 점수로 보고 수능 성적만으로 비교한 결과입니다. 실제 평가 점수에 따라 달라질 수 있습니다.`;
 }
 
-export function schoolRecordSplit(b: SplitBand): { total: string; csat: string; record: string; assumed: boolean } | null {
+export function schoolRecordSplit(b: SplitBand): { total: string; csat: string; record: string; assumed: boolean; word: "가정" | "추정" } | null {
   // 정성 가정 학교 중 총점에 가정 점수를 더한 줄(in_total)도 같은 모양 — 더한 값은 assumed
   const ra = recordAssumptionOf(b);
   const assumed = !isSchoolRecordApplied(b) && !!ra?.in_total;
@@ -107,12 +116,12 @@ export function schoolRecordSplit(b: SplitBand): { total: string; csat: string; 
   if (typeof total !== "string" || typeof pts !== "string" || !CENTS.test(total) || !CENTS.test(pts)) return null;
   const c = cents(total) - cents(pts);
   if (c < 0) return null;
-  return { total, csat: (c / 100).toFixed(2), record: short(cents(pts)), assumed };
+  return { total, csat: (c / 100).toFixed(2), record: short(cents(pts)), assumed, word: ra && assumed ? recordWord(ra) : "가정" };
 }
 /** 내신 넣은 줄의 위치·유불리는 수능 반영분 분포 기준(다른 지원자 학생부 자료 없음) */
 export const SCHOOL_RECORD_RANK_NOTE = "수능 반영분 기준";
 
-export const SCHOOL_RECORD_INTRO = "대학별 환산 방식으로 계산한 학생부 점수를 입력합니다. 합격선은 학생부 만점의 98.5%로 가정했습니다.";
+export const SCHOOL_RECORD_INTRO = "내신을 넣기 전에는 수능 성분만 비교합니다. 넣으면 그 점수로 다시 판정합니다. 공식 기본점이 확인된 학교는 추정 학생부 점수를 함께 보입니다.";
 
 /** 응답 모양 확인. 맞지 않으면 null(화면은 '불러오지 못함' 한 줄) */
 export function schoolRecordsOf(v: unknown): SchoolRecordsDto | null {

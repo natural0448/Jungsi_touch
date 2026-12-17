@@ -91,7 +91,7 @@ export async function SchoolRecords({ src, caller, picked: pickedBase, pickedExt
     <Shell>
       {pending.length > 0 && <SchoolRecordNotice schools={pending} where={where} href="#school-record" />}
       <p className="sr-lead">
-        학생부 점수를 함께 반영하는 학교는 대학별로 계산한 내신 점수를 넣어야 지원 가능성이 나옵니다.
+        학생부 점수를 함께 반영하는 학교입니다. 내신을 넣기 전에는 수능 성분만 비교합니다. 넣으면 그 점수로 다시 판정합니다.
         {needed > 0 && <> 아직 넣지 않은 학교 <b className="num">{needed}</b>곳.</>}
       </p>
       <details className="sr-how">
