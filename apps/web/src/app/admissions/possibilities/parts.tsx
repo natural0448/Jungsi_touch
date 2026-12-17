@@ -133,8 +133,10 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
   const EXAM = final ? "실채점" : "가채점";
   // 판정 보류 모집단위(lib/csat-held.ts): 환산점수만 보이고 단계는 내지 않는다
   const id = o.offering_id;
-  const component = policy && (policy==="component" || band?.score_scope==="csat_component");
-  const denied = policy==="axis" || (policy==="component" && band?.score_scope!=="csat_component");
+  // 2026-12-18 하태성 님 지적(서버 dep_r167): 내신 넣은 줄(school_record_applied)은 판정이 있는 줄 — 목록(mine-parts)과 같게 막지 않는다
+  const srIn = isSchoolRecordApplied(band);
+  const component = !srIn && policy && (policy==="component" || band?.score_scope==="csat_component");
+  const denied = !srIn && (policy==="axis" || (policy==="component" && band?.score_scope!=="csat_component"));
   const judged = band && !band.held && !denied ? band : null;
   const caution = policy && conditions(id);
   const empty = policy && gaps[id];
@@ -278,14 +280,14 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
           )}
         </section>
         <section className="card" aria-label="지원가능성">
-          <h3>{component ? "수능 성분 비교" : "지원가능성"}</h3>
+          <h3>{srIn ? "내신 반영 판정" : component ? "수능 성분 비교" : "지원가능성"}</h3>
           {judged && tone ? (
             <>
               <div>
                 <span className={`st ${tone.cls}`} title={tone.desc}>{upper ? `${tone.label}~${upper.label}` : tone.label}</span>
               </div>
               <p>{component ? "수능 반영분 기준입니다. 전형 전체의 최종 판정은 제공하지 않습니다." : tone.desc}</p>
-              {srApplied && <p className="key">입력한 내신 점수를 함께 넣어 판정했습니다. 자동 추천·와일드카드에는 넣지 않습니다.</p>}
+              {srApplied && <p className="key">수능 반영분과 입력한 내신 점수를 합한 총점으로 판정했습니다. 자동 추천·와일드카드에는 넣지 않습니다.</p>}
               {isTwoLanesDiffer(band) && <p className="key">{TWO_LANES_NOTE}</p>}
               {ra && <p className="key ra-detail"><span className="sr-tag ra">{isRecordEstimate(ra) ? "학생부 추정" : "정성 가정"}</span> {assumptionDetail(ra)} <small>에듀터치 추정</small></p>}
               {/* 2026-12-17 담당자 회신 r2.1: 내신 입력칸이 열린 학생부 반영 줄(미입력)은 2페이지 그 학교로 */}

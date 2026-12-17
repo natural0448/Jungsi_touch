@@ -363132,6 +363132,13 @@
         "REQ-12"
       ],
       "summary": "호남대 계산 내역 단위 가산 칸 이름 맞춤"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "내신 넣은 줄 4페이지 상세 판정 표시"
     }
   ],
   "p1_recruitment_score_review_verification": {
