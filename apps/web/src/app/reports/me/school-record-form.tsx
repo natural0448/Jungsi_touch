@@ -60,7 +60,7 @@ export function SchoolRecordForm({ s, idem }: { s: SchoolRecordSchoolDto; idem: 
               ) : (
                 <input
                   name={name}
-                  inputMode="decimal"
+                  inputMode={Number(g.min) < 0 ? "text" : "decimal"}
                   defaultValue={def}
                   disabled={locked || pending}
                   placeholder={g.cap !== null && g.cap !== undefined ? `${String(g.min ?? 0)}~${String(g.cap)}` : undefined}

@@ -25,3 +25,22 @@ test("원자료 칸은 학교 번호가 아니라 서버 field.calc 유무로만
   assert.match(f, /\{!f\.calc && <input/);
   assert.doesNotMatch(f, /school_id === "(032|182|054|083)"/);
 });
+
+// 2026-12-18 서버 dep_r179: 음수(경기대 하한 -0.5 · 만점 5) 입력
+import { checkSchoolRecordValue, fieldHint } from "../src/lib/school-record.ts";
+test("음수: 절댓값 기준 사사오입·범위 검사·안내", () => {
+  assert.equal(round2("-0.255"), "-0.26");
+  assert.equal(round2("-0.254"), "-0.25");
+  assert.equal(round2("-0.004"), "0.00");
+  assert.equal(round2("-0.5"), "-0.5");
+  const kg = { allowed: [], min: "-0.5", cap: "5", step: null };
+  assert.deepEqual(checkSchoolRecordValue(kg, "-0.5"), { ok: true, value: "-0.5" });
+  assert.deepEqual(checkSchoolRecordValue(kg, "-0.25"), { ok: true, value: "-0.25" });
+  assert.deepEqual(checkSchoolRecordValue(kg, "-0.504"), { ok: true, value: "-0.504" });
+  assert.equal(checkSchoolRecordValue(kg, "-0.505").ok, false);
+  assert.equal(checkSchoolRecordValue(kg, "-1").ok, false);
+  assert.equal(checkSchoolRecordValue(kg, "4.9").ok, true);
+  assert.equal(checkSchoolRecordValue(kg, "--1").ok, false);
+  assert.equal(checkSchoolRecordValue({ allowed: [], min: "0", cap: "100", step: null }, "-1").ok, false);
+  assert.match(fieldHint(kg), /-0\.5~5/);
+});

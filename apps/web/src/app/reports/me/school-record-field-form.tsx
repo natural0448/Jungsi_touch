@@ -91,7 +91,8 @@ export function SchoolRecordFieldForm({ s, f, idem, action = saveSchoolRecord, h
         <span className="sr-inp">
           {!f.calc && <input
             name="value"
-            inputMode="decimal"
+            // 2026-12-18 dep_r179: 하한이 음수인 학교(경기대 -0.5)는 '-'를 칠 수 있는 자판(휴대폰 소수 자판에는 '-'가 없다)
+            inputMode={Number(f.min) < 0 ? "text" : "decimal"}
             autoComplete="off"
             defaultValue={def}
             disabled={locked || pending}
