@@ -14,7 +14,7 @@ const ports = new Map([
   ["@/lib/candidate-eligibility", new URL("candidate-eligibility.ts", src).href],
   ["@/lib/p4-campus-recommendation.dto", new URL("p4-campus-recommendation.dto.ts", src).href],
   ["@/lib/api", data("export class AccessDenied extends Error{}; export class ConnectionError extends Error{};")],
-  ["@/lib/api/pro-source", data("export const proSource = () => globalThis.__proP4AttendanceSource; export const validId = () => true;")],
+  ["@/lib/api/pro-source", data("export const proSource = () => globalThis.__proP4AttendanceSource; export const validId = () => true; export const proStudentGen = async () => \"g1\";")],
   ["@/lib/exam", data("export const EXAM = {}; export const stageOf = () => null; export const provisionalReportsLocked = () => false;")],
   ["@/lib/dto", data("export const isProvisionalOverall = () => false;")],
   ["@/lib/pro-access", data("export const proAccess = async () => [];")],

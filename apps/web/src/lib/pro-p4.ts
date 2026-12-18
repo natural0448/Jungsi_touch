@@ -2,7 +2,7 @@ import { schoolDisplayOf, withYearCuts } from "@/lib/report-pure";
 import { blockedCandidateIds, confirmedIneligibleIds, holdIneligibleBand, withCandidateEligibility } from "@/lib/candidate-eligibility";
 import "server-only";
 import { AccessDenied, ConnectionError, type Caller } from "@/lib/api";
-import { proSource, validId } from "@/lib/api/pro-source";
+import { proSource, proStudentGen, validId } from "@/lib/api/pro-source";
 import { isProvisionalOverall } from "@/lib/dto";
 import type { CandidatesDto, CatalogSearchDto, CsatMinimum, OfferingDto, OverallAnalysisDto, ReferenceBandDto, ReferenceUniversityGroupDto, ReportDto } from "@/lib/dto";
 import { EXAM, provisionalReportsLocked, stageOf, type InputStage } from "@/lib/exam";
@@ -213,7 +213,8 @@ export async function proP4(caller: Caller, v: ProStudentView, req: { offering_i
   const analyze = () => src.analyzeP4(caller, v.svc.org_id, v.student.student_id, body, crypto.randomUUID());
   let out: P4Result;
   const epoch = await proCsatEpoch();
-  const mk = epoch === null ? null : await p4Key(["pro-p4-v1", v.svc.org_id, v.student.student_id, shown.report_id, shown.revision_id, shown.profile_id, req, epoch]);
+  const gen = epoch === null ? null : await proStudentGen(v.svc.org_id, v.student.student_id);
+  const mk = epoch === null || gen === null ? null : await p4Key(["pro-p4-v2", v.svc.org_id, v.student.student_id, shown.report_id, shown.revision_id, shown.profile_id, req, epoch, gen]);
   try {
     const remembered = mk === null ? null : await recallP4(mk);
     let r = remembered ?? (await analyze());

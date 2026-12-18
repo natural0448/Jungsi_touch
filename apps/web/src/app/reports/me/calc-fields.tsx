@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { DS_CAREER, DS_COURSE, DS_EXCLUDED, GW_EXCLUDED, HN_EXCLUDED, HN_OVER_CAP, calcBreakdown, calcDefaults, type CalcFieldDto } from "@/lib/school-record";
+import { SCU_EXCLUDED, SCU_GRADES, SCU_YEARS, DS_CAREER, DS_COURSE, DS_EXCLUDED, GW_EXCLUDED, HN_EXCLUDED, HN_OVER_CAP, calcBreakdown, calcDefaults, type CalcFieldDto } from "@/lib/school-record";
 
 /**
  * 2026-12-18 서버 dep_r166·dep_pro_r132: 원자료 입력(광주대·호남대). 점수는 서버가 계산한다(직접 점수는 422).
@@ -31,6 +31,41 @@ export function CalcFields({ calc, value, values, disabled, onChange, onBlocked 
     </label>
   );
   const done = calcBreakdown(calc);
+
+  // 2026-12-18 서울기독대 083(scu_csat2): 학년별 등급별 과목 수 27칸 + 출결 2칸, 모두 필수
+  if (calc.mode === "scu_csat2") {
+    const num = (name: string, aria: string) => (
+      <input name={name} inputMode="numeric" autoComplete="off" defaultValue={init[name] ?? ""} disabled={disabled} onChange={onChange} aria-label={aria} />
+    );
+    return (
+      <div className="c-ded sj">
+        <fieldset className="sj-ded" disabled={disabled}>
+          <legend>원자료 입력 <small>점수는 대학 방식으로 자동 계산</small></legend>
+          <input type="hidden" name="calc_kind" value="scu2027" />
+          <p className="sj-foot">학교생활기록부 과목별 석차등급을 보고 등급마다 과목 수(이수단위 아님)를 넣기. 해당 과목이 없는 등급은 0</p>
+          <div className="sj-scu-wrap">
+            <table className="sj-scu">
+              <thead><tr><th scope="col">학년</th>{SCU_GRADES.map((g) => <th key={g} scope="col">{g}등급</th>)}</tr></thead>
+              <tbody>
+                {SCU_YEARS.map(([y, label, what]) => (
+                  <tr key={y}><th scope="row">{label}<small>{what}</small></th>
+                    {SCU_GRADES.map((g) => <td key={g}>{num(`calc_y${y}g${g}`, `${label} ${g}등급 과목 수`)}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="sj-row">
+            <label className="sj-n"><span>미인정 결석 일수</span>{num("calc_absent", "미인정(사고) 결석 일수")}</label>
+            <label className="sj-n"><span>미인정 지각·조퇴·결과 합</span>{num("calc_late", "미인정(사고) 지각·조퇴·결과 합계 횟수")}</label>
+            <small className="sj-foot">지각·조퇴·결과 3회는 결석 1일로 계산. 학년마다 석차등급 과목이 1개 이상 있어야 계산</small>
+          </div>
+          <p className="sj-foot">{SCU_EXCLUDED}</p>
+          {done && <p className="sj-now">대학 계산: {done}{value ? ` → ${value}점` : ""}</p>}
+        </fieldset>
+      </div>
+    );
+  }
 
   // 2026-12-18 덕성여대 7001(ds_csat2): 등급 구간별 이수단위 5칸 + 진로선택 성취도별 3칸, 모두 필수
   if (calc.mode === "ds_csat2") {

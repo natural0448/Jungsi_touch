@@ -268,6 +268,8 @@ async function studentGen(orgId: string, id: string): Promise<string | null> {
   await putGen(orgId, id, g);
   return g;
 }
+/** 2026-12-18 서버 r171: 내신 저장 뒤 4P 기억을 다시 쓰지 않게 열쇠에 넣는 학생 변경 표시 */
+export const proStudentGen = (orgId: string, id: string) => studentGen(orgId, id);
 async function studentGet<T>(caller: Caller, orgId: string, id: string, path: string): Promise<T | null> {
   const g = await studentGen(orgId, id);
   if (!g || !caller.accessToken) return get<T>(caller, path);

@@ -229,6 +229,7 @@ class DeletionAuthority:
 def registry_history_errors(before,after):
     args=['rev-list','--reverse','--topo-order',after]
     if before and before!=ZERO:args+=['--not',before]
+    elif before==ZERO:args+=['--not','--remotes=origin']  # 새 브랜치: 이미 origin 에 있는 옛 이력(깨진 service_spec.json 5e55e9dd 등)은 다시 보지 않는다(12-18 하태성 님 허락)
     args+=['--'];errors=[]
     for commit in git(*args).decode().split():
         if not git('ls-tree',commit,'--',SPEC_PATH):continue
@@ -248,6 +249,7 @@ def inspect_deletion_events(branch,before,after,*,staged=False):
     else:
         args=['rev-list','--reverse','--topo-order',after]
         if before and before!=ZERO:args+=['--not',before]
+        elif before==ZERO:args+=['--not','--remotes=origin']
         args+=['--']
         for commit in git(*args).decode().split():
             parents=git('rev-list','--parents','-n','1',commit,'--').decode().split()[1:]

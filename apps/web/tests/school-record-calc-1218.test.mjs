@@ -87,3 +87,20 @@ test("덕성: 진로 빈칸은 0이 아님 — '진로선택 과목 없음'을 �
   assert.deepEqual(checkCalc("ds_csat2", form({ ...base, calc_nocareer: "on" })).value.career, { A: 0, B: 0, C: 0 });
   assert.equal(calcDefaults({ mode: "ds_csat2", hold: null, source: { career_units: { A: 0, B: 0, C: 0 } } }).calc_nocareer, "on");
 });
+
+test("서울기독 scu_csat2: 27칸·출결 2칸 필수, 학년 합 0이면 막음, 원자료 되살림·내역", async () => {
+  const { SCU_GRADES } = await import("../src/lib/school-record.ts");
+  const full = { calc_absent: "0", calc_late: "2" };
+  for (const y of [1, 2, 3]) for (const g of SCU_GRADES) full[`calc_y${y}g${g}`] = g === 2 ? "3" : "0";
+  const ok = checkCalc("scu_csat2", form(full));
+  assert.equal(ok.ok, true);
+  assert.deepEqual(ok.value.y3, { g1: 0, g2: 3, g3: 0, g4: 0, g5: 0, g6: 0, g7: 0, g8: 0, g9: 0 });
+  assert.equal(ok.value.late, 2);
+  assert.equal(checkCalc("scu_csat2", form({ ...full, calc_y2g5: "" })).ok, false);
+  assert.equal(checkCalc("scu_csat2", form({ ...full, calc_late: "" })).ok, false);
+  assert.match(checkCalc("scu_csat2", form({ ...full, calc_y2g2: "0" })).error, /2학년에 석차등급 과목이 없으면/);
+  const src = { mode: "scu_csat2", hold: null, source: { kind: "scu2027", year_grades: [{ g1: 2 }, { g2: 1 }, { g3: 4 }], year_avg: ["160.0", "156.0", "152.0"], course_points: "155.6", absent: 0, late: 2, attendance_days: 0, attendance: "40" } };
+  const d = calcDefaults(src);
+  assert.equal(d.calc_y1g1, "2"); assert.equal(d.calc_y3g3, "4"); assert.equal(d.calc_late, "2");
+  assert.equal(calcBreakdown(src), "학년 평균 160.0·156.0·152.0 → 교과 155.6 + 출결 40");
+});

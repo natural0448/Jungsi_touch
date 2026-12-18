@@ -595,3 +595,10 @@
   .rp .sr-row .c-lb{display:inline-block;min-width:72px;margin-right:6px;font-size:13px;color:var(--ink-2)}
   .rp .sr-row .c-state{order:-1;justify-self:start}
 }
+/* 2026-12-18 서울기독대 scu_csat2 학년×등급 과목 수 표 */
+.rp .sr-row .sj-scu-wrap{overflow-x:auto;max-width:100%}
+.rp .sr-row .sj-scu{border-collapse:collapse;font-size:13px}
+.rp .sr-row .sj-scu th,.rp .sr-row .sj-scu td{padding:3px 4px;text-align:center;color:var(--ink-2);font-weight:600}
+.rp .sr-row .sj-scu tbody th{text-align:left;white-space:nowrap;color:var(--ink)}
+.rp .sr-row .sj-scu tbody th small{display:block;font-weight:400;color:var(--ink-2);font-size:12px}
+.rp .sr-row .sj-scu input{width:44px;padding:5px 4px;border:1.5px solid var(--line);border-radius:var(--r-sm);font-size:15px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg)}

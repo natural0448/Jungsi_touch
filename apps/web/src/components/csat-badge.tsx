@@ -6,7 +6,7 @@ import { csatGainTone, type CsatGainTone } from "@/lib/report-pure";
 import { csatComboNote } from "@/lib/csat-combo";
 import { CSAT_SCOPE_BASIS_NOTE, csatScopeBasis } from "@/lib/csat-scope-basis";
 import { generalBasis } from "@/lib/medical-general-basis";
-import { SCHOOL_RECORD_APPLIED_NOTE, assumptionDetail, assumptionLine, isRecordEstimate, isSchoolRecordApplied, isTwoLanesDiffer, recordAssumptionOf, schoolRecordSplit, splitText, TWO_LANES_NOTE } from "@/lib/school-record";
+import { SCHOOL_RECORD_APPLIED_NOTE, schoolRecordAutoNote, assumptionDetail, assumptionLine, isRecordEstimate, isSchoolRecordApplied, isTwoLanesDiffer, recordAssumptionOf, schoolRecordSplit, splitText, TWO_LANES_NOTE } from "@/lib/school-record";
 import { SrInputHint, SrInputLink } from "./sr-input";
 
 /*
@@ -63,7 +63,7 @@ export function CsatBadge({ band, id, final = false }: { band?: ReferenceBandDto
   // 2026-11-25: 유불리와 합친 한 줄 해석('하향인데 불리' 같은 조합이 모순으로 읽히지 않게)
   const combo = csatComboNote(band.code, band.upper_code, csatGainView(band)?.tone);
   const sr = isSchoolRecordApplied(band);
-  const title = (sr ? `${SCHOOL_RECORD_APPLIED_NOTE} ` : "") + (med ? `${med.note} ` : "") + scope + (upper
+  const title = (sr ? `${SCHOOL_RECORD_APPLIED_NOTE} ${schoolRecordAutoNote(band)} ` : "") + (med ? `${med.note} ` : "") + scope + (upper
     ? `${final ? "대학 환산 기준" : "가채점 점수"}에 따라 ${BAND[band.code].label}부터 ${BAND[upper].label}까지 나옵니다. 지원 자격은 모집요강에서 확인하세요`
     : `${tone.desc} 지원 자격은 모집요강에서 확인하세요`) + (combo ? ` ${combo}` : "");
   // 2026-12-13 하태성 님 지적: 목록 배지 뒤 근거 꼬리표(수능 기준·유사 학과 기준·일반전형 기준·비교)를 뺀다. 근거는 상세 설명과 마우스 설명에
@@ -78,7 +78,7 @@ export function CsatBadge({ band, id, final = false }: { band?: ReferenceBandDto
   // 2026-12-17 서버 dep_r164: 두 계산 방식 단계가 달라 입력 내신을 반영하지 않은 줄(광주여)
   if (isTwoLanesDiffer(band)) return <><span className={`st ${tone.cls}`} title={`${TWO_LANES_NOTE}. ${title}`}>{csatBandText(band)}</span><small className="sr-tag" title={TWO_LANES_NOTE}>내신 미반영</small></>;
   // 2026-12-17: 내신을 넣어 판정한 줄은 단계 옆에 '내신 반영'
-  if (sr) return <><span className={`st ${tone.cls}`} title={title}>{csatBandText(band)}</span><small className="sr-tag" title={SCHOOL_RECORD_APPLIED_NOTE}>내신 반영</small></>;
+  if (sr) return <><span className={`st ${tone.cls}`} title={title}>{csatBandText(band)}</span><small className="sr-tag" title={`${SCHOOL_RECORD_APPLIED_NOTE} ${schoolRecordAutoNote(band)}`}>내신 반영</small></>;
   // 2026-12-17 담당자 회신 r2.1: 내신을 안 넣은 학생부 반영 줄(수능 성분 7단계)은 입력칸이 열린 곳만 '수능 성분 비교' + '내신 넣으면 반영'
   return <><span className={`st ${tone.cls}`} title={title}>{csatBandText(band)}</span>{band.score_scope === "csat_component" && id && <SrInputHint id={id} />}</>;
 }

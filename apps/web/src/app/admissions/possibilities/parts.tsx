@@ -25,7 +25,7 @@ import { ckuOfficialHistory } from "@/lib/cku-official-history";
 import { REFERENCE_PERCENTILE_NOTE, REFERENCE_PERCENTILE_TITLE, referencePercentText } from "@/lib/reference-percentile";
 import { page } from "@/lib/routes";
 import { SrInputLink } from "@/components/sr-input";
-import { SCHOOL_RECORD_RANK_NOTE, assumptionDetail, isRecordEstimate, isSchoolRecordApplied, isTwoLanesDiffer, recordAssumptionOf, schoolRecordHref, schoolRecordSplit, splitText, supplementNote, TWO_LANES_NOTE } from "@/lib/school-record";
+import { SCHOOL_RECORD_RANK_NOTE, schoolRecordAutoNote, assumptionDetail, isRecordEstimate, isSchoolRecordApplied, isTwoLanesDiffer, recordAssumptionOf, schoolRecordHref, schoolRecordSplit, splitText, supplementNote, TWO_LANES_NOTE } from "@/lib/school-record";
 import { SchoolReflectedLine } from "@/components/school-reflected";
 import { IssueItem } from "./recruit-parts";
 import { YearEvidence } from "./p1-year-cell";
@@ -291,7 +291,7 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
                 <span className={`st ${tone.cls}`} title={tone.desc}>{upper ? `${tone.label}~${upper.label}` : tone.label}</span>
               </div>
               <p>{component ? "수능 반영분 기준입니다. 전형 전체의 최종 판정은 제공하지 않습니다." : tone.desc}</p>
-              {srApplied && <p className="key">수능 반영분과 입력한 내신 점수를 합한 총점으로 판정했습니다. 자동 추천·와일드카드에는 넣지 않습니다.</p>}
+              {srApplied && <p className="key">수능 반영분과 입력한 내신 점수를 합한 총점으로 판정했습니다. {schoolRecordAutoNote(band)}</p>}
               {isTwoLanesDiffer(band) && <p className="key">{TWO_LANES_NOTE}</p>}
               {ra && <p className="key ra-detail"><span className="sr-tag ra">{isRecordEstimate(ra) ? "학생부 추정" : "정성 가정"}</span> {assumptionDetail(ra)} <small>에듀터치 추정</small></p>}
               {/* 2026-12-17 담당자 회신 r2.1: 내신 입력칸이 열린 학생부 반영 줄(미입력)은 2페이지 그 학교로 */}

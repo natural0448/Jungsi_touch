@@ -63,10 +63,13 @@ export type SchoolRecordsDto = {
   schools: SchoolRecordSchoolDto[];
 };
 
-/** 서버가 학생 내신을 넣어 판정한 줄(band.score_scope). 자동 추천·와일드카드에는 오지 않는다 */
+/** 서버가 학생 내신을 넣어 판정한 줄(band.score_scope). 자동 추천은 band.automatic_candidate 를 따른다(서버 r171, 66 PK). 와일드카드는 제외 */
 export const SCHOOL_RECORD_APPLIED = "school_record_applied";
 export const isSchoolRecordApplied = (b: { score_scope?: string | null } | null | undefined) => b?.score_scope === SCHOOL_RECORD_APPLIED;
-export const SCHOOL_RECORD_APPLIED_NOTE = "입력한 대학별 내신 환산점수를 함께 넣어 판정했습니다. 이 줄은 자동 추천·와일드카드에 넣지 않습니다.";
+export const SCHOOL_RECORD_APPLIED_NOTE = "입력한 대학별 내신 환산점수를 함께 넣어 판정했습니다.";
+/** 2026-12-18 서버 r171: 자동 추천 여부는 서버 값(automatic_candidate)대로. 와일드카드는 늘 제외 */
+export const schoolRecordAutoNote = (b: { automatic_candidate?: boolean | null } | null | undefined) =>
+  b?.automatic_candidate === false ? "자동 추천·와일드카드에는 넣지 않습니다." : "와일드카드에는 넣지 않습니다.";
 /** 4페이지 '내신 입력 필요' 줄의 '입력하기' → 2페이지 그 학교 카드(모집단위 번호로 학교를 찾는다) */
 export const schoolRecordHref = (offeringId: string, base?: string) =>
   base ? `${base}${base.includes("?") ? "&" : "?"}sr=${encodeURIComponent(`o:${offeringId}`)}#school-record` : `/reports/me?sr=${encodeURIComponent(`o:${offeringId}`)}#school-record`;
@@ -484,16 +487,18 @@ export function deductionText(d: SangjiDeductionSource): string {
 export const SANGJI_NEED_DEDUCTION = "출결 감점을 넣어야 내신이 반영됩니다";
 
 /* ── 2026-12-18 서버 dep_r166·dep_pro_r132: 원자료 입력(광주대 032·호남대 182). 점수는 서버가 계산, 직접 점수는 422 ── */
-export type CalcMode = "gw_domestic" | "hn_domestic2015" | "ds_csat2";
+export type CalcMode = "gw_domestic" | "hn_domestic2015" | "ds_csat2" | "scu_csat2";
 export type CalcFieldDto = { mode: CalcMode; source: Record<string, unknown> | null; hold: "over_cap" | null };
 export type CalcInput =
   | { kind: "domestic"; average: string; absent: number; school_violence: false }
   | { kind: "domestic2015"; average: string; career: ("A" | "B" | "C")[]; units70: boolean }
-  | { kind: "ds2027"; course: { g12: number; g34: number; g567: number; g8: number; g9: number }; career: { A: number; B: number; C: number } };
+  | { kind: "ds2027"; course: { g12: number; g34: number; g567: number; g8: number; g9: number }; career: { A: number; B: number; C: number } }
+  | { kind: "scu2027"; y1: ScuYear; y2: ScuYear; y3: ScuYear; absent: number; late: number };
+export type ScuYear = { g1: number; g2: number; g3: number; g4: number; g5: number; g6: number; g7: number; g8: number; g9: number };
 
 export function calcFieldOf(v: unknown): CalcFieldDto | null {
   const c = v as { mode?: unknown; source?: unknown; hold?: unknown } | null | undefined;
-  if (!c || typeof c !== "object" || (c.mode !== "gw_domestic" && c.mode !== "hn_domestic2015" && c.mode !== "ds_csat2")) return null;
+  if (!c || typeof c !== "object" || (c.mode !== "gw_domestic" && c.mode !== "hn_domestic2015" && c.mode !== "ds_csat2" && c.mode !== "scu_csat2")) return null;
   const source = c.source && typeof c.source === "object" && !Array.isArray(c.source) ? (c.source as Record<string, unknown>) : null;
   return { mode: c.mode, source, hold: c.hold === "over_cap" ? "over_cap" : null };
 }
@@ -502,7 +507,8 @@ const GRADE = /^[1-9](?:\.[0-9]{1,2})?$/;
 const gradeOk = (t: string) => GRADE.test(t) && Number(t) >= 1 && Number(t) <= 9;
 
 export const CALC_KEYS = ["calc_kind", "calc_average", "calc_absent", "calc_violence", "calc_career1", "calc_career2", "calc_career3", "calc_units70",
-  "calc_g12", "calc_g34", "calc_g567", "calc_g8", "calc_g9", "calc_uA", "calc_uB", "calc_uC", "calc_nocareer"] as const;
+  "calc_g12", "calc_g34", "calc_g567", "calc_g8", "calc_g9", "calc_uA", "calc_uB", "calc_uC", "calc_nocareer", "calc_late",
+  ...([1, 2, 3] as const).flatMap((y) => ([1, 2, 3, 4, 5, 6, 7, 8, 9] as const).map((g) => `calc_y${y}g${g}` as const))] as const;
 export const GW_EXCLUDED = "검정고시·외국고·학폭 감점 해당자는 대학 환산 결과 확인이 필요해 수능 성분으로만 비교합니다";
 export const HN_EXCLUDED = "2015 개정 교육과정 이전 학력·검정고시는 대학 환산 결과 확인이 필요해 수능 성분으로만 비교합니다";
 /* 2026-12-18 덕성여대 7001(수능우수Ⅱ 자유전공) mode ds_csat2 — 서버 배포 전 준비. 요강 p.25~27 */
@@ -510,10 +516,32 @@ export const DS_EXCLUDED = "검정고시·국외고 출신은 대학 환산 결�
 export const DS_NO_CAREER_PICK = "진로선택 이수단위가 모두 0이면 '진로선택 과목 없음'을 골라 주세요.";
 export const DS_COURSE = [["calc_g12", "g12", "1·2등급"], ["calc_g34", "g34", "3·4등급"], ["calc_g567", "g567", "5~7등급"], ["calc_g8", "g8", "8등급"], ["calc_g9", "g9", "9등급"]] as const;
 export const DS_CAREER = [["calc_uA", "A", "A"], ["calc_uB", "B", "B"], ["calc_uC", "C", "C"]] as const;
+/* 2026-12-18 서울기독대 083(2959·2963) mode scu_csat2 — 서버 dep_r170. 과목 점수 164−4×등급, 학년 평균 0.3/0.3/0.4 + 출결 */
+export const SCU_EXCLUDED = "검정고시·비교내신·국외고 출신은 대학 환산 결과 확인이 필요해 수능 성분으로만 비교합니다";
+export const SCU_YEARS = [[1, "1학년", "석차등급이 나오는 전 교과"], [2, "2학년", "국어·영어 교과"], [3, "3학년", "국어·영어 교과"]] as const;
+export const SCU_GRADES = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 export const HN_OVER_CAP = "가산 합이 30점을 넘어 대학 환산 결과 확인 필요, 수능 성분으로만 비교";
 
 /** 양식 값 → 저장 본문 calc. 대상 밖(검정고시·외국고·학폭 감점·2015 이전)은 저장하지 않는다 */
 export function checkCalc(mode: CalcMode, get: (k: string) => string): { ok: true; value: CalcInput } | { ok: false; error: string } {
+  if (mode === "scu_csat2") {
+    const year = {} as Record<1 | 2 | 3, ScuYear>;
+    for (const [y, label] of SCU_YEARS) {
+      const o = {} as ScuYear; let sum = 0;
+      for (const g of SCU_GRADES) {
+        const t = get(`calc_y${y}g${g}`).trim();
+        if (t === "") return { ok: false, error: `${label} ${g}등급 과목 수를 넣어 주세요. 없으면 0을 넣습니다.` };
+        if (!/^[0-9]{1,3}$/.test(t)) return { ok: false, error: `${label} ${g}등급 과목 수는 0~999 정수로 넣어 주세요.` };
+        o[`g${g}`] = Number(t); sum += Number(t);
+      }
+      if (sum === 0) return { ok: false, error: `${label}에 석차등급 과목이 없으면 이 대학 방식으로 계산할 수 없습니다. ${SCU_EXCLUDED}` };
+      year[y] = o;
+    }
+    const a = get("calc_absent").trim(), l = get("calc_late").trim();
+    if (a === "" || l === "") return { ok: false, error: "미인정 결석 일수와 미인정 지각·조퇴·결과 횟수를 넣어 주세요. 없으면 0을 넣습니다." };
+    if (!/^[0-9]{1,3}$/.test(a) || !/^[0-9]{1,3}$/.test(l)) return { ok: false, error: "결석 일수와 지각·조퇴·결과 횟수는 0~999 정수로 넣어 주세요." };
+    return { ok: true, value: { kind: "scu2027", y1: year[1], y2: year[2], y3: year[3], absent: Number(a), late: Number(l) } };
+  }
   if (mode === "ds_csat2") {
     const units = (k: string, label: string): number | string => {
       const t = get(k).trim();
@@ -563,10 +591,15 @@ export function checkCalc(mode: CalcMode, get: (k: string) => string): { ok: tru
 }
 /** 요청 지문용 */
 export const calcKey = (c: CalcInput) =>
+  c.kind === "scu2027" ? `scu${[c.y1, c.y2, c.y3].map((y) => SCU_GRADES.map((g) => y[`g${g}`]).join("-")).join("_")}a${c.absent}l${c.late}` :
   c.kind === "ds2027" ? `ds${[c.course.g12, c.course.g34, c.course.g567, c.course.g8, c.course.g9].join("-")}c${[c.career.A, c.career.B, c.career.C].join("-")}` :
   c.kind === "domestic" ? `gw${c.average.replace(".", "p")}a${c.absent}` : `hn${c.average.replace(".", "p")}c${c.career.join("") || "0"}u${c.units70 ? 1 : 0}`;
 /** 확인 창 한 줄 */
 export function calcText(c: CalcInput): string {
+  if (c.kind === "scu2027") {
+    const yt = (y: ScuYear) => SCU_GRADES.filter((g) => y[`g${g}`] > 0).map((g) => `${g}등급 ${y[`g${g}`]}`).join("·");
+    return `1학년 ${yt(c.y1)} / 2학년 ${yt(c.y2)} / 3학년 ${yt(c.y3)} (과목 수) · 미인정 결석 ${c.absent}일 · 지각·조퇴·결과 ${c.late}회`;
+  }
   if (c.kind === "ds2027") {
     const cr = c.career.A + c.career.B + c.career.C;
     return `등급 과목 이수단위 1·2등급 ${c.course.g12} · 3·4등급 ${c.course.g34} · 5~7등급 ${c.course.g567} · 8등급 ${c.course.g8} · 9등급 ${c.course.g9} / 진로선택 ${cr ? `A ${c.career.A} · B ${c.career.B} · C ${c.career.C}` : "없음"}`;
@@ -584,6 +617,10 @@ export function calcDefaults(c: CalcFieldDto): Record<string, string> {
   if (s.absent !== undefined) out.calc_absent = str(s.absent);
   if (Array.isArray(s.career)) s.career.slice(0, 3).forEach((x, i) => { out[`calc_career${i + 1}`] = str(x); });
   if (typeof s.units70 === "boolean") out.calc_units70 = s.units70 ? "yes" : "no";
+  // 서울기독 scu_csat2: year_grades [{g1..g9} ×3]·late
+  const yg = s.year_grades;
+  if (Array.isArray(yg)) yg.slice(0, 3).forEach((y, i) => { if (y && typeof y === "object") for (const g of SCU_GRADES) { const v = (y as Record<string, unknown>)[`g${g}`]; if (v !== undefined) out[`calc_y${i + 1}g${g}`] = str(v); } });
+  if (s.late !== undefined) out.calc_late = str(s.late);
   // 덕성 ds_csat2: course_units·career_units
   const cu = s.course_units as Record<string, unknown> | undefined, ku = s.career_units as Record<string, unknown> | undefined;
   if (cu && typeof cu === "object") for (const [k, key] of DS_COURSE) if (cu[key] !== undefined) out[k] = str(cu[key]);
@@ -599,6 +636,11 @@ export function calcBreakdown(c: CalcFieldDto): string | null {
   const s = c.source;
   if (!s) return null;
   const n = (v: unknown) => (typeof v === "string" && /^-?[0-9]{1,4}(?:\.[0-9]{1,8})?$/.test(v)) || (typeof v === "number" && Number.isFinite(v)) ? String(v) : null;
+  if (c.mode === "scu_csat2") {
+    const ya = Array.isArray(s.year_avg) ? s.year_avg.map(n) : [], cp = n(s.course_points), at = n(s.attendance);
+    if (cp === null || at === null) return null;
+    return `${ya.length === 3 && ya.every((x) => x !== null) ? `학년 평균 ${ya.join("·")} → ` : ""}교과 ${cp} + 출결 ${at}`;
+  }
   if (c.mode === "ds_csat2") {
     const ca = n(s.course_avg), ka = n(s.career_avg), t = n(s.total1000);
     if (ca === null || t === null) return null;

@@ -13135,7 +13135,7 @@
             "layer": "planning_tool",
             "status": "shared_management_or_synthetic_CLI",
             "requirements": [],
-            "source_sha256": "c19bb1c4ec9e3282ded18f20d46ef4ae33e0c5a9f6547dac85c7383b81322085",
+            "source_sha256": "97a1f4160f128a761ca51c7c44f43bf2060cd4500d7e9f0c4e35cdfbe5b64b41",
             "symbols": [
               {
                 "kind": "class",
@@ -363153,6 +363153,13 @@
         "REQ-12"
       ],
       "summary": "덕성 7001 계산 입력·진로선택 과목 없음 선택, D안 보수 추정 표시(위치 worst·유불리 low), 74행 보류 문구·보류 줄 대학 안 위치"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "서울기독 083 계산 입력, r171 자동 추천 안내·전문가 4P 열쇠, 브랜치 정책 검사 새 브랜치 범위"
     }
   ],
   "p1_recruitment_score_review_verification": {
