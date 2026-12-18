@@ -96,9 +96,16 @@ export async function SchoolRecords({ src, caller, picked: pickedBase, pickedExt
       </p>
       <details className="sr-how">
         <summary>어디서 계산하나요?</summary>
+        {/* 2026-12-18 하태성 님 확인: 어디가 대학성적분석 표 '학생부' 줄의 '2027학년도 내점수' 산출점수가 학생부 최종 점수(예: 가야대 간호 296.624 (300)) */}
+        <p>대학 어디가(adiga.kr)에서 무료로 계산합니다.</p>
+        <ol>
+          <li>어디가 로그인 → &lsquo;학생부입력&rsquo;에서 학생부 성적 입력(나이스 연계 간편 입력 가능)</li>
+          <li>&lsquo;성적관리 &gt; 수능/모의고사&rsquo;에 2027 수능 성적 등록(등록해야 대학별 점수가 나옴)</li>
+          <li>&lsquo;대학성적분석&rsquo; → &lsquo;정시&rsquo; 탭 → 대학 검색 → 지원할 모집단위 줄</li>
+          <li>표의 &lsquo;학생부&rsquo; 줄, &lsquo;2027학년도 내점수&rsquo;의 <b>산출점수</b>를 그대로 입력<br />예) <span className="num">296.624 (300)</span> → <span className="num">296.624</span> 입력. 괄호 안은 만점</li>
+        </ol>
         <ul>
-          <li>대학 어디가(adiga.kr) &lsquo;성적 분석&rsquo; 또는 대학 입학처 &lsquo;성적 산출기&rsquo;에서 나온 <b>학생부 반영 점수(최종)</b>를 그대로 적습니다.</li>
-          <li>등급이나 원점수가 아닙니다. 학교마다 만점이 다르니 &lsquo;넣을 점수&rsquo;의 만점을 확인해 주세요.</li>
+          <li>등급·원점수 아님. 괄호 안 만점이 &lsquo;넣을 점수&rsquo;의 만점과 다르면 넣지 말고 문의.</li>
           <li>학교마다 첫 입력 1회, 정정 3회까지 저장할 수 있습니다. 넣은 학교는 {savedWhere}에서 다시 판정하고, 자동 추천·와일드카드에는 넣지 않습니다.</li>
           <li>{SCHOOL_RECORD_INTRO}</li>
         </ul>

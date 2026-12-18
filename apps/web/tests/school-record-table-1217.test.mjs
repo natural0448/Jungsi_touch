@@ -34,7 +34,7 @@ test("순서: 담은 학교 → 입력할 학교 → 확인 중, 묶음 안은 �
 test("화면: 어디서 계산·확인 중 접힘·상태·저장 확인·결과 보기·흐린 글씨 없음", () => {
   const s = read("src/app/reports/me/school-records.tsx");
   assert.match(s, /어디서 계산하나요\?/);
-  assert.match(s, /학생부 반영 점수\(최종\)/);
+  assert.match(s, /2027학년도 내점수&rsquo;의 <b>산출점수<\/b>/); // 2026-12-18 어디가 산출점수 경로로 문구 교체
   assert.match(s, /반영 방식 확인 중인 학교 \{closed\.length\}곳 — 확인되면 입력칸이 열립니다/);
   assert.match(s, /이 학교 학과 \$\{n\}곳이 다시 판정됩니다/);
   assert.match(s, /\{list\.length\}곳\{done > 0 && ` · 입력함 \$\{done\}`\}/);

@@ -363181,6 +363181,13 @@
         "REQ-12"
       ],
       "summary": "전문가용 리포트·인쇄 보수 추정 한 값 표시"
+    },
+    {
+      "date": "2026-12-18",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "학생부 입력 계산 안내 문구(어디가 산출점수 경로)"
     }
   ],
   "p1_recruitment_score_review_verification": {

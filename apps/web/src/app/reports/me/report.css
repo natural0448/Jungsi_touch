@@ -531,6 +531,8 @@
 .rp .sr-how{margin-top:10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--bg)}
 .rp .sr-how>summary{padding:10px 14px;cursor:pointer;font-size:14px;font-weight:700;color:var(--brand)}
 .rp .sr-how ul{margin:0;padding:0 14px 12px 30px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.6;color:var(--ink)}
+.rp .sr-how>p{margin:0;padding:0 14px 6px;font-size:14px;line-height:1.6;color:var(--ink)}
+.rp .sr-how ol{margin:0;padding:0 14px 8px 30px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.6;color:var(--ink)}
 .rp .sr-table{margin-top:14px;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden}
 .rp .sr-head,.rp .sr-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.2fr) minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.1fr);gap:12px;align-items:start}
 .rp .sr-head{padding:10px 14px;background:var(--sub);font-size:13px;font-weight:700;color:var(--ink)}
