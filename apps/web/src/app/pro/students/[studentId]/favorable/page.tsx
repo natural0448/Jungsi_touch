@@ -25,7 +25,7 @@ import { CAMPUS_RULES, currentCampusRecommendation, proCampusRefind } from "@/li
 import { autoFindCandidates, findCandidates } from "../../../actions";
 import { ActionButton } from "../../../action-button";
 import { agreeFinalCampus } from "@/lib/final-campus-agreement";
-import { campusQuotaNotes } from "@/lib/personal-quota.server";
+import { personalCampus } from "@/lib/personal-quota.server";
 import { AutoFind } from "../../../auto-find";
 import { StudentBar, StudentTabs } from "../student-frame";
 import "../../../../admissions/favorable/favorable.css";
@@ -89,7 +89,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   // 실채점 캠퍼스 추천(서버 dep_pro_r79). 없으면(옛 리포트·가채점) 기존 도전·핵심·여유 목록
   // 2026-12-17 규칙 6(dep_pro_r125): 옛 판 저장본은 카드 보류(다시 찾기), 응답 안 어긋난 학과는 뺀다
   const rawCampus = final ? currentCampusRecommendation(report.candidates?.campus_recommendation) : null;
-  const campus = final ? agreeFinalCampus(report, rawCampus) : null;
+  // 2026-12-18 하태성 님 결정: 개인용과 같은 명부로 자동 추천 제외·최종 미모집 빼기·모집 인원 문구(personalCampus)
+  const agreed = final ? agreeFinalCampus(report, rawCampus) : null;
+  const { campus, notes } = agreed ? await personalCampus(agreed) : { campus: agreed, notes: {} as Record<string, string> };
   const refind = final && !campus && v.canEdit && proCsatEnabled() && !!report.candidates?.reference_threshold_summary;
   // 2026-12-14 서버 dep_pro_r84·r85: 고르는 규칙이 바뀌기 전에 저장된 결과(rules 판이 옛것)는 담당 교사가 열 때 한 번 다시 찾는다
   // (최상위권 범위 넓히기, 위쪽 경계가 빈 판정 제외). 다시 찾기는 판마다 한 번(같은 판에서 되풀이하지 않는다)
@@ -97,8 +99,6 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const stale = proCampusRefind(rawCampus, { final, canEdit: v.canEdit, enabled: proCsatEnabled() });
   const refindWide = stale.refind;
   const finalWild = stale.hideOld ? null : campus?.wildcards ?? null;
-  // 2026-12-18 하태성 님 지적: 개인용 4페이지 카드의 모집 인원 문구(1페이지 2027 인원)가 전문가용에는 없었다
-  const notes = campus ? await campusQuotaNotes(campus) : {};
   const staleNotice = (
     <section className="gate flat">
       <h2>추천 규칙이 바뀌어 다시 찾아야 합니다</h2>

@@ -1,6 +1,7 @@
 "use client";
 
 import { siteName } from "@/lib/teaching-site";
+import { outside } from "@/lib/personal-access";
 import { useActionState, useState } from "react";
 import { CATEGORY } from "@/components/offering-parts";
 import { REFERENCE_PERCENTILE_NOTE, REFERENCE_PERCENTILE_TITLE, referencePercentText } from "@/lib/reference-percentile";
@@ -22,7 +23,7 @@ import { CsatAdvantage, CsatScore, csatGainView } from "@/components/csat-badge"
 import { ChoiceGuideView, CounselCommonView, CounselTips, CounselYearsTable, CsatBadge, guideOf } from "../../../counsel-view";
 
 type Counsel = { years: Record<string, CounselYear[] | null>; quotas: Record<string, number | null> };
-type CsatPrint = { bands: Record<string, ReferenceBandDto>; min: Record<string, CsatMinimum>; display: NonNullable<OverallAnalysisDto["provisional_school_display"]>; offerings: OfferingDto[]; groups?: ReferenceUniversityGroupDto[] };
+type CsatPrint = { bands: Record<string, ReferenceBandDto>; min: Record<string, CsatMinimum>; display: NonNullable<OverallAnalysisDto["provisional_school_display"]>; offerings: OfferingDto[]; groups?: ReferenceUniversityGroupDto[]; limits?: Record<string, "component" | "axis"> };
 type SheetState = (Extract<PrintState, { ok: true }> & { extras: Record<string, Extras>; counsel: Counsel | null; csat: CsatPrint | null }) | Exclude<PrintState, { ok: true }>;
 
 /**
@@ -34,7 +35,8 @@ async function exportWithDetails(prev: SheetState, fd: FormData): Promise<SheetS
   if (!r?.ok) return r;
   const teacher = fd.get("view") === "teacher";
   const snap = r.data.snapshot;
-  const ids = Object.entries(snap.report.shortlist ?? {}).filter(([, e]) => e.selected).map(([id]) => id);
+  // 2026-12-18 하태성 님 결정: 서비스 제외 명부는 개인용 인쇄본과 같게
+  const ids = Object.entries(snap.report.shortlist ?? {}).filter(([id, e]) => e.selected && !outside(id)).map(([id]) => id);
   const known = offeringNames(snap.report.candidates);
   // 상세 자료를 받지 못해도 인쇄본은 그린다(그 칸은 '미공개'·'자료 없음').
   // 2026-11-27 대표님 요청: 수능 판정 리포트도 개인용 학생용 인쇄본처럼 학교별 상세(모집 정보·학년도별 입결·네 칸)를 붙인다
@@ -94,7 +96,7 @@ export function PrintSheet({ fields, teacher = false, logoUrl = null }: { fields
   const text = `${w.organization_name} · ${w.teacher_code} · ${w.printed_at_seoul}`;
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='360' height='200'><text x='10' y='115' transform='rotate(-24 180 100)' font-family='sans-serif' font-size='13' fill='rgba(15,23,42,0.05)'>${text.replace(/[<>&'"]/g, "")}</text></svg>`;
   const picked = Object.entries(snapshot.report.shortlist ?? {}).filter(([, e]) => e.selected).map(([id]) => id);
-  const shortlist = picked.filter((id) => !skip.has(id));
+  const shortlist = picked.filter((id) => !skip.has(id) && !outside(id));
   // 2026-12-10: ③에서 담아 저장된 추천 목록에 없는 학교의 판정 묶음(서버가 따로 준 것)을 합쳐 이름·판정·상담 팁을 채운다(학생 화면 ④와 같다)
   const extraGroups = state.csat?.groups ?? [];
   const cands0 = snapshot.report.candidates;
@@ -194,8 +196,8 @@ export function PrintSheet({ fields, teacher = false, logoUrl = null }: { fields
         ) : csatStudent ? (
           // 2026-11-27 대표님 요청: 학생용은 개인용 학생용 인쇄본과 같은 표·학교별 상세(reports/me/print 와 같은 부품)
           <>
-            <CsatPickedTable items={pickedList} bands={state.csat?.bands ?? {}} a={csatA} print min={state.csat?.min ?? {}} />
-            <CsatPickedDetails items={pickedList} bands={state.csat?.bands ?? {}} a={csatA} print min={state.csat?.min ?? {}} wrap={(s, detail) => <PrintDetail o={s.offering!} a={s.assessment} extras={state.extras[s.offering_id]} csat={detail} />} />
+            <CsatPickedTable items={pickedList} bands={state.csat?.bands ?? {}} a={csatA} print min={state.csat?.min ?? {}} limits={state.csat?.limits ?? {}} restrict />
+            <CsatPickedDetails items={pickedList} bands={state.csat?.bands ?? {}} a={csatA} print min={state.csat?.min ?? {}} limits={state.csat?.limits ?? {}} restrict wrap={(s, detail) => <PrintDetail o={s.offering!} a={s.assessment} extras={state.extras[s.offering_id]} csat={detail} />} />
           </>
         ) : (
           <table className="tb">
@@ -287,7 +289,7 @@ export function PrintSheet({ fields, teacher = false, logoUrl = null }: { fields
               <CounselTips s={s} open />
               {/* 2026-12-14 하태성 님 지적: 수능 판정은 옛 1페이지식 학년도 표 대신 3·5페이지 상세와 같은 연도별 근거·과거 입결 표(합격선 누백 → 내 위치) */}
               {csatJudgedA && o ? (
-                <PrintDetail o={o} a={x ?? null} extras={state.extras[s.offering_id]} csat={csatDetailOf(pickedList.find((p) => p.offering_id === s.offering_id) ?? { offering: o, offering_id: s.offering_id, entry: snapshot.report.shortlist![s.offering_id], assessment: x ?? null }, state.csat?.bands ?? {}, csatA, state.csat?.min ?? {}, false, true)} />
+                <PrintDetail o={o} a={x ?? null} extras={state.extras[s.offering_id]} csat={csatDetailOf(pickedList.find((p) => p.offering_id === s.offering_id) ?? { offering: o, offering_id: s.offering_id, entry: snapshot.report.shortlist![s.offering_id], assessment: x ?? null }, state.csat?.bands ?? {}, csatA, state.csat?.min ?? {}, false, true, state.csat?.limits ?? {}, undefined, true)} />
               ) : csatJudgedA || !o ? (
                 <CounselYearsTable s={s} />
               ) : (

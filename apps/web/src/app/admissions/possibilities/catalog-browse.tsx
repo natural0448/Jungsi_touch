@@ -213,7 +213,8 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
       regionPages = Math.max(1, serverPages + Math.ceil(adj.inCount / LIMIT));
     } else res = { ...res, items: kept };
   }
-  if (!pro && res.items?.some(o => outside(o.offering_id))) {
+  // 2026-12-18 하태성 님 결정: 서비스 제외 명부는 전문가용에도 같게
+  if (res.items?.some(o => outside(o.offering_id))) {
     const kept = res.items.filter(o => !outside(o.offering_id));
     res = { ...res, items:kept, matching_offering_count: cur.fav ? kept.length : null,
       matching_school_count:cur.fav ? new Set(kept.map(o=>o.university_id)).size : null };
@@ -299,7 +300,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
     if (report && isConfirmedIneligible(report, id)) return "ineligible";
     const raw = bands?.[id];
     const band = pointBased ? personalCsatPoint(raw) : raw;
-    if (!pro && band && band.score_scope!=="school_record_applied" && (limited(id)==="axis" || (limited(id)==="component" && band?.score_scope!=="csat_component"))) return "none";
+    if (band && band.score_scope!=="school_record_applied" && (limited(id)==="axis" || (limited(id)==="component" && band?.score_scope!=="csat_component"))) return "none";
     if (band && !band.held && !isCsatHeld(id)) return band.code as StatusKey;
     const display = dispAll[id];
     const rowOverall = overallA && display ? { ...overallA, provisional_school_display: { [id]: display } } : overallA;
@@ -620,7 +621,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
       }
     }
   }
-  if (!pro) shown = Array.from(new Map(shown.filter(o=>!outside(o.offering_id)).map(o=>[o.offering_id,o])).values());
+  shown = Array.from(new Map(shown.filter(o=>!outside(o.offering_id)).map(o=>[o.offering_id,o])).values());
   const groups: { id: string; name: string; rows: OfferingDto[] }[] = [];
   const byKey = new Map<string, { id: string; name: string; rows: OfferingDto[] }>();
   // 2026-12-15: 캠퍼스 칸이 비어 오는 학교가 많아(단국 경기/충남 등) 지역이 다르면 다른 카드로 나눈다.
@@ -803,7 +804,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
                             cells={
                               <>
                                 <span className="c-grp"><span className="grp">{o.group}</span></span>
-                                <MineCells policy={pro || !report || !csatFinalOnly(report) ? undefined : (limited(o.offering_id) ?? "open")} report={report} id={o.offering_id} single={pointBased} srBase={pro?.srBase} />
+                                <MineCells policy={!report || !csatFinalOnly(report) ? undefined : (limited(o.offering_id) ?? "open")} report={report} id={o.offering_id} single={pointBased} srBase={pro?.srBase} />
                                 {star(o)}
                               </>
                             }
@@ -813,7 +814,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
                                 <span>{o.group}군</span>
                               </span>
                             }
-                            detail={<MineDetail policy={pro || !report || !csatFinalOnly(report) ? undefined : (limited(o.offering_id) ?? "open")} report={report} o={o} single={pointBased} srBase={pro?.srBase} />}
+                            detail={<MineDetail policy={!report || !csatFinalOnly(report) ? undefined : (limited(o.offering_id) ?? "open")} report={report} o={o} single={pointBased} srBase={pro?.srBase} />}
                             conds={<MineConds report={report} o={o} />}
                           />
                         );

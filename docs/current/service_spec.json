@@ -363167,6 +363167,13 @@
         "REQ-12"
       ],
       "summary": "전문가용 펼침·인쇄·4페이지 2027 모집 인원(개인용과 같은 1페이지 값)"
+    },
+    {
+      "date": "2026-12-18",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "담당자 명부(서비스 제외·자동 추천 제외·비교 제한) 전문가용에도 공통 적용"
     }
   ],
   "p1_recruitment_score_review_verification": {

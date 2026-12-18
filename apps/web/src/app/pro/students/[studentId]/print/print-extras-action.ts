@@ -8,6 +8,7 @@ import type { CounselYear } from "@/lib/pro-counsel";
 import type { Extras } from "@/app/admissions/possibilities/extras-actions";
 import type { CsatMinimum, OfferingDto, OverallAnalysisDto, ReferenceBandDto, ReferenceUniversityGroupDto } from "@/lib/dto";
 import { loadProForAction, proP4 } from "@/lib/pro-p4";
+import { limitsOf } from "@/lib/personal-restrictions.server";
 
 const ID = /^[A-Za-z0-9._:-]{1,128}$/;
 /** 한 인쇄본에 넣는 학교 수 상한(개인용 담기 한도 15의 두 배 — 전문가용 담기 한도가 달라도 넉넉하게) */
@@ -70,8 +71,10 @@ export async function loadProPrintBands(org: string, student: string, report: st
   offerings: OfferingDto[];
   /** 서버가 준 학교별 판정 묶음(선생님용 상담 팁·선택 가이드가 ③에서 담은 학교를 채울 때, 학생 화면 ④와 같다) */
   groups: ReferenceUniversityGroupDto[];
+  /** 2026-12-18: 개인용과 같은 비교 제한 명부(서버 전용 명부에서 담은 학교 몫만) */
+  limits: Record<string, "component" | "axis">;
 }> {
-  const none = { bands: {}, min: {}, display: {}, offerings: [], groups: [] };
+  const none = { bands: {}, min: {}, display: {}, offerings: [], groups: [], limits: {} };
   if (![org, student, report].every((x) => typeof x === "string" && ID.test(x)) || !Array.isArray(ids)) return none;
   const want = ids.filter((i) => typeof i === "string" && ID.test(i)).slice(0, PRINT_MAX);
   if (want.length === 0) return none;
@@ -79,5 +82,5 @@ export async function loadProPrintBands(org: string, student: string, report: st
   const got = await loadProForAction(caller, org, student, report);
   if (got.kind !== "ok") return none;
   const r = await proP4(caller, got.view, { offering_ids: want }).catch(() => null);
-  return r ? { bands: r.bands, min: r.min, display: r.display, offerings: r.search?.items ?? [], groups: r.groups } : none;
+  return r ? { bands: r.bands, min: r.min, display: r.display, offerings: r.search?.items ?? [], groups: r.groups, limits: limitsOf(want) } : none;
 }

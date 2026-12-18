@@ -32,6 +32,8 @@ import { SchoolRecords } from "../../../reports/me/school-records";
 import { proFavorites } from "@/lib/pro-favorites";
 import { PickedList } from "../../candidates-view";
 import { CsatPickedDetails } from "../../../reports/me/csat-picked";
+import { outside } from "@/lib/personal-access";
+import { limitsOf } from "@/lib/personal-restrictions.server";
 import type { CsatMinimum, OfferingDto, ReferenceBandDto } from "@/lib/dto";
 import { ProfileView } from "../../profile-view";
 import { ChoiceGuideView, CounselPicked, guideOf } from "../../counsel-view";
@@ -133,7 +135,8 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
     status && r.report_id === status.current_report_id && r.revision_id === curRev ? (status.correction_used > 0 && status.correction_used >= status.correction_granted ? "정정 입력 횟수 소진" : "현재 성적") : null;
   // 담은 학교의 이름은 같은 판의 후보 목록에서 찾는다(별도 조회 없음)
   // 가채점 학교별 판정(서버 dep_pro_r27, source g). 없으면 빈 목록 → '가채점 판정 준비 중'
-  const pickedList = shown ? pickedIds(shown.published_result.shortlist) : [];
+  // 2026-12-18 하태성 님 결정: 서비스 제외 명부·비교 제한은 개인용 리포트와 같게
+  const pickedList = shown ? pickedIds(shown.published_result.shortlist).filter((id) => !outside(id)) : [];
   const srOrg = svc.org_id, srStudent = student.student_id;
   // ④: ③에서 담은 곳이 ②의 추천 목록(저장된 후보)에 없으면 이름·판정·위치를 전문가용 서버에서 받아 채운다(2026-11-23)
   let pub = shown?.published_result;
@@ -361,6 +364,8 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
                 a={pub.overall}
                 min={detailMin}
                 srBase={proTabHref(svc.org_id, student.student_id, "")}
+                limits={limitsOf(pickedList)}
+                restrict
               />
             )}
           </section>

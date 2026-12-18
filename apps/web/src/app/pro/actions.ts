@@ -1,5 +1,6 @@
 "use server";
 
+import { outside } from "@/lib/personal-access";
 import { proBookmarkRemoveEnabled } from "@/lib/exam";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -321,6 +322,7 @@ export async function addStudentBookmark(_prev: ProActionState, fd: FormData): P
   const orgId = String(fd.get("org_id") ?? ""), studentId = String(fd.get("student_id") ?? ""), reportId = String(fd.get("report_id") ?? "");
   const offeringId = String(fd.get("offering_id") ?? ""), key = String(fd.get("idem") ?? "");
   if (!validId(orgId) || !validId(studentId) || !validId(reportId) || !validId(offeringId) || !/^[0-9a-f-]{36}$/i.test(key)) return { error: "화면을 새로 고친 뒤 다시 눌러 주세요." };
+  if (outside(offeringId)) return { error: "서비스 대상에서 제외된 모집단위입니다." }; // 2026-12-18: 개인용 담기와 같은 명부
   try {
     const r = await proSource().addBookmark(await getCaller(), orgId, studentId, reportId, offeringId, key);
     if (!r.ok) return { error: `담지 못했습니다. (문의 번호 ${r.code})` };

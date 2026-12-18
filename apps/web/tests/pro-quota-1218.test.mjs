@@ -13,11 +13,9 @@ test("펼침·인쇄 자료(loadPrintExtras)도 개인용 loadExtras 와 같이 
   assert.match(read("../src/app/pro/p4-actions.ts"), /loadPrintExtras\(source\(\)/);
 });
 
-test("전문가용 4페이지 추천·와일드카드에 모집 인원 문구(고르기·빼기는 바꾸지 않음)", () => {
+test("전문가용 4페이지 추천·와일드카드에 모집 인원 문구", () => {
   const s = read("../src/app/pro/students/[studentId]/favorable/page.tsx");
-  assert.match(s, /campusQuotaNotes\(campus\)/);
+  assert.match(s, /personalCampus\(agreed\)/);
   assert.equal((s.match(/<CampusRecommendationPanel notes=\{notes\}/g) || []).length, 2);
   assert.match(s, /<FinalWildcardDeck notes=\{notes\}/);
-  const q = read("../src/lib/personal-quota.server.ts");
-  assert.match(q, /export async function campusQuotaNotes/);
 });

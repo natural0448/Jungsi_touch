@@ -1,4 +1,5 @@
 import "server-only";
+// 개인용·전문가용 공통 명부(2026-12-18 하태성 님 결정). 자동 추천 제외(SKIP)·비교 제한(COMPONENT·UNALIGNED)
 import { COMPONENT, SKIP, UNALIGNED } from "./personal-private.server";
 const skip = new Set<string>(SKIP);
 const component = new Set<string>(COMPONENT);

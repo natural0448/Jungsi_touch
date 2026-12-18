@@ -31,13 +31,6 @@ export async function quotaViews(ids:string[]) {
   for(let i=0;i<unique.length;i+=2)await Promise.all(unique.slice(i,i+2).map(one));
   return output;
 }
-/** 전문가용 4페이지 추천·와일드카드 카드의 모집 인원 문구(개인용 personalCampus 의 notes 와 같은 값, 2026-12-18). 고르기·빼기는 하지 않는다 */
-export async function campusQuotaNotes(base:Campus|null) {
-  if (!base) return {} as Record<string,string>;
-  const cards=Array.isArray(base.wildcards?.cards)?base.wildcards.cards.filter(x=>x && typeof x.offering_id==="string"):[];
-  const flags=await quotaViews([...base.items.flatMap(c=>[c.offering_id,...c.target_offerings.map(t=>t.offering_id)]),...cards.map(c=>c.offering_id)]).catch(()=>({} as Record<string,QuotaView>));
-  return Object.fromEntries(Object.entries(flags).map(([id,f])=>[id,f.note]));
-}
 export async function personalCampus(base:Campus|null) {
   const notes:Record<string,string>={};
   if (!base) return {campus:base,notes};

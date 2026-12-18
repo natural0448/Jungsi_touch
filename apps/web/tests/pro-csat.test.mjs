@@ -16,6 +16,7 @@ const mocks = new Map([
   ["@/lib/api/pro-source", data("export const validId = (v) => typeof v === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(v); export function proSource(){ return globalThis.__proFake; }")],
   ["@/lib/pro-profile", new URL("../src/lib/pro-profile.ts", import.meta.url).href],
   ["@/lib/exam", new URL("../src/lib/exam.ts", import.meta.url).href],
+  ["@/lib/personal-access", data("export const outside = () => false;")],
   ["@/lib/provisional-report", new URL("../src/lib/provisional-report.ts", import.meta.url).href],
   ["@/lib/score-validity", new URL("../src/lib/score-validity.ts", import.meta.url).href],
   ["@/lib/second-language", new URL("../src/lib/second-language.ts", import.meta.url).href],

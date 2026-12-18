@@ -1,4 +1,5 @@
 import "server-only";
+import { outside } from "./personal-access";
 import { apiMode } from "@/lib/api";
 import type { OfferingDto } from "@/lib/dto";
 import { FAVORITE_LIMIT, favoriteSnapshot, type Favorites, type FavoriteWrite } from "@/lib/favorites";
@@ -47,6 +48,7 @@ export async function proFavorites(orgId: string, studentId: string): Promise<Fa
 /** 학생 별표 넣기·빼기. 넣을 때 모집단위 사본은 부르는 쪽이 전문가용 서버 카탈로그에서 다시 읽은 값이다 */
 export async function setProFavorite(orgId: string, studentId: string, o: OfferingDto, on: boolean): Promise<FavoriteWrite> {
   if (apiMode() !== "live" || !ID.test(orgId) || !ID.test(studentId) || !ID.test(o.offering_id)) return "failed";
+  if (on && outside(o.offering_id)) return "failed"; // 2026-12-18: 개인용 즐겨찾기와 같은 서비스 제외 명부
   try {
     const supabase = await supabaseServer();
     if (!supabase) return "failed";
