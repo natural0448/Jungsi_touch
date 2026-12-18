@@ -369,6 +369,10 @@ export interface BandDto {
 /** 참고 기준 판정(대표님 승인 2026-11-18). 참고 누백을 승인된 예상 합격권과 견준 값이며 정식 판정(category·band)과 별개.
  * 추천·와일드카드 선정에는 쓰이지 않는다. 누백이 범위면 불리한 끝의 판정이 upper_* 로 함께 온다 */
 export interface ReferenceBandDto {
+  /** 2026-12-18 서버 dep_r169(D안): 개인 실채점 한 단계 판정인데 위치·유불리 central 이 없는 줄. 화면은 보수 끝(worst·low) 한 값 + '보수 추정' */
+  final_display_edge?: { rank: boolean; gain: boolean };
+  /** 화면 표시 전용(finalDisplayPoint). 저장·필터·추천·W1·평균에는 쓰지 않는다 */
+  edgeView?: { worst?: string; low?: string; cross: boolean };
   /** reference_threshold: 3페이지 참고 묶음 행에 서버가 누백 없이 실어 보내는 문턱 판정(dep_r15, 2026-11-21) */
   basis: "reference_percentile" | "reference_threshold";
   code: BandCode;

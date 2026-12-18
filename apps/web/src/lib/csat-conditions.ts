@@ -107,9 +107,8 @@ function noJudgmentView(offeringId: string, a: OverallAnalysisDto | null | undef
     return { label: "비교 자료 없음", cls: "check", desc: "이 대학 방식 환산점수는 계산했지만, 같은 기준으로 비교할 과거 합격 자료가 없어 지원가능성을 판정하지 않았습니다. 지원 자격과는 관계없습니다." };
   }
   if (display?.reason === "comparison_axis_unverified") {
-    return { label: "비교 기준 확인 필요", cls: "check", desc: display.central_rank
-      ? "환산점수와 이 대학 방식 내 위치를 먼저 보입니다. 과거 입시결과와 올해 성적을 같은 기준(감점 방식·만점 기준 등)으로 견줄 수 있는지 확인 중이라 7단계 판정은 내지 않습니다."
-      : "이 모집단위의 과거 입시결과와 올해 성적을 같은 기준에서 비교할 수 있는지 확인 중입니다." };
+    // 2026-12-18 담당자 회신(eq14 74행 단계 보류): 문구 통일, 과거 자료가 없으면 둘째 문장 뺌('입결'은 화면 금지어라 '입시결과')
+    return { label: "비교 기준 확인 필요", cls: "check", desc: "이 전형은 판정 기준을 확인 중입니다." + (display.historical_refs?.length ? " 대학 발표 입시결과는 아래에서 볼 수 있습니다." : "") };
   }
   const by = new Map(a.subjects.map((s) => [s.area, s]));
   const inquiry = [by.get("inquiry1"), by.get("inquiry2")];

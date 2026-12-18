@@ -9,7 +9,8 @@ test("R22: withheld rows keep the server's school position only when it is verif
   const pure = src("../src/lib/report-pure.ts");
   assert.match(pure, /const verifiedRank = score !== null && x\.reason !== "final_cutoffs_pending" && x\.reason !== "school_record_input_required" && rank\?\.basis === scoreKind/);
   const parts = src("../src/app/admissions/possibilities/parts.tsx");
-  assert.match(parts, /const withheldRank = !final && !rk \? c1\?\.centralRank : undefined;/);
+  // 2026-12-18: 실채점 보류 줄도 서버가 검증된 대학 안 위치를 보내면 보인다(verifiedRank 가 거른 값만)
+  assert.match(parts, /const withheldRank = !rk \? c1\?\.centralRank : undefined;/);
 });
 test("R24: automatic candidates drop rows the server marked as condition or minimum unmet", () => {
   const view = src("../src/lib/provisional-view.ts");

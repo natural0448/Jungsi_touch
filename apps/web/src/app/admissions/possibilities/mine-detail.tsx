@@ -2,7 +2,7 @@ import { checkInput, inputConflict } from "@/lib/personal-access";
 import { csatC1Score, csatNoJudgmentView } from "@/lib/csat-conditions";
 import { holdIneligibleBand, INELIGIBLE_CANDIDATE_NOTICE, isConfirmedIneligible } from "@/lib/candidate-eligibility";
 import { heldBand } from "@/lib/csat-held";
-import { personalCsatPoint, personalCsatScore } from "@/lib/personal-csat-point";
+import { finalDisplayPoint, personalCsatPoint, personalCsatScore } from "@/lib/personal-csat-point";
 import type { Cell } from "@/components/offering-parts";
 import type { AssessmentDto, OfferingDto, ReportDto } from "@/lib/dto";
 import { csatFinalOnly, csatJudged, pickedIds } from "@/lib/report-pure";
@@ -47,7 +47,7 @@ function MineDetailBody({ policy, report, o, acts = true, single = false, srBase
     // 2026-12-15 회신26 답신: 참고 모형 추정(표시 전용)
     const refs = raw?.year_cutoff_refs ?? report.overall?.provisional_school_display?.[o.offering_id]?.year_cutoff_refs;
     const yearsA = refs?.length ? { ...(yearsC ?? ({ offering_id: o.offering_id } as AssessmentDto)), year_cutoff_refs: refs } : yearsC;
-    return <CsatDetail policy={policy} srBase={srBase} years={csatFinalOnly(report) ? { a: yearsA, overall: report.overall?.overall ?? null } : null} o={o} band={(single ? personalCsatPoint(raw) : raw) ?? null} exception={conflict || ineligible ? null : csatExceptionView(o.offering_id, report.overall)} noJudgment={conflict ? checkInput : ineligible ? INELIGIBLE_CANDIDATE_NOTICE : csatNoJudgmentView(o.offering_id, report.overall, report.provisional_min?.[o.offering_id])} c1={single ? personalCsatScore(c1) : c1} extras={null} picked={pickedIds(report).has(o.offering_id)} acts={acts} final={csatFinalOnly(report)} />;
+    return <CsatDetail policy={policy} srBase={srBase} years={csatFinalOnly(report) ? { a: yearsA, overall: report.overall?.overall ?? null } : null} o={o} band={(single ? personalCsatPoint(raw) : policy && csatFinalOnly(report) ? finalDisplayPoint(raw) : raw) ?? null} exception={conflict || ineligible ? null : csatExceptionView(o.offering_id, report.overall)} noJudgment={conflict ? checkInput : ineligible ? INELIGIBLE_CANDIDATE_NOTICE : csatNoJudgmentView(o.offering_id, report.overall, report.provisional_min?.[o.offering_id])} c1={single ? personalCsatScore(c1) : c1} extras={null} picked={pickedIds(report).has(o.offering_id)} acts={acts} final={csatFinalOnly(report)} />;
   }
   return <Detail o={o} a={cellOf(report, o.offering_id)} extras={null} picked={pickedIds(report).has(o.offering_id)} subjects={report?.overall?.subjects} overall={report?.overall?.overall} examType={report?.overall?.exam?.exam_type ?? null} acts={acts} />;
 }

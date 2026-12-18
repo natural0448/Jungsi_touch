@@ -484,15 +484,16 @@ export function deductionText(d: SangjiDeductionSource): string {
 export const SANGJI_NEED_DEDUCTION = "출결 감점을 넣어야 내신이 반영됩니다";
 
 /* ── 2026-12-18 서버 dep_r166·dep_pro_r132: 원자료 입력(광주대 032·호남대 182). 점수는 서버가 계산, 직접 점수는 422 ── */
-export type CalcMode = "gw_domestic" | "hn_domestic2015";
+export type CalcMode = "gw_domestic" | "hn_domestic2015" | "ds_csat2";
 export type CalcFieldDto = { mode: CalcMode; source: Record<string, unknown> | null; hold: "over_cap" | null };
 export type CalcInput =
   | { kind: "domestic"; average: string; absent: number; school_violence: false }
-  | { kind: "domestic2015"; average: string; career: ("A" | "B" | "C")[]; units70: boolean };
+  | { kind: "domestic2015"; average: string; career: ("A" | "B" | "C")[]; units70: boolean }
+  | { kind: "ds2027"; course: { g12: number; g34: number; g567: number; g8: number; g9: number }; career: { A: number; B: number; C: number } };
 
 export function calcFieldOf(v: unknown): CalcFieldDto | null {
   const c = v as { mode?: unknown; source?: unknown; hold?: unknown } | null | undefined;
-  if (!c || typeof c !== "object" || (c.mode !== "gw_domestic" && c.mode !== "hn_domestic2015")) return null;
+  if (!c || typeof c !== "object" || (c.mode !== "gw_domestic" && c.mode !== "hn_domestic2015" && c.mode !== "ds_csat2")) return null;
   const source = c.source && typeof c.source === "object" && !Array.isArray(c.source) ? (c.source as Record<string, unknown>) : null;
   return { mode: c.mode, source, hold: c.hold === "over_cap" ? "over_cap" : null };
 }
@@ -500,13 +501,42 @@ export function calcFieldOf(v: unknown): CalcFieldDto | null {
 const GRADE = /^[1-9](?:\.[0-9]{1,2})?$/;
 const gradeOk = (t: string) => GRADE.test(t) && Number(t) >= 1 && Number(t) <= 9;
 
-export const CALC_KEYS = ["calc_kind", "calc_average", "calc_absent", "calc_violence", "calc_career1", "calc_career2", "calc_career3", "calc_units70"] as const;
+export const CALC_KEYS = ["calc_kind", "calc_average", "calc_absent", "calc_violence", "calc_career1", "calc_career2", "calc_career3", "calc_units70",
+  "calc_g12", "calc_g34", "calc_g567", "calc_g8", "calc_g9", "calc_uA", "calc_uB", "calc_uC", "calc_nocareer"] as const;
 export const GW_EXCLUDED = "검정고시·외국고·학폭 감점 해당자는 대학 환산 결과 확인이 필요해 수능 성분으로만 비교합니다";
 export const HN_EXCLUDED = "2015 개정 교육과정 이전 학력·검정고시는 대학 환산 결과 확인이 필요해 수능 성분으로만 비교합니다";
+/* 2026-12-18 덕성여대 7001(수능우수Ⅱ 자유전공) mode ds_csat2 — 서버 배포 전 준비. 요강 p.25~27 */
+export const DS_EXCLUDED = "검정고시·국외고 출신은 대학 환산 결과 확인이 필요해 수능 성분으로만 비교합니다";
+export const DS_NO_CAREER_PICK = "진로선택 이수단위가 모두 0이면 '진로선택 과목 없음'을 골라 주세요.";
+export const DS_COURSE = [["calc_g12", "g12", "1·2등급"], ["calc_g34", "g34", "3·4등급"], ["calc_g567", "g567", "5~7등급"], ["calc_g8", "g8", "8등급"], ["calc_g9", "g9", "9등급"]] as const;
+export const DS_CAREER = [["calc_uA", "A", "A"], ["calc_uB", "B", "B"], ["calc_uC", "C", "C"]] as const;
 export const HN_OVER_CAP = "가산 합이 30점을 넘어 대학 환산 결과 확인 필요, 수능 성분으로만 비교";
 
 /** 양식 값 → 저장 본문 calc. 대상 밖(검정고시·외국고·학폭 감점·2015 이전)은 저장하지 않는다 */
 export function checkCalc(mode: CalcMode, get: (k: string) => string): { ok: true; value: CalcInput } | { ok: false; error: string } {
+  if (mode === "ds_csat2") {
+    const units = (k: string, label: string): number | string => {
+      const t = get(k).trim();
+      if (t === "") return `${label} 이수단위 합을 넣어 주세요. 없으면 0을 넣습니다.`;
+      if (!/^[0-9]{1,3}$/.test(t)) return `${label} 이수단위 합은 0~999 정수로 넣어 주세요.`;
+      return Number(t);
+    };
+    const course = {} as { g12: number; g34: number; g567: number; g8: number; g9: number };
+    for (const [k, key, label] of DS_COURSE) { const v = units(k, label); if (typeof v === "string") return { ok: false, error: v }; course[key] = v; }
+    // 담당자 회신(12-18): 단순 빈칸은 CASE1(진로 과목 없음)이 아니다. '진로선택 과목 없음'을 직접 고른 경우에만 0,0,0
+    const career = { A: 0, B: 0, C: 0 };
+    if (get("calc_nocareer") !== "on") {
+      for (const [k, key, label] of DS_CAREER) {
+        const t = get(k).trim();
+        if (t === "") return { ok: false, error: `진로선택 ${label} 이수단위 합을 넣어 주세요. 진로선택 과목이 없으면 '진로선택 과목 없음'을 고릅니다.` };
+        if (!/^[0-9]{1,3}$/.test(t)) return { ok: false, error: `진로선택 ${label} 이수단위 합은 0~999 정수로 넣어 주세요.` };
+        career[key] = Number(t);
+      }
+      if (career.A + career.B + career.C === 0) return { ok: false, error: DS_NO_CAREER_PICK };
+    }
+    if (course.g12 + course.g34 + course.g567 + course.g8 + course.g9 === 0) return { ok: false, error: DS_EXCLUDED };
+    return { ok: true, value: { kind: "ds2027", course, career } };
+  }
   const kind = get("calc_kind").trim();
   const avg = get("calc_average").trim();
   if (mode === "gw_domestic") {
@@ -533,9 +563,14 @@ export function checkCalc(mode: CalcMode, get: (k: string) => string): { ok: tru
 }
 /** 요청 지문용 */
 export const calcKey = (c: CalcInput) =>
+  c.kind === "ds2027" ? `ds${[c.course.g12, c.course.g34, c.course.g567, c.course.g8, c.course.g9].join("-")}c${[c.career.A, c.career.B, c.career.C].join("-")}` :
   c.kind === "domestic" ? `gw${c.average.replace(".", "p")}a${c.absent}` : `hn${c.average.replace(".", "p")}c${c.career.join("") || "0"}u${c.units70 ? 1 : 0}`;
 /** 확인 창 한 줄 */
 export function calcText(c: CalcInput): string {
+  if (c.kind === "ds2027") {
+    const cr = c.career.A + c.career.B + c.career.C;
+    return `등급 과목 이수단위 1·2등급 ${c.course.g12} · 3·4등급 ${c.course.g34} · 5~7등급 ${c.course.g567} · 8등급 ${c.course.g8} · 9등급 ${c.course.g9} / 진로선택 ${cr ? `A ${c.career.A} · B ${c.career.B} · C ${c.career.C}` : "없음"}`;
+  }
   if (c.kind === "domestic") return `국내고 · 평균등급 ${c.average} · 결석 ${c.absent}일`;
   return `2015 개정 국내고 · 평균등급 ${c.average} · 진로선택 ${c.career.length ? c.career.join("·") : "없음"} · 이수단위 70 ${c.units70 ? "이상" : "미만"}`;
 }
@@ -549,13 +584,27 @@ export function calcDefaults(c: CalcFieldDto): Record<string, string> {
   if (s.absent !== undefined) out.calc_absent = str(s.absent);
   if (Array.isArray(s.career)) s.career.slice(0, 3).forEach((x, i) => { out[`calc_career${i + 1}`] = str(x); });
   if (typeof s.units70 === "boolean") out.calc_units70 = s.units70 ? "yes" : "no";
+  // 덕성 ds_csat2: course_units·career_units
+  const cu = s.course_units as Record<string, unknown> | undefined, ku = s.career_units as Record<string, unknown> | undefined;
+  if (cu && typeof cu === "object") for (const [k, key] of DS_COURSE) if (cu[key] !== undefined) out[k] = str(cu[key]);
+  if (ku && typeof ku === "object") {
+    const z = DS_CAREER.every(([, key]) => Number(ku[key]) === 0);
+    if (z) out.calc_nocareer = "on";
+    else for (const [k, key] of DS_CAREER) if (ku[key] !== undefined) out[k] = str(ku[key]);
+  }
   return out;
 }
 /** 서버 계산 내역 한 줄(있는 항목만): 교과·출결·진로·단위 가산 */
 export function calcBreakdown(c: CalcFieldDto): string | null {
   const s = c.source;
   if (!s) return null;
-  const n = (v: unknown) => (typeof v === "string" && /^-?[0-9]{1,4}(?:\.[0-9]{1,4})?$/.test(v)) || (typeof v === "number" && Number.isFinite(v)) ? String(v) : null;
+  const n = (v: unknown) => (typeof v === "string" && /^-?[0-9]{1,4}(?:\.[0-9]{1,8})?$/.test(v)) || (typeof v === "number" && Number.isFinite(v)) ? String(v) : null;
+  if (c.mode === "ds_csat2") {
+    const ca = n(s.course_avg), ka = n(s.career_avg), t = n(s.total1000);
+    if (ca === null || t === null) return null;
+    const career = s.career_case1 === true ? "진로 과목 없음(요강 표 적용)" : ka === null ? null : `진로 평균 ${ka}`;
+    return `교과 평균 ${ca}${career ? ` · ${career}` : ""} → ${t}/1000`;
+  }
   const parts = ([["course", "교과"], ["attendance", "출결"], ["career_points", "진로"], ["unit_points", "단위"]] as const)
     .map(([k, l]) => { const v = n(s[k]); return v === null ? null : `${l} ${v}`; }).filter(Boolean);
   return parts.length ? parts.join(" + ") : null;

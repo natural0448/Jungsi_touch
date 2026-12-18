@@ -124,5 +124,8 @@ test("R23-2: 13행은 비교 자료 없음, 위치가 있는 비교 기준 확�
   assert.equal(csatC1Score("2027:1000000922", a)?.central, "900.00");
   const v = csatNoJudgmentView("2027:1000000920", a);
   assert.equal(v?.label, "비교 기준 확인 필요");
-  assert.match(v?.desc ?? "", /이 대학 방식 내 위치를 먼저/);
+  // 2026-12-18 담당자 회신: 문구 통일, 과거 자료 있을 때만 둘째 문장
+  assert.equal(v?.desc, "이 전형은 판정 기준을 확인 중입니다.");
+  a.provisional_school_display["2027:1000000920"].historical_refs = [{ year: 2026 }];
+  assert.equal(csatNoJudgmentView("2027:1000000920", a)?.desc, "이 전형은 판정 기준을 확인 중입니다. 대학 발표 입시결과는 아래에서 볼 수 있습니다.");
 });

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { calcBreakdown, calcDefaults, calcFieldOf, calcKey, checkCalc, fieldWhat, GW_EXCLUDED, HN_EXCLUDED } from "../src/lib/school-record.ts";
+import { DS_NO_CAREER_PICK, DS_EXCLUDED, calcText, calcBreakdown, calcDefaults, calcFieldOf, calcKey, checkCalc, fieldWhat, GW_EXCLUDED, HN_EXCLUDED } from "../src/lib/school-record.ts";
 
 /*
   2026-12-18 서버 dep_r166·dep_pro_r132: 광주대(032)·호남대(182) 원자료 입력. 점수 직접 입력은 422.
@@ -56,4 +56,34 @@ test("양식·저장: 원자료 학교는 calc 만 보낸다", () => {
   assert.match(mine, /send\(src, caller, schoolId, \{ calc: c\.value \}/);
   const pro = src("../src/app/pro/actions.ts");
   assert.match(pro, /school_record: \{ school_id: schoolId, calc: c\.value \}/);
+});
+
+test("덕성 7001 ds_csat2(서버 배포 전 준비): 8칸 필수·정수 0~999, 교과 합 0은 거절", () => {
+  assert.equal(calcFieldOf({ mode: "ds_csat2", source: null, hold: null }).mode, "ds_csat2");
+  const full = { calc_kind: "ds2027", calc_g12: "0", calc_g34: "10", calc_g567: "3", calc_g8: "0", calc_g9: "0", calc_uA: "0", calc_uB: "7", calc_uC: "3" };
+  assert.deepEqual(checkCalc("ds_csat2", form(full)),
+    { ok: true, value: { kind: "ds2027", course: { g12: 0, g34: 10, g567: 3, g8: 0, g9: 0 }, career: { A: 0, B: 7, C: 3 } } });
+  assert.equal(checkCalc("ds_csat2", form({ ...full, calc_g8: "" })).ok, false);
+  assert.equal(checkCalc("ds_csat2", form({ ...full, calc_uA: "1.5" })).ok, false);
+  assert.equal(checkCalc("ds_csat2", form({ ...full, calc_g9: "1000" })).ok, false);
+  assert.deepEqual(checkCalc("ds_csat2", form({ ...full, calc_g34: "0", calc_g567: "0" })), { ok: false, error: DS_EXCLUDED });
+  const v = checkCalc("ds_csat2", form(full)).value;
+  assert.equal(calcKey(v), "ds0-10-3-0-0c0-7-3");
+  assert.match(calcText(v), /3·4등급 10 · 5~7등급 3 .* B 7 · C 3/);
+});
+
+test("덕성 저장값 → 양식 초깃값·계산 내역", () => {
+  const c = { mode: "ds_csat2", hold: null, source: { kind: "ds2027", course_units: { g12: 0, g34: 10, g567: 3, g8: 0, g9: 0 }, career_units: { A: 0, B: 7, C: 3 }, course_avg: "97.076923", career_avg: "98.4", career_case1: false, total1000: "972.09" } };
+  const d = calcDefaults(c);
+  assert.equal(d.calc_g34, "10"); assert.equal(d.calc_uB, "7"); assert.equal(d.calc_g12, "0");
+  assert.equal(calcBreakdown(c), "교과 평균 97.076923 · 진로 평균 98.4 → 972.09/1000");
+  assert.match(calcBreakdown({ ...c, source: { ...c.source, career_case1: true } }), /진로 과목 없음\(요강 표 적용\)/);
+});
+
+test("덕성: 진로 빈칸은 0이 아님 — '진로선택 과목 없음'을 골라야 0,0,0", () => {
+  const base = { calc_kind: "ds2027", calc_g12: "1", calc_g34: "2", calc_g567: "0", calc_g8: "0", calc_g9: "0" };
+  assert.equal(checkCalc("ds_csat2", form(base)).ok, false);
+  assert.deepEqual(checkCalc("ds_csat2", form({ ...base, calc_uA: "0", calc_uB: "0", calc_uC: "0" })), { ok: false, error: DS_NO_CAREER_PICK });
+  assert.deepEqual(checkCalc("ds_csat2", form({ ...base, calc_nocareer: "on" })).value.career, { A: 0, B: 0, C: 0 });
+  assert.equal(calcDefaults({ mode: "ds_csat2", hold: null, source: { career_units: { A: 0, B: 0, C: 0 } } }).calc_nocareer, "on");
 });

@@ -153,18 +153,21 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
   const tone = judged ? BAND[judged.code] : null;
   const upper = judged?.upper_code && judged.upper_code !== judged.code ? BAND[judged.upper_code] : null;
   // 무료 공개 응답(2026-11-26)은 정확한 위치 대신 같은 단계 점수대 안 위치(position_share)만 온다
-  const freeView = !!judged && !judged.position && !judged.school_rank && (typeof judged.position_share === "number" || typeof judged.rank_bucket === "number" || !!judged.gain_tone);
+  const freeView = !!judged && !judged.edgeView && !judged.position && !judged.school_rank && (typeof judged.position_share === "number" || typeof judged.rank_bucket === "number" || !!judged.gain_tone);
   const pos = judged?.position ?? (judged && typeof judged.position_share === "number" ? { score: "", better_gap: null, worse_gap: null, share_pct: judged.position_share } : null);
   const rankBucket = judged && !judged.school_rank && typeof judged.rank_bucket === "number" ? judged.rank_bucket : null;
   // 대학 안 내 위치(서버 dep_r30): 판정과 같은 누적 도수에서 읽은 동점 포함 상위누백. 보류 모집단위는 보이지 않는다
-  const rk = judged?.school_rank && (judged.school_rank.central ?? judged.school_rank.best ?? judged.school_rank.worst) ? judged.school_rank : null;
+  // 2026-12-18 D안(서버 dep_r169): 위치 central 이 없는 한 단계 판정 줄은 불리한 끝(worst) 한 값 + 보수 추정
+  const edge = judged?.edgeView;
+  const rk = edge?.worst ? { central: null, best: edge.worst, worst: edge.worst } : judged?.school_rank && (judged.school_rank.central ?? judged.school_rank.best ?? judged.school_rank.worst) ? judged.school_rank : null;
   const rkRange = rk && rk.best && rk.worst && rk.best !== rk.worst ? `${rk.best}~${rk.worst}` : null;
-  const withheldRank = !final && !rk ? c1?.centralRank : undefined;
+  // 2026-12-18 담당자 회신(74행 단계 보류): 실채점 보류 줄도 서버가 대학 안 위치(central_rank)를 그대로 보낸다 — 안내문('위치를 먼저 보입니다')과 맞춘다
+  const withheldRank = !rk ? c1?.centralRank : undefined;
   // 환산 유불리(서버 dep_r31). 보류 모집단위는 csatGainView 가 null
   const gain = csatGainView(judged);
   // 2026-11-27 대표님 지적(지원가능성 칸만 길어 다른 칸이 빈약해 보임): 판정이 있으면 네 칸은 값과 한두 줄만,
   // 긴 설명(한 줄로 보면·왜 이 단계·무엇을 비교했나)은 칸 아래 '이 결과 읽는 법' 띠로 모은다
-  const combo = judged && tone ? csatComboNote(judged.code, judged.upper_code, gain?.tone) : null;
+  const combo = !edge?.low && judged && tone ? csatComboNote(judged.code, judged.upper_code, gain?.tone) : null;
   const why = judged && tone && !upper ? (() => {
     const i = STAGE_ORDER.indexOf(judged.code as (typeof STAGE_ORDER)[number]);
     return boundaryNote({
@@ -175,7 +178,7 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
       final,
     });
   })() : null;
-  const compare = judged?.school_gain?.central && rk?.central ? (() => {
+  const compare = !edge && judged?.school_gain?.central && rk?.central ? (() => {
     const school = Number(rk.central), g = Number(judged.school_gain!.central);
     return { total: (Math.round((school + g) * 100) / 100).toFixed(2), school: rk.central, g };
   })() : null;
@@ -252,6 +255,7 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
                 <small>%</small>
               </div>
               <p>
+                {edge?.worst && <>보수 추정 · 같은 점수 포함</>}
                 {rk.central !== null && rkRange && <>범위 상위 {rkRange}%</>}
               </p>
               <p className="rk-dir">숫자가 작을수록 앞</p>
@@ -314,13 +318,13 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
           <h3>환산 유불리</h3>
           {gain ? (
             <>
-              <div className={`big num ${gain.tone}`}><span className="advw">{gain.tone === "split" && final ? "환산 기준에 따라 갈림" : CSAT_GAIN_WORD[gain.tone]}</span>{gain.locked ? null : <> {gain.text}<small>%p</small></>}</div>
+              <div className={`big num ${gain.tone}`}><span className="advw">{edge?.low ? (edge.cross ? "보수 추정·방향 변동 가능" : `${CSAT_GAIN_WORD[gain.tone]} · 보수 추정`) : gain.tone === "split" && final ? "환산 기준에 따라 갈림" : CSAT_GAIN_WORD[gain.tone]}</span>{gain.locked ? null : <> {gain.text}<small>%p</small></>}</div>
               {gain.locked && <p className="lock-note">유불리 크기(%p)와 비교 근거는 {FREE_LOCK_NOTE}</p>}
               {rankNote && <p className="key">{SCHOOL_RECORD_RANK_NOTE}</p>}
               <p>
-                {gain.tone === "split" ? (final ? "적용 가능한 대학 환산 기준에 따라 유불리가 달라집니다." : "가채점 결과에 따라 이 대학 방식이 유리할 수도, 불리할 수도 있습니다. 성적표가 나오면 한쪽으로 정해집니다.") : gain.range && <>범위 {gain.range}%p</>}
+                {edge?.low ? (edge.cross ? "가능한 값 중 낮은 유불리입니다. 다른 환산 기준에서는 유리·불리 방향이 달라질 수 있습니다." : "가능한 값 중 낮은 유불리입니다.") : gain.tone === "split" ? (final ? "적용 가능한 대학 환산 기준에 따라 유불리가 달라집니다." : "가채점 결과에 따라 이 대학 방식이 유리할 수도, 불리할 수도 있습니다. 성적표가 나오면 한쪽으로 정해집니다.") : gain.range && <>범위 {gain.range}%p</>}
               </p>
-              {gain.tone !== "split" && <p>{gain.tone === "up" ? "이 대학 계산 방식이 내게 유리합니다." : gain.tone === "down" ? "이 대학 계산 방식이 내게 불리합니다." : "이 대학 계산 방식의 득실이 거의 없습니다."}</p>}
+              {!edge?.low && gain.tone !== "split" && <p>{gain.tone === "up" ? "이 대학 계산 방식이 내게 유리합니다." : gain.tone === "down" ? "이 대학 계산 방식이 내게 불리합니다." : "이 대학 계산 방식의 득실이 거의 없습니다."}</p>}
             </>
           ) : judged?.gain_note === "comparison_total_out_of_support" ? (
             <>
@@ -448,6 +452,7 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
         <Years final personal={!!policy} prior={prior}
           a={years.a ?? ({ offering_id: o.offering_id } as AssessmentDto)}
           overall={years.overall}
+          edgeEstimated={!!edge?.worst}
           schoolMine={rk ? (rkRange ? { lo: rk.best!, hi: rk.worst } : { lo: (rk.central ?? rk.best ?? rk.worst)!, hi: null }) : null}
         />
       )}
@@ -853,7 +858,7 @@ function AdoptedEvidence({ a }: { a: AssessmentDto }) {
  * 연도별 근거(대표님 결정 2026-11-15): 학년도별 대학 발표 입시결과, 그 합격선의 누적 백분위(추정),
  * 이 대학 방식 내 위치. 2026-12-14 회신20: 연도마다 모형·산식·분모가 달라 두 위치를 빼서 '차이'로 보이지 않는다.
  */
-function Years({ a, overall, personal=false, prior, final = false, schoolMine = null }: { personal?:boolean; prior?:ReferenceBandDto["historical_refs"]|null; final?: boolean; a: AssessmentDto; overall: OverallResultDto | null; schoolMine?: { lo: string; hi: string | null } | null }) {
+function Years({ a, overall, personal=false, prior, final = false, schoolMine = null, edgeEstimated = false }: { edgeEstimated?: boolean; personal?:boolean; prior?:ReferenceBandDto["historical_refs"]|null; final?: boolean; a: AssessmentDto; overall: OverallResultDto | null; schoolMine?: { lo: string; hi: string | null } | null }) {
   const metrics = a.decision_evidence?.historical_metrics ?? [];
   const cut = yearCutoffLines(a, overall, schoolMine);
   const past = (y: number) => y >= 2024 && y <= 2026;
@@ -864,7 +869,7 @@ function Years({ a, overall, personal=false, prior, final = false, schoolMine = 
     <div className="years">
       {me && (
         <p className="yt-me">
-          상위 %는 숫자가 작을수록 앞입니다. 내 위치: <b className="num">상위 {me.mine}%</b>({me.basis === "overall" ? TERM.overall : "이 대학 방식"})
+          상위 %는 숫자가 작을수록 앞입니다. 내 위치: <b className="num">상위 {me.mine}%</b>{edgeEstimated && me.basis === "school" && " · 보수 추정"}({me.basis === "overall" ? TERM.overall : "이 대학 방식"})
         </p>
       )}
       <table className="yt">

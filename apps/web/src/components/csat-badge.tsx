@@ -88,7 +88,10 @@ export type { CsatGainTone };
 export const CSAT_GAIN_WORD: Record<CsatGainTone, string> = { up: "유리", down: "불리", even: "비슷", split: "가채점에 따라 갈림" };
 export function csatGainView(band?: ReferenceBandDto | null): { tone: CsatGainTone; text: string; range: string | null; locked?: boolean } | null {
   // 무료 공개 응답(2026-11-26): 숫자 없이 방향만(gain_tone). 숫자는 실채점 이용권
-  if (band && !band.held && !band.school_gain && band.gain_tone) return { tone: band.gain_tone, text: "", range: null, locked: true };
+  if (band && !band.held && !band.edgeView?.low && !band.school_gain && band.gain_tone) return { tone: band.gain_tone, text: "", range: null, locked: true };
+  // 2026-12-18 D안: 유불리 central 이 없는 한 단계 판정 줄은 낮은 끝(low) 한 값. 0을 사이에 두면 방향 단정 안 함
+  const low = band && !band.held ? band.edgeView?.low : undefined;
+  if (low) return { tone: band?.edgeView?.cross ? "split" : Number(low) < 0 ? "down" : Number(low) > 0 ? "up" : "even", text: low, range: null };
   const g = band && !band.held ? band.school_gain : null;
   if (!g) return null;
   const main = g.central ?? null;
@@ -105,10 +108,10 @@ export function CsatAdvantage({ band, final = false }: { band?: ReferenceBandDto
   if (!v) return null;
   const width = v.locked ? 0 : Math.min(50, (Math.abs(Number(v.text.split("~")[0])) / 0.6) * 50);
   return (
-    <span className="adv" title={[csatComboNote(band?.code, band?.upper_code, v.tone), v.range ? `${final ? "환산 기준별 유불리" : "가채점 범위에 따른 유불리"} ${v.range}%p` : null].filter(Boolean).join(" ") || undefined}>
+    <span className="adv" title={[band?.edgeView?.low ? (band.edgeView.cross ? "보수적으로 계산한 환산 유불리 추정값입니다. 다른 환산 기준에서는 유리·불리 방향이 달라질 수 있습니다." : "보수적으로 계산한 환산 유불리 추정값입니다.") : csatComboNote(band?.code, band?.upper_code, v.tone), v.range ? `${final ? "환산 기준별 유불리" : "가채점 범위에 따른 유불리"} ${v.range}%p` : null].filter(Boolean).join(" ") || undefined}>
       {/* 갈림이면 0 을 가운데 둔 막대가 뜻이 없어 틀째 숨긴다(자리는 남겨 줄 맞춤 유지, 11-24 대표님 지적) */}
       <span className="bar" aria-hidden="true" style={v.tone === "split" ? { visibility: "hidden" } : undefined}>{(v.tone === "up" || v.tone === "down") && <i className={v.tone} style={{ width: `${width}%` }} />}</span>
-      <span className={`v num ${v.tone}`}><b className="advw">{v.tone === "split" && final ? "환산 기준에 따라 갈림" : CSAT_GAIN_WORD[v.tone]}</b>{v.locked ? null : <> {v.text}%p</>}</span>
+      <span className={`v num ${v.tone}`}><b className="advw">{band?.edgeView?.low ? (band.edgeView.cross ? "보수 추정·방향 변동 가능" : `${CSAT_GAIN_WORD[v.tone]} · 보수 추정`) : v.tone === "split" && final ? "환산 기준에 따라 갈림" : CSAT_GAIN_WORD[v.tone]}</b>{v.locked ? null : <> {v.text}%p</>}</span>
     </span>
   );
 }

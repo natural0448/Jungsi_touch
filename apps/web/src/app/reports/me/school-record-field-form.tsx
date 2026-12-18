@@ -121,7 +121,7 @@ export function SchoolRecordFieldForm({ s, f, idem, action = saveSchoolRecord, h
       </div>
 
       {f.calc && (
-        <CalcFields calc={f.calc} values={state && !state.ok ? state.values : undefined} disabled={locked || pending}
+        <CalcFields calc={f.calc} value={entered} values={state && !state.ok ? state.values : undefined} disabled={locked || pending}
           onChange={() => setErr(null)} onBlocked={setBlocked} />
       )}
       {/* 2026-12-17 서버 dep_r165: 상지대 교과점수 계산·출결 감점(줄 전체 폭) */}

@@ -363146,6 +363146,13 @@
         "REQ-12"
       ],
       "summary": "캠퍼스 표기 학교 1페이지 모집인원 찾기"
+    },
+    {
+      "date": "2026-12-15",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "덕성 7001 계산 입력·진로선택 과목 없음 선택, D안 보수 추정 표시(위치 worst·유불리 low), 74행 보류 문구·보류 줄 대학 안 위치"
     }
   ],
   "p1_recruitment_score_review_verification": {

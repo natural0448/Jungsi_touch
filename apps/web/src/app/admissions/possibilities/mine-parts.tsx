@@ -7,7 +7,7 @@ import { holdIneligibleBand, INELIGIBLE_CANDIDATE_NOTICE, isConfirmedIneligible 
 import { csatComboConflict, csatComboNote } from "@/lib/csat-combo";
 import type { ReferenceBandDto } from "@/lib/dto";
 import { heldBand } from "@/lib/csat-held";
-import { personalCsatPoint, personalCsatScore } from "@/lib/personal-csat-point";
+import { finalDisplayPoint, personalCsatPoint, personalCsatScore } from "@/lib/personal-csat-point";
 import { AdvantageCell, CategoryLegend, PickButton, ScoreCell, StatusCell, type Cell } from "@/components/offering-parts";
 import { ScoreBasis } from "@/components/score-basis";
 import { StreamTray } from "@/components/shortlist-tray-stream";
@@ -73,7 +73,8 @@ export function MineCells({ policy, report, id, single = false, srBase }: { poli
     if (policy && inputConflict(id,report.overall) && report.provisional_min?.[id]!=="unloaded") return <><span className="c-score r">{DASH}</span><span className="c-st">{noJudgmentBadge(checkInput,final)}</span><span className="c-adv r">{DASH}</span><span className="c-pick" /></>;
     const ineligible = isConfirmedIneligible(report, id);
     const raw = holdIneligibleBand(heldBand(id, report.provisional_bands?.[id]), ineligible);
-    const b0 = single ? personalCsatPoint(raw) : raw;
+    // 2026-12-18 D안: 개인 실채점 표시 전용 보수 추정(edgeView). 필터·추천은 이 값을 읽지 않는다
+    const b0 = single ? personalCsatPoint(raw) : policy && final ? finalDisplayPoint(raw) : raw;
     // 2026-12-17: 내신을 넣어 판정한 줄(school_record_applied)은 비교 제한 명부로 가리지 않는다(서버가 수능 반영분 경계에 대서 낸 판정)
     const sr = isSchoolRecordApplied(b0);
     const component = !sr && (policy==="component" || (policy && b0?.score_scope==="csat_component"));

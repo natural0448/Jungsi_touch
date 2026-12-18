@@ -582,6 +582,8 @@
 .rp .sr-row .sj-ded legend small{margin-left:6px;font-weight:400;color:var(--ink-2);font-size:13px}
 .rp .sr-row .sj-chk{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--ink);cursor:pointer}
 .rp .sr-row .sj-n input[name="calc_average"]{width:84px}
+.rp .sr-row .sj-h{flex-basis:100%;font-size:13px;font-weight:600;color:var(--ink)}
+.rp .sr-row .sj-n input[name^="calc_g"],.rp .sr-row .sj-n input[name^="calc_u"]{width:64px}
 .et .sr-confirm-dlg .sr-confirm-big{font-size:20px!important;font-weight:800;color:var(--deep)}
 .et .sr-confirm-dlg .sr-confirm-big .num{color:var(--brand)}
 .rp .sr-closed{margin-top:12px;border:1px dashed var(--line);border-radius:var(--r-sm)}

@@ -10,7 +10,7 @@ import { holdIneligibleBand, INELIGIBLE_CANDIDATE_NOTICE, isIneligibleAssessment
 import Link from "@/components/link";
 import { CsatAdvantage, CsatBadge, CsatScore, csatGainView } from "@/components/csat-badge";
 import { heldBand } from "@/lib/csat-held";
-import { personalCsatPoint, personalCsatScore } from "@/lib/personal-csat-point";
+import { finalDisplayPoint, personalCsatPoint, personalCsatScore } from "@/lib/personal-csat-point";
 import { csatExceptionView, exceptionCls } from "@/lib/csat-exceptions";
 import { isCsatFinalOverall, isProvisionalOverall, type AssessmentDto, type CsatMinimum, type OverallAnalysisDto, type ReferenceBandDto } from "@/lib/dto";
 import type { PickedItem } from "@/lib/shortlist";
@@ -27,6 +27,8 @@ import { CsatDetail } from "@/app/admissions/possibilities/parts";
 const GROUPS = ["가", "나", "다"] as const;
 
 function rankText(b?: ReferenceBandDto | null): string | null {
+  // 2026-12-18 D안: 위치 central 이 없는 한 단계 판정 줄은 불리한 끝 한 값 + 보수 추정
+  if (b && !b.held && b.edgeView?.worst) return `상위 ${b.edgeView.worst}% · 보수 추정${b.score_scope === "school_record_applied" || (b.record_assumption as { in_total?: unknown } | undefined)?.in_total === true ? " · 수능 반영분 기준" : ""}`;
   const r = b && !b.held ? b.school_rank : null;
   if (!r) return null;
   const main = r.central ?? r.best ?? r.worst;
@@ -65,7 +67,7 @@ export function CsatPickedTable({ items, bands, a, print = false, min = {}, sing
                     const ineligible = isIneligibleAssessment(it.assessment);
                     const raw = holdIneligibleBand(heldBand(it.offering_id, bands[it.offering_id]), ineligible);
                     const point = single && isProvisionalOverall(a);
-                    const sourceBand = point ? personalCsatPoint(raw) : raw;
+                    const sourceBand = point ? personalCsatPoint(raw) : single && isCsatFinalOverall(a) ? finalDisplayPoint(raw) : raw;
                     const scope=single && isCsatFinalOverall(a) ? limits[it.offering_id] : undefined;
                     const band = sourceBand && sourceBand.score_scope!=="school_record_applied" && (scope==="axis" || (scope==="component" && sourceBand.score_scope!=="csat_component")) ? {...sourceBand,held:true} : sourceBand;
                     const ex = band || ineligible ? null : csatExceptionView(it.offering_id, a);
@@ -115,7 +117,7 @@ export function csatDetailOf(it: PickedItem, bands: Record<string, ReferenceBand
   const ineligible = isIneligibleAssessment(it.assessment);
   const raw = holdIneligibleBand(heldBand(it.offering_id, bands[it.offering_id]), ineligible);
   const point = single && isProvisionalOverall(a);
-  const band = (point ? personalCsatPoint(raw) : raw) ?? null;
+  const band = (point ? personalCsatPoint(raw) : single && isCsatFinalOverall(a) ? finalDisplayPoint(raw) : raw) ?? null;
   const c1 = csatC1Score(it.offering_id, a);
   // 2026-12-13 하태성 님 지적: 리포트 상세에도 5페이지와 같은 연도별 근거·과거 입결
   const final = withYears && isCsatFinalOverall(a);

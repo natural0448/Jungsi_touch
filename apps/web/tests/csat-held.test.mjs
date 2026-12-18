@@ -31,7 +31,8 @@ test("heldBand keeps the score, marks held", () => {
 });
 test("4P position card reads school_rank only from judged (not held) bands", () => {
   const src = readFileSync(new URL("../src/app/admissions/possibilities/parts.tsx", import.meta.url), "utf8");
-  assert.ok(src.includes("const rk = judged?.school_rank"));
+  // 2026-12-18 D안: 보수 추정(edge)도 judged(보류 아님)에서만 나온다
+  assert.ok(src.includes("const edge = judged?.edgeView;") && src.includes(": judged?.school_rank && (judged.school_rank.central"));
   assert.ok(src.includes("상위 {rk.central ?? rkRange"));
 });
 test("4P gain shows school_gain only for judged bands", () => {
