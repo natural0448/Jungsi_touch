@@ -2,29 +2,28 @@
 
 import { useState } from "react";
 import {
-  SANGJI_NEED_DEDUCTION, checkDeduction, deductionText, sangjiDeduction, sangjiGradeScore,
+  SANGJI_NEED_DEDUCTION, checkDeduction, deductionText, sangjiDeduction,
   type DeductionFieldDto,
 } from "@/lib/school-record";
 
 /**
  * 2026-12-17 서버 dep_r165·dep_pro_r131: 상지대 교과 + 출결 감점(담당자 v3 team_a/05 1절).
- * 교과는 위 숫자 칸(120.1~200 또는 0). 여기서는 등급 평균 → 교과점수 계산 도움과 출결 감점 입력.
+ * 교과는 위 숫자 칸(120.1~200 또는 0, 어디가 산출점수). 여기서는 출결 감점 입력.
+ * 2026-12-18 하태성 님 방향: 어디가 산출점수 한 칸 입력으로 통일 — 등급 평균 → 교과점수 계산 도움은 뺐다.
  * 감점을 고르지 않고 저장하면 내신이 판정에 반영되지 않는다(수능 성분 비교 그대로).
  */
-export function SangjiDeduction({ ded, values, disabled, onChange, valueInput }: {
+export function SangjiDeduction({ ded, values, disabled, onChange }: {
   ded: DeductionFieldDto;
   /** 저장 실패 뒤 다시 그릴 때 넣었던 값 */
   values?: Record<string, string>;
   disabled?: boolean;
   onChange?: () => void;
-  /** 등급 평균 계산 결과를 넣을 교과 칸 */
-  valueInput: () => HTMLInputElement | null;
+  /** (2026-12-18 계산 도움을 빼서 쓰지 않음) */
+  valueInput?: () => HTMLInputElement | null;
 }) {
   const src = ded.source;
   const init = (k: string, saved: string | number | undefined) => values?.[k] ?? (saved === undefined ? "" : String(saved));
   const [kind, setKind] = useState<string>(values?.ded_kind ?? src?.kind ?? "");
-  const [grade, setGrade] = useState("");
-  const [gradeMsg, setGradeMsg] = useState<string | null>(null);
   const [f, setF] = useState<Record<string, string>>({
     ded_absent: init("ded_absent", src?.kind === "school" ? src.absent : undefined),
     ded_late: init("ded_late", src?.kind === "school" ? src.late : undefined),
@@ -40,14 +39,6 @@ export function SangjiDeduction({ ded, values, disabled, onChange, valueInput }:
     const p = sangjiDeduction(r.value);
     return p === null ? null : deductionText(r.value);
   })();
-  const fillGrade = () => {
-    const v = sangjiGradeScore(grade);
-    if (v === null) return setGradeMsg("등급 평균을 1.00~9.00 사이, 소수 둘째 자리까지 넣어 주세요.");
-    const el = valueInput();
-    if (el) { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); }
-    setGradeMsg(`교과점수 ${v}점을 넣었습니다. 저장 전에 확인하세요.`);
-    onChange?.();
-  };
   const num = (k: string, label: string) => (
     <label className="sj-n"><span>{label}</span>
       <input name={k} inputMode="numeric" autoComplete="off" value={f[k]} disabled={disabled} onChange={(e) => set(k, e.target.value)} aria-label={`상지대 ${label} 횟수`} />
@@ -56,14 +47,6 @@ export function SangjiDeduction({ ded, values, disabled, onChange, valueInput }:
 
   return (
     <div className="c-ded sj">
-      <div className="sj-grade">
-        <span className="sj-lb">교과점수 계산</span>
-        <input inputMode="decimal" autoComplete="off" placeholder="등급 평균 예: 1.43" value={grade} disabled={disabled} onChange={(e) => { setGrade(e.target.value); setGradeMsg(null); }} aria-label="상지대 교과 반영 평균석차등급" />
-        <button type="button" className="btn t" onClick={fillGrade} disabled={disabled}>교과점수로 넣기</button>
-        <small>(105 − 5 × 등급 평균) × 2 · 9등급은 0점</small>
-        {gradeMsg && <small className="sj-msg" role="status">{gradeMsg}</small>}
-      </div>
-
       <fieldset className="sj-ded" disabled={disabled}>
         <legend>출결 감점</legend>
         <input type="hidden" name="ded_kind" value={kind} />
