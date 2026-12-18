@@ -3,6 +3,7 @@ import type { OfferingDto } from "@/lib/dto";
 import { currentSnapshot, type Ready } from "@/lib/p1-snapshot";
 import { p1Years } from "@/lib/p1-years";
 import { mapPool } from "@/lib/print-pool";
+import { quotaViews } from "@/lib/personal-quota.server";
 import type { Extras } from "./extras-actions";
 
 /** 정시터치 서버 동시 요청 한도(유료 계정 2). 학교마다 모집 정보 → 발행 기준을 차례로 받으므로 함께 나가는 요청은 이 수를 넘지 않는다 */
@@ -28,7 +29,11 @@ export async function loadPrintExtras(src: JungsiSource, caller: Caller, offerin
       const rec = await src.readRecruitment(caller, o.offering_id).catch(() => null);
       const pub = await src.readPublishedForecast(caller, o.offering_id).catch(() => null);
       const p1 = (await fastP) ?? (await p1Years(o.offering_id, o.university_name, ready,true));
-      return [o.offering_id, { ok: true, rec, pub, p1 }];
+      // 2026-12-18 하태성 님 지적: 전문가용 펼침·인쇄는 이 함수를 써서 개인용 loadExtras 의 2027 요강 인원(1페이지 저장본, 캠퍼스 이름 보정)이 빠져 '미공개'로 떴다 — 같은 값을 붙인다
+      const flag = (await quotaViews([o.offering_id]).catch(() => ({} as Awaited<ReturnType<typeof quotaViews>>)))[o.offering_id];
+      const finalCount = rec?.status === "ready" ? rec.recruitment?.final_count : null;
+      const quotaNote = finalCount != null ? (finalCount === 0 ? "최종 미모집" : "최종 " + finalCount + "명") : flag?.note;
+      return [o.offering_id, { ok: true, rec, pub, p1, q27: flag?.count ?? null, quotaNote }];
     },
     (_e, o): [string, Extras] => [o.offering_id, { ok: false, code: "request_failed" }],
   );

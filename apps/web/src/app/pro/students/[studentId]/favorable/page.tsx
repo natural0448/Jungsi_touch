@@ -25,6 +25,7 @@ import { CAMPUS_RULES, currentCampusRecommendation, proCampusRefind } from "@/li
 import { autoFindCandidates, findCandidates } from "../../../actions";
 import { ActionButton } from "../../../action-button";
 import { agreeFinalCampus } from "@/lib/final-campus-agreement";
+import { campusQuotaNotes } from "@/lib/personal-quota.server";
 import { AutoFind } from "../../../auto-find";
 import { StudentBar, StudentTabs } from "../student-frame";
 import "../../../../admissions/favorable/favorable.css";
@@ -96,6 +97,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const stale = proCampusRefind(rawCampus, { final, canEdit: v.canEdit, enabled: proCsatEnabled() });
   const refindWide = stale.refind;
   const finalWild = stale.hideOld ? null : campus?.wildcards ?? null;
+  // 2026-12-18 하태성 님 지적: 개인용 4페이지 카드의 모집 인원 문구(1페이지 2027 인원)가 전문가용에는 없었다
+  const notes = campus ? await campusQuotaNotes(campus) : {};
   const staleNotice = (
     <section className="gate flat">
       <h2>추천 규칙이 바뀌어 다시 찾아야 합니다</h2>
@@ -126,7 +129,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             <AutoFind key={`${v.student.student_id}:${v.shown.profile_id}:rules`} act={autoFindCandidates} keySuffix={`:rules${CAMPUS_RULES}`} fields={{ org_id: v.svc.org_id, student_id: v.student.student_id, profile_id: v.shown.profile_id, profile_version: v.shown.profile_id, idem: crypto.randomUUID() }}>
               {stale.hideOld ? staleNotice : (
                 <section className="fv-main fv-refmode" aria-label="유리한 대학">
-                  <CampusRecommendationPanel value={campus} catalogHref={proTabHref(orgParam, studentId, "possibilities")} favs={favs} final prefetch={false} />
+                  <CampusRecommendationPanel notes={notes} value={campus} catalogHref={proTabHref(orgParam, studentId, "possibilities")} favs={favs} final prefetch={false} />
                 </section>
               )}
             </AutoFind>
@@ -134,11 +137,11 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             // 2026-12-14 서버 dep_pro_r79: 개인용과 같은 실채점 캠퍼스 추천·와일드카드(비장의 한 수)
             <div className={finalWild ? "fv-grid" : undefined}>
               <section className="fv-main fv-refmode" aria-label="유리한 대학">
-                <CampusRecommendationPanel value={campus} catalogHref={proTabHref(orgParam, studentId, "possibilities")} favs={favs} final prefetch={false} />
+                <CampusRecommendationPanel notes={notes} value={campus} catalogHref={proTabHref(orgParam, studentId, "possibilities")} favs={favs} final prefetch={false} />
               </section>
               {finalWild && (
                 <aside className="fv-side" aria-label="와일드카드">
-                  <FinalWildcardDeck value={finalWild} favs={favs} />
+                  <FinalWildcardDeck notes={notes} value={finalWild} favs={favs} />
                 </aside>
               )}
             </div>

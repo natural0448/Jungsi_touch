@@ -363160,6 +363160,13 @@
         "REQ-12"
       ],
       "summary": "서울기독 083 계산 입력, r171 자동 추천 안내·전문가 4P 열쇠, 브랜치 정책 검사 새 브랜치 범위"
+    },
+    {
+      "date": "2026-12-18",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "전문가용 펼침·인쇄·4페이지 2027 모집 인원(개인용과 같은 1페이지 값)"
     }
   ],
   "p1_recruitment_score_review_verification": {
