@@ -29,6 +29,9 @@ test("④ 리포트·인쇄: 서비스 제외 빼기 + 비교 제한(restrict)",
   const c = read("../src/app/reports/me/csat-picked.tsx");
   assert.match(c, /const scope=restrict && isCsatFinalOverall\(a\)/);
   assert.match(c, /policy=\{restrict && isCsatFinalOverall\(a\)/);
+  // 2026-12-18 서버 dep_pro_r139 final_display_edge: 보수 추정 한 값 표시도 전문가용에 같게
+  assert.equal((c.match(/restrict && isCsatFinalOverall\(a\) \? finalDisplayPoint\(raw\)/g) || []).length, 2);
+  assert.doesNotMatch(c, /single && isCsatFinalOverall\(a\) \? finalDisplayPoint/);
 });
 
 test("펼침·담기·즐겨찾기: 서비스 제외 명부", () => {

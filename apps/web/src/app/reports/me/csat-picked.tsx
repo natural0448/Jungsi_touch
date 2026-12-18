@@ -67,7 +67,7 @@ export function CsatPickedTable({ items, bands, a, print = false, min = {}, sing
                     const ineligible = isIneligibleAssessment(it.assessment);
                     const raw = holdIneligibleBand(heldBand(it.offering_id, bands[it.offering_id]), ineligible);
                     const point = single && isProvisionalOverall(a);
-                    const sourceBand = point ? personalCsatPoint(raw) : single && isCsatFinalOverall(a) ? finalDisplayPoint(raw) : raw;
+                    const sourceBand = point ? personalCsatPoint(raw) : restrict && isCsatFinalOverall(a) ? finalDisplayPoint(raw) : raw;
                     const scope=restrict && isCsatFinalOverall(a) ? limits[it.offering_id] : undefined;
                     const band = sourceBand && sourceBand.score_scope!=="school_record_applied" && (scope==="axis" || (scope==="component" && sourceBand.score_scope!=="csat_component")) ? {...sourceBand,held:true} : sourceBand;
                     const ex = band || ineligible ? null : csatExceptionView(it.offering_id, a);
@@ -117,7 +117,7 @@ export function csatDetailOf(it: PickedItem, bands: Record<string, ReferenceBand
   const ineligible = isIneligibleAssessment(it.assessment);
   const raw = holdIneligibleBand(heldBand(it.offering_id, bands[it.offering_id]), ineligible);
   const point = single && isProvisionalOverall(a);
-  const band = (point ? personalCsatPoint(raw) : single && isCsatFinalOverall(a) ? finalDisplayPoint(raw) : raw) ?? null;
+  const band = (point ? personalCsatPoint(raw) : restrict && isCsatFinalOverall(a) ? finalDisplayPoint(raw) : raw) ?? null;
   const c1 = csatC1Score(it.offering_id, a);
   // 2026-12-13 하태성 님 지적: 리포트 상세에도 5페이지와 같은 연도별 근거·과거 입결
   const final = withYears && isCsatFinalOverall(a);
