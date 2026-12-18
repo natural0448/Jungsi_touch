@@ -28,7 +28,7 @@ export function SchoolRecordNotice({ schools, where, href }: { schools: string[]
     <dialog ref={ref} className="sf-dialog sr-notice" aria-labelledby="sr-notice-h">
       <div className="sf-dialog-in">
         <h3 id="sr-notice-h">성적 저장 완료</h3>
-        <p>아래 대학은 학생부 점수를 함께 반영합니다. 대학 어디가 성적 분석, 대학별 성적 산출기로 계산한 학교별 점수를 넣으면 그 점수로 다시 판정합니다.</p>
+        <p>아래 대학은 학생부 점수를 함께 반영합니다. 대학 어디가(adiga.kr) &lsquo;대학성적분석&rsquo;의 학생부 산출점수(2027 내점수)를 그대로 넣으면 그 점수로 다시 판정합니다.</p>
         <p className="sr-notice-list">
           {shown.join(", ")}
           {rest > 0 && ` 외 ${rest}곳`}
