@@ -1,5 +1,5 @@
 import { conditions, gaps } from "@/lib/personal-access";
-import { TERM, GROUP, POSITION_NOTE } from "@/lib/terms";
+import { TERM, GROUP, POSITION_NOTE, NATIONAL_RANK_NOTE } from "@/lib/terms";
 import type { C1Score, NoJudgmentView } from "@/lib/csat-conditions";
 import { generalBasis, needsRegionalEligibility, regionalEligibilityNote, REGIONAL_SELF_LABEL, regionalSelfNote } from "@/lib/medical-general-basis";
 import { compareWord, HISTORY_CONDITIONAL_NOTE, referenceLabel, NEW_UNIT_NOTE, REGIONAL_TALENT_NOTE, referenceNewUnitNote, referenceSourceHead, HISTORY_NOTE, REFERENCE_NOTE_TEXT, REFERENCE_PAST_NOTE, REFERENCE_FINAL_OFFICIAL_NOTE, FINAL_OFFICIAL_LABEL, REFERENCE_POINT_NOTE, REFERENCE_SCALE_NOTE, referenceScaleDiffers, rangePercentText } from "@/lib/reference-display";
@@ -160,6 +160,8 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
   // 2026-12-18 D안(서버 dep_r169): 위치 central 이 없는 한 단계 판정 줄은 불리한 끝(worst) 한 값 + 보수 추정
   const edge = judged?.edgeView;
   const rk = edge?.worst ? { central: null, best: edge.worst, worst: edge.worst } : judged?.school_rank && (judged.school_rank.central ?? judged.school_rank.best ?? judged.school_rank.worst) ? judged.school_rank : null;
+  // 2026-12-20 서버 dep_r193: 분모가 전국 전체 응시자인 행(scope national). 유불리 문구는 그대로
+  const rkNational = judged?.school_rank?.scope === "national";
   const rkRange = rk && rk.best && rk.worst && rk.best !== rk.worst ? `${rk.best}~${rk.worst}` : null;
   // 2026-12-18 담당자 회신(74행 단계 보류): 실채점 보류 줄도 서버가 대학 안 위치(central_rank)를 그대로 보낸다 — 안내문('위치를 먼저 보입니다')과 맞춘다
   const withheldRank = !rk ? c1?.centralRank : undefined;
@@ -261,7 +263,7 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
               <p className="rk-dir">숫자가 작을수록 앞</p>
               {rankNote && <p className="key">{SCHOOL_RECORD_RANK_NOTE}(다른 지원자의 학생부 자료가 없어 학생부는 넣지 않은 위치)</p>}
               <p>{POSITION_NOTE}</p>
-              <span className="note">{GROUP.schoolShort} · 같은 점수 포함</span>
+              <span className="note">{rkNational ? <>{GROUP.national} · 같은 점수 포함 · {NATIONAL_RANK_NOTE}</> : <>{GROUP.schoolShort} · 같은 점수 포함</>}</span>
             </>
           ) : rankBucket !== null ? (
             // 무료 공개: 구간만(정확한 값은 실채점 이용권)
@@ -453,6 +455,7 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
           a={years.a ?? ({ offering_id: o.offering_id } as AssessmentDto)}
           overall={years.overall}
           edgeEstimated={!!edge?.worst}
+          schoolNational={rkNational}
           schoolMine={rk ? (rkRange ? { lo: rk.best!, hi: rk.worst } : { lo: (rk.central ?? rk.best ?? rk.worst)!, hi: null }) : null}
         />
       )}
@@ -858,7 +861,7 @@ function AdoptedEvidence({ a }: { a: AssessmentDto }) {
  * 연도별 근거(대표님 결정 2026-11-15): 학년도별 대학 발표 입시결과, 그 합격선의 누적 백분위(추정),
  * 이 대학 방식 내 위치. 2026-12-14 회신20: 연도마다 모형·산식·분모가 달라 두 위치를 빼서 '차이'로 보이지 않는다.
  */
-function Years({ a, overall, personal=false, prior, final = false, schoolMine = null, edgeEstimated = false }: { edgeEstimated?: boolean; personal?:boolean; prior?:ReferenceBandDto["historical_refs"]|null; final?: boolean; a: AssessmentDto; overall: OverallResultDto | null; schoolMine?: { lo: string; hi: string | null } | null }) {
+function Years({ a, overall, personal=false, prior, final = false, schoolMine = null, edgeEstimated = false, schoolNational = false }: { schoolNational?: boolean; edgeEstimated?: boolean; personal?:boolean; prior?:ReferenceBandDto["historical_refs"]|null; final?: boolean; a: AssessmentDto; overall: OverallResultDto | null; schoolMine?: { lo: string; hi: string | null } | null }) {
   const metrics = a.decision_evidence?.historical_metrics ?? [];
   const cut = yearCutoffLines(a, overall, schoolMine);
   const past = (y: number) => y >= 2024 && y <= 2026;
@@ -908,7 +911,9 @@ function Years({ a, overall, personal=false, prior, final = false, schoolMine = 
         })}
       </table>
       <span className="note">
-        {POSITION_NOTE} {TERM.pastCut}는 {GROUP.pastCut}, {TERM.school}는 {GROUP.schoolShort} 위치입니다. 두 위치는 비교 집단이 달라 차이는 대략적인 값입니다.
+        {schoolNational && schoolMine
+          ? <>{POSITION_NOTE} 두 위치 모두 그해 전국 전체 응시자 기준입니다({TERM.school}는 {NATIONAL_RANK_NOTE}).</>
+          : <>{POSITION_NOTE} {TERM.pastCut}는 {GROUP.pastCut}, {TERM.school}는 {GROUP.schoolShort} 위치입니다. 두 위치는 비교 집단이 달라 차이는 대략적인 값입니다.</>}
       </span>
       {a.year_cutoff_refs?.length ? <span className="note">모형 추정: 대학 발표 합격선을 그해 수능 모형으로 환산한 위치입니다. 대학이 공식 발표한 위치가 아닙니다.</span> : null}
     </div>

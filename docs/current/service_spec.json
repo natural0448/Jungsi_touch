@@ -363265,6 +363265,13 @@
         "REQ-12"
       ],
       "summary": "전문가용 503 한 번 더"
+    },
+    {
+      "date": "2026-12-18",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "위치 전국 분모 표시"
     }
   ],
   "p1_recruitment_score_review_verification": {

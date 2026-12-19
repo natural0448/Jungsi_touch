@@ -414,7 +414,8 @@ export interface ReferenceBandDto {
    * 개인용 4페이지 가채점 판정 행만(서버 dep_r30, 2026-11-23): 대학 안 내 위치 — 이 대학 환산점수의 동점 포함 상위누백(%).
    * central = 가운데 점수, best = 가장 좋은 끝(최고 점수), worst = 가장 나쁜 끝(최저 점수). 곡선 밖이면 null
    */
-  school_rank?: { central: string | null; best: string | null; worst: string | null };
+  /** scope "national"(서버 dep_r193·dep_pro_r154, 담당자 통합회신 v3 03_전체분모 238행): 분모가 전국 전체 응시자(이 대학 점수를 계산할 수 없는 응시자는 뒤로 셈). 없으면 비교 가능 집단 */
+  school_rank?: { central: string | null; best: string | null; worst: string | null; scope?: "national" };
   /**
    * 개인용 4페이지 가채점 판정 행만(서버 dep_r31, 2026-11-23): 환산 유불리(%p, 부호 있는 문자열). 같은 학생 분기의
    * 국·수·탐2 총점 상위누백 − 이 대학 환산 상위누백. 양수면 유리. central = 가운데 분기, low·high = 끝 조합의 최소·최대

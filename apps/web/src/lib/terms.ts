@@ -27,7 +27,11 @@ export const GROUP = {
   school: "두 점수(총점·이 대학 환산)를 모두 계산할 수 있는 응시자 중",
   schoolShort: "이 대학 점수를 계산할 수 있는 응시자 중",
   pastCut: "그해 수능 전체 응시자 모형 기준",
+  /** 2026-12-20 school_rank.scope "national" 행(238행)의 이 대학 방식 내 위치 분모 */
+  national: "전국 전체 응시자 중",
 } as const;
+/** scope "national" 행: 계산할 수 없는 응시자를 어떻게 셌는지 */
+export const NATIONAL_RANK_NOTE = "이 대학 점수를 계산할 수 없는 응시자는 뒤로 셈";
 
 /** 연도별 근거 표 아래·학과 카드에 붙이는 한 줄(2026-12-14 회신20) */
 export const POSITION_NOTE = "지원자 순위가 아닌 수능 응시자 중 추정 위치입니다.";

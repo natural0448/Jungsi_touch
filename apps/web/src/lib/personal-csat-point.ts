@@ -1,7 +1,7 @@
 import type { ReferenceBandDto } from "./dto";
 
 type Score = { central: string | null; low: string; high: string };
-type Rank = { central: string | null; best: string | null; worst: string | null };
+type Rank = NonNullable<ReferenceBandDto["school_rank"]>;
 
 /** Retain the central value of a comparison while keeping its existing component type. */
 export function personalCsatScore<T extends Score>(value: T | null | undefined): T | null {
@@ -14,7 +14,7 @@ export function personalCsatScore<T extends Score>(value: T | null | undefined):
 function personalCsatRank(value: Rank | undefined): Rank | undefined {
   const central = value?.central;
   if (typeof central !== "string" || !/^(?:\d{1,2}(?:\.\d+)?|100(?:\.0+)?|<0\.01)$/.test(central)) return undefined;
-  return { central, best: central, worst: central };
+  return { central, best: central, worst: central, ...(value?.scope === "national" ? { scope: "national" as const } : {}) };
 }
 
 /** Only the producer's central verdict can be displayed or selected as a single category. */
