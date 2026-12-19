@@ -61,15 +61,16 @@ test("덧붙임 행이 원래 target_offerings 안에 섞여 오면 개인용 �
   assert.equal(verifiedMember(m(M1, "downward"), card({ offering_id: M2 })), false); // 카드 대표가 26 안이면 아님
 });
 
-test("3페이지 단계와 같은 것만 남고, 덧붙임 행만 남은 카드는 세우지 않는다", () => {
+test("3페이지 단계가 다르면 빼고(목록 밖은 남김), 덧붙임 행만 남은 카드는 세우지 않는다", () => {
   const base = currentCampusRecommendation(campus(), true);
   const ok = agreeFinalCampus(report({ [MAIN]: band("target"), [M1]: band("target"), [M2]: band("downward"), [M3]: band("stable") }), base);
   assert.deepEqual(ok.items[0].target_offerings.map((x) => x.offering_id), [MAIN, AI, M1, M2, M3]);
-  // 단계 다름·보류·두 단계·3페이지 단계 없음 → 그 행만 뺌
+  // 단계 다름·보류·두 단계 → 그 행만 뺌
   const r2 = agreeFinalCampus(report({ [M1]: band("stable"), [M2]: band("downward", { held: true }), [M3]: band("stable", { upper_code: "target" }) }), base);
   assert.deepEqual(r2.items[0].target_offerings.map((x) => x.offering_id), [MAIN, AI]);
+  // 3페이지 목록에 없는 행은 그대로(목록이 일부만 올 수 있다)
   const r3 = agreeFinalCampus(report({}), base);
-  assert.deepEqual(r3.items[0].target_offerings.map((x) => x.offering_id), [MAIN, AI]);
+  assert.deepEqual(r3.items[0].target_offerings.map((x) => x.offering_id), [MAIN, AI, M1, M2, M3]);
   // 원래 학과가 모두 빠지면(단계 불일치) 카드째 뺀다
   const r4 = agreeFinalCampus(report({ [MAIN]: band("upward"), [AI]: band("target"), [M1]: band("target") }), base);
   assert.equal(r4.items.length, 0);

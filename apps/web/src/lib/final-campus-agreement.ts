@@ -58,13 +58,13 @@ export function agreeFinalCampus(r: ReportDto, value: Campus | null): Campus | n
       if (member) mIn++;
       if (!ok(t.offering_id)) return member ? why(!validId(t.offering_id) ? "id" : isCsatHeld(t.offering_id) ? "held" : "deny") : false;
       if (!agrees(t.offering_id, t.judgment)) return member ? why("stage_differs") : false;
-      // 덧붙임 행은 3페이지 단계가 한 단계로 같게 확인된 것만
+      // 덧붙임 행: 3페이지 단계가 있으면 같아야 한다(다르면 위 agrees 에서 뺌). 3페이지 목록은 일부만 올 수 있어(complete=false)
+      // 목록에 없다는 것만으로는 빼지 않는다 — 2026-12-19 운영 확인에서 26행 중 25행이 목록 밖이라 빠져 담당자 패치 규칙으로 되돌림
       if (t.p3_member !== undefined || t.p3_parent !== undefined)
       {
         if (!verifiedMember(t, card)) return why("verify");
         if (rejectMember.has(t.offering_id)) return why("p3_band");
         if (stale.has(t.offering_id)) return why("stale");
-        if (stage.get(t.offering_id) !== t.judgment) return why(stage.has(t.offering_id) ? "stage_differs" : "no_p3_stage");
         mOut++;
         return true;
       }
