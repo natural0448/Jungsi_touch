@@ -15,7 +15,7 @@ test("③ 검색: 서비스 제외·비교 제한이 전문가용에도 걸린�
 
 test("② 추천: 전문가용도 personalCampus(자동 추천 제외·최종 미모집·모집 인원 문구)", () => {
   const s = read("../src/app/pro/students/[studentId]/favorable/page.tsx");
-  assert.match(s, /await personalCampus\(agreed\)/);
+  assert.match(s, /await personalFinalCampus501\(report, agreed\)/);
 });
 
 test("④ 리포트·인쇄: 서비스 제외 빼기 + 비교 제한(restrict)", () => {

@@ -90,7 +90,7 @@ export function verifiedMember(t: CampusTargetOfferingDto, card: CampusCard): bo
     !cbnu26Id(card.offering_id) && MEMBER_JUDGMENTS.includes(t.judgment);
 }
 
-/** p3_members 를 같은 campus_key·scope 카드가 정확히 하나일 때 그 카드 target_offerings 뒤에 붙인다. 이미 있는 학과·검증 못 한 행은 뺀다 */
+/** (실채점 개인용·전문가용 공통, 2026-12-19 dep_pro_r148) p3_members 를 같은 campus_key·scope 카드가 정확히 하나일 때 그 카드 target_offerings 뒤에 붙인다. 이미 있는 학과·검증 못 한 행은 뺀다 */
 function withMembers(value: CampusRecommendationDto): CampusRecommendationDto {
   const groups = Array.isArray(value.p3_members) ? value.p3_members : [];
   if (!groups.length) return value;

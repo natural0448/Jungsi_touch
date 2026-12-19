@@ -85,3 +85,9 @@ test("화면: 카드 배지는 원래 학과로, 안내 한 줄, 개인용 실�
   assert.match(read("src/lib/report-ops.ts"), /"final-v4-member-w1-501-r2"/);
   assert.match(read("src/lib/personal-quota.server.ts"), /target_offerings\.some\(t=>!t\.p3_member\)/);
 });
+
+test("전문가용 실채점도 개인용과 같게(dep_pro_r148): 덧붙임 행 합치기·W1 501 이중 차단", () => {
+  const pro = read("src/app/pro/students/[studentId]/favorable/page.tsx");
+  assert.match(pro, /currentCampusRecommendation\(report\.candidates\?\.campus_recommendation, true\)/);
+  assert.match(pro, /await personalFinalCampus501\(report, agreed\)/);
+});

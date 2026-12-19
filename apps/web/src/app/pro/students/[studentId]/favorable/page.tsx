@@ -25,7 +25,7 @@ import { CAMPUS_RULES, currentCampusRecommendation, proCampusRefind } from "@/li
 import { autoFindCandidates, findCandidates } from "../../../actions";
 import { ActionButton } from "../../../action-button";
 import { agreeFinalCampus } from "@/lib/final-campus-agreement";
-import { personalCampus } from "@/lib/personal-quota.server";
+import { personalFinalCampus501 } from "@/lib/personal-w1-501.server";
 import { AutoFind } from "../../../auto-find";
 import { StudentBar, StudentTabs } from "../student-frame";
 import "../../../../admissions/favorable/favorable.css";
@@ -88,10 +88,12 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const favs = (await proFavorites(v.svc.org_id, v.student.student_id))?.ids ?? null;
   // 실채점 캠퍼스 추천(서버 dep_pro_r79). 없으면(옛 리포트·가채점) 기존 도전·핵심·여유 목록
   // 2026-12-17 규칙 6(dep_pro_r125): 옛 판 저장본은 카드 보류(다시 찾기), 응답 안 어긋난 학과는 뺀다
-  const rawCampus = final ? currentCampusRecommendation(report.candidates?.campus_recommendation) : null;
+  // 2026-12-19 서버 dep_pro_r148·판정판 eq15(전문가용=개인용): 실채점이면 개신 카드 덧붙임 행(p3_members)도 개인용과 같은 규칙으로 합친다
+  const rawCampus = final ? currentCampusRecommendation(report.candidates?.campus_recommendation, true) : null;
   // 2026-12-18 하태성 님 결정: 개인용과 같은 명부로 자동 추천 제외·최종 미모집 빼기·모집 인원 문구(personalCampus)
   const agreed = final ? agreeFinalCampus(report, rawCampus) : null;
-  const { campus, notes } = agreed ? await personalCampus(agreed) : { campus: agreed, notes: {} as Record<string, string> };
+  // 2026-12-19: W1 501행 이중 차단·수업지 안내도 개인용과 같게(personalFinalCampus501 안에서 personalCampus 를 거친다)
+  const { campus, notes } = agreed ? await personalFinalCampus501(report, agreed) : { campus: agreed, notes: {} as Record<string, string> };
   const refind = final && !campus && v.canEdit && proCsatEnabled() && !!report.candidates?.reference_threshold_summary;
   // 2026-12-14 서버 dep_pro_r84·r85: 고르는 규칙이 바뀌기 전에 저장된 결과(rules 판이 옛것)는 담당 교사가 열 때 한 번 다시 찾는다
   // (최상위권 범위 넓히기, 위쪽 경계가 빈 판정 제외). 다시 찾기는 판마다 한 번(같은 판에서 되풀이하지 않는다)

@@ -15,7 +15,7 @@ test("펼침·인쇄 자료(loadPrintExtras)도 개인용 loadExtras 와 같이 
 
 test("전문가용 4페이지 추천·와일드카드에 모집 인원 문구", () => {
   const s = read("../src/app/pro/students/[studentId]/favorable/page.tsx");
-  assert.match(s, /personalCampus\(agreed\)/);
+  assert.match(s, /personalFinalCampus501\(report, agreed\)/);
   assert.equal((s.match(/<CampusRecommendationPanel notes=\{notes\}/g) || []).length, 2);
   assert.match(s, /<FinalWildcardDeck notes=\{notes\}/);
 });

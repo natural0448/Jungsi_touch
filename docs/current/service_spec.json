@@ -363251,6 +363251,13 @@
         "REQ-12"
       ],
       "summary": "충북26 확인 기록 제거"
+    },
+    {
+      "date": "2026-12-18",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "전문가용 개신 덧붙임·W1 501"
     }
   ],
   "p1_recruitment_score_review_verification": {
