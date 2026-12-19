@@ -363258,6 +363258,13 @@
         "REQ-12"
       ],
       "summary": "전문가용 개신 덧붙임·W1 501"
+    },
+    {
+      "date": "2026-12-18",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "전문가용 503 한 번 더"
     }
   ],
   "p1_recruitment_score_review_verification": {

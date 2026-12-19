@@ -121,6 +121,22 @@ async function send(path: string, init: RequestInit): Promise<Response> {
     throw new ConnectionError("unavailable", "backend_unreachable");
   }
 }
+/*
+  2026-12-20 서버 담당 제안(스테이징 전수 판정에서 본문 없는 503 약 0.4%): 개인용 live.ts sendOnceMore 와 같은 규칙.
+  읽기와 화면 계산 요청(render)만 502·504·546, 또는 503인데 error.code 가 없거나 backend_dependency_unavailable 이면 1.5초 뒤 한 번 더.
+  저장하는 쓰기(render=false)와 code 가 있는 다른 503은 그대로 돌려준다
+*/
+const PRO_RETRY_MS = 1500;
+async function sendOnceMore(path: string, init: RequestInit, replayable: boolean): Promise<Response> {
+  const res = await send(path, init);
+  if (!replayable || (res.status !== 503 && res.status !== 546 && res.status !== 502 && res.status !== 504)) return res;
+  if (res.status === 503) {
+    const c = ((await res.clone().json().catch(() => null)) as { error?: { code?: unknown } } | null)?.error?.code;
+    if (c !== undefined && c !== "backend_dependency_unavailable") return res;
+  }
+  await new Promise((r) => setTimeout(r, PRO_RETRY_MS));
+  return send(path, init);
+}
 async function code(res: Response): Promise<string | undefined> {
   const b = (await res.json().catch(() => null)) as { error?: { code?: string } } | null;
   const c = b?.error?.code;
@@ -132,7 +148,7 @@ async function guard(res: Response) {
   if (res.status === 503) throw new ConnectionError("unavailable", (await code(res)) ?? "contract_or_authority_unavailable");
 }
 async function get<T>(caller: Caller, path: string): Promise<T | null> {
-  const res = await send(path, { headers: headers(caller) });
+  const res = await sendOnceMore(path, { headers: headers(caller) }, true);
   await guard(res);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`정시터치 전문가용 API ${res.status} ${(await code(res)) ?? ""}`);
@@ -148,7 +164,8 @@ async function write<T>(caller: Caller, method: "POST" | "PATCH" | "PUT", path: 
   const outgoing = headers(caller, { "Content-Type": "application/json", "Idempotency-Key": key });
   outgoing.set("Origin", proof.origin);
   outgoing.set("X-Jungsi-CSRF-Verified", "1");
-  const res = await send(path, { method, headers: outgoing, body: JSON.stringify(body) });
+  // 같은 Idempotency-Key·같은 본문으로 다시 보낸다(render 만)
+  const res = await sendOnceMore(path, { method, headers: outgoing, body: JSON.stringify(body) }, render);
   await guard(res);
   if (!res.ok) return { ok: false, code: (await code(res)) ?? "request_failed", status: res.status };
   return { ok: true, value: ((await res.json()) as ProEnvelope<T>).data };
