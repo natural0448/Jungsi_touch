@@ -75,10 +75,10 @@ test("전문가 ②: 옛 판은 다시 찾는 동안·실패해도 옛 카드 �
   const p = read("src/app/pro/students/[studentId]/favorable/page.tsx");
   assert.match(p, /proCampusRefind\(rawCampus,/);
   assert.match(p, /agreeFinalCampus\(report, rawCampus\)/);
-  assert.match(read("src/app/admissions/favorable/page.tsx"), /personalCampus\(agreeFinalCampus\(report, base\) \?\? campusUnavailable\(\)\)/);
+  assert.match(read("src/app/admissions/favorable/page.tsx"), /personalFinalCampus501\(report, agreeFinalCampus\(report, base\) \?\? campusUnavailable\(\)\)/);
   const ops = read("src/lib/report-ops.ts");
   assert.match(ops, /\(hit\.rules \?\? 0\) < CAMPUS_RULES/);
-  assert.match(ops, /"final-v4-member-20261219", CAMPUS_RULES/);
+  assert.match(ops, /"final-v4-member-w1-501-r1", CAMPUS_RULES/);
 });
 
 test("첫 열기 비교 실패면 한 번만 다시 불러오고, 뺀 건수를 기록한다", () => {

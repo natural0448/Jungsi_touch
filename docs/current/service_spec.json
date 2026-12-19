@@ -363216,6 +363216,13 @@
         "REQ-12"
       ],
       "summary": "충북26 개신 카드 학과 덧붙임(p3_members)"
+    },
+    {
+      "date": "2026-12-18",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "W1 501행 이중 차단·수업지 안내"
     }
   ],
   "p1_recruitment_score_review_verification": {

@@ -81,6 +81,6 @@ test("화면: 카드 배지는 원래 학과로, 안내 한 줄, 개인용 실�
   assert.match(panel, /downward: "하향"/);
   assert.match(panel, /충북대 개신은 지원 조건을 충족한 일부 학과의 안정·하향 판정도 함께 보입니다\./);
   assert.match(read("src/app/admissions/favorable/page.tsx"), /currentCampusRecommendation\(report\.candidates\?\.campus_recommendation, csatFinalOnly\(report\)\)/);
-  assert.match(read("src/lib/report-ops.ts"), /"final-v4-member-20261219"/);
+  assert.match(read("src/lib/report-ops.ts"), /"final-v4-member-w1-501-r1"/);
   assert.match(read("src/lib/personal-quota.server.ts"), /target_offerings\.some\(t=>!t\.p3_member\)/);
 });
