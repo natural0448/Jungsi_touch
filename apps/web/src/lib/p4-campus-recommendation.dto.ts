@@ -1,8 +1,11 @@
 export type CampusTargetOfferingDto = {
   offering_id: string;
   department_name: string;
-  /** stable: 2026-12-14 최상위권 넓힌 범위(widened)에서만 */
-  judgment: "target" | "aspirational" | "upward" | "stable";
+  /** stable: 2026-12-14 최상위권 넓힌 범위(widened)에서만. downward·넓힘 없는 stable 은 충북26 덧붙임 행(p3_member)만 */
+  judgment: "downward" | "target" | "aspirational" | "upward" | "stable";
+  /** 2026-12-19 서버 dep_r186·판정판 eq15(담당자 충북26 '가'안): 개신 일반 카드에 덧붙인 학과. 순위·대표·평균·W1에는 안 들어간다 */
+  p3_member?: "cbnu26-20261219";
+  p3_parent?: string;
   /** 2026-12-02 서버 dep_r71: 계열 묶음·학과 줄용(학과명·모집군 가/나/다·전형). 이전 응답에는 없다 */
   department?: string;
   group?: string | null;
@@ -57,6 +60,8 @@ export type CampusRecommendationDto = {
   rules?: number;
   /** 2026-12-13 서버 dep_r104(대표 승인): 학교별 곡선으로 평균을 낸 일반 캠퍼스(가나다순). 추천·순위에 안 들어가고 이름·검색 연결만 */
   reference_campuses?: { campus_key: string; campus_name: string; search_department?: string }[];
+  /** 2026-12-19 서버 dep_r186(eq15 적용 뒤): 고른 카드에 덧붙일 학과(개인용 실채점만). 화면이 같은 campus_key·scope 카드 뒤에 붙인다 */
+  p3_members?: { campus_key: string; scope: string; items: (Omit<CampusTargetOfferingDto, "p3_member" | "p3_parent"> & { p3_member?: string; p3_parent?: string })[] }[];
 };
 
 /**
@@ -73,8 +78,41 @@ export function campusRangeText(lower: string, upper: string): string {
   return pp(lower) === "0" ? `상위 ${pp(upper)}% 이내` : `상위 ${pp(lower)}%~${pp(upper)}%`;
 }
 
-export function currentCampusRecommendation(value: CampusRecommendationDto | null | undefined): CampusRecommendationDto | null {
-  if (value === undefined || value === null) return null;
+/** 2026-12-19 담당자 충북26 회신(가안): 덧붙일 수 있는 26 PK(개신). 공개 카탈로그 번호 */
+const CBNU26 = new Set<string>(["1380", "1381", "1386", "1391", "1393", "1398", "1400", "1403", "1408", "1414", "1415", "1420", "1423", "1437", "1438", "1439", "1440", "1451", "1452", "1455", "1459", "1460", "1464", "1465", "1466", "1467"].map((n) => `2027:100000${n}`));
+export const cbnu26Id = (id: string) => CBNU26.has(id);
+const MEMBER_JUDGMENTS: readonly string[] = ["stable", "downward", "target", "aspirational", "upward"];
+type CampusCard = CampusRecommendationDto["items"][number];
+/** 덧붙임 행이 맞는지: 표시·26 PK·부모 카드(일반 범위·같은 campus_key)·카드 대표 학과는 26 밖·5단계 */
+export function verifiedMember(t: CampusTargetOfferingDto, card: CampusCard): boolean {
+  return t.p3_member === "cbnu26-20261219" && cbnu26Id(t.offering_id) &&
+    !!card.campus_key && t.p3_parent === card.campus_key && card.scope === "general" &&
+    !cbnu26Id(card.offering_id) && MEMBER_JUDGMENTS.includes(t.judgment);
+}
+
+/** p3_members 를 같은 campus_key·scope 카드가 정확히 하나일 때 그 카드 target_offerings 뒤에 붙인다. 이미 있는 학과·검증 못 한 행은 뺀다 */
+function withMembers(value: CampusRecommendationDto): CampusRecommendationDto {
+  const groups = Array.isArray(value.p3_members) ? value.p3_members : [];
+  if (!groups.length) return value;
+  let items = value.items;
+  for (const g of groups) {
+    if (!g || typeof g.campus_key !== "string" || !Array.isArray(g.items)) continue;
+    const at = items.flatMap((c, i) => (c && c.campus_key === g.campus_key && c.scope === g.scope ? [i] : []));
+    if (at.length !== 1) continue;
+    const card = items[at[0]];
+    const have = new Set(card.target_offerings?.map((t) => t?.offering_id));
+    const add = g.items.filter((t): t is CampusTargetOfferingDto => !!t && typeof t.offering_id === "string" && !have.has(t.offering_id) &&
+      verifiedMember(t as CampusTargetOfferingDto, card));
+    if (!add.length) continue;
+    items = items.map((c, i) => (i === at[0] ? { ...c, target_offerings: [...c.target_offerings, ...add] } : c));
+  }
+  return items === value.items ? value : { ...value, items };
+}
+
+export function currentCampusRecommendation(input: CampusRecommendationDto | null | undefined, personalFinal = false): CampusRecommendationDto | null {
+  if (input === undefined || input === null) return null;
+  const value = personalFinal && typeof input === "object" && input.state === "ready" && Array.isArray(input.items) && input.items.every((c) => c && Array.isArray(c.target_offerings))
+    ? withMembers(input) : input;
   const broken: CampusRecommendationDto = { state: "unavailable", reason: "comparison_unavailable", lower_percent: null, upper_percent: null, eligible_campuses: 0, items: [] };
   if (typeof value !== "object" || !Array.isArray(value.items)) return broken;
   if (value.state === "unavailable" || value.state === "no_match") {
@@ -84,8 +122,10 @@ export function currentCampusRecommendation(value: CampusRecommendationDto | nul
   return value.items.every((item) =>
     item !== null && Array.isArray(item.target_offerings) && item.target_offerings.length > 0 &&
     item.target_offerings.every((offering) => offering !== null &&
-      (offering.judgment === "target" || offering.judgment === "aspirational" || offering.judgment === "upward" ||
-        (offering.judgment === "stable" && value.widened === true))))
+      (offering.p3_member !== undefined || offering.p3_parent !== undefined
+        ? personalFinal && verifiedMember(offering, item)
+        : offering.judgment === "target" || offering.judgment === "aspirational" || offering.judgment === "upward" ||
+          (offering.judgment === "stable" && value.widened === true))))
     ? value : broken;
 }
 

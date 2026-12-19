@@ -827,7 +827,7 @@ function eligibilityFingerprint(r: ReportDto): string {
 // 실채점 캐시만 리포트 개정 번호로 구분한다. 다른 시험의 키는 그대로 둔다.
 const memoKey = (r: ReportDto, epoch: string) => JSON.stringify([
   referenceCacheVersion, r.report_id, r.profile_id, r.candidates?.catalog_version ?? null,
-  eligibilityFingerprint(r), epoch, ...(isCsatFinalOverall(r.overall) ? ["final-v4", CAMPUS_RULES, r.report_version] : []),
+  eligibilityFingerprint(r), epoch, ...(isCsatFinalOverall(r.overall) ? ["final-v4-member-20261219", CAMPUS_RULES, r.report_version] : []),
 ]);
 
 function rememberReference(r: ReportDto, epoch: string, lists: ReferenceLists) {

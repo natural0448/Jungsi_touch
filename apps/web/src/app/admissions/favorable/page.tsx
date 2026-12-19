@@ -151,7 +151,7 @@ async function Body({ src, caller, sp }: { src: JungsiSource; caller: Caller; sp
   // 9모 참고 목록과 같은 대학 → 계열 → 학과 목록·배지로 그린다. 판정 행이 하나도 없으면(판정 Secret 이 없을 때 등)
   // 지금처럼 '가채점 판정 준비 중'. 가채점에는 누백·합격선 위치·유불리·와일드카드가 없어 그 부분은 그리지 않는다
   if (csatJudged(report)) {
-    const base = currentCampusRecommendation(report.candidates?.campus_recommendation);
+    const base = currentCampusRecommendation(report.candidates?.campus_recommendation, csatFinalOnly(report));
     const {campus,notes} = csatFinalOnly(report) ? await personalCampus(agreeFinalCampus(report, base) ?? campusUnavailable()) : {campus:base,notes:{}};
     // 2026-12-12 실채점 와일드카드(W1): 추천과 같은 응답으로 온다. 자리는 기존처럼 오른쪽 칸(좁은 화면은 아래)
     const finalWild = csatFinalOnly(report) ? campus?.wildcards ?? null : null;

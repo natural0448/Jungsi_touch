@@ -363209,6 +363209,13 @@
         "REQ-12"
       ],
       "summary": "학생부 점수 음수 입력(경기대)"
+    },
+    {
+      "date": "2026-12-18",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "충북26 개신 카드 학과 덧붙임(p3_members)"
     }
   ],
   "p1_recruitment_score_review_verification": {

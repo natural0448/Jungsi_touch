@@ -14,7 +14,7 @@ import { PrefetchLater } from "@/components/prefetch-later";
  * 2026-12-02 하태성 님 지적: 3페이지는 학과를 늘어놓지 않고 대학 → 계열을 보이고, 계열을 누르면 그 계열의 적정·소신·상향 학과와
  * 판정 배지·별표가 펼쳐지는 기존 구성(CsatGroups)을 그대로 쓴다. 바뀐 것은 어떤 캠퍼스를 어떤 순서로 보이느냐뿐이다.
  */
-const LABEL: Record<"target" | "aspirational" | "upward" | "stable", string> = { target: "적정", aspirational: "소신", upward: "상향", stable: "안정" };
+const LABEL: Record<"downward" | "target" | "aspirational" | "upward" | "stable", string> = { downward: "하향", target: "적정", aspirational: "소신", upward: "상향", stable: "안정" };
 const pp = (value: string) => value.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
 
 const gain = (value: string) => value.startsWith("-") ? "−" + pp(value.slice(1)) + "%p" : pp(value) === "0" ? "0.0001%p 미만" : "+" + pp(value) + "%p";
@@ -56,7 +56,10 @@ export function CampusRecommendationPanel({ notes = {}, value, catalogHref, favs
   if (!value) return null;
   const cards = value.state === "ready" ? value.items.flatMap(item => {
     const u = campusFields(item);
-    return u ? [{ item, u }] : [];
+    // 2026-12-19 충북26 덧붙임 행(p3_member)은 계열 목록에만. 카드 배지(대표 단계)는 원래 학과로
+    const main = item.target_offerings.some((t) => t.p3_member)
+      ? campusFields({ ...item, target_offerings: item.target_offerings.filter((t) => !t.p3_member) }) : u;
+    return u && main ? [{ item, u, main }] : [];
   }) : [];
   const complete = value.state !== "ready" || (cards.length > 0 && cards.length === value.items.length);
   return (
@@ -69,6 +72,8 @@ export function CampusRecommendationPanel({ notes = {}, value, catalogHref, favs
           {value.lower_percent !== null && value.upper_percent !== null
             ? <>{"일반 학과 평균 입시결과(의학·치의학·한의학·약학·수의학은 계열별 평균)가"} {campusRangeText(value.lower_percent, value.upper_percent)}인 대학 가운데, 내 과목 조합이 대학 환산에서 더 유리한 순서입니다. 계열을 누르면 {value.widened ? "안정·적정·소신·상향" : "적정·소신·상향"} 학과가 펼쳐집니다.</>
             : "내 성적과 비슷한 수준의 대학 가운데, 내 과목 조합이 대학 환산에서 더 유리한 순서입니다."}
+          {final && cards.some(({ item }) => item.target_offerings.some((t) => t.p3_member)) &&
+            <> 충북대 개신은 지원 조건을 충족한 일부 학과의 안정·하향 판정도 함께 보입니다.</>}
           {value.widened && <> 성적이 최상위권이라 처음 범위에 적정·소신·상향 학과가 있는 대학이 없어, 범위를 넓히고 안정 학과까지 보입니다.</>}
           {value.order_basis === "least_unfavorable" && <> 이 범위에는 환산이 유리한 대학이 없어 덜 불리한 순서로 보입니다.</>}
         </span>
@@ -81,7 +86,7 @@ export function CampusRecommendationPanel({ notes = {}, value, catalogHref, favs
         <p className="fv-ref-note">비교를 마쳤지만, 이 범위에서 환산이 유리하면서 적정·소신·상향 학과가 있는 대학이 없습니다.</p>
       ) : (
         <div className="fv-ref-list">
-          {cards.map(({ item, u }, idx) => {
+          {cards.map(({ item, u, main }, idx) => {
             const hid = `rf-campus-${idx}`; // 한글 캠퍼스 이름이 모두 _로 바뀌어 같은 학교 두 캠퍼스 id가 겹치던 것
             return (
               <article key={JSON.stringify([item.campus_key, item.scope, idx])} className="rf" aria-labelledby={hid} data-campus-key={item.campus_key}>
@@ -90,7 +95,7 @@ export function CampusRecommendationPanel({ notes = {}, value, catalogHref, favs
                     {item.campus_name}
                     <small>{meanLabel(item)} 평균 입시결과 상위 {pp(item.mean_top_percent)}%</small>
                   </h3>
-                  <CsatBadge band={u.bestBand} final={final} />
+                  <CsatBadge band={main.bestBand} final={final} />
                 </header>
                 {/* 순위 근거(환산 이득이 가장 큰 일반 학과)는 지원 대상 학과와 따로 한 줄로 */}
                 <p className="rf-why" data-offering-id={item.offering_id}>

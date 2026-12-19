@@ -1,7 +1,7 @@
 import type { ReferenceBandDto, ReportDto } from "./dto";
 import { blockedCandidateIds, confirmedIneligibleIds } from "./candidate-eligibility";
 import { isCsatHeld } from "./csat-held";
-import { CAMPUS_RULES, type CampusRecommendationDto as Campus } from "./p4-campus-recommendation.dto";
+import { CAMPUS_RULES, cbnu26Id, verifiedMember, type CampusRecommendationDto as Campus } from "./p4-campus-recommendation.dto";
 
 /*
   2026-12-17 담당자 요청(전국 실채점 3P 판정·4P 추천·W1 일치, 서버 dep_r158·dep_pro_r125, 규칙 판 6).
@@ -29,11 +29,15 @@ export function agreeFinalCampus(r: ReportDto, value: Campus | null): Campus | n
   for (const id of confirmedIneligibleIds(r)) deny.add(id);
   for (const w of c?.csat_withheld ?? []) if (w && typeof w.offering_id === "string") deny.add(w.offering_id);
   // 3페이지 단계(한 단계로 정해진 것만)와 다른 단계로 추천되면 뺀다
-  const stage = new Map<string, Code>();
+  // 2026-12-19 충북26 덧붙임 행(p3_member)은 하향도 받는다. 3페이지 단계가 보류·두 단계·다른 기준이면 그 행은 뺀다
+  const stage = new Map<string, Code | "downward">();
+  const rejectMember = new Set<string>();
   const seen = (id: string | null | undefined, b: ReferenceBandDto | null | undefined) => {
+    if (id && cbnu26Id(id) && b && (b.held || b.basis !== "reference_threshold" ||
+        (b.upper_code != null && b.upper_code !== b.code) || (!isCode(b.code) && b.code !== "downward"))) rejectMember.add(id);
     if (!id || !b || b.basis !== "reference_threshold" || b.held) return;
     if (b.upper_code != null && b.upper_code !== b.code) return;
-    if (!isCode(b.code)) return;
+    if (!isCode(b.code) && !(b.code === "downward" && cbnu26Id(id))) return;
     if (stage.has(id) && stage.get(id) !== b.code) deny.add(id);
     stage.set(id, b.code);
   };
@@ -45,9 +49,15 @@ export function agreeFinalCampus(r: ReportDto, value: Campus | null): Campus | n
 
   const items = value.items.flatMap((card) => {
     if (!ok(card.offering_id)) return [];
-    const rows = card.target_offerings.filter((t) => ok(t.offering_id) && isCode(t.judgment) && agrees(t.offering_id, t.judgment)
-      && (t.judgment !== "stable" || value.widened === true));
-    return rows.length ? [{ ...card, target_offerings: rows }] : [];
+    const rows = card.target_offerings.filter((t) => {
+      if (!ok(t.offering_id) || !agrees(t.offering_id, t.judgment)) return false;
+      // 덧붙임 행은 3페이지 단계가 한 단계로 같게 확인된 것만
+      if (t.p3_member !== undefined || t.p3_parent !== undefined)
+        return verifiedMember(t, card) && !rejectMember.has(t.offering_id) && !stale.has(t.offering_id) && stage.get(t.offering_id) === t.judgment;
+      return isCode(t.judgment) && (t.judgment !== "stable" || value.widened === true);
+    });
+    // 원래 학과가 하나도 안 남으면 덧붙임 행만으로 카드를 세우지 않는다
+    return rows.some((t) => !t.p3_member) ? [{ ...card, target_offerings: rows }] : [];
   });
   const wild = value.wildcards;
   const raw = wild?.state === "ready" && Array.isArray(wild.cards) ? wild.cards : [];

@@ -42,7 +42,7 @@ export async function personalCampus(base:Campus|null) {
   for (const [id,flag] of Object.entries(flags)) if(ok(id)) notes[id]=flag.note;
   const items=base.items.flatMap(c=>{
     const target_offerings=c.target_offerings.filter(t=>ok(t.offering_id));
-    return ok(c.offering_id)&&target_offerings.length?[{...c,target_offerings}]:[];
+    return ok(c.offering_id)&&target_offerings.some(t=>!t.p3_member)?[{...c,target_offerings}]:[]; // 2026-12-19 덧붙임 행만 남은 카드는 뺀다
   });
   const cards=candidates.filter(c=>ok(c.offering_id));
   const campus:Campus={...base,items,
