@@ -47,18 +47,38 @@ export function agreeFinalCampus(r: ReportDto, value: Campus | null): Campus | n
   const agrees = (id: string, code: string) => !stage.has(id) || stage.get(id) === code;
   const ok = (id: unknown): id is string => validId(id) && !isCsatHeld(id) && !deny.has(id);
 
+  // 2026-12-19 충북26 덧붙임 행이 빠진 사유(건수만, 학과 번호·성적 없음)
+  const mWhy: Record<string, number> = {};
+  let mIn = 0, mOut = 0;
+  const why = (k: string) => { mWhy[k] = (mWhy[k] ?? 0) + 1; return false; };
   const items = value.items.flatMap((card) => {
     if (!ok(card.offering_id)) return [];
     const rows = card.target_offerings.filter((t) => {
-      if (!ok(t.offering_id) || !agrees(t.offering_id, t.judgment)) return false;
+      const member = t.p3_member !== undefined || t.p3_parent !== undefined;
+      if (member) mIn++;
+      if (!ok(t.offering_id)) return member ? why(!validId(t.offering_id) ? "id" : isCsatHeld(t.offering_id) ? "held" : "deny") : false;
+      if (!agrees(t.offering_id, t.judgment)) return member ? why("stage_differs") : false;
       // 덧붙임 행은 3페이지 단계가 한 단계로 같게 확인된 것만
       if (t.p3_member !== undefined || t.p3_parent !== undefined)
-        return verifiedMember(t, card) && !rejectMember.has(t.offering_id) && !stale.has(t.offering_id) && stage.get(t.offering_id) === t.judgment;
+      {
+        if (!verifiedMember(t, card)) return why("verify");
+        if (rejectMember.has(t.offering_id)) return why("p3_band");
+        if (stale.has(t.offering_id)) return why("stale");
+        if (stage.get(t.offering_id) !== t.judgment) return why(stage.has(t.offering_id) ? "stage_differs" : "no_p3_stage");
+        mOut++;
+        return true;
+      }
       return isCode(t.judgment) && (t.judgment !== "stable" || value.widened === true);
     });
     // 원래 학과가 하나도 안 남으면 덧붙임 행만으로 카드를 세우지 않는다
     return rows.some((t) => !t.p3_member) ? [{ ...card, target_offerings: rows }] : [];
   });
+  const rawMembers = Array.isArray(value.p3_members) ? value.p3_members.reduce((n, g) => n + (Array.isArray(g?.items) ? g.items.length : 0), 0) : -1;
+  if (rawMembers > 0 || mIn > 0) {
+    try {
+      console.info(`[jungsi-campus] members raw=${rawMembers} merged=${mIn} kept=${mOut} why=${JSON.stringify(mWhy)} cards=${value.items.length}->${items.length}`);
+    } catch { /* 기록 실패는 화면에 영향 없음 */ }
+  }
   const wild = value.wildcards;
   const raw = wild?.state === "ready" && Array.isArray(wild.cards) ? wild.cards : [];
   const cards = raw.filter((w) => !!w && ok(w.offering_id) && isCode(w.band_code) && LABEL[w.band_code] === w.band_label && agrees(w.offering_id, w.band_code)

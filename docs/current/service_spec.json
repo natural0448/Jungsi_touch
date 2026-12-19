@@ -363223,6 +363223,13 @@
         "REQ-12"
       ],
       "summary": "W1 501행 이중 차단·수업지 안내"
+    },
+    {
+      "date": "2026-12-18",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "충북26 덧붙임 행 확인 기록(건수만)"
     }
   ],
   "p1_recruitment_score_review_verification": {

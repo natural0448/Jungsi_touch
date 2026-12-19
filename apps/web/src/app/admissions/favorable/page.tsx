@@ -153,6 +153,12 @@ async function Body({ src, caller, sp }: { src: JungsiSource; caller: Caller; sp
   if (csatJudged(report)) {
     const base = currentCampusRecommendation(report.candidates?.campus_recommendation, csatFinalOnly(report));
     const {campus,notes} = csatFinalOnly(report) ? await personalFinalCampus501(report, agreeFinalCampus(report, base) ?? campusUnavailable()) : {campus:base,notes:{}};
+    // 2026-12-19 충북26 운영 확인용: 응답에 p3_members 가 있었는지·화면 끝에 몇 행 남았는지(건수만)
+    if (csatFinalOnly(report)) {
+      const rawP3 = report.candidates?.campus_recommendation?.p3_members;
+      const shown = campus?.items.reduce((n, c) => n + c.target_offerings.filter((t) => t.p3_member).length, 0) ?? 0;
+      try { console.info(`[jungsi-campus] p3members field=${Array.isArray(rawP3) ? rawP3.length : rawP3 === undefined ? "none" : "bad"} shown=${shown} state=${report.candidates?.campus_recommendation?.state ?? "-"}`); } catch { /* 기록만 */ }
+    }
     // 2026-12-12 실채점 와일드카드(W1): 추천과 같은 응답으로 온다. 자리는 기존처럼 오른쪽 칸(좁은 화면은 아래)
     const finalWild = csatFinalOnly(report) ? campus?.wildcards ?? null : null;
     // 2026-12-17: 첫 열기 비교 실패면 한 번만 다시 불러온다(campus-retry.tsx)
