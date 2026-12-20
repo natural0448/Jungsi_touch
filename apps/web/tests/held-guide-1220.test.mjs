@@ -32,3 +32,10 @@ test("목록·상세가 같은 값(csatNoJudgmentView.guide·heldGuide)을 읽�
   assert.match(src("app/admissions/possibilities/parts.tsx"), /noJudgment\?\.guide && <p className="sub">/);
   assert.match(src("app/admissions/possibilities/parts.tsx"), /denied && heldGuide\(id, !!conditions\(id\)\) && <p className="note">/);
 });
+
+test("예외 표시 행(군사학과·안양대·이월 선발)도 목록·상세에 같은 보조 안내", () => {
+  assert.match(src("app/admissions/possibilities/mine-parts.tsx"), /\{ex\.label\}<\/span>\{heldGuide\(id, !!conditions\(id\)\) && <small className="hg">/);
+  assert.match(src("app/admissions/possibilities/parts.tsx"), /<p>\{ex\.desc\}<\/p>\n\s+\{heldGuide\(id, !!conditions\(id\)\) && <p className="sub">/);
+  assert.match(heldGuide("2027:1000010568"), /군사학과|남자/);
+  assert.ok(heldGuide("2027:1000008661"));
+});

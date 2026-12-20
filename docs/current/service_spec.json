@@ -363300,6 +363300,13 @@
         "REQ-12"
       ],
       "summary": "전국 기준 유불리 위치 한 줄"
+    },
+    {
+      "date": "2026-12-20",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "예외 행 보조 안내"
     }
   ],
   "p1_recruitment_score_review_verification": {

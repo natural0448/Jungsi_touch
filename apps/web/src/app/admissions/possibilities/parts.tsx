@@ -307,6 +307,7 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
             <>
               <div><span className={`st ${exceptionCls(ex)}`} title={ex.desc}>{ex.label}</span></div>
               <p>{ex.desc}</p>
+              {heldGuide(id, !!conditions(id)) && <p className="sub">{heldGuide(id, !!conditions(id))}</p>}
             </>
           ) : (
             <>
