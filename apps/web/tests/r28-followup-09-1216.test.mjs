@@ -78,7 +78,7 @@ test("09-6 비교 못 하는 줄 → 차이 숨김·까닭 표시, 발표 값은
   // 지표가 다른 줄(실채점 전체 성적 잣대·전형 총점·환산점수 70%컷)
   assert.match(cell, /const suppress = special \|\| \(final && \(l\.basis === "overall" \|\| l\.metric\.includes\("전형 총점"\)\)\);/);
   // 발표 값 칸(pub)은 비교 여부와 상관없이 그린다
-  assert.match(cell, /pub: <>\{pub\}\{l\.scope && <span className="cl-s"> · \{l\.scope\}<\/span>\}<\/>,\s*cut: `상위 \$\{l\.cutoff\}%`,/);
+  assert.match(cell, /pub: <>\{pub\}\{l\.scope && <span className="cl-s"> · \{l\.scope\}<\/span>\}\{l\.sourceNote && <small className="cl-sn"> · \{l\.sourceNote\}<\/small>\}<\/>,\s*cut: `상위 \$\{l\.cutoff\}%`,/);
 });
 
 test("09-7 원래 정밀도로 뺀 뒤 표시 단위로 반올림, 표시값 0 이면 '같은 수준'", () => {

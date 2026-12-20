@@ -37,6 +37,8 @@ export interface CutoffLine {
   publishedMetric?: string;
   sourcePercent?: string;
   publishedValue?: string;
+  /** 2026-12-20 서버 source_note(값 출처 단서). 수치 옆에 붙인다 */
+  sourceNote?: string;
   metric: string;
   /** 전형 통합 발표면 '전형 통합 발표', 아니면 null */
   scope: string | null;
@@ -113,6 +115,7 @@ export function yearCutoffLines(a: AssessmentDto, overall: OverallResultDto | nu
       found.publishedMetric = c.published_metric;
       found.sourcePercent = c.cutoff_top_percent;
       if (typeof c.published_value === "string" && c.published_value.trim()) found.publishedValue = c.published_value.trim();
+      if (typeof c.source_note === "string" && c.source_note.trim()) found.sourceNote = c.source_note.trim().slice(0, 80);
     }
     if (!found) continue;
     const line: CutoffLine = found.mine !== undefined && basis ? { ...found, basis } : found;

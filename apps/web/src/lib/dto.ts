@@ -340,6 +340,8 @@ export interface YearCutoffDto {
   score_component?: "csat_converted" | "selection_total";
   /** 그 합격선의 대학 발표 점수(서버 연도별 합격선 자료). 없으면 지표 이름만 적는다(2026-12-14) */
   published_value?: string | null;
+  /** 2026-12-20 담당자 회신(서버 dep_r195·dep_pro_r156): 값 출처 단서(나사렛 2025 4칸 '2025 대학제출 원표 기준 · 별도 상세표와 차이 있음'). 수치 옆에 그대로 붙인다 */
+  source_note?: string | null;
 }
 
 /**

@@ -201,11 +201,11 @@ export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note
       : <>{l.metric}{l.publishedValue ? <> <b className="num">{l.publishedValue}</b></> : (() => { const alt = altOfLine.get(name); return alt ? <> <b className="num">{alt.value}{alt.unit ?? ""}</b>{alt.basis ? <small> {alt.basis}</small> : null}</> : null; })()}</>;
     // 2026-12-15 담당자 회신24·25: 보류 칸(mask·nodiff)은 값만 두고 위치·내 위치를 붙이지 않는다
     if (at >= 0 && !special && pubs[at].h) {
-      out.push({ pub: <>{pub}{l.scope && <span className="cl-s"> · {l.scope}</span>}</>, cut: null, mine: null, reason: HOLD_REASON });
+      out.push({ pub: <>{pub}{l.scope && <span className="cl-s"> · {l.scope}</span>}{l.sourceNote && <small className="cl-sn"> · {l.sourceNote}</small>}</>, cut: null, mine: null, reason: HOLD_REASON });
       continue;
     }
     out.push({
-      pub: <>{pub}{l.scope && <span className="cl-s"> · {l.scope}</span>}</>,
+      pub: <>{pub}{l.scope && <span className="cl-s"> · {l.scope}</span>}{l.sourceNote && <small className="cl-sn"> · {l.sourceNote}</small>}</>,
       cut: `상위 ${l.cutoff}%`,
       mine: suppress || !l.mine || !l.cmp ? <span className="na">{noCmpReason(suppress, !!l.mine)}</span> : cmpCell(l),
       reason: null,

@@ -363272,6 +363272,13 @@
         "REQ-12"
       ],
       "summary": "위치 전국 분모 표시"
+    },
+    {
+      "date": "2026-12-18",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "연도별 근거 출처 단서"
     }
   ],
   "p1_recruitment_score_review_verification": {
