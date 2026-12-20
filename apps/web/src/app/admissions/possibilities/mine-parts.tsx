@@ -66,7 +66,7 @@ function comboLine(band: ReferenceBandDto | null | undefined) {
 
 /** 한 줄의 내 환산점수·지원가능성·환산 유불리·담기 칸 */
 /** srBase: 전문가용 학생 ① 주소(2026-12-17 dep_pro_r117 — '내신 입력하기'가 그 학생 입력 영역으로) */
-export function MineCells({ policy, report, id, single = false, srBase }: { policy?: "axis"|"component"|"open";  report: ReportDto | null; id: string; single?: boolean; srBase?: string }) {
+export function MineCells({ policy, report, id, single = false, srBase }: { policy?: "axis"|"component"|"csat"|"open";  report: ReportDto | null; id: string; single?: boolean; srBase?: string }) {
   const a = cellOf(report, id);
   if (report && csatJudged(report)) {
     const final = csatFinalOnly(report);
@@ -78,7 +78,7 @@ export function MineCells({ policy, report, id, single = false, srBase }: { poli
     const b0 = single ? personalCsatPoint(raw) : policy && final ? finalDisplayPoint(raw) : raw;
     // 2026-12-17: 내신을 넣어 판정한 줄(school_record_applied)은 비교 제한 명부로 가리지 않는다(서버가 수능 반영분 경계에 대서 낸 판정)
     const sr = isSchoolRecordApplied(b0);
-    const component = !sr && (policy==="component" || (policy && b0?.score_scope==="csat_component"));
+    const component = !sr && (policy==="component" || policy==="csat" || (policy && b0?.score_scope==="csat_component"));
     const denied = !sr && (policy==="axis" || (policy==="component" && b0?.score_scope!=="csat_component"));
     const band = denied && b0 ? {...b0,held:true}:b0;
     const hint = sr ? "" : component ? (conditions(id) || "수능 성분만 비교") : policy==="axis" ? "비교 기준 확인 중" : "";

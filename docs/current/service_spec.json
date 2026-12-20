@@ -363307,6 +363307,13 @@
         "REQ-12"
       ],
       "summary": "예외 행 보조 안내"
+    },
+    {
+      "date": "2026-12-20",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "4P 단계 근거 안내·15행 가림 해제"
     }
   ],
   "p1_recruitment_score_review_verification": {

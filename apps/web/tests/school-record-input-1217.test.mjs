@@ -93,7 +93,7 @@ test("3·4·5페이지 재사용 열쇠와 분석 요청 키에 내신 저장 �
 
 test("비교 제한 명부는 내신 반영 판정을 가리지 않는다, 입력하기는 개인 실채점만", () => {
   assert.match(read("src/app/admissions/possibilities/mine-parts.tsx"), /const denied = !sr && \(/);
-  assert.match(read("src/app/admissions/possibilities/catalog-browse.tsx"), /band\.score_scope!=="school_record_applied" && \(limited\(id\)==="axis"/);
+  assert.match(read("src/app/admissions/possibilities/catalog-browse.tsx"), /band\.score_scope!=="school_record_applied" && \(lim\(id\)==="axis"/);
   assert.match(read("src/app/reports/me/csat-picked.tsx"), /sourceBand\.score_scope!=="school_record_applied" && \(scope==="axis"/);
   assert.match(read("src/app/admissions/possibilities/mine-parts.tsx"), /final, policy \|\| srBase \? id : undefined, srBase\)/);
   assert.match(read("src/app/admissions/possibilities/parts.tsx"), /\{\(policy \|\| srBase\) && noJudgment\?\.label === "내신 입력 필요" &&/);

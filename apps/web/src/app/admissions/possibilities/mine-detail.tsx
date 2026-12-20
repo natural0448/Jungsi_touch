@@ -29,11 +29,11 @@ function SchoolViolenceNote({ id }: { id: string }) {
   return hasSchoolViolenceDeduction(id) ? <p className="sv-note" role="note"><b>학교폭력 감점</b> {SCHOOL_VIOLENCE_NOTICE}</p> : null;
 }
 
-export function MineDetail(props: { policy?: "axis"|"component"|"open"; report: ReportDto | null; o: OfferingDto; acts?: boolean; single?: boolean; srBase?: string }) {
+export function MineDetail(props: { policy?: "axis"|"component"|"csat"|"open"; report: ReportDto | null; o: OfferingDto; acts?: boolean; single?: boolean; srBase?: string }) {
   return <><SchoolViolenceNote id={props.o.offering_id} /><MineDetailBody {...props} /></>;
 }
 
-function MineDetailBody({ policy, report, o, acts = true, single = false, srBase }: { policy?: "axis"|"component"|"open"; report: ReportDto | null; o: OfferingDto; acts?: boolean; single?: boolean; srBase?: string }) {
+function MineDetailBody({ policy, report, o, acts = true, single = false, srBase }: { policy?: "axis"|"component"|"csat"|"open"; report: ReportDto | null; o: OfferingDto; acts?: boolean; single?: boolean; srBase?: string }) {
   if (report && csatJudged(report)) {
     // 2026-11-23 대표님 요청: 9월 모의평가 때와 같은 상세 카드(가채점 값으로)
     const ineligible = isConfirmedIneligible(report, o.offering_id);

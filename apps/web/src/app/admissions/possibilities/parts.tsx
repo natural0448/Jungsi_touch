@@ -1,5 +1,6 @@
 import { conditions, gaps } from "@/lib/personal-access";
 import { heldGuide } from "@/lib/held-guide";
+import { stageGuide } from "@/lib/stage-guide";
 import { TERM, GROUP, POSITION_NOTE, NATIONAL_RANK_NOTE, NATIONAL_GAIN_TOTAL } from "@/lib/terms";
 import type { C1Score, NoJudgmentView } from "@/lib/csat-conditions";
 import { generalBasis, needsRegionalEligibility, regionalEligibilityNote, REGIONAL_SELF_LABEL, regionalSelfNote } from "@/lib/medical-general-basis";
@@ -130,13 +131,13 @@ const HOW_TO_USE: Partial<Record<(typeof STAGE_ORDER)[number], string>> = {
   upward: "한 곳 정도 상향으로 노려 볼 수 있습니다. 추가 합격이 많이 도는 학과일수록 기대해 볼 만합니다.",
   challenge: "도전 카드입니다. 다른 군을 안정·적정으로 채운 뒤에 검토하세요.",
 };
-export function CsatDetail({ policy, o, band, exception = null, noJudgment = null, c1 = null, extras, picked, acts = true, final = false, years = null, srBase }: { srBase?: string; policy?: "axis"|"component"|"open"; o: OfferingDto; band: ReferenceBandDto | null; exception?: ExceptionView | null; noJudgment?: NoJudgmentView | null; c1?: C1Score | null; extras: ReactNode; picked: boolean; acts?: boolean; final?: boolean; years?: { a: AssessmentDto | null; overall: OverallResultDto | null } | null }) {
+export function CsatDetail({ policy, o, band, exception = null, noJudgment = null, c1 = null, extras, picked, acts = true, final = false, years = null, srBase }: { srBase?: string; policy?: "axis"|"component"|"csat"|"open"; o: OfferingDto; band: ReferenceBandDto | null; exception?: ExceptionView | null; noJudgment?: NoJudgmentView | null; c1?: C1Score | null; extras: ReactNode; picked: boolean; acts?: boolean; final?: boolean; years?: { a: AssessmentDto | null; overall: OverallResultDto | null } | null }) {
   const EXAM = final ? "실채점" : "가채점";
   // 판정 보류 모집단위(lib/csat-held.ts): 환산점수만 보이고 단계는 내지 않는다
   const id = o.offering_id;
   // 2026-12-18 하태성 님 지적(서버 dep_r167): 내신 넣은 줄(school_record_applied)은 판정이 있는 줄 — 목록(mine-parts)과 같게 막지 않는다
   const srIn = isSchoolRecordApplied(band);
-  const component = !srIn && policy && (policy==="component" || band?.score_scope==="csat_component");
+  const component = !srIn && policy && (policy==="component" || policy==="csat" || band?.score_scope==="csat_component");
   const denied = !srIn && (policy==="axis" || (policy==="component" && band?.score_scope!=="csat_component"));
   const judged = band && !band.held && !denied ? band : null;
   const caution = policy && conditions(id);
@@ -409,7 +410,9 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
                   || "두 산식의 결과가 다릅니다. 점수와 판정의 표시 순서는 서로 일치하지 않을 수 있습니다."}</p>
               )}
               {upper && <p>{final ? "대학 환산 기준에 따라" : "가채점 점수 범위에 따라"} {tone.label}부터 {upper.label}까지 나옵니다.</p>}
-              {policy && <p className="sub">{component?"수능 기준만 비교한 결과입니다.":"지원 전에 최종 모집인원과 지원 자격을 확인하세요."}</p>}
+              {/* 2026-12-21 담당자 회신(서버 dep_r207·r208): 단계가 나온 행의 근거 한 줄. 성분 행은 일반 문구 대신 */}
+              {policy && !srBase && stageGuide(id) && <p className="sub">{stageGuide(id)}</p>}
+              {policy && !(component && !srBase && stageGuide(id)) && <p className="sub">{component?"수능 기준만 비교한 결과입니다.":"지원 전에 최종 모집인원과 지원 자격을 확인하세요."}</p>}
               {!policy && HOW_TO_USE[judged.code as keyof typeof HOW_TO_USE] && (
                 <>
                   <b className="rb-sub">지원 판단</b>

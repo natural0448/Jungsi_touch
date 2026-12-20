@@ -1,7 +1,7 @@
 import { personalPage } from "./personal-page";
 import { donggukCampusFix } from "@/lib/dongguk-campus";
 import { outsideSearch as outside } from "@/lib/personal-access";
-import { limited } from "@/lib/personal-restrictions.server";
+import { limited, limitedP4 } from "@/lib/personal-restrictions.server";
 import { isCsatHeld } from "@/lib/csat-held";
 import { movedOut, regionBesideCampus, regionList, regionValue, shownRegion } from "@/lib/teaching-region";
 import { parseRegionCursor, regionAdjust, type RegionFetch } from "./region-adjust";
@@ -297,11 +297,13 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
   const minAll: Record<string, CsatMinimum> = { ...(report?.provisional_min ?? {}) };
   // 서버 v334~: 7단계를 내지 않은 모집단위의 가운데 환산점수·사유(담당자 v3, 2026-11-24)
   const dispAll: NonNullable<OverallAnalysisDto["provisional_school_display"]> = { ...(report?.overall?.provisional_school_display ?? {}) };
+  // 2026-12-21 서버 dep_r208: 4페이지(개인용) 직접 조회에서만 단계가 나오는 15행. 전문가용·5페이지는 그대로
+  const lim = (id: string) => catalogView && !pro ? limitedP4(id) : limited(id);
   const keyOf = (bands: Record<string, ReferenceBandDto> | undefined, id: string): StatusKey => {
     if (report && isConfirmedIneligible(report, id)) return "ineligible";
     const raw = bands?.[id];
     const band = pointBased ? personalCsatPoint(raw) : raw;
-    if (band && band.score_scope!=="school_record_applied" && (limited(id)==="axis" || (limited(id)==="component" && band?.score_scope!=="csat_component"))) return "none";
+    if (band && band.score_scope!=="school_record_applied" && (lim(id)==="axis" || (lim(id)==="component" && band?.score_scope!=="csat_component"))) return "none";
     if (band && !band.held && !isCsatHeld(id)) return band.code as StatusKey;
     const display = dispAll[id];
     const rowOverall = overallA && display ? { ...overallA, provisional_school_display: { [id]: display } } : overallA;
@@ -807,7 +809,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
                             cells={
                               <>
                                 <span className="c-grp"><span className="grp">{o.group}</span></span>
-                                <MineCells policy={!report || !csatFinalOnly(report) ? undefined : (limited(o.offering_id) ?? "open")} report={report} id={o.offering_id} single={pointBased} srBase={pro?.srBase} />
+                                <MineCells policy={!report || !csatFinalOnly(report) ? undefined : (lim(o.offering_id) ?? "open")} report={report} id={o.offering_id} single={pointBased} srBase={pro?.srBase} />
                                 {star(o)}
                               </>
                             }
@@ -817,7 +819,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
                                 <span>{o.group}군</span>
                               </span>
                             }
-                            detail={<MineDetail policy={!report || !csatFinalOnly(report) ? undefined : (limited(o.offering_id) ?? "open")} report={report} o={o} single={pointBased} srBase={pro?.srBase} />}
+                            detail={<MineDetail policy={!report || !csatFinalOnly(report) ? undefined : (lim(o.offering_id) ?? "open")} report={report} o={o} single={pointBased} srBase={pro?.srBase} />}
                             conds={<MineConds report={report} o={o} />}
                           />
                         );
