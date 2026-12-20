@@ -29,23 +29,23 @@ test("횟수: 첫 입력 1회 + 정정 3회, 4번 다 쓰면 잠금, 관리자�
   assert.equal(correctionsLeft(s({ saves_used: 2, corrections_left: 2 })), 2);
 });
 
-test("입력 확인: 빈 칸은 입력 안 함, 범위·소수 둘째 자리·허용 목록", () => {
+test("입력 확인: 빈 칸은 입력 안 함, 범위·정확한 값·허용 목록", () => {
   assert.deepEqual(checkSchoolRecordValue(g(), " "), { ok: true, value: null });
   assert.deepEqual(checkSchoolRecordValue(g(), "99.5"), { ok: true, value: "99.5" });
   assert.equal(checkSchoolRecordValue(g(), "100.01").ok, false);
   assert.equal(checkSchoolRecordValue(g(), "79.99").ok, false);
-  // 2026-12-18 서버 dep_r178: 소수 넷째 자리까지 받고(화면은 그대로 보냄) 검사는 둘째 자리 사사오입 값으로
-  assert.deepEqual(checkSchoolRecordValue(g(), "99.555"), { ok: true, value: "99.555" });
-  assert.deepEqual(checkSchoolRecordValue(g(), "100.004"), { ok: true, value: "100.004" });
-  assert.equal(checkSchoolRecordValue(g(), "100.005").ok, false);
-  assert.equal(checkSchoolRecordValue(g(), "79.995").ok, true);
-  assert.equal(checkSchoolRecordValue(g(), "79.994").ok, false);
-  assert.equal(checkSchoolRecordValue(g(), "99.12345").ok, false);
+  // 2026-12-20 서버 dep_r198: 반올림 없이 정확한 값으로 검사(소수 일곱째 자리까지, 단위·만점도 정확히)
+  assert.equal(checkSchoolRecordValue(g(), "99.555").ok, false);
+  assert.equal(checkSchoolRecordValue(g(), "100.004").ok, false);
+  assert.equal(checkSchoolRecordValue(g(), "79.995").ok, false);
+  assert.deepEqual(checkSchoolRecordValue(g(), "99.5500000"), { ok: true, value: "99.5500000" });
+  assert.equal(checkSchoolRecordValue(g(), "99.123456789").ok, false);
   assert.equal(checkSchoolRecordValue(g(), "abc").ok, false);
   const listed = g({ allowed: [10, "9.5"] });
   assert.deepEqual(checkSchoolRecordValue(listed, "10"), { ok: true, value: "10" });
   assert.equal(checkSchoolRecordValue(listed, "9").ok, false);
-  assert.deepEqual(checkSchoolRecordValue(listed, "9.504"), { ok: true, value: "9.5" });
+  assert.equal(checkSchoolRecordValue(listed, "9.504").ok, false);
+  assert.deepEqual(checkSchoolRecordValue(listed, "9.50"), { ok: true, value: "9.5" });
 });
 
 test("순서: 연결로 온 학교 → 담은 학교 → 입력 필요 → 나머지", () => {

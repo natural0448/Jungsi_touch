@@ -363279,6 +363279,13 @@
         "REQ-12"
       ],
       "summary": "연도별 근거 출처 단서"
+    },
+    {
+      "date": "2026-12-18",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "학생부 입력 7자리·반올림 없음"
     }
   ],
   "p1_recruitment_score_review_verification": {

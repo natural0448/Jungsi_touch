@@ -198,8 +198,8 @@ export function allowedOf(g: Pick<SchoolRecordGroupDto, "allowed">): string[] | 
 /** 저장한 값(문자열) 또는 "" */
 export const valueText = (v: string | number | null | undefined) => (v === null || v === undefined ? "" : String(v));
 
-/** 입력 한 칸 확인. 빈 칸은 null(입력 안 함). 허용 목록 밖·범위 밖·소수 셋째 자리는 거절 */
-/** 소수 넷째 자리까지의 점수 글자 → 둘째 자리 사사오입 글자(서버 dep_r178 과 같은 규칙, 부동소수 오차 없이 정수로) */
+/** 입력 한 칸 확인. 빈 칸은 null(입력 안 함). 허용 목록 밖·범위 밖·소수 여덟째 자리 이상은 거절 */
+/** 점수 글자 → 둘째 자리 사사오입 글자(부동소수 오차 없이 정수로). 2026-12-20부터 입력 검사에는 쓰지 않고 표시용으로만 남김 */
 export function round2(t: string): string {
   // 2026-12-18 서버 dep_r179: 음수(경기대 하한 -0.5)는 절댓값 기준 사사오입(-0.255 → -0.26)
   const neg = t.startsWith("-");
@@ -213,20 +213,21 @@ export function checkSchoolRecordValue(g: Pick<SchoolRecordGroupDto, "allowed" |
   const t = raw.trim();
   if (t === "") return { ok: true, value: null };
   const allowed = allowedOf(g);
-  // 2026-12-18 서버 dep_r178: 어디가 산출점수(296.624처럼 셋째 자리)를 넷째 자리까지 받아 서버가 둘째 자리로 사사오입 저장.
-  // 화면은 반올림하지 않고 그대로 보내고, 하한·만점·허용 값·단위 검사만 서버와 같은 반올림 값으로 한다
-  if (!/^-?[0-9]{1,4}(\.[0-9]{1,4})?$/.test(t)) return { ok: false, error: allowed ? `${fieldHint(g)} 가운데 하나를 넣어 주세요.` : "숫자로, 소수 넷째 자리까지 넣어 주세요." };
-  const r2 = round2(t);
+  // 2026-12-20 담당자 회신 04_record(서버 dep_r198·dep_pro_r159): 반올림 없이 소수 일곱째 자리까지 그대로 검사·저장·판정.
+  // 화면도 반올림하지 않고 넣은 글자 그대로 보내며, 하한·만점·허용 값·단위 검사를 정확한 값으로 한다(예전 dep_r178 둘째 자리 사사오입은 없앰)
+  if (!/^-?[0-9]{1,4}(\.[0-9]{1,7})?$/.test(t)) return { ok: false, error: allowed ? `${fieldHint(g)} 가운데 하나를 넣어 주세요.` : "숫자로, 소수 일곱째 자리까지 넣어 주세요." };
+  const n = Number(t);
   // 허용 값은 숫자로 맞춘다(99.5 = 99.50). 보낼 때는 서버가 준 글자 그대로
   if (allowed) {
-    const hit = allowed.find((a) => CENTS.test(a) && cents(a) === cents(r2));
+    const hit = allowed.find((a) => Number.isFinite(Number(a)) && Number(a) === n);
     return hit !== undefined ? { ok: true, value: hit } : { ok: false, error: `${allowedFull(g) ?? fieldHint(g)} 가운데 하나를 넣어 주세요.` };
   }
-  const n = Number(r2), lo = num(g.min) ?? 0, hi = num(g.cap), st = num(g.step ?? null);
+  const lo = num(g.min) ?? 0, hi = num(g.cap), st = num(g.step ?? null);
   // 2026-12-17 서버 dep_r165: 상지대 9등급은 0점
   if (g.zero_allowed && n === 0) return { ok: true, value: "0" };
   if (n < lo || (hi !== null && n > hi)) return { ok: false, error: hi !== null ? `${fmt(lo)}~${fmt(hi)} 사이로 넣어 주세요.` : `${fmt(lo)} 이상으로 넣어 주세요.` };
-  if (st && st > 0 && (Math.round(n * 100) - Math.round(lo * 100)) % Math.round(st * 100) !== 0) return { ok: false, error: `${fmt(st)}점 단위로 넣어 주세요.` };
+  const E7 = 1e7;
+  if (st && st > 0 && (Math.round(n * E7) - Math.round(lo * E7)) % Math.round(st * E7) !== 0) return { ok: false, error: `${fmt(st)}점 단위로 넣어 주세요.` };
   return { ok: true, value: t };
 }
 
