@@ -363293,6 +363293,13 @@
         "REQ-12"
       ],
       "summary": "동국대 캠퍼스 묶음·보류 안내"
+    },
+    {
+      "date": "2026-12-20",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "전국 기준 유불리 위치 한 줄"
     }
   ],
   "p1_recruitment_score_review_verification": {

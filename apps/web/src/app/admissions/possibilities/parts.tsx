@@ -1,6 +1,6 @@
 import { conditions, gaps } from "@/lib/personal-access";
 import { heldGuide } from "@/lib/held-guide";
-import { TERM, GROUP, POSITION_NOTE, NATIONAL_RANK_NOTE } from "@/lib/terms";
+import { TERM, GROUP, POSITION_NOTE, NATIONAL_RANK_NOTE, NATIONAL_GAIN_TOTAL } from "@/lib/terms";
 import type { C1Score, NoJudgmentView } from "@/lib/csat-conditions";
 import { generalBasis, needsRegionalEligibility, regionalEligibilityNote, REGIONAL_SELF_LABEL, regionalSelfNote } from "@/lib/medical-general-basis";
 import { compareWord, HISTORY_CONDITIONAL_NOTE, referenceLabel, NEW_UNIT_NOTE, REGIONAL_TALENT_NOTE, referenceNewUnitNote, referenceSourceHead, HISTORY_NOTE, REFERENCE_NOTE_TEXT, REFERENCE_PAST_NOTE, REFERENCE_FINAL_OFFICIAL_NOTE, FINAL_OFFICIAL_LABEL, REFERENCE_POINT_NOTE, REFERENCE_SCALE_NOTE, referenceScaleDiffers, rangePercentText } from "@/lib/reference-display";
@@ -324,6 +324,8 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
           {gain ? (
             <>
               <div className={`big num ${gain.tone}`}><span className="advw">{edge?.low ? (edge.cross ? "보수 추정·방향 변동 가능" : `${CSAT_GAIN_WORD[gain.tone]} · 보수 추정`) : gain.tone === "split" && final ? "환산 기준에 따라 갈림" : CSAT_GAIN_WORD[gain.tone]}</span>{gain.locked ? null : <> {gain.text}<small>%p</small></>}</div>
+              {/* 2026-12-20 서버 dep_r200: 전국 분모 행은 유불리도 전국 기준 — 화면 '전체 성적 위치'(447,282명)와 숫자가 달라 보이는 까닭을 한 줄로 */}
+              {rkNational && compare && <p className="sub num">유불리 계산 기준 전체 위치 상위 {compare.total}% (전국 {NATIONAL_GAIN_TOTAL}명 기준)</p>}
               {gain.locked && <p className="lock-note">유불리 크기(%p)와 비교 근거는 {FREE_LOCK_NOTE}</p>}
               {rankNote && <p className="key">{SCHOOL_RECORD_RANK_NOTE}</p>}
               <p>
@@ -424,7 +426,7 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
                 <b>환산 유불리는 무엇을 비교했나요?</b>
                 {compare ? (
                   <p>
-                    이 대학의 유불리 비교 집단에서 국·수·탐2 표준점수 합으로 줄 세우면 상위 <b className="num">{compare.total}</b>%, 이 대학 방식 환산점수로 줄 세우면 상위 <b className="num">{compare.school}</b>% →{" "}
+                    {rkNational ? GROUP.national : "이 대학의 유불리 비교 집단에서"} 국·수·탐2 표준점수 합으로 줄 세우면 상위 <b className="num">{compare.total}</b>%, 이 대학 방식 환산점수로 줄 세우면 상위 <b className="num">{compare.school}</b>% →{" "}
                     {compare.g > 0 ? <>이 대학 방식에서 <b className="num">{Math.abs(compare.g).toFixed(2)}</b>%p 더 앞에 섭니다(유리).</> : compare.g < 0 ? <>이 대학 방식에서 <b className="num">{Math.abs(compare.g).toFixed(2)}</b>%p 더 뒤에 섭니다(불리).</> : <>두 위치가 같습니다.</>}
                   </p>
                 ) : null}
