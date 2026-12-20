@@ -1,3 +1,5 @@
+import { conditions } from "./personal-access";
+import { HELD_GUIDE_LABELS, heldGuide } from "./held-guide";
 import { R23_NO_COMPARISON } from "./r23-comparison";
 import type { CsatMinimum, OverallAnalysisDto, SubjectResultDto } from "./dto";
 import { INQUIRY_SUBJECTS } from "./exam";
@@ -46,7 +48,7 @@ const SOCIAL = new Set(INQUIRY_SUBJECTS[0].subjects);
 const SCIENCE = new Set(INQUIRY_SUBJECTS[1].subjects);
 const kindOf = (s?: SubjectResultDto): "social" | "science" | null => (!s ? null : SOCIAL.has(s.subject) ? "social" : SCIENCE.has(s.subject) ? "science" : null);
 
-export type NoJudgmentView = { label: "응시 정보 확인 필요" | "지원 조건 미충족" | "반영 과목 불일치" | "제2외국어/한문 확인 필요" | "탐구 점수 환산 범위 확인" | "유형Ⅰ 점수만 계산" | "환산점수만 제공" | "수능 반영분만 비교" | "수능 최저 미충족" | "수능 최저 충족 여부 갈림" | "비교 기준 확인 필요" | "판정 다시 불러오기" | "비교 자료 없음" | "내신 입력 필요"; cls: string; desc: string; note?: string };
+export type NoJudgmentView = { guide?: string; label: "응시 정보 확인 필요" | "지원 조건 미충족" | "반영 과목 불일치" | "제2외국어/한문 확인 필요" | "탐구 점수 환산 범위 확인" | "유형Ⅰ 점수만 계산" | "환산점수만 제공" | "수능 반영분만 비교" | "수능 최저 미충족" | "수능 최저 충족 여부 갈림" | "비교 기준 확인 필요" | "판정 다시 불러오기" | "비교 자료 없음" | "내신 입력 필요"; cls: string; desc: string; note?: string };
 /** 판정·예외 이름이 없는 모집단위의 사유. 리포트가 없으면 null */
 /** min: 서버가 알려 준 수능 최저 사유(2026-11-24) — unmet 미달 확정, partial 가채점 점수에 따라 충족 여부 갈림 */
 /**
@@ -55,7 +57,10 @@ export type NoJudgmentView = { label: "응시 정보 확인 필요" | "지원 �
  */
 const MATH_NOTE_IDS = new Set(["2027:1000007222"]);
 export function csatNoJudgmentView(offeringId: string, a: OverallAnalysisDto | null | undefined, min?: CsatMinimum | null): NoJudgmentView | null {
-  const v = noJudgmentView(offeringId, a, min);
+  const v0 = noJudgmentView(offeringId, a, min);
+  // 2026-12-20 담당자 회신(보류 59행): 보류 표시가 남은 행만 보조 안내 한 줄(목록·상세 같은 값)
+  const g = v0 && HELD_GUIDE_LABELS.has(v0.label) ? heldGuide(offeringId, !!conditions(offeringId)) : "";
+  const v = g ? { ...v0!, guide: g } : v0;
   if (!v || !MATH_NOTE_IDS.has(offeringId) || v.label === "지원 조건 미충족") return v;
   const math = a?.subjects?.find((s) => s.area === "math")?.choice?.replace(/\s+/g, "") ?? "";
   const note = math === "확률과통계" ? "이 전형은 미적분 또는 기하를 요구합니다" : math === "" ? "수학 선택과목 확인 필요" : null;

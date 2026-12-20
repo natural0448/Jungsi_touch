@@ -363286,6 +363286,13 @@
         "REQ-12"
       ],
       "summary": "학생부 입력 7자리·반올림 없음"
+    },
+    {
+      "date": "2026-12-20",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "동국대 캠퍼스 묶음·보류 안내"
     }
   ],
   "p1_recruitment_score_review_verification": {

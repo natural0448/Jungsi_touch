@@ -341,3 +341,5 @@
 @media print{.sr-go{display:none!important}}
 /* 배지 옆 '수능 성분 비교'가 붙은 줄은 아래 '· 수능 성분만 비교'를 빼서 두 번 나오지 않게(2026-12-17 화면팀) */
 .sr-tag.cmp ~ .cmp-note{display:none}
+/* 2026-12-20 보류 행 보조 안내(held-guide): 배지 아래 한 줄 */
+.c-st .hg{display:block;margin-top:2px;font-size:12px;line-height:1.35;color:var(--muted,#667);white-space:normal}

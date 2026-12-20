@@ -1,4 +1,5 @@
 import { personalPage } from "./personal-page";
+import { donggukCampusFix } from "@/lib/dongguk-campus";
 import { outsideSearch as outside } from "@/lib/personal-access";
 import { limited } from "@/lib/personal-restrictions.server";
 import { isCsatHeld } from "@/lib/csat-held";
@@ -560,6 +561,8 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
   // 지원가능성 필터 결과는 학교 순서가 섞여 온다 → 연달아 올 때만 묶으면 같은 학교 카드가 여러 개, 첫 행 이름이 다른 캠퍼스 행에 붙었다.
   // 키는 대학 코드 + 모집행의 학교 이름 + 캠퍼스, 카드는 학교 이름 가나다(본교가 '(분교)'보다 앞), 카드 안 학과 순서는 받은 그대로.
   // 지원가능성 필터·전문가용 검색 결과에서도 실제 시도가 다른 묶음은 뺀다
+  // 2026-12-20 담당자 회신: 판정 단계 검색(st:) 응답의 동국대 행은 055·'동국대학교(WISE)'로 와서 서울·고양 학과가 WISE 카드에 묶였다(4P 판정 준비 중 14행)
+  shown = shown.map(donggukCampusFix);
   if (cur.region && !rgCur) shown = shown.filter((o) => !movedOut(o, cur.region));
   // 2026-12-15 후속: 전문가용 ③ 검색·지원가능성 필터에도 실제 시도로 들어오는 묶음을 서버 결과 뒤 쪽(rg:k:S)으로 잇는다
   // 전문가용은 빠지는 묶음도 줄을 받아 센다(campus 가 없던 옛 응답에서 수만 빠지고 줄은 남던 것, ship305).

@@ -1,4 +1,5 @@
 import { conditions, gaps } from "@/lib/personal-access";
+import { heldGuide } from "@/lib/held-guide";
 import { TERM, GROUP, POSITION_NOTE, NATIONAL_RANK_NOTE } from "@/lib/terms";
 import type { C1Score, NoJudgmentView } from "@/lib/csat-conditions";
 import { generalBasis, needsRegionalEligibility, regionalEligibilityNote, REGIONAL_SELF_LABEL, regionalSelfNote } from "@/lib/medical-general-basis";
@@ -208,6 +209,7 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
       {caution && <p className="note">{caution}</p>}
       {empty && <p className="note">{empty} 단계에 해당하는 환산점수가 없습니다.</p>}
       {denied && <p className="note">{policy==="axis"?"대학 환산점수와 입시결과의 비교 기준을 확인 중입니다.":"수능 성분만 확인할 수 있습니다. 다른 평가 요소를 포함한 최종 판정은 제공하지 않습니다."}</p>}
+      {denied && heldGuide(id, !!conditions(id)) && <p className="note">{heldGuide(id, !!conditions(id))}</p>}
       <ul className="strip" aria-label="계산 준비 상태">
         {items.map((i) => (
           <li key={i.k} className={i.ok ? "ok" : "hold"}>
@@ -311,6 +313,7 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
               <div><span className={`st ${noJudgment?.cls ?? "check"}`} title={noJudgment?.desc ?? POSITION_NONE_DESC}>{noJudgment?.label ?? positionNoneLabel(final)}</span></div>
               <p>{noJudgment?.desc ?? "이 모집단위는 판정 근거가 아직 없어 단계를 내지 않았습니다."}</p>
               {noJudgment?.note && <p className="key">{noJudgment.note}</p>}
+              {noJudgment?.guide && <p className="sub">{noJudgment.guide}</p>}
               {/* 2026-12-17: 개인 실채점(policy 있음)만 2페이지 내신 입력으로. 전문가용은 표시만 */}
               {(policy || srBase) && noJudgment?.label === "내신 입력 필요" && <p><Link className="btn p" href={schoolRecordHref(o.offering_id, srBase)}>내신 입력하기</Link></p>}
             </>
