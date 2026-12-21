@@ -22,7 +22,7 @@ test("R24: 3페이지 재사용 열쇠에 판 번호를 넣지 않는다(4페이
   // 2026-11-27 대표님 결정: 판 번호 대신 미충족 확정 목록 지문(eligibilityFingerprint)을 넣는다
   // 2026-11-27 대표님 결정(담당자 후속 ① 대안): 묶음 교체 표시(csatEpoch)도 넣는다 — 묶음을 바꾸면 옛 결과를 쓰지 않는다
   // 2026-12-14 담당자 회신17 답신 P4: 실채점만 리포트 개정 번호를 붙인다(가채점·다른 시험 열쇠는 그대로)
-  assert.match(ops, /referenceCacheVersion, r\.report_id, r\.profile_id, r\.candidates\?\.catalog_version \?\? null,\n  eligibilityFingerprint\(r\), epoch, \.\.\.\(isCsatFinalOverall\(r\.overall\) \? \["final-v4-member-w1-501-r3", CAMPUS_RULES, r\.report_version\] : \[\]\),/);
+  assert.match(ops, /referenceCacheVersion, r\.report_id, r\.profile_id, r\.candidates\?\.catalog_version \?\? null,\n  eligibilityFingerprint\(r\), epoch, \.\.\.\(isCsatFinalOverall\(r\.overall\) \? \["final-v4-member-w1-501-r4", CAMPUS_RULES, r\.report_version\] : \[\]\),/);
   // 2026-12-13: 연도별 합격선(서버 dep_r105)을 띠에 담으면서 열쇠 판을 올렸다(옛 기억을 쓰지 않게)
   assert.match(ops, /"p4-v4", report\.report_id, report\.profile_id, report\.report_version, targets, eligibilityFingerprint\(report\), epoch\]/);
   assert.match(ops, /"p4scan-v3", report\.report_id, report\.profile_id, report\.report_version, scan, eligibilityFingerprint\(report\), epoch\]/);

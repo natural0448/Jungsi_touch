@@ -32,8 +32,18 @@ export function CsatComparison({ report }: { report: ReportDto }) {
       <ul style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 19rem),1fr))", padding: 0, listStyle: "none" }}>
         {sorted.map(x => {
           const id = x.offering_id;
-          const denied = isConfirmedIneligible(report, id) || x.state === "conditions";
-          const reason = denied ? "지원 조건 미충족" : x.state === "quota" ? "최종 모집인원 확인 필요"
+          const denied = x.state === "conditions";
+          // Use only exclusions shipped with this build. Never infer a score or reason from another student or revision.
+          const c = report.candidates;
+          const listed = (ids: string[] | null | undefined) => Array.isArray(ids) && ids.includes(id);
+          const reason = isConfirmedIneligible(report, id) ? "지원 조건 미충족"
+            : listed(c?.csat_condition_unmet) ? (denied ? "지원 조건 미충족" : "반영 과목 확인 필요")
+            : listed(c?.csat_minimum_unmet) ? "수능 최저 미충족"
+            : denied ? "지원 조건 미충족"
+            : x.state === "quota" ? "최종 모집인원 확인 필요"
+            : listed(c?.csat_no_comparison) ? "비교 자료 없음"
+            : listed(c?.csat_inquiry_cap) ? "탐구 점수 환산 범위 확인"
+            : listed(c?.csat_minimum_partial) ? "수능 최저 충족 여부 확인 필요"
             : blocked.has(id) || x.state !== "shown" ? "성적·지원 조건 확인 필요" : null;
           const label = x.code && Object.prototype.hasOwnProperty.call(names, x.code) ? names[x.code] : null;
           const score = typeof x.score === "string" && /^(0|[1-9]\d{0,5})(?:\.\d{1,8})?$/.test(x.score) ? x.score : null;

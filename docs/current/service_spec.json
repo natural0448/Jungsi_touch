@@ -363363,6 +363363,13 @@
         "REQ-12"
       ],
       "summary": "3P 재사용 묶음에 수능 성분 비교 보존"
+    },
+    {
+      "date": "2026-12-21",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "을지대 이수단위 구분·3P 비교 사유 구분"
     }
   ],
   "p1_recruitment_score_review_verification": {

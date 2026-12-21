@@ -2,6 +2,7 @@
 
 import { useActionState, useRef, useState } from "react";
 import Link from "@/components/link";
+import { EULJI_RULE, checkEulji, euljiLabels, isBand, unitLimits, type EuljiBand } from "@/lib/eulji-units";
 import { saveSchoolRecord, type SchoolRecordState } from "./school-record-actions";
 import { SangjiDeduction } from "./sangji-deduction";
 import { CalcFields } from "./calc-fields";
@@ -35,7 +36,11 @@ export function SchoolRecordFieldForm({ s, f, idem, action = saveSchoolRecord, h
   const after = correctionsAfterSave(s);
   const left = correctionsLeft(s);
   const def = state && !state.ok ? state.values.value ?? "" : valueText(f.value);
-  const cap = fieldCapText(f);
+  const isEulji = !hidden && action === saveSchoolRecord && s.school_id === "126" && (s.eulji_rule === EULJI_RULE || f.eulji_rule === EULJI_RULE) && !f.calc && !f.deduction;
+  const firstBand = state && !state.ok ? state.values.eulji_units : f.eulji_units ?? s.eulji_units;
+  const [units, setUnits] = useState<EuljiBand>(isBand(firstBand) ? firstBand : "unknown");
+  const [lo, hi] = unitLimits[units];
+  const cap = isEulji ? (hi/100).toFixed(2) : fieldCapText(f);
   const entered = fieldValueText(f.value);
   const errText = err ?? (state && !state.ok ? state.error : null);
 
@@ -48,6 +53,15 @@ export function SchoolRecordFieldForm({ s, f, idem, action = saveSchoolRecord, h
       setErr(null);
       setPick(null);
       setPickDed(calcText(c.value));
+      return dlg.current?.showModal();
+    }
+    if (isEulji) {
+      // 범위는 이수단위 구분 기준만(칸 만점·최소값으로 다시 막지 않는다)
+      const checkUnits = checkEulji(fd.get("value"), fd.get("eulji_units"));
+      if (!checkUnits.ok) return setErr(checkUnits.error);
+      setErr(null);
+      setPickDed(null);
+      setPick(checkUnits.value);
       return dlg.current?.showModal();
     }
     const r = checkSchoolRecordValue(f, String(fd.get("value") ?? ""));
@@ -88,6 +102,18 @@ export function SchoolRecordFieldForm({ s, f, idem, action = saveSchoolRecord, h
       <div className="c-what"><span className="c-lb">넣을 점수</span>{fieldWhat(f)}</div>
 
       <div className="c-input">
+        {isEulji && <div className="sr-units">
+          <label>교과 반영 이수단위
+            <select name="eulji_units" value={units} disabled={locked || pending}
+              onChange={ev => { const band = ev.currentTarget.value; if (isBand(band)) setUnits(band); setErr(null); }}>
+              <option value="unknown">확인 전</option>
+              <option value="lt80">80단위 미만</option>
+              <option value="ge80">80단위 이상</option>
+            </select>
+          </label>
+          <small style={{display:"block"}}>반영 교과 기준입니다. 외부에서 환산한 최종 점수를 그대로 입력하세요.</small>
+          {f.eulji_recheck && <small className="sr-recheck" style={{display:"block"}}>저장한 점수가 고른 이수단위 범위 밖입니다. 구분과 점수를 다시 확인해 주세요.</small>}
+        </div>}
         <span className="sr-inp">
           {!f.calc && <input
             name="value"
@@ -109,7 +135,7 @@ export function SchoolRecordFieldForm({ s, f, idem, action = saveSchoolRecord, h
       </div>
 
       {/* 2026-12-17 서버 dep_r164: 간격이 고르지 않은 허용 값(광주여 교과+출결 합계)은 마우스를 올리면 전체 */}
-      <div className="c-hint" title={allowedFull(f) ?? undefined}><span className="c-lb">가능한 점수</span>{f.calc ? "대학 방식 자동 계산" : fieldRange(f) || "-"}</div>
+      <div className="c-hint" title={allowedFull(f) ?? undefined}><span className="c-lb">가능한 점수</span>{isEulji ? (lo/100).toFixed(2) + "~" + (hi/100).toFixed(2) + "점" : f.calc ? "대학 방식 자동 계산" : fieldRange(f) || "-"}</div>
 
       <div className="c-state">
         {entered ? (
@@ -142,6 +168,7 @@ export function SchoolRecordFieldForm({ s, f, idem, action = saveSchoolRecord, h
           <h3 id={`sr-c-${s.school_id}`}>{f.calc ? "이 내용으로 저장할까요?" : "이 점수로 저장할까요?"}</h3>
           <p className="sr-confirm-big"><b>{s.school}</b> {pick !== null && <span className="num">{pick}점</span>}</p>
           <p className="sf-dialog-note">{fieldWhat(f)}</p>
+          {isEulji && <p>반영 이수단위 {euljiLabels[units]}</p>}
           {pickDed && <p className="sf-dialog-note">{pickDed}</p>}
           <p>{after === null ? "관리자 미리보기 계정이라 저장 횟수 한도가 없습니다." : <>저장 뒤 정정 <b>{after}회</b> 남음{after === 0 && " · 이번이 마지막 저장"}</>}</p>
           <div className="sf-dialog-acts">

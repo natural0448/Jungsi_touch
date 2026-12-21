@@ -25,6 +25,8 @@ export type SchoolRecordGroupDto = {
   value: string | number | null;
 };
 export type SchoolRecordSchoolDto = {
+  eulji_rule?: string | null;
+  eulji_units?: string | null;
   school_id: string;
   school: string;
   saves_used: number;
@@ -40,6 +42,11 @@ export type SchoolRecordSchoolDto = {
  * value = 열린 묶음 값이 모두 같을 때 그 값, 아니면 null. 저장 { school_id, value } → 서버가 열린 묶음 모두에 같은 값
  */
 export type SchoolRecordFieldDto = {
+  /** 2026-12-21 서버 dep_r215: 을지대 일반Ⅰ(학교 126). 응답은 field.eulji {rule, units, recheck} — 여기서 평면 칸으로 바꿔 둔다 */
+  eulji_rule?: string | null;
+  eulji_units?: string | null;
+  /** 저장 값이 저장한 이수단위 구분의 범위 밖 → 다시 확인 안내 */
+  eulji_recheck?: boolean;
   component: string | null;
   cap: string | number | null;
   min: string | number | null;
@@ -271,12 +278,24 @@ export function fieldOf(s: SchoolRecordSchoolDto): SchoolRecordFieldDto | null {
     cap: sn(f.cap), min: sn(f.min), step: sn(f.step),
     allowed: Array.isArray(f.allowed) ? f.allowed.filter((x): x is string | number => typeof x === "string" || typeof x === "number") : null,
     input_open: f.input_open,
+    ...euljiOf(f),
     open_groups: Number(f.open_groups) || 0,
     closed_groups: Number(f.closed_groups) || 0,
     value: sn(f.value),
     zero_allowed: f.zero_allowed === true,
     deduction: deductionFieldOf(f.deduction),
     calc: calcFieldOf(f.calc),
+  };
+}
+/** 서버 field.eulji 객체(dep_r215). 예전 평면 칸(eulji_rule·eulji_units)도 받는다 */
+function euljiOf(f: Partial<SchoolRecordFieldDto> & { eulji?: unknown }): Pick<SchoolRecordFieldDto, "eulji_rule" | "eulji_units" | "eulji_recheck"> {
+  const e = f.eulji && typeof f.eulji === "object" ? f.eulji as { rule?: unknown; units?: unknown; recheck?: unknown } : null;
+  const rule = e ? e.rule : f.eulji_rule;
+  const units = e ? e.units : f.eulji_units;
+  return {
+    eulji_rule: typeof rule === "string" ? rule : null,
+    eulji_units: typeof units === "string" ? units : null,
+    eulji_recheck: e?.recheck === true,
   };
 }
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100));

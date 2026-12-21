@@ -43,7 +43,8 @@ test("카드 상태: field.value 로만('일부 입력' 없음)", () => {
 
 test("화면·저장: 숫자 칸(고르기 상자 없음)·'/ 만점'·확인 중 안내, 저장 본문 { value }", () => {
   const f = read("src/app/reports/me/school-record-field-form.tsx");
-  assert.doesNotMatch(f, /<select/);
+  // 2026-12-21 dep_r215: 고르기 상자는 을지대 이수단위 구분 하나뿐(점수 칸은 숫자 그대로)
+  assert.deepEqual(f.match(/<select[^>]*/g)?.map((x) => /name="eulji_units"/.test(x)), [true]);
   assert.match(f, /<span className="sr-cap">\/ \{cap\}<\/span>/);
   assert.match(f, /일부 학과는 반영 방식 확인 중/);
   assert.doesNotMatch(f, /placeholder/);

@@ -788,6 +788,8 @@ export async function settleAnalyses(src: JungsiSource, caller: Caller, report: 
 type ReferenceLists = Pick<CandidatesDto,
   "reference_university_groups" | "reference_threshold_summary" |
   "csat_condition_unmet" | "csat_minimum_unmet" | "csat_minimum_partial" | "ineligible_offerings" |
+  // 2026-12-21 06 패치: 수능 성분 비교의 사유 구분(비교 자료 없음·탐구 상한)도 다시 열 때 같게
+  "csat_no_comparison" | "csat_inquiry_cap" |
   // 2026-12-02 캠퍼스 추천(기본 추천 자리)도 다시 쓸 때 함께 둔다. 빠지면 두 번째로 열 때 옛 목록으로 돌아간다
   "campus_recommendation"
 > & {
@@ -830,7 +832,7 @@ function eligibilityFingerprint(r: ReportDto): string {
 // 실채점 캐시만 리포트 개정 번호로 구분한다. 다른 시험의 키는 그대로 둔다.
 const memoKey = (r: ReportDto, epoch: string) => JSON.stringify([
   referenceCacheVersion, r.report_id, r.profile_id, r.candidates?.catalog_version ?? null,
-  eligibilityFingerprint(r), epoch, ...(isCsatFinalOverall(r.overall) ? ["final-v4-member-w1-501-r3", CAMPUS_RULES, r.report_version] : []),
+  eligibilityFingerprint(r), epoch, ...(isCsatFinalOverall(r.overall) ? ["final-v4-member-w1-501-r4", CAMPUS_RULES, r.report_version] : []),
 ]);
 
 function rememberReference(r: ReportDto, epoch: string, lists: ReferenceLists) {
@@ -911,6 +913,8 @@ function referenceListsOf(c: CandidatesDto | null | undefined): ReferenceLists |
   if (Array.isArray(c.csat_condition_unmet)) fields.csat_condition_unmet = c.csat_condition_unmet;
   if (Array.isArray(c.csat_minimum_unmet)) fields.csat_minimum_unmet = c.csat_minimum_unmet;
   if (Array.isArray(c.csat_minimum_partial)) fields.csat_minimum_partial = c.csat_minimum_partial;
+  if (Array.isArray(c.csat_no_comparison)) fields.csat_no_comparison = c.csat_no_comparison;
+  if (Array.isArray(c.csat_inquiry_cap)) fields.csat_inquiry_cap = c.csat_inquiry_cap;
   if (Array.isArray(c.ineligible_offerings)) fields.ineligible_offerings = c.ineligible_offerings;
   if (c.campus_recommendation && typeof c.campus_recommendation === "object") fields.campus_recommendation = c.campus_recommendation;
   return Object.keys(fields).length ? fields : null;
@@ -934,6 +938,8 @@ function withReference(base: ReportDto, lists: ReferenceLists | null, fallback?:
   const conditions = mergeIds(c.csat_condition_unmet, exclusions.csat_condition_unmet);
   const minimums = mergeIds(c.csat_minimum_unmet, exclusions.csat_minimum_unmet);
   const partials = mergeIds(c.csat_minimum_partial, exclusions.csat_minimum_partial);
+  const noComparison = mergeIds(c.csat_no_comparison, exclusions.csat_no_comparison);
+  const inquiryCap = mergeIds(c.csat_inquiry_cap, exclusions.csat_inquiry_cap);
   const ineligible = c.ineligible_offerings || exclusions.ineligible_offerings
     ? [...new Map([...(c.ineligible_offerings ?? []), ...(exclusions.ineligible_offerings ?? [])]
       .map((row) => [row.offering_id, row] as const)).values()] : undefined;
@@ -946,6 +952,8 @@ function withReference(base: ReportDto, lists: ReferenceLists | null, fallback?:
       csat_condition_unmet: conditions,
       csat_minimum_unmet: minimums,
       csat_minimum_partial: partials,
+      csat_no_comparison: noComparison,
+      csat_inquiry_cap: inquiryCap,
       ineligible_offerings: ineligible,
     },
   };
