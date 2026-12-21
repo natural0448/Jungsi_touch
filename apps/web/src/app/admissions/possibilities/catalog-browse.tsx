@@ -819,7 +819,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
                                 <span>{o.group}군</span>
                               </span>
                             }
-                            detail={<MineDetail policy={!report || !csatFinalOnly(report) ? undefined : (lim(o.offering_id) ?? "open")} report={report} o={o} single={pointBased} srBase={pro?.srBase} />}
+                            detail={<MineDetail policy={!report || !csatFinalOnly(report) ? undefined : (lim(o.offering_id) ?? "open")} report={report} o={o} single={pointBased} srBase={pro?.srBase} regional={!pro} />}
                             conds={<MineConds report={report} o={o} />}
                           />
                         );

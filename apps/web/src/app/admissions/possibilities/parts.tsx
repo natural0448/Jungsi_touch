@@ -12,6 +12,7 @@ import { CSAT_GAIN_WORD, CSAT_SCOPE_NOTE, csatGainView } from "@/components/csat
 import type { ExceptionView } from "@/lib/csat-exceptions";
 import { exceptionCls } from "@/lib/csat-exceptions";
 import Link from "@/components/link";
+import { RegionalReference } from "./regional-reference";
 import { ADVANTAGE_WORD, BAND, CATEGORY, CategoryBadge, decisionOf, referenceBandOf, EnrichedReasonList, PickButton, decisionReasonCode, isReferenceScore, reasonText, scoreOf, type Cell } from "@/components/offering-parts";
 import { DATA_KIND, POPULATION, scoreBasisLabel } from "@/lib/analysis-labels";
 import type { ReactNode } from "react";
@@ -131,7 +132,7 @@ const HOW_TO_USE: Partial<Record<(typeof STAGE_ORDER)[number], string>> = {
   upward: "한 곳 정도 상향으로 노려 볼 수 있습니다. 추가 합격이 많이 도는 학과일수록 기대해 볼 만합니다.",
   challenge: "도전 카드입니다. 다른 군을 안정·적정으로 채운 뒤에 검토하세요.",
 };
-export function CsatDetail({ policy, o, band, exception = null, noJudgment = null, c1 = null, extras, picked, acts = true, final = false, years = null, srBase }: { srBase?: string; policy?: "axis"|"component"|"csat"|"open"; o: OfferingDto; band: ReferenceBandDto | null; exception?: ExceptionView | null; noJudgment?: NoJudgmentView | null; c1?: C1Score | null; extras: ReactNode; picked: boolean; acts?: boolean; final?: boolean; years?: { a: AssessmentDto | null; overall: OverallResultDto | null } | null }) {
+export function CsatDetail({ policy, o, band, exception = null, noJudgment = null, c1 = null, extras, picked, acts = true, final = false, years = null, srBase, regional = false }: { regional?: boolean; srBase?: string; policy?: "axis"|"component"|"csat"|"open"; o: OfferingDto; band: ReferenceBandDto | null; exception?: ExceptionView | null; noJudgment?: NoJudgmentView | null; c1?: C1Score | null; extras: ReactNode; picked: boolean; acts?: boolean; final?: boolean; years?: { a: AssessmentDto | null; overall: OverallResultDto | null } | null }) {
   const EXAM = final ? "실채점" : "가채점";
   // 판정 보류 모집단위(lib/csat-held.ts): 환산점수만 보이고 단계는 내지 않는다
   const id = o.offering_id;
@@ -318,6 +319,8 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
               <p>{noJudgment?.desc ?? "이 모집단위는 판정 근거가 아직 없어 단계를 내지 않았습니다."}</p>
               {noJudgment?.note && <p className="key">{noJudgment.note}</p>}
               {noJudgment?.guide && <p className="sub">{noJudgment.guide}</p>}
+              {/* 2026-12-21 서버 dep_r218: 지역22 권역 확인 칸(개인용 실채점·보류 상세만, 칸이 오지 않으면 아무것도 없음) */}
+              {regional && final && noJudgment?.label === "비교 기준 확인 필요" && <RegionalReference offeringId={o.offering_id} />}
               {/* 2026-12-17: 개인 실채점(policy 있음)만 2페이지 내신 입력으로. 전문가용은 표시만 */}
               {(policy || srBase) && noJudgment?.label === "내신 입력 필요" && <p><Link className="btn p" href={schoolRecordHref(o.offering_id, srBase)}>내신 입력하기</Link></p>}
             </>

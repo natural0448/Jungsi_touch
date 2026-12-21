@@ -363377,6 +363377,20 @@
         "REQ-12"
       ],
       "summary": "을지대 넣을 점수 글 구분 상한"
+    },
+    {
+      "date": "2026-12-21",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "지역22 4P 권역 확인 칸"
+    },
+    {
+      "date": "2026-12-21",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "지역22 4P 권역 확인 칸"
     }
   ],
   "p1_recruitment_score_review_verification": {

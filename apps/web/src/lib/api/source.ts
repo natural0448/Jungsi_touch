@@ -114,6 +114,8 @@ export interface JungsiSource {
   readOffering(caller: Caller, offeringId: string): Promise<OfferingDetailDto | null>;
   /** university.analyze (유료·본인·확인 성적). report.analyses 를 갱신한 리포트 */
   analyzeUniversities(caller: Caller, reportId: string, expectedVersion: number, offeringIds: string[], idempotencyKey: string): Promise<Result<ReportDto>>;
+  /** 2026-12-21 서버 dep_r218: university.analyze 한 모집단위 + regional_reference(지역22 권역 확인). 없으면 첫 열기와 같다 */
+  analyzeRegional?(caller: Caller, reportId: string, expectedVersion: number, offeringId: string, regional: { zone_key: string; answers?: Record<string, true> } | null, idempotencyKey: string): Promise<Result<ReportDto>>;
   /** 서버 dep_r38: 가채점 4페이지 지원가능성 필터 — 전국(지역·모집군 조건 안) 판정에서 고른 단계 모집단위 한 쪽 */
   scanUniversities(caller: Caller, reportId: string, expectedVersion: number, scan: StatusScanRequest, idempotencyKey: string): Promise<Result<ReportDto>>;
   /** candidates.build (유료·본인·확인 성적). report.candidates 를 갱신한 리포트 */

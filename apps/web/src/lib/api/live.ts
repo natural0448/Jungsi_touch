@@ -582,6 +582,8 @@ export const liveSource: JungsiSource = {
   },
   analyzeUniversities: (caller, reportId, expected, ids, key) =>
     write<ReportDto>(caller, "POST", `/reports/${enc(reportId)}/university-results`, { expected_version: expected, offering_ids: ids }, key, true),
+  analyzeRegional: (caller, reportId, expected, id, regional, key) =>
+    write<ReportDto>(caller, "POST", `/reports/${enc(reportId)}/university-results`, { expected_version: expected, offering_ids: [id], ...(regional ? { regional_reference: regional } : {}) }, key, true),
   scanUniversities: (caller, reportId, expected, scan, key) =>
     write<ReportDto>(caller, "POST", `/reports/${enc(reportId)}/university-results`, { expected_version: expected, status_scan: scan }, key, true),
   buildCandidates: (caller, reportId, expected, key) => write<ReportDto>(caller, "POST", `/reports/${enc(reportId)}/candidates`, { expected_version: expected }, key, true),

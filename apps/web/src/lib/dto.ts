@@ -634,6 +634,11 @@ export interface WildcardSelectionDto {
   card_stability: { offering_id: string; status: "verified" | "pending" }[]; // wildcards 와 같은 순서·같은 길이
 }
 
+export type RegionalReferenceDto =
+  | { state: "no_open_quota" | "unavailable" }
+  | { state: "choose"; options: { key: string; label: string }[] }
+  | { state: "confirm"; key: string; zone: string; extra: string | null; questions: { code: string; text: string }[] }
+  | { state: "reference_only"; offering_id: string; key: string; zone: string; caption: string; code: BandCode; label: string; notice: string };
 /** candidates — candidates.build. 대학별 묶음과 와일드카드, 판단 보류 목록 */
 export interface CandidatesDto {
   campus_recommendation?: CampusRecommendationDto | null;
@@ -654,6 +659,8 @@ export interface CandidatesDto {
   csat_inquiry_cap?: string[] | null;
   /** 2026-11-25 담당자 R21 B: 지원은 가능하나 이 성적 조합의 비교 모형 범위 밖(비교 자료 없음) */
   csat_no_comparison?: string[] | null;
+  /** 2026-12-21 서버 dep_r218: 지역22 4페이지 권역 확인 칸(유료·실채점·그 모집단위 하나·'비교 기준 확인 필요' 보류일 때만). 저장 안 함 */
+  regional_reference?: RegionalReferenceDto | null;
   /** 2026-11-24 담당자 v3(서버 v334~): 7단계를 내지 않은 모집단위와 가운데 환산점수·사유 */
   csat_withheld?: { offering_id: string; reason: string; score_kind: string; central_score: string | null; central_rank?: WithheldSchoolRankDto; reference_point?: unknown; historical_refs?: unknown; record_supplement?: unknown }[] | null;
   /** 2026-12-13 서버 dep_r105: 요청한 모집단위의 지난 학년도 합격선 누적 백분위(유료) */

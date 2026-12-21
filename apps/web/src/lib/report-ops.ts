@@ -421,6 +421,19 @@ async function readCsatEpoch(): Promise<string | null> {
   }
 }
 
+/**
+ * 2026-12-21 서버 dep_r218: 지역22 권역 확인(4페이지 상세 하나). 요청마다 새 요청 키, 모집단위 하나만.
+ * 응답의 candidates.regional_reference 만 돌려준다(리포트·판정은 바꾸지 않는다). 실패면 null(원래 안내 그대로)
+ */
+export async function regionalStep(src: JungsiSource, caller: Caller, report: ReportDto, offeringId: string,
+  regional: { zone_key: string; answers?: Record<string, true> } | null): Promise<CandidatesDto["regional_reference"] | null> {
+  if (!src.analyzeRegional || !isCsatFinalOverall(report.overall)) return null;
+  const state = await retryOnConflict(src, caller, report, (r) =>
+    src.analyzeRegional!(caller, r.report_id, r.report_version, offeringId, regional, `rgn-${crypto.randomUUID()}`));
+  if (state.kind !== "ready") return null;
+  return state.report.candidates?.regional_reference ?? null;
+}
+
 /** 판정을 받지 못한 모집단위(화면은 '판정 다시 불러오기'로 보인다) */
 const unloaded = (ids: readonly string[]): Record<string, CsatMinimum> => Object.fromEntries(ids.map((id) => [id, "unloaded" as const]));
 export async function provisionalBands(src: JungsiSource, caller: Caller, report: ReportDto, ids: string[]): Promise<{ bands: Record<string, ReferenceBandDto>; version: number; min: Record<string, CsatMinimum>; display: SchoolDisplay }> {
