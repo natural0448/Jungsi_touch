@@ -19,6 +19,6 @@ test("재사용으로 그릴 때 실채점 리포트에 비교 목록을 되돌�
 });
 
 test("옛 캐시(비교 목록 없음)를 쓰지 않게 열쇠 판을 올렸다", () => {
-  assert.match(ops, /"final-v4-member-w1-501-r4"/);
-  assert.doesNotMatch(ops, /"final-v4-member-w1-501-r3"/);
+  assert.match(ops, /"final-v4-member-w1-501-r5-whole"/);
+  assert.doesNotMatch(ops, /"final-v4-member-w1-501-r4"/);
 });

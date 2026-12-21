@@ -297,7 +297,7 @@ export async function provisionalScan(src: JungsiSource, caller: Caller, report:
   // 2026-11-27: 지원가능성 필터의 전국 판정 훑기(서버 3.4초·CPU 1.5초)도 4페이지 판정과 같은 규칙으로 10분 다시 쓴다
   // (같은 리포트·성적·판·훑기 조건·미충족 확정 목록 지문, 대표님 결정 11-27). 다 훑은 결과만 넣는다
   const epoch = await reuseEpoch(report);
-  const sk = epoch === null ? null : JSON.stringify(["p4scan-v3", report.report_id, report.profile_id, report.report_version, scan, eligibilityFingerprint(report), epoch]);
+  const sk = epoch === null ? null : JSON.stringify([isCsatFinalOverall(report.overall) ? "p4scan-v4-whole" : "p4scan-v3", report.report_id, report.profile_id, report.report_version, scan, eligibilityFingerprint(report), epoch]);
   if (sk !== null) {
     const smemo = scanMemo.get(sk);
     if (smemo && Date.now() - smemo.at <= P3_REUSE_TTL_MS) return smemo.v;
@@ -444,7 +444,7 @@ export async function provisionalBands(src: JungsiSource, caller: Caller, report
   // 2026-11-27 대표님 결정: 같은 리포트·성적·판·학과 묶음·미충족 확정 목록이면 10분 다시 쓴다(이 화면 서버 기억 → 데이터센터 캐시)
   // 묶음 교체 표시(csat-epoch, 대표님 결정 11-27)가 바뀌면 열쇠가 달라져 옛 판정을 쓰지 않는다
   const epoch = await reuseEpoch(report);
-  const mk = epoch === null ? null : JSON.stringify(["p4-v4", report.report_id, report.profile_id, report.report_version, targets, eligibilityFingerprint(report), epoch]);
+  const mk = epoch === null ? null : JSON.stringify([isCsatFinalOverall(report.overall) ? "p4-v5-whole" : "p4-v4", report.report_id, report.profile_id, report.report_version, targets, eligibilityFingerprint(report), epoch]);
   if (mk !== null) {
     const memo = p4Memo.get(mk);
     if (memo && Date.now() - memo.at <= P3_REUSE_TTL_MS) return { ...memo.v, version: report.report_version };
@@ -845,7 +845,7 @@ function eligibilityFingerprint(r: ReportDto): string {
 // 실채점 캐시만 리포트 개정 번호로 구분한다. 다른 시험의 키는 그대로 둔다.
 const memoKey = (r: ReportDto, epoch: string) => JSON.stringify([
   referenceCacheVersion, r.report_id, r.profile_id, r.candidates?.catalog_version ?? null,
-  eligibilityFingerprint(r), epoch, ...(isCsatFinalOverall(r.overall) ? ["final-v4-member-w1-501-r4", CAMPUS_RULES, r.report_version] : []),
+  eligibilityFingerprint(r), epoch, ...(isCsatFinalOverall(r.overall) ? ["final-v4-member-w1-501-r5-whole", CAMPUS_RULES, r.report_version] : []),
 ]);
 
 function rememberReference(r: ReportDto, epoch: string, lists: ReferenceLists) {

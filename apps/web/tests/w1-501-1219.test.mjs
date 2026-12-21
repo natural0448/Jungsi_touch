@@ -23,7 +23,7 @@ const { personalFinalCampus501 } = await import("../src/lib/personal-w1-501.serv
 const w = (id, wildcard_group, band_code, o = {}) => ({ offering_id: id, wildcard_group, band_code, band_label: "", school_gain: "0.5", school_score: null, university_name: null, campus: null, department: null, group: null, track: null, ...o });
 const t = (id, judgment = "target") => ({ offering_id: id, judgment, department_name: "학과" });
 const campus = (cards, items) => ({
-  state: "ready", reason: null, lower_percent: "3", upper_percent: "8", eligible_campuses: 1, rules: 6,
+  state: "ready", reason: null, lower_percent: "3", upper_percent: "8", eligible_campuses: 1, rules: 7,
   items: items ?? [{ campus_key: "k", campus_name: "가", mean_top_percent: "5", offering_id: X, department_name: "학과", advantage_delta_pp: "1", target_offerings: [t(X)] }],
   wildcards: { state: "ready", eligible: cards.length, roster_size: cards.length, cards },
 });
@@ -75,5 +75,5 @@ test("명부 원문은 공개 저장소에 없다(빈 값), 개인용 4페이지
   assert.match(read("src/lib/personal-private.server.ts"), /export const W1_GROUP: Record<string, string> = \{\};/);
   assert.match(read("src/lib/personal-private.server.ts"), /export const W1_HOLD: readonly string\[\] = \[\];/);
   assert.match(read("src/app/admissions/favorable/page.tsx"), /personalFinalCampus501\(report, agreeFinalCampus\(report, base\) \?\? campusUnavailable\(\)\)/);
-  assert.match(read("src/lib/report-ops.ts"), /"final-v4-member-w1-501-r4"/);
+  assert.match(read("src/lib/report-ops.ts"), /"final-v4-member-w1-501-r5-whole"/);
 });

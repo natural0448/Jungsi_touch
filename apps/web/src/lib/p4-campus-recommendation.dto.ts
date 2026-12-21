@@ -34,6 +34,8 @@ export type FinalWildcardsDto = {
 };
 
 export type CampusRecommendationDto = {
+  /** 2026-12-22 서버 dep_r219·dep_pro_r165: 전국 응시자 기준 유불리 +0.10%p 이상 학과만(개인용·전문가용 공통) */
+  gain_policy?: "whole-ge-positive-v1";
   state: "ready" | "no_match" | "unavailable";
   reason: "basis_unavailable" | "comparison_unavailable" | null;
   lower_percent: string | null;
@@ -70,7 +72,7 @@ export type CampusRecommendationDto = {
  * 칸이 아예 없으면(스위치 꺼짐) null — 화면은 지금까지의 목록 그대로.
  */
 /** 화면이 아는 지금 규칙 판. 저장된 결과가 이보다 옛 판이면 전문가용 ②가 한 번 다시 찾는다 */
-export const CAMPUS_RULES = 6; // 2026-12-17 서버 dep_r158·dep_pro_r125(전국 실채점 3P 판정·4P 추천·W1 일치). 5: 12-15 dep_r128 G04
+export const CAMPUS_RULES = 7; // 2026-12-22 서버 dep_r219·dep_pro_r165(whole-ge-positive-v1: 전국 유불리 +0.10 이상만, 덜 불리한 순 없음, 모집인원 미확정 자동 후보 제외). 6: 2026-12-17 서버 dep_r158·dep_pro_r125(전국 실채점 3P 판정·4P 추천·W1 일치). 5: 12-15 dep_r128 G04
 
 /** 추천 범위 문구. 2026-12-15 서버 dep_r128(G04): 상위권은 아래쪽이 0이 되므로 '상위 0%~'가 아니라 '상위 x% 이내' */
 export function campusRangeText(lower: string, upper: string): string {

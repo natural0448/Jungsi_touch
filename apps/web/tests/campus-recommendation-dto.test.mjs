@@ -38,5 +38,5 @@ test("추천 범위 문구: 아래쪽이 0이면 '상위 x% 이내', 아니면 a
   assert.equal(campusRangeText("0.0000", "4.2093"), "상위 4.2093% 이내");
   assert.equal(campusRangeText("5.0000", "20.0000"), "상위 5%~20%");
   assert.equal(campusRangeText("0.1050", "0.4200"), "상위 0.105%~0.42%");
-  assert.equal(CAMPUS_RULES, 6);
+  assert.equal(CAMPUS_RULES, 7);
 });

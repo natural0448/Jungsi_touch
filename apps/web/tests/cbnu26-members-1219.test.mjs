@@ -20,7 +20,7 @@ const t = (id, judgment) => ({ offering_id: id, judgment, department_name: "학�
 const m = (id, judgment, o = {}) => ({ ...t(id, judgment), p3_member: "cbnu26-20261219", p3_parent: KEY, ...o });
 const card = (o = {}) => ({ campus_key: KEY, campus_name: "충북대학교 개신", mean_top_percent: "12", offering_id: MAIN, department_name: "학과", advantage_delta_pp: "1", scope: "general", target_offerings: [t(MAIN, "target"), t(AI, "aspirational")], ...o });
 const campus = (o = {}) => ({
-  state: "ready", reason: null, lower_percent: "10", upper_percent: "16", eligible_campuses: 3, rules: 6,
+  state: "ready", reason: null, lower_percent: "10", upper_percent: "16", eligible_campuses: 3, rules: 7,
   items: [card()],
   p3_members: [{ campus_key: KEY, scope: "general", items: [m(M1, "target"), m(M2, "downward"), m(M3, "stable")] }],
   ...o,
@@ -82,7 +82,7 @@ test("화면: 카드 배지는 원래 학과로, 안내 한 줄, 개인용 실�
   assert.match(panel, /downward: "하향"/);
   assert.match(panel, /충북대 개신은 지원 조건을 충족한 일부 학과의 안정·하향 판정도 함께 보입니다\./);
   assert.match(read("src/app/admissions/favorable/page.tsx"), /currentCampusRecommendation\(report\.candidates\?\.campus_recommendation, csatFinalOnly\(report\)\)/);
-  assert.match(read("src/lib/report-ops.ts"), /"final-v4-member-w1-501-r4"/);
+  assert.match(read("src/lib/report-ops.ts"), /"final-v4-member-w1-501-r5-whole"/);
   assert.match(read("src/lib/personal-quota.server.ts"), /target_offerings\.some\(t=>!t\.p3_member\)/);
 });
 

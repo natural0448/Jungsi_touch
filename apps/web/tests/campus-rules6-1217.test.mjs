@@ -17,7 +17,7 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const A = "2027:0000000001", B = "2027:0000000002", C = "2027:0000000003", W = "2027:0000000009";
 const t = (id, judgment) => ({ offering_id: id, judgment, department_name: "학과" });
 const campus = (o = {}) => ({
-  state: "ready", reason: null, lower_percent: "3", upper_percent: "8", eligible_campuses: 2, rules: 6,
+  state: "ready", reason: null, lower_percent: "3", upper_percent: "8", eligible_campuses: 2, rules: 7,
   items: [{ campus_key: "k", campus_name: "가대학", mean_top_percent: "5.1", offering_id: A, department_name: "학과", advantage_delta_pp: "1.2", target_offerings: [t(A, "target"), t(B, "upward")] }],
   wildcards: { state: "ready", eligible: 1, roster_size: 1, cards: [{ offering_id: W, wildcard_group: "nursing", band_code: "aspirational", band_label: "소신", school_gain: "0.5", school_score: null, university_name: null, campus: null, department: null, group: null, track: null }] },
   ...o,
@@ -26,7 +26,7 @@ const report = (o = {}) => ({ report_id: "r", profile_id: "p", report_version: 3
 const band = (code, o = {}) => ({ basis: "reference_threshold", code, ...o });
 
 test("규칙 판 6", () => {
-  assert.equal(CAMPUS_RULES, 6);
+  assert.equal(CAMPUS_RULES, 7); // 2026-12-22 dep_r219·dep_pro_r165
 });
 
 test("옛 규칙 판 저장본은 카드 보류(불러오지 못함), 지금 판은 그대로", () => {
@@ -78,7 +78,7 @@ test("전문가 ②: 옛 판은 다시 찾는 동안·실패해도 옛 카드 �
   assert.match(read("src/app/admissions/favorable/page.tsx"), /personalFinalCampus501\(report, agreeFinalCampus\(report, base\) \?\? campusUnavailable\(\)\)/);
   const ops = read("src/lib/report-ops.ts");
   assert.match(ops, /\(hit\.rules \?\? 0\) < CAMPUS_RULES/);
-  assert.match(ops, /"final-v4-member-w1-501-r4", CAMPUS_RULES/);
+  assert.match(ops, /"final-v4-member-w1-501-r5-whole", CAMPUS_RULES/);
 });
 
 test("첫 열기 비교 실패면 한 번만 다시 불러오고, 뺀 건수를 기록한다", () => {
