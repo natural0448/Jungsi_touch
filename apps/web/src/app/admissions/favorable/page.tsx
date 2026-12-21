@@ -38,6 +38,7 @@ import { ReferenceWildcardDeck, WildcardDeck } from "./wildcard";
 import { ReferenceGroups } from "./reference-groups";
 import { CsatGroups } from "./csat-groups";
 import { CsatCandidates } from "./csat-candidates";
+import { CsatComparison } from "./csat-comparison";
 import { CampusRecommendationPanel } from "./campus-recommendation-panel";
 import { CampusRetry } from "./campus-retry";
 import { FinalWildcardDeck } from "./final-wildcards";
@@ -184,6 +185,7 @@ async function Body({ src, caller, sp }: { src: JungsiSource; caller: Caller; sp
           ) : (
             <ProvisionalPendingGate catalogHref={`${route.path}?view=catalog`} final={csatFinalOnly(report)} />
           )}
+          {csatFinalOnly(report) && !provisionalOnly(report) && <CsatComparison report={report} />}
         </div>
       );
     }
@@ -215,6 +217,7 @@ async function Body({ src, caller, sp }: { src: JungsiSource; caller: Caller; sp
             </aside>
           )}
           </div>
+          {csatFinalOnly(report) && !provisionalOnly(report) && <CsatComparison report={report} />}
         </div>
         <Suspense key={hrefWith(cur, {})} fallback={null}>
           <StreamTray report={report} known={known} src={src} caller={caller} other="PAGE-03" />

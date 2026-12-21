@@ -355,7 +355,7 @@ export interface YearCutoffRefDto {
   reference_top_percent: string;
   observation_id: string;
   published_value?: string | null;
-  label: "참고 모형 추정";
+  label: "참고 모형 추정" | "지정 과목 독립 추정";
 }
 
 /** assessment — 모집단위 하나의 개인 분석 (report.analyses[offering_id]) */
@@ -703,6 +703,15 @@ export interface OfferingDetailDto {
 
 /** report — jungsi.persisted-report/v1. 유료 필드는 일반 회원 응답에서 빠진다 */
 export interface ReportDto {
+  /** 개인 실채점 응답에서만 받는 별도 비교 목록. 저장·추천·평균 계산에서 제외. */
+  personal_csat_comparison?: {
+    kind: "p3_component_v1"; revision: number; catalog: string;
+    items: Array<{
+      offering_id: string; school: string; department: string; group: string; track: string;
+      kind: "best_three" | "csat_component"; state: "shown" | "pending" | "quota" | "conditions";
+      code?: BandCode; score?: string;
+    }>;
+  } | null;
   format: "jungsi.persisted-report/v1";
   report_id: string;
   report_version: number;

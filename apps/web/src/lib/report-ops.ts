@@ -968,6 +968,7 @@ async function settleCandidateReport(src: JungsiSource, caller: Caller, report: 
     && (!isFinal || (!!epoch && !!report.candidates?.catalog_version && Number.isSafeInteger(report.report_version)));
   const fallback = (r: ReportDto) => {
     if (isFinal && !inScope(r)) r = report;
+    if (isFinal) r = { ...r, personal_csat_comparison: null };
     const c = r.candidates;
     if (!csatJudged(r) || !c) return r;
     if (isCsatFinalOverall(r.overall)) {
@@ -1051,7 +1052,10 @@ async function settleCandidateReport(src: JungsiSource, caller: Caller, report: 
         const keyReport = current.candidates && current.report_id === built.report_id && current.profile_id === built.profile_id ? current : built;
         await rememberReferenceShared(isFinal ? base : keyReport, epoch, lists);
       }
-      if (csatJudged(base)) return { ...base, candidates: built.candidates ?? null };
+      if (csatJudged(base)) return {
+        ...base, candidates: built.candidates ?? null,
+        ...(isFinal ? { personal_csat_comparison: built.personal_csat_comparison ?? null } : {}),
+      };
       return withReference(base, lists, built.candidates);
     }
     if (res.code !== "revision_conflict" || attempt === 1) {

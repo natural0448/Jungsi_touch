@@ -83,7 +83,7 @@ export function yearCutoffRefsOf(c: CandidatesDto | null | undefined, id: string
   if (!Array.isArray(v)) return undefined;
   const ok = v.filter((x) => !!x && typeof x.academic_year === "number" && typeof x.published_metric === "string" && x.published_metric.trim() !== ""
     && typeof x.reference_top_percent === "string" && /^(?:[0-9]{1,2}(?:\.[0-9]{1,12})?|100(?:\.0{1,12})?)$/.test(x.reference_top_percent)
-    && typeof x.observation_id === "string" && x.label === "참고 모형 추정" && (x.published_value == null || typeof x.published_value === "string"));
+    && typeof x.observation_id === "string" && (x.label === "참고 모형 추정" || x.label === "지정 과목 독립 추정") && (x.published_value == null || typeof x.published_value === "string"));
   return ok.length ? ok : undefined;
 }
 /** 판정 행에 연도별 합격선 누적 백분위와 참고 모형 추정을 함께 옮겨 담는다(둘 다 없으면 그대로) */

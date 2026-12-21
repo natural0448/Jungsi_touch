@@ -212,9 +212,27 @@ export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note
     });
   }
   // 2026-12-15 회신26 답신: 지난 합격선 위치가 없는 발표 값 줄에 같은 이름의 참고 모형 추정을 따로 적는다(내 위치는 붙이지 않음)
+  // Match one original published cell. Estimated positions never enter cut or mine.
+  const languageReason = (s: Pub): string | null => {
+    if (!personal || !final || s.h || s.kind === "alt" || s.value == null
+        || /최초|전체합격|평균|백분위|등급|최저|실기/.test(s.label) || !/^\d+(\.\d+)?$/.test(s.value)) return null;
+    const cut = s.label.match(/(50|70)\s*%?\s*(?:컷|cut)/i)?.[1];
+    if (!cut || pubs.filter(p => p.kind !== "alt" && sameMetric(p.label, s.label)).length !== 1
+        || lines.some(l => sameMetric(l.publishedMetric ?? l.metric, s.label))) return null;
+    const matches = refs.filter(r => r.academic_year === year && sameMetric(s.label, r.published_metric));
+    const r = matches[0];
+    if (matches.length !== 1 || !r || r.label !== "지정 과목 독립 추정"
+        || r.observation_id !== "estimate:lang-v1:" + year + ":" + cut + ":" + pk
+        || r.published_metric !== cut + "%컷" || typeof r.published_value !== "string"
+        || !/^\d+(\.\d+)?$/.test(r.published_value) || Number(r.published_value) !== Number(s.value)
+        || !/^\d{1,2}\.\d{6}$/.test(r.reference_top_percent)) return null;
+    const micro = Number(r.reference_top_percent.replace(".", ""));
+    const pct = (Math.floor((micro + 50000) / 100000) / 10).toFixed(1);
+    return "추정 위치 · 상위 " + pct + "% · 지정 외국어 등급이 다른 수능 영역 성적과 독립적으로 분포한다고 가정해 추정한 위치입니다.";
+  };
   const refUsed = new Set<number>();
   const refOf = (label: string) => {
-    const j = refs.findIndex((r, k) => !refUsed.has(k) && sameMetric(label, r.published_metric));
+    const j = refs.findIndex((r, k) => r.label !== "지정 과목 독립 추정" && !refUsed.has(k) && sameMetric(label, r.published_metric));
     if (j < 0) return null;
     refUsed.add(j);
     return refs[j];
@@ -223,10 +241,10 @@ export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note
     if (used.has(i)) return;
     const ref = !s.h && s.kind !== "alt" && s.value !== null ? refOf(s.label) : null;
     // 대체 발표값(kind alt)은 보류 문구가 아니라 '위치 환산 없음'(이유가 다름)
-    out.push({ pub: pubText(s), cut: null, mine: null, reason: ref ? refText(ref) : s.kind === "alt" ? ALT_NO_POSITION : s.h ? HOLD_REASON : s.value === null ? "—" : noPositionReason(s.label) });
+    out.push({ pub: pubText(s), cut: null, mine: null, reason: ref ? refText(ref) : s.kind === "alt" ? ALT_NO_POSITION : s.h ? HOLD_REASON : s.value === null ? "—" : (languageReason(s) ?? noPositionReason(s.label)) });
   });
   refs.forEach((r, k) => {
-    if (refUsed.has(k) || lines.some((l) => sameMetric(l.publishedMetric ?? l.metric, r.published_metric))) return;
+    if (r.label === "지정 과목 독립 추정" || refUsed.has(k) || lines.some((l) => sameMetric(l.publishedMetric ?? l.metric, r.published_metric))) return;
     out.push({ pub: <>{r.published_metric}{r.published_value ? <> <b className="num">{r.published_value}</b></> : null}</>, cut: null, mine: null, reason: refText(r) });
   });
   // 모집·경쟁·충원(1페이지와 같은 값). 0 과 미발표(—) 를 나눈다
