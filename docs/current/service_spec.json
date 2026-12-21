@@ -363398,6 +363398,13 @@
         "REQ-12"
       ],
       "summary": "3P 전국 유불리 +0.10 규칙 판 7"
+    },
+    {
+      "date": "2026-12-21",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "전국 유불리 +0.50 규칙 판 8"
     }
   ],
   "p1_recruitment_score_review_verification": {

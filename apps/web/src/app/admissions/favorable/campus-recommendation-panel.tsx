@@ -62,8 +62,8 @@ export function CampusRecommendationPanel({ notes = {}, value, catalogHref, favs
     return u && main ? [{ item, u, main }] : [];
   }) : [];
   const complete = value.state !== "ready" || (cards.length > 0 && cards.length === value.items.length);
-  // 2026-12-22 서버 dep_r219·dep_pro_r165: 전국 유불리 +0.10%p 이상 학과만 추천(덜 불리한 순서 없음)
-  const whole = value.gain_policy === "whole-ge-positive-v1";
+  // 2026-12-22 서버 dep_r219·dep_pro_r165: 전국 유불리 +0.50%p 이상 학과만 추천(덜 불리한 순서 없음)
+  const whole = value.gain_policy === "whole-ge-050-v2";
   return (
     <section className="fv-ref" aria-labelledby="fv-campus-recommendation-heading">
       <div className="fv-sec-hd">
@@ -74,7 +74,7 @@ export function CampusRecommendationPanel({ notes = {}, value, catalogHref, favs
           {value.lower_percent !== null && value.upper_percent !== null
             ? <>{"일반 학과 평균 입시결과(의학·치의학·한의학·약학·수의학은 계열별 평균)가"} {campusRangeText(value.lower_percent, value.upper_percent)}인 대학 가운데, 내 과목 조합이 대학 환산에서 더 유리한 순서입니다. 계열을 누르면 {value.widened ? "안정·적정·소신·상향" : "적정·소신·상향"} 학과가 펼쳐집니다.</>
             : "내 성적과 비슷한 수준의 대학 가운데, 내 과목 조합이 대학 환산에서 더 유리한 순서입니다."}
-          {whole && <> 환산 유불리는 전국 응시자 기준이며 +0.10%p 이상인 학과만 넣습니다. 모집인원이 확정되지 않은 학과는 빠집니다.</>}
+          {whole && <> 환산 유불리는 전국 응시자 기준이며 +0.50%p 이상인 학과만 넣습니다. 모집인원이 확정되지 않은 학과는 빠집니다.</>}
           {final && cards.some(({ item }) => item.target_offerings.some((t) => t.p3_member)) &&
             <> 충북대 개신은 지원 조건을 충족한 일부 학과의 안정·하향 판정도 함께 보입니다.</>}
           {value.widened && <> 성적이 최상위권이라 처음 범위에 적정·소신·상향 학과가 있는 대학이 없어, 범위를 넓히고 안정 학과까지 보입니다.</>}
@@ -87,7 +87,7 @@ export function CampusRecommendationPanel({ notes = {}, value, catalogHref, favs
           : "지금 성적과 같은 기준의 대학 평균 입시결과 자료를 준비하고 있습니다."}</p>
       ) : value.state === "no_match" ? (
         <p className="fv-ref-note">{whole
-          ? "비교를 마쳤지만, 이 범위에서 모집인원·지원 조건을 갖추고 환산 유불리가 +0.10%p 이상인 적정·소신·상향 학과가 없습니다."
+          ? "비교를 마쳤지만, 이 범위에서 모집인원·지원 조건을 갖추고 환산 유불리가 +0.50%p 이상인 적정·소신·상향 학과가 없습니다."
           : "비교를 마쳤지만, 이 범위에서 환산이 유리하면서 적정·소신·상향 학과가 있는 대학이 없습니다."}</p>
       ) : (
         <div className="fv-ref-list">

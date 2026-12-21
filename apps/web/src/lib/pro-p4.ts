@@ -214,7 +214,7 @@ export async function proP4(caller: Caller, v: ProStudentView, req: { offering_i
   let out: P4Result;
   const epoch = await proCsatEpoch();
   const gen = epoch === null ? null : await proStudentGen(v.svc.org_id, v.student.student_id);
-  const mk = epoch === null || gen === null ? null : await p4Key(["pro-p4-v3-whole", v.svc.org_id, v.student.student_id, shown.report_id, shown.revision_id, shown.profile_id, req, epoch, gen]);
+  const mk = epoch === null || gen === null ? null : await p4Key(["pro-p4-v4-whole050", v.svc.org_id, v.student.student_id, shown.report_id, shown.revision_id, shown.profile_id, req, epoch, gen]);
   try {
     const remembered = mk === null ? null : await recallP4(mk);
     let r = remembered ?? (await analyze());

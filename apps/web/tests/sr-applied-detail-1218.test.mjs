@@ -18,5 +18,5 @@ test("r171: 내신 반영 줄 자동 추천 안내·전문가 4P 열쇠", () => 
   assert.equal(schoolRecordAutoNote({ automatic_candidate: false }), "자동 추천·와일드카드에는 넣지 않습니다.");
   assert.equal(schoolRecordAutoNote({}), "와일드카드에는 넣지 않습니다.");
   const p4 = readFileSync(new URL("../src/lib/pro-p4.ts", import.meta.url), "utf8");
-  assert.match(p4, /"pro-p4-v3-whole",.*epoch, gen\]/);
+  assert.match(p4, /"pro-p4-v4-whole050",.*epoch, gen\]/);
 });

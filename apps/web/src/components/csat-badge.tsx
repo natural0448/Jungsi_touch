@@ -91,11 +91,18 @@ export function csatGainView(band?: ReferenceBandDto | null): { tone: CsatGainTo
   if (band && !band.held && !band.edgeView?.low && !band.school_gain && band.gain_tone) return { tone: band.gain_tone, text: "", range: null, locked: true };
   // 2026-12-18 D안: 유불리 central 이 없는 한 단계 판정 줄은 낮은 끝(low) 한 값. 0을 사이에 두면 방향 단정 안 함
   const low = band && !band.held ? band.edgeView?.low : undefined;
-  if (low) return { tone: band?.edgeView?.cross ? "split" : Number(low) < 0 ? "down" : Number(low) > 0 ? "up" : "even", text: low, range: null };
+  // 2026-12-22 서버 dep_r220·dep_pro_r166(whole-ge-050-v2): 유리·불리는 ±0.50%p 부터, 그 사이는 비슷
+  const w050 = band?.gain_policy === "whole-ge-050-v2";
+  if (low) return { tone: band?.edgeView?.cross ? "split" : w050 && Math.abs(Number(low)) < 0.5 ? "even" : Number(low) < 0 ? "down" : Number(low) > 0 ? "up" : "even", text: low, range: null };
   const g = band && !band.held ? band.school_gain : null;
   if (!g) return null;
   const main = g.central ?? null;
-  const tone = csatGainTone(main, g.low, g.high);
+  const lo = Number(g.low), hi = Number(g.high);
+  const value = main == null ? (lo === hi ? lo : NaN) : Number(main);
+  const tone = !w050 ? csatGainTone(main, g.low, g.high)
+    : lo <= 0 && hi >= 0 && lo !== hi ? "split" as const
+    : !Number.isFinite(value) ? null
+    : value >= 0.5 ? "up" as const : value <= -0.5 ? "down" as const : "even" as const;
   if (!tone) return null;
   const range = g.low !== g.high ? `${g.low}~${g.high}` : null;
   // 갈림이면 가운데 값 대신 0 을 사이에 둔 범위 자체를 보인다(가운데 값만 보이면 한쪽으로 읽힌다)

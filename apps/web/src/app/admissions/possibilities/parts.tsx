@@ -167,7 +167,7 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
   const rkNational = judged?.school_rank?.scope === "national";
   // 2026-12-21 서버 dep_r212: 위치는 전국, 유불리는 같은 집단 기준인 행(중원대 가산 3행)
   // 2026-12-22 서버 dep_r219: 전국 기준(gain_policy)으로 온 줄은 중원대 3행도 전국 기준
-  const sameGroup = SAME_GROUP_GAIN_IDS.has(id) && judged?.gain_policy !== "whole-ge-positive-v1";
+  const sameGroup = SAME_GROUP_GAIN_IDS.has(id) && judged?.gain_policy !== "whole-ge-050-v2";
   const rkRange = rk && rk.best && rk.worst && rk.best !== rk.worst ? `${rk.best}~${rk.worst}` : null;
   // 2026-12-18 담당자 회신(74행 단계 보류): 실채점 보류 줄도 서버가 대학 안 위치(central_rank)를 그대로 보낸다 — 안내문('위치를 먼저 보입니다')과 맞춘다
   const withheldRank = !rk ? c1?.centralRank : undefined;
