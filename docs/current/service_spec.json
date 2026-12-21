@@ -363405,6 +363405,13 @@
         "REQ-12"
       ],
       "summary": "전국 유불리 +0.50 규칙 판 8"
+    },
+    {
+      "date": "2026-12-21",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "지역의사 거주·출신 요건 안내"
     }
   ],
   "p1_recruitment_score_review_verification": {

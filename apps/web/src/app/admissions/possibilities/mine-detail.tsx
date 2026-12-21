@@ -9,6 +9,7 @@ import { csatFinalOnly, csatJudged, pickedIds } from "@/lib/report-pure";
 import { ConditionsBlock, CsatDetail, Detail } from "./parts";
 import { csatExceptionView } from "@/lib/csat-exceptions";
 import { SCHOOL_VIOLENCE_NOTICE, hasSchoolViolenceDeduction } from "@/lib/school-violence";
+import { REGIONAL_DOCTOR_NOTICE, REGIONAL_DOCTOR_TAG, isRegionalDoctor } from "@/lib/regional-doctor";
 
 /*
   4페이지·2페이지 펼친 상세에서 '내 리포트'로 그리는 카드. 서버 화면과 브라우저 화면(전문가용 인쇄 print-sheet → report-view)이
@@ -30,7 +31,7 @@ function SchoolViolenceNote({ id }: { id: string }) {
 }
 
 export function MineDetail(props: { policy?: "axis"|"component"|"csat"|"open"; report: ReportDto | null; o: OfferingDto; acts?: boolean; single?: boolean; srBase?: string; regional?: boolean }) {
-  return <><SchoolViolenceNote id={props.o.offering_id} /><MineDetailBody {...props} /></>;
+  return <><SchoolViolenceNote id={props.o.offering_id} />{isRegionalDoctor(props.o.track) && <p className="sv-note rd-note" role="note"><b>{REGIONAL_DOCTOR_TAG}</b> {REGIONAL_DOCTOR_NOTICE}</p>}<MineDetailBody {...props} /></>;
 }
 
 function MineDetailBody({ policy, report, o, acts = true, single = false, srBase, regional = false }: { policy?: "axis"|"component"|"csat"|"open"; report: ReportDto | null; o: OfferingDto; acts?: boolean; single?: boolean; srBase?: string; regional?: boolean }) {
@@ -54,5 +55,5 @@ function MineDetailBody({ policy, report, o, acts = true, single = false, srBase
 
 /** 펼친 상세 맨 위 줄 안의 지원 조건 묶음(2026-11-22) */
 export function MineConds({ report, o }: { report: ReportDto | null; o: OfferingDto }) {
-  return <ConditionsBlock a={cellOf(report, o.offering_id)} subjects={report?.overall?.subjects} regional={/지역의사/.test(o.track ?? "")} />;
+  return <ConditionsBlock a={cellOf(report, o.offering_id)} subjects={report?.overall?.subjects} />; // 2026-12-22 지역의사 안내는 상세 맨 위 한 곳(MineDetail rd-note)으로 옮김
 }

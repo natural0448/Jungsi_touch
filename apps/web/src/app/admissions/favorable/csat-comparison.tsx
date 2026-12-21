@@ -1,6 +1,7 @@
 import type { BandCode, ReportDto } from "@/lib/dto";
 import { blockedCandidateIds, isConfirmedIneligible } from "@/lib/candidate-eligibility";
 import { csatFinalOnly, provisionalOnly } from "@/lib/report-pure";
+import { REGIONAL_DOCTOR_NOTICE, isRegionalDoctor } from "@/lib/regional-doctor";
 
 const names: Record<BandCode, string> = {
   stable: "안정", downward: "하향", target: "적정", aspirational: "소신",
@@ -56,6 +57,7 @@ export function CsatComparison({ report }: { report: ReportDto }) {
                   ? <>{x.kind === "best_three" ? "우수 3영역 점수" : "수능 반영분"} <b className="num">{score}점</b> · <b>{label}</b></>
                   : "판정 자료 확인 필요")}
               </div>
+              {isRegionalDoctor(x.track) && <div style={{ marginTop: 6, fontSize: ".85rem", color: "#B45309" }}>{REGIONAL_DOCTOR_NOTICE}</div>}
             </li>
           );
         })}

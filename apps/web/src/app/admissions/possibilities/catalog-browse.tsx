@@ -41,6 +41,7 @@ import { page, type PageRoute } from "@/lib/routes";
 import { ItemShell } from "./item-shell";
 import { PrefetchLater, PrefetchLink } from "@/components/prefetch-later";
 import { expandUniversityQuery } from "../../../lib/university-alias";
+import { REGIONAL_DOCTOR_NOTICE, REGIONAL_DOCTOR_TAG, isRegionalDoctor } from "@/lib/regional-doctor";
 import { MineBasis, MineCells, MineConds, MineDetail, MineLegend, MineTray, cellOf } from "./mine-parts";
 import { cursorAt, cursorIndex, GROUPS, groupList, groupValue, hrefWith, LIMIT, parseQuery, skipEmptyPages, toSearch, type CatalogDestination, type Query, YEAR } from "./query";
 import "./possibilities.css";
@@ -804,6 +805,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
                                 <small>{o.track ?? "일반전형"}</small>
                                 {teachingSite(o)?.note && <small className="site" title={teachingSite(o)!.note!}>수업지 {teachingSite(o)!.label}{teachingSite(o)!.note === TEACHING_PROVISIONAL_NOTE ? "(임시)" : ""}</small>}
                                 <FieldTag id={o.offering_id} />
+                                {isRegionalDoctor(o.track) && <small className="rd-tag" title={REGIONAL_DOCTOR_NOTICE}>{REGIONAL_DOCTOR_TAG}</small>}
                               </>
                             }
                             cells={
