@@ -363328,6 +363328,13 @@
         "REQ-12"
       ],
       "summary": "4P 안양대 자유전공 단계 근거 안내"
+    },
+    {
+      "date": "2026-12-21",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "4P 안양대 자유전공 점수 라벨"
     }
   ],
   "p1_recruitment_score_review_verification": {

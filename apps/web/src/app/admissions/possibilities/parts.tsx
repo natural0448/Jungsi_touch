@@ -228,7 +228,7 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
               {split && <p className="key num">{split.capped ? `내신 ${split.record} 포함 · 수능+내신 합 1,000점 상한` : split.assumed ? `수능 ${split.csat} + 학생부 ${split.record} ${split.word}` : splitText(split)}</p>}
               <p>
                 {s.central !== null && s.low !== s.high && <>범위 {range} · </>}
-                <span className="tag">{srApplied ? "수능 반영분 + 입력 내신" : split?.assumed ? `수능 반영분 + 학생부 ${split.word}` : "학교 수능 반영분"} · 2027 {EXAM}</span>
+                <span className="tag">{srApplied ? "수능 반영분 + 입력 내신" : split?.assumed ? `수능 반영분 + 학생부 ${split.word}` : id === "2027:1000007388" ? "우수 3영역 점수" : "학교 수능 반영분"} · 2027 {EXAM}</span>
               </p>
               <p>{final ? "성적표 성적을 이 대학 방식으로 계산한 값입니다." : "가채점 성적을 이 대학 방식으로 계산한 값입니다. 성적표가 나오면 달라질 수 있습니다."}</p>
             </>
