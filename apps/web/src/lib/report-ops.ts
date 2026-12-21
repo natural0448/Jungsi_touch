@@ -790,7 +790,10 @@ type ReferenceLists = Pick<CandidatesDto,
   "csat_condition_unmet" | "csat_minimum_unmet" | "csat_minimum_partial" | "ineligible_offerings" |
   // 2026-12-02 캠퍼스 추천(기본 추천 자리)도 다시 쓸 때 함께 둔다. 빠지면 두 번째로 열 때 옛 목록으로 돌아간다
   "campus_recommendation"
->;
+> & {
+  // 2026-12-21 eq28: 수능 성분 비교(실채점 개인용)도 build 응답에만 있다. 다시 쓸 때 함께 둔다(빠지면 다시 열 때 영역이 사라짐)
+  personal_csat_comparison?: ReportDto["personal_csat_comparison"];
+};
 
 function campusComparisonFailed(value: CandidatesDto["campus_recommendation"]): boolean {
   return currentCampusRecommendation(value)?.reason === "comparison_unavailable";
@@ -827,7 +830,7 @@ function eligibilityFingerprint(r: ReportDto): string {
 // 실채점 캐시만 리포트 개정 번호로 구분한다. 다른 시험의 키는 그대로 둔다.
 const memoKey = (r: ReportDto, epoch: string) => JSON.stringify([
   referenceCacheVersion, r.report_id, r.profile_id, r.candidates?.catalog_version ?? null,
-  eligibilityFingerprint(r), epoch, ...(isCsatFinalOverall(r.overall) ? ["final-v4-member-w1-501-r2", CAMPUS_RULES, r.report_version] : []),
+  eligibilityFingerprint(r), epoch, ...(isCsatFinalOverall(r.overall) ? ["final-v4-member-w1-501-r3", CAMPUS_RULES, r.report_version] : []),
 ]);
 
 function rememberReference(r: ReportDto, epoch: string, lists: ReferenceLists) {
@@ -917,7 +920,8 @@ function withReference(base: ReportDto, lists: ReferenceLists | null, fallback?:
   const c = base.candidates ?? fallback ?? null;
   if (!c) return base;
   if (!lists) return c === base.candidates ? base : { ...base, candidates: c };
-  const { reference_university_groups: groups, reference_threshold_summary: summary, campus_recommendation: campus, ...exclusions } = lists;
+  const { reference_university_groups: groups, reference_threshold_summary: summary, campus_recommendation: campus,
+    personal_csat_comparison: comparison, ...exclusions } = lists;
   const campusResult = currentCampusRecommendation(campus);
   const campusRecovered = campusComparisonFailed(c.campus_recommendation) &&
     (campusResult?.state === "ready" || campusResult?.state === "no_match");
@@ -935,6 +939,7 @@ function withReference(base: ReportDto, lists: ReferenceLists | null, fallback?:
       .map((row) => [row.offering_id, row] as const)).values()] : undefined;
   return {
     ...base,
+    ...(isCsatFinalOverall(base.overall) && comparison ? { personal_csat_comparison: comparison } : {}),
     candidates: {
       ...c, ...reference,
       ...((!c.campus_recommendation || campusRecovered) && campus ? { campus_recommendation: campus } : {}),
@@ -1050,7 +1055,8 @@ async function settleCandidateReport(src: JungsiSource, caller: Caller, report: 
       // 2026-11-28 담당자 회신 30 패치 중 "덜 찬 목록은 저장 안 함"은 이번 지적(교체 표시 경합) 밖이라 넣지 않는다(기존 재사용 유지)
       if (canReuse && epoch !== null && lists?.reference_university_groups?.length) {
         const keyReport = current.candidates && current.report_id === built.report_id && current.profile_id === built.profile_id ? current : built;
-        await rememberReferenceShared(isFinal ? base : keyReport, epoch, lists);
+        await rememberReferenceShared(isFinal ? base : keyReport, epoch,
+          isFinal && built.personal_csat_comparison ? { ...lists, personal_csat_comparison: built.personal_csat_comparison } : lists);
       }
       if (csatJudged(base)) return {
         ...base, candidates: built.candidates ?? null,

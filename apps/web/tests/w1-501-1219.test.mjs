@@ -75,5 +75,5 @@ test("명부 원문은 공개 저장소에 없다(빈 값), 개인용 4페이지
   assert.match(read("src/lib/personal-private.server.ts"), /export const W1_GROUP: Record<string, string> = \{\};/);
   assert.match(read("src/lib/personal-private.server.ts"), /export const W1_HOLD: readonly string\[\] = \[\];/);
   assert.match(read("src/app/admissions/favorable/page.tsx"), /personalFinalCampus501\(report, agreeFinalCampus\(report, base\) \?\? campusUnavailable\(\)\)/);
-  assert.match(read("src/lib/report-ops.ts"), /"final-v4-member-w1-501-r2"/);
+  assert.match(read("src/lib/report-ops.ts"), /"final-v4-member-w1-501-r3"/);
 });

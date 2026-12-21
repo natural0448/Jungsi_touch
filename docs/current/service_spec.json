@@ -363356,6 +363356,13 @@
         "REQ-12"
       ],
       "summary": "3P 수능 성분 비교 16칸·한국교원대 독립 추정 위치"
+    },
+    {
+      "date": "2026-12-21",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "3P 재사용 묶음에 수능 성분 비교 보존"
     }
   ],
   "p1_recruitment_score_review_verification": {
