@@ -77,7 +77,7 @@ export default function GuidePage() {
         </div>
         <div className="wrap">
           <ul className="g-facts">
-            <li><b>5,702</b><span>2027 정시 모집단위<br />전국 수록</span></li>
+            <li><b>5,711</b><span>2027 정시 모집단위<br />전국 수록</span></li>
             <li><b>7<small>단계</small></b><span>안정부터 불가까지<br />학과마다 지원가능성</span></li>
             <li><b>3<small>개 학년도</small></b><span>대학이 발표한<br />2024~2026 입시결과</span></li>
           </ul>
