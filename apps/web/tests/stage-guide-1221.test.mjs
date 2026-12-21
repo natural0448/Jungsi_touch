@@ -5,8 +5,8 @@ import { stageGuide, STAGE_GUIDE_COUNT } from "../src/lib/stage-guide.ts";
 
 const src = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), "utf8");
 
-test("단계 근거 안내 26행 — 화면 금지어 없음", () => {
-  assert.equal(STAGE_GUIDE_COUNT, 26);
+test("단계 근거 안내 27행 — 화면 금지어 없음", () => {
+  assert.equal(STAGE_GUIDE_COUNT, 27);
   const body = src("lib/stage-guide.ts").split("const SAME_FORMULA")[1];
   assert.doesNotMatch(body, /참고|입결|누백/);
   assert.equal(stageGuide("2027:1000004215"), "수능 95% 반영분만 비교 · 면접 5% 제외");
@@ -41,4 +41,8 @@ test("csat 정책은 성분 비교로 보이고 가리지 않는다", () => {
   }
   const p = src("app/admissions/possibilities/parts.tsx");
   assert.match(p, /\{policy && !srBase && stageGuide\(id\) && <p className="sub">/);
+});
+
+test("안양 자유전공 안내(eq28)", () => {
+  assert.equal(stageGuide("2027:1000007388"), "수능 우수 3영역 기준 · 미적분·기하 10% 가산 반영");
 });
