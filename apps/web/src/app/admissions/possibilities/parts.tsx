@@ -1,7 +1,7 @@
 import { conditions, gaps } from "@/lib/personal-access";
 import { heldGuide } from "@/lib/held-guide";
 import { stageGuide } from "@/lib/stage-guide";
-import { TERM, GROUP, POSITION_NOTE, NATIONAL_RANK_NOTE, NATIONAL_GAIN_TOTAL } from "@/lib/terms";
+import { TERM, GROUP, POSITION_NOTE, NATIONAL_RANK_NOTE, NATIONAL_GAIN_TOTAL, SAME_GROUP_GAIN_IDS, SAME_GROUP_GAIN_NOTE } from "@/lib/terms";
 import type { C1Score, NoJudgmentView } from "@/lib/csat-conditions";
 import { generalBasis, needsRegionalEligibility, regionalEligibilityNote, REGIONAL_SELF_LABEL, regionalSelfNote } from "@/lib/medical-general-basis";
 import { compareWord, HISTORY_CONDITIONAL_NOTE, referenceLabel, NEW_UNIT_NOTE, REGIONAL_TALENT_NOTE, referenceNewUnitNote, referenceSourceHead, HISTORY_NOTE, REFERENCE_NOTE_TEXT, REFERENCE_PAST_NOTE, REFERENCE_FINAL_OFFICIAL_NOTE, FINAL_OFFICIAL_LABEL, REFERENCE_POINT_NOTE, REFERENCE_SCALE_NOTE, referenceScaleDiffers, rangePercentText } from "@/lib/reference-display";
@@ -164,6 +164,8 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
   const rk = edge?.worst ? { central: null, best: edge.worst, worst: edge.worst } : judged?.school_rank && (judged.school_rank.central ?? judged.school_rank.best ?? judged.school_rank.worst) ? judged.school_rank : null;
   // 2026-12-20 서버 dep_r193: 분모가 전국 전체 응시자인 행(scope national). 유불리 문구는 그대로
   const rkNational = judged?.school_rank?.scope === "national";
+  // 2026-12-21 서버 dep_r212: 위치는 전국, 유불리는 같은 집단 기준인 행(중원대 가산 3행)
+  const sameGroup = SAME_GROUP_GAIN_IDS.has(id);
   const rkRange = rk && rk.best && rk.worst && rk.best !== rk.worst ? `${rk.best}~${rk.worst}` : null;
   // 2026-12-18 담당자 회신(74행 단계 보류): 실채점 보류 줄도 서버가 대학 안 위치(central_rank)를 그대로 보낸다 — 안내문('위치를 먼저 보입니다')과 맞춘다
   const withheldRank = !rk ? c1?.centralRank : undefined;
@@ -327,7 +329,8 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
             <>
               <div className={`big num ${gain.tone}`}><span className="advw">{edge?.low ? (edge.cross ? "보수 추정·방향 변동 가능" : `${CSAT_GAIN_WORD[gain.tone]} · 보수 추정`) : gain.tone === "split" && final ? "환산 기준에 따라 갈림" : CSAT_GAIN_WORD[gain.tone]}</span>{gain.locked ? null : <> {gain.text}<small>%p</small></>}</div>
               {/* 2026-12-20 서버 dep_r200: 전국 분모 행은 유불리도 전국 기준 — 화면 '전체 성적 위치'(447,282명)와 숫자가 달라 보이는 까닭을 한 줄로 */}
-              {rkNational && compare && <p className="sub num">유불리 계산 기준 전체 위치 상위 {compare.total}% (전국 {NATIONAL_GAIN_TOTAL}명 기준)</p>}
+              {sameGroup && <p className="sub num">{SAME_GROUP_GAIN_NOTE}</p>}
+              {rkNational && compare && !sameGroup && <p className="sub num">유불리 계산 기준 전체 위치 상위 {compare.total}% (전국 {NATIONAL_GAIN_TOTAL}명 기준)</p>}
               {gain.locked && <p className="lock-note">유불리 크기(%p)와 비교 근거는 {FREE_LOCK_NOTE}</p>}
               {rankNote && <p className="key">{SCHOOL_RECORD_RANK_NOTE}</p>}
               <p>
@@ -428,7 +431,12 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
             {gain && (
               <div className="rb">
                 <b>환산 유불리는 무엇을 비교했나요?</b>
-                {compare ? (
+                {compare && sameGroup ? (
+                  <p>
+                    {SAME_GROUP_GAIN_NOTE}하면{" "}
+                    {compare.g > 0 ? <>이 대학 방식에서 <b className="num">{Math.abs(compare.g).toFixed(2)}</b>%p 더 앞에 섭니다(유리).</> : compare.g < 0 ? <>이 대학 방식에서 <b className="num">{Math.abs(compare.g).toFixed(2)}</b>%p 더 뒤에 섭니다(불리).</> : <>두 위치가 같습니다.</>}
+                  </p>
+                ) : compare ? (
                   <p>
                     {rkNational ? GROUP.national : "이 대학의 유불리 비교 집단에서"} 국·수·탐2 표준점수 합으로 줄 세우면 상위 <b className="num">{compare.total}</b>%, 이 대학 방식 환산점수로 줄 세우면 상위 <b className="num">{compare.school}</b>% →{" "}
                     {compare.g > 0 ? <>이 대학 방식에서 <b className="num">{Math.abs(compare.g).toFixed(2)}</b>%p 더 앞에 섭니다(유리).</> : compare.g < 0 ? <>이 대학 방식에서 <b className="num">{Math.abs(compare.g).toFixed(2)}</b>%p 더 뒤에 섭니다(불리).</> : <>두 위치가 같습니다.</>}

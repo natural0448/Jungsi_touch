@@ -41,3 +41,6 @@ export const POSITION_GUIDE =
 
 /** 2026-12-20 서버 dep_r200: 전국 분모 행의 유불리 계산 기준 인원(전체 총점 위치·학교 위치 모두 이 수로 나눔) */
 export const NATIONAL_GAIN_TOTAL = "488,134";
+/** 2026-12-21 서버 dep_r212: 중원대 가산 3행은 위치만 전국 기준, 유불리는 같은 집단(447,282명) 기준 — 거꾸로 낸 총점 위치를 보이지 않는다 */
+export const SAME_GROUP_GAIN_IDS: ReadonlySet<string> = new Set(["2027:1000005876", "2027:1000007744", "2027:1000009914"]);
+export const SAME_GROUP_GAIN_NOTE = "국·수·탐2 합과 이 대학 점수를 모두 계산할 수 있는 응시자 447,282명 안에서 비교";

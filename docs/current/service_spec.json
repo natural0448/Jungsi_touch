@@ -363342,6 +363342,13 @@
         "REQ-12"
       ],
       "summary": "이용 안내 모집단위 수 5,711"
+    },
+    {
+      "date": "2026-12-21",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "중원대 3행 같은 집단 유불리 문구·와일드카드 불리 제외 문구"
     }
   ],
   "p1_recruitment_score_review_verification": {
