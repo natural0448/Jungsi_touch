@@ -49,3 +49,9 @@ test("3P 수능 성분 비교 사유 구분(같은 응답 목록만)", () => {
   assert.match(ops, /"csat_no_comparison" \| "csat_inquiry_cap"/);
   assert.match(ops, /fields\.csat_no_comparison = c\.csat_no_comparison/);
 });
+
+test("'넣을 점수' 글은 고른 구분의 상한(dep_r217 회신)", () => {
+  const f = read("src/app/reports/me/school-record-field-form.tsx");
+  assert.match(f, /const what = fieldWhat\(isEulji \? \{ \.\.\.f, cap: hi \/ 100 \} : f\);/);
+  assert.doesNotMatch(f, /fieldWhat\(f\)/);
+});

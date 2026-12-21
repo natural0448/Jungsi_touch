@@ -41,6 +41,8 @@ export function SchoolRecordFieldForm({ s, f, idem, action = saveSchoolRecord, h
   const [units, setUnits] = useState<EuljiBand>(isBand(firstBand) ? firstBand : "unknown");
   const [lo, hi] = unitLimits[units];
   const cap = isEulji ? (hi/100).toFixed(2) : fieldCapText(f);
+  // 2026-12-21 서버 dep_r217 회신: field.cap 은 카탈로그 만점(100) 그대로 — '넣을 점수' 글은 고른 구분의 상한(94·100)으로
+  const what = fieldWhat(isEulji ? { ...f, cap: hi / 100 } : f);
   const entered = fieldValueText(f.value);
   const errText = err ?? (state && !state.ok ? state.error : null);
 
@@ -99,7 +101,7 @@ export function SchoolRecordFieldForm({ s, f, idem, action = saveSchoolRecord, h
         {f.closed_groups > 0 && <small className="sr-foot">일부 학과는 반영 방식 확인 중</small>}
       </div>
 
-      <div className="c-what"><span className="c-lb">넣을 점수</span>{fieldWhat(f)}</div>
+      <div className="c-what"><span className="c-lb">넣을 점수</span>{what}</div>
 
       <div className="c-input">
         {isEulji && <div className="sr-units">
@@ -124,7 +126,7 @@ export function SchoolRecordFieldForm({ s, f, idem, action = saveSchoolRecord, h
             disabled={locked || pending}
             onChange={() => setErr(null)}
             aria-invalid={errText ? true : undefined}
-            aria-label={`${s.school} ${fieldWhat(f)}`}
+            aria-label={`${s.school} ${what}`}
           />}
           {f.calc && <span className="sr-calc-note">원자료 입력 뒤 저장</span>}
           {cap && !f.calc && <span className="sr-cap">/ {cap}</span>}
@@ -167,7 +169,7 @@ export function SchoolRecordFieldForm({ s, f, idem, action = saveSchoolRecord, h
         <div className="sf-dialog-in">
           <h3 id={`sr-c-${s.school_id}`}>{f.calc ? "이 내용으로 저장할까요?" : "이 점수로 저장할까요?"}</h3>
           <p className="sr-confirm-big"><b>{s.school}</b> {pick !== null && <span className="num">{pick}점</span>}</p>
-          <p className="sf-dialog-note">{fieldWhat(f)}</p>
+          <p className="sf-dialog-note">{what}</p>
           {isEulji && <p>반영 이수단위 {euljiLabels[units]}</p>}
           {pickDed && <p className="sf-dialog-note">{pickDed}</p>}
           <p>{after === null ? "관리자 미리보기 계정이라 저장 횟수 한도가 없습니다." : <>저장 뒤 정정 <b>{after}회</b> 남음{after === 0 && " · 이번이 마지막 저장"}</>}</p>
