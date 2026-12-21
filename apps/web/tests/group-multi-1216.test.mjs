@@ -27,8 +27,8 @@ test("쉼표 목록 파싱·순서 고정·이상한 값 버림", () => {
 
 test("칩 여러 개·안내 문구·담은 목록 필터", () => {
   const c = readFileSync(new URL("../src/app/admissions/possibilities/catalog-browse.tsx", import.meta.url), "utf8");
-  assert.match(c, /k="group" multi items=/);
-  assert.match(c, /k === "group" \? \[groupList, groupValue\] : \[regionList, regionValue\]/);
-  assert.match(c, /여러 \{label\} 함께 선택 가능/);
+  // 2026-12-22: 칩은 상세 검색(pending-filters.tsx)으로 옮김 — 골라 두고 검색 한 번
+  assert.match(c, /\{ k: "group", label: "모집군", items: GROUPS\.map/);
+  assert.match(c, /여러 모집군 함께 선택 가능/);
   assert.match(c, /groupList\(cur\.group\)\.some\(\(g\) => o\.group\.startsWith\(g\)\)/);
 });

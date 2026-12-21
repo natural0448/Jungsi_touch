@@ -3,7 +3,7 @@ import { donggukCampusFix } from "@/lib/dongguk-campus";
 import { outsideSearch as outside } from "@/lib/personal-access";
 import { limited, limitedP4 } from "@/lib/personal-restrictions.server";
 import { isCsatHeld } from "@/lib/csat-held";
-import { movedOut, regionBesideCampus, regionList, regionValue, shownRegion } from "@/lib/teaching-region";
+import { movedOut, regionBesideCampus, regionList, shownRegion } from "@/lib/teaching-region";
 import { parseRegionCursor, regionAdjust, type RegionFetch } from "./region-adjust";
 import { teachingSite, TEACHING_PROVISIONAL_NOTE } from "@/lib/teaching-site";
 import { CSAT_COMBO_HELP } from "@/lib/csat-combo";
@@ -20,7 +20,7 @@ import { MemberMark } from "@/components/member-mark";
 import { PaidGate } from "@/components/paid-gate";
 import { AccessDenied, ConnectionError, type Caller, type JungsiSource } from "@/lib/api";
 import type { CatalogSearchDto, OfferingDto, OverallAnalysisDto, ReferenceBandDto, ReportDto } from "@/lib/dto";
-import { SCAN_EMPTY_HOPS, SCAN_PAGES, STATUS_KEYS, statusKeyOf, statusLabel, toggleStatus, type StatusKey } from "@/lib/status-filter";
+import { SCAN_EMPTY_HOPS, SCAN_PAGES, STATUS_KEYS, statusKeyOf, statusLabel, type StatusKey } from "@/lib/status-filter";
 import { SCHOOL_RECORD_REQUIRED } from "@/lib/csat-conditions";
 /** 서버 훑기에서는 모두 'none'(판정 없음)인 화면 열쇠. 일부만 고르면 화면에서 다시 거른다 */
 const NO_BAND_KEYS: readonly string[] = ["none", "ineligible", "record"];
@@ -43,7 +43,8 @@ import { PrefetchLater, PrefetchLink } from "@/components/prefetch-later";
 import { expandUniversityQuery } from "../../../lib/university-alias";
 import { REGIONAL_DOCTOR_NOTICE, REGIONAL_DOCTOR_TAG, isRegionalDoctor } from "@/lib/regional-doctor";
 import { MineBasis, MineCells, MineConds, MineDetail, MineLegend, MineTray, cellOf } from "./mine-parts";
-import { cursorAt, cursorIndex, GROUPS, groupList, groupValue, hrefWith, LIMIT, parseQuery, skipEmptyPages, toSearch, type CatalogDestination, type Query, YEAR } from "./query";
+import { cursorAt, cursorIndex, GROUPS, groupList, hrefWith, LIMIT, parseQuery, skipEmptyPages, toSearch, type CatalogDestination, type Query, YEAR } from "./query";
+import { PendingFilters } from "./pending-filters";
 import "./possibilities.css";
 
 /**
@@ -671,7 +672,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
         )}
 
         <section className="filter" aria-label="검색 조건">
-          <Form action={destination.path} prefetch={false} className="search" role="search">
+          <Form id="p4-search" action={destination.path} prefetch={false} className="search" role="search">
             {Object.entries(destination.params ?? {}).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
             <label className="field">
               <span>대학명</span>
@@ -682,25 +683,24 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
               <input type="search" name="unit" defaultValue={cur.department_q} placeholder="예: 경영, 간호" maxLength={40} />
             </label>
             {catalogView && <input type="hidden" name="view" value="catalog" />}
-            {cur.fav && <input type="hidden" name="fav" value="1" />}
-            {cur.region && <input type="hidden" name="region" value={cur.region} />}
-            {cur.group && <input type="hidden" name="group" value={cur.group} />}
-            {cur.st && <input type="hidden" name="st" value={cur.st.join(",")} />}
+            {/* 2026-12-22: 지역·모집군·지원가능성·즐겨찾기 값은 아래 상세 검색(PendingFilters)이 form="p4-search" 숨은 칸으로 보낸다 */}
             <button className="btn p" type="submit">검색</button>
           </Form>
-          <ChipRow label="지역" cur={cur} destination={destination} k="region" multi items={REGIONS.map((r) => ({ v: r, label: r }))} />
-          <ChipRow label="모집군" cur={cur} destination={destination} k="group" multi items={GROUPS.map((g) => ({ v: g, label: `${g}군` }))} />
-          {report && <StatusChips cur={cur} destination={destination} final={csatFinalOnly(report)} />}
-          {favs && (
-            <div className="cfilter">
-              <span className="lab">즐겨찾기</span>
-              <div className="chips">
-                <Link href={link({ fav: cur.fav ? undefined : true, open: undefined })} className={cur.fav ? "on" : undefined} aria-pressed={Boolean(cur.fav)} scroll={false}>
-                  ★ 즐겨찾기만 보기 <b className="num">{favs.ids.size}</b>
-                </Link>
-              </div>
-            </div>
-          )}
+          <details className="p4-detail" open>
+            <summary>상세 검색</summary>
+            <PendingFilters
+              key={JSON.stringify([cur.region, cur.group, cur.st, cur.fav])}
+              form="p4-search"
+              favCount={favs ? favs.ids.size : null}
+              initial={{ region: regionList(cur.region), group: groupList(cur.group), st: [...(cur.st ?? [])], fav: Boolean(cur.fav) }}
+              rows={[
+                { k: "region", label: "지역", items: REGIONS.map((r) => ({ v: r, label: r })), hint: "여러 지역 함께 선택 가능" },
+                { k: "group", label: "모집군", items: GROUPS.map((g) => ({ v: g, label: `${g}군` })), hint: "여러 모집군 함께 선택 가능" },
+                // '합격선 대비 위치'·'그 밖'은 필터로 쓰지 않는다(2026-11-24). 내신 입력 필요 칩은 12-17 걷음
+                ...(report ? [{ k: "st" as const, label: "지원가능성", items: STATUS_KEYS.filter((k) => k !== "line" && k !== "other" && k !== "record").map((k) => ({ v: k, label: statusLabel(k, csatFinalOnly(report)) })) }] : []),
+              ]}
+            />
+          </details>
           <p className="hint">대학명만 넣으면 그 대학의 학과를, 학과명만 넣으면 그 학과가 있는 대학을 찾습니다. 추천 여부나 지원가능성 때문에 검색에서 빠지는 모집단위는 없습니다.</p>
         </section>
 
@@ -903,29 +903,6 @@ async function collectByStatus(src: JungsiSource, caller: Caller, cur: Query, fi
   return { items: picked, report: current, scanned, next: page.next_cursor };
 }
 
-/** 지원가능성 필터 칩. 여러 개 고를 수 있다. 성적이 있을 때만 보인다 */
-function StatusChips({ cur, destination, final = false }: { cur: Query; destination: CatalogDestination; final?: boolean }) {
-  const on = new Set(cur.st ?? []);
-  const link = (patch: Partial<Query>) => hrefWith(cur, patch, destination);
-  return (
-    <div className="cfilter st-filter">
-      <span className="lab">지원가능성</span>
-      <div className="chips">
-        <Link href={link({ st: undefined, open: undefined })} className={on.size ? undefined : "on"} aria-current={on.size ? undefined : "true"} scroll={false}>
-          전체
-        </Link>
-        {/* '합격선 대비 위치'·'그 밖'은 필터로 쓰지 않는다(2026-11-24 대표님) */}
-        {/* 2026-12-17 담당자 회신 r2.1(서버 dep_r156): 내신 미입력 판정을 다시 열어 '내신 입력 필요' 칩을 걷었다 */}
-        {STATUS_KEYS.filter((k) => k !== "line" && k !== "other" && k !== "record").map((k) => (
-          <Link key={k} href={link({ st: toggleStatus(cur.st, k), open: undefined })} className={on.has(k) ? "on" : undefined} aria-pressed={on.has(k)} scroll={false}>
-            {statusLabel(k, final)}
-          </Link>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 /** '즐겨찾기만 보기': 별표한 모집단위를 지금 조건(대학명·학과명·지역·모집군)으로 걸러 검색 결과와 같은 모양으로 만든다 */
 function favoriteResult(f: Favorites | null, cur: Query): CatalogSearchDto<OfferingDto> {
   const has = (v: string | null | undefined, q?: string) => !q || (v ?? "").includes(q);
@@ -933,58 +910,6 @@ function favoriteResult(f: Favorites | null, cur: Query): CatalogSearchDto<Offer
     .filter((o) => o.academic_year === YEAR && has(o.university_name, expandUniversityQuery(cur.university_q)) && has(o.department, cur.department_q) && (!cur.region || regionList(cur.region).includes(o.region ?? "")) && (!cur.group || groupList(cur.group).some((g) => o.group.startsWith(g))))
     .sort((a, b) => uniSortName(a.university_name).localeCompare(uniSortName(b.university_name), "ko") || a.department.localeCompare(b.department, "ko"));
   return { status: "ready", reason_code: null, items, matching_offering_count: items.length, matching_school_count: new Set(items.map((o) => o.university_id)).size, catalog_version: null, as_of: null, next_cursor: null };
-}
-
-function ChipRow({ label, cur, destination, k, items, multi = false }: {
-  label: string;
-  cur: Query;
-  destination: CatalogDestination;
-  k: "region" | "group";
-  items: { v: string; label: string }[];
-  /** 2026-12-16 지역·모집군: 여러 개 켜고 끄기('전체'는 모두 해제) */
-  multi?: boolean;
-}) {
-  const on = cur[k];
-  const link = (patch: Partial<Query>) => hrefWith(cur, patch, destination);
-  if (multi) {
-    const [list, value] = k === "group" ? [groupList, groupValue] : [regionList, regionValue];
-    const sel = list(on);
-    return (
-      <div className="cfilter">
-        <span className="lab">{label}</span>
-        <div className="chips">
-          <Link href={link({ [k]: undefined, open: undefined })} className={sel.length ? undefined : "on"} aria-current={sel.length ? undefined : "true"} scroll={false}>
-            전체
-          </Link>
-          {items.map((i) => {
-            const isOn = sel.includes(i.v);
-            const next = value(isOn ? sel.filter((x) => x !== i.v) : [...sel, i.v]);
-            return (
-              <Link key={i.v} href={link({ [k]: next, open: undefined })} className={isOn ? "on" : undefined} aria-pressed={isOn} scroll={false}>
-                {i.label}
-              </Link>
-            );
-          })}
-          <small className="chip-hint">여러 {label} 함께 선택 가능</small>
-        </div>
-      </div>
-    );
-  }
-  return (
-    <div className="cfilter">
-      <span className="lab">{label}</span>
-      <div className="chips">
-        <Link href={link({ [k]: undefined, open: undefined })} className={on ? undefined : "on"} aria-current={on ? undefined : "true"} scroll={false}>
-          전체
-        </Link>
-        {items.map((i) => (
-          <Link key={i.v} href={link({ [k]: i.v, open: undefined })} className={on === i.v ? "on" : undefined} aria-current={on === i.v ? "true" : undefined} scroll={false}>
-            {i.label}
-          </Link>
-        ))}
-      </div>
-    </div>
-  );
 }
 
 /**

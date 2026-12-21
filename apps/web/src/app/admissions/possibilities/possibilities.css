@@ -344,3 +344,9 @@
 .sr-tag.cmp ~ .cmp-note{display:none}
 /* 2026-12-20 보류 행 보조 안내(held-guide): 배지 아래 한 줄 */
 .c-st .hg{display:block;margin-top:2px;font-size:12px;line-height:1.35;color:var(--muted,#667);white-space:normal}
+
+/* 2026-12-22 상세 검색: 칩은 골라 두고 검색 한 번 */
+.et .p4-detail{margin-top:8px}
+.et .p4-detail>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ink-2);margin-bottom:6px}
+.et .pend-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 8px;font-size:12.5px;color:var(--muted)}
+.et .pend-bar.on{color:var(--ink);font-weight:700}

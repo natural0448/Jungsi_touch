@@ -32,8 +32,10 @@ test("수업지 보정은 목록 포함으로", () => {
 
 test("칩은 켜고 끄기, 안내 한 줄", () => {
   const s = readFileSync(new URL("../src/app/admissions/possibilities/catalog-browse.tsx", import.meta.url), "utf8");
-  assert.match(s, /const next = value\(isOn \? sel\.filter\(\(x\) => x !== i\.v\) : \[\.\.\.sel, i\.v\]\);/);
-  assert.match(s, /label="지역" cur=\{cur\} destination=\{destination\} k="region" multi/);
-  assert.match(s, /여러 \{label\} 함께 선택 가능/);
+  // 2026-12-22: 칩은 상세 검색(pending-filters.tsx)에서 켜고 끄고, 검색을 눌러야 조회
+  const p = readFileSync(new URL("../src/app/admissions/possibilities/pending-filters.tsx", import.meta.url), "utf8");
+  assert.match(p, /s\[k\]\.includes\(v\) \? s\[k\]\.filter\(\(x\) => x !== v\) : \[\.\.\.s\[k\], v\]/);
+  assert.match(s, /\{ k: "region", label: "지역", items: REGIONS\.map/);
+  assert.match(s, /여러 지역 함께 선택 가능/);
   assert.match(readFileSync(new URL("../src/app/admissions/possibilities/query.ts", import.meta.url), "utf8"), /region: regionValue\(regionList\(one\(sp\.region, 100\)\)\)/);
 });
