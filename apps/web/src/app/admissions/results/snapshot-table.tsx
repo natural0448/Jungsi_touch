@@ -1,7 +1,7 @@
 import { WkDescription } from "@/components/wk-description";
 import { TERM } from "@/lib/terms";
 import { asOfDate, ratioText } from "@/lib/format";
-import { FILL_UNDISCLOSED, noRecruit, OFFICIAL_NOT_PUBLISHED, RECRUIT_UNDISCLOSED, STATS_CODE_TEXT, STATS_LE3 } from "@/lib/p1-adiga-fill";
+import { FILL_UNDISCLOSED, noRecruit, OFFICIAL_NOT_PUBLISHED, RECRUIT_UNDISCLOSED, SPECIAL_VALUE, STATS_CODE_TEXT, STATS_LE3 } from "@/lib/p1-adiga-fill";
 import { derived, fillNumber } from "@/lib/p1-derived";
 import { altStats, publishedStats, type AltStat, type PublishedStat } from "@/lib/p1-published-stats";
 import { historicalConditionLabel, unitKey, type Cell, type Row } from "@/lib/p1-shape";
@@ -159,8 +159,8 @@ export function YearTable({ rows: all, schoolName }: { rows: Row[]; schoolName: 
                       {renamedDept && <small>당시 {renamedDept}</small>}
                       {historicalConditions && <small>{historicalConditions}</small>}
                     </th>
-                    <td className="r">{none ? <small className="rs-bs">모집 없음</small> : !has(r.rc) ? <small className="rs-bs">미발표</small> : <Value c={r.rc} />}{!none && has(r.rc) && r.rn && <small className="rs-bs">{r.rn}</small>}</td>
-                    <td className="r">{none ? null : !has(r.cr) ? <small className="rs-bs">미발표</small> : <Value c={{ ...r.cr, v: ratioText(r.cr.v!) }} />}{!none && has(r.cr) && r.rn && <small className="rs-bs">{r.rn}</small>}</td>
+                    <td className="r">{none ? <small className="rs-bs">모집 없음</small> : !has(r.rc) ? <small className="rs-bs">{r.rc.r === SPECIAL_VALUE ? "—" : "미발표"}</small> : <Value c={r.rc} />}{!none && has(r.rc) && r.rn && <small className="rs-bs">{r.rn}</small>}</td>
+                    <td className="r">{none ? null : !has(r.cr) ? <small className="rs-bs">{r.cr.r === SPECIAL_VALUE ? "—" : "미발표"}</small> : <Value c={{ ...r.cr, v: ratioText(r.cr.v!) }} />}{!none && has(r.cr) && r.rn && <small className="rs-bs">{r.rn}</small>}</td>
                     <td className="r derived">
                       {dv.applicants === null ? null : <><b className="num">{dv.applicants}</b><small> 명</small></>}
                     </td>
@@ -175,8 +175,8 @@ export function YearTable({ rows: all, schoolName }: { rows: Row[]; schoolName: 
                       <td className="r rs-alt" colSpan={2}><AltStats list={alts} /></td>
                     ) : (
                       <>
-                        <td className="r">{(r.c50.r ?? "").startsWith(`${STATS_LE3}:`) && !ps[0] && !ps[1] ? <small className="rs-bs">{STATS_CODE_TEXT[(r.c50.r ?? "").slice(STATS_LE3.length + 1)] ?? "미발표"}</small> : <Stat s={ps[0]} />}</td>
-                        <td className="r"><Stat s={ps[1]} /></td>
+                        <td className="r">{(r.c50.r ?? "").startsWith(`${STATS_LE3}:`) && !ps[0] && !ps[1] ? <small className="rs-bs">{STATS_CODE_TEXT[(r.c50.r ?? "").slice(STATS_LE3.length + 1)] ?? "미발표"}</small> : !ps[0] && r.c50.r === SPECIAL_VALUE ? "—" : <Stat s={ps[0]} />}</td>
+                        <td className="r">{!ps[1] && r.c70.r === SPECIAL_VALUE ? "—" : <Stat s={ps[1]} />}</td>
                       </>
                     )}
                   </tr>

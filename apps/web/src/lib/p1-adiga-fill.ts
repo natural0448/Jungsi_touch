@@ -214,9 +214,33 @@ const filled = (label: string, p: number, v: string): Cell => ({
   p, bc: "university_converted_score", at: null, ctx: null, url: null,
 });
 
-/** 행을 바꾸지 않고, 채운 칸이 있는 행만 새 객체로 돌려준다. */
+/**
+ * 2026-12-22 서버 세션 요청: 대학어디가 원문의 의미 없는 특수값(9999·9999.x·99999 등)은 합격선·경쟁률 숫자가 아니다.
+ * 원자료는 두고 화면 칸만 비운다(사유 SPECIAL_VALUE, 화면 '—'). 1P·4P·전문가용 모두 이 함수를 거친다
+ */
+export const SPECIAL_VALUE = "source_special_value_hidden";
+const SPECIAL = /^9{4,}(?:\.[0-9]*)?$/;
+const isSpecial = (v: string | null | undefined) => v != null && SPECIAL.test(v.trim());
+function hideSpecial(r: Row): Row {
+  let next: Row | null = null;
+  for (const slot of ["c50", "c70", "rc", "cr", "ad", "rk"] as const) {
+    if (!r[slot] || !isSpecial(r[slot].v)) continue;
+    next ??= { ...r };
+    next[slot] = { ...r[slot], v: null, r: SPECIAL_VALUE } as never;
+  }
+  if (r.alt?.e?.some((e) => isSpecial(e.v))) {
+    next ??= { ...r };
+    next.alt = { ...r.alt, e: r.alt.e.filter((e) => !isSpecial(e.v)) };
+  }
+  return next ?? r;
+}
+
+/** 행을 바꾸지 않고, 채운 칸이 있는 행만 새 객체로 돌려준다. 특수값 칸은 채움표가 없어도 비운다 */
 export function applyAdigaFill(rows: Row[], fill: AdigaFill | null): Row[] {
-  if (!fill || fill.size === 0) return rows;
+  return (!fill || fill.size === 0 ? rows : fillRows(rows, fill)).map(hideSpecial);
+}
+
+function fillRows(rows: Row[], fill: AdigaFill): Row[] {
   return rows.map((r) => {
     if (r.y >= 2027) return r;
     if (r.pk === null) {

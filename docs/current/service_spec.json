@@ -363454,6 +363454,13 @@
         "REQ-12"
       ],
       "summary": "담기 리포트 읽기 병렬"
+    },
+    {
+      "date": "2026-12-21",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "어디가 특수값 9999 숨김"
     }
   ],
   "p1_recruitment_score_review_verification": {
