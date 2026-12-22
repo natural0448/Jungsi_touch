@@ -363426,6 +363426,13 @@
         "REQ-12"
       ],
       "summary": "4P 상세 검색 칩 한 번에 조회"
+    },
+    {
+      "date": "2026-12-21",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "4P 결과 머리말 숫자 = 실제 결과 수"
     }
   ],
   "p1_recruitment_score_review_verification": {

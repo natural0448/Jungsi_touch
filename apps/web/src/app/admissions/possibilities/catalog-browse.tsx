@@ -655,6 +655,8 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
   ));
   // 즐겨찾기만 보기도 조건이다 — 0건을 '올해 모집 정보 미연결'로 안내하지 않는다
   const filtered = Boolean(cur.university_q || cur.department_q || cur.region || cur.group || cur.fav || cur.st);
+  // 지원가능성 필터를 끝까지 훑었고(없음·미충족 칩이 아니면) scanned 가 전체 결과 수
+  const stTotal = Boolean(cur.st && scanDone && scanned !== null && cur.st.every((k) => !["none", "ineligible"].includes(k)));
   const star = (o: OfferingDto) => <span className="c-star">{favs && <StarButton id={o.offering_id} on={favs.ids.has(o.offering_id)} name={`${o.university_name} ${o.department}`} />}</span>;
   // 유료 데이터를 그린 화면: 회원 식별 표시 + 조회 기록. 모집단위를 펼쳤으면 대학 분석, 아니면 가능성 목록
   const view = viewPath(route.path, sp);
@@ -713,8 +715,16 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
           <>
             <div className="count">
               <span>
-                {/* 서버가 전체 개수를 주지 않으면(null) 0으로 보이지 않는다(10-24 QA: 목록이 있는데 '0개 대학') */}
-                {!pro && res.matching_school_count == null && res.matching_offering_count != null ? <>{res.matching_offering_count}개 모집단위</> : res.matching_school_count == null || res.matching_offering_count == null ? (
+                {/* 2026-12-22 하태성 님 결정: 지원가능성 필터를 다 훑었으면 맨 앞 숫자는 실제 결과 수, 지역·검색 모수는 뒤에 'OO N개 중' */}
+                {stTotal ? (
+                  <>
+                    <b className="num">{scanned}</b>개 모집단위
+                    {res.matching_offering_count != null && <small> · {cur.region ? regionList(cur.region).join("·") : "전국"} {res.matching_offering_count.toLocaleString()}개 중</small>}
+                  </>
+                ) : cur.st && scanDone ? (
+                  <>검색 결과{res.matching_offering_count != null && <small> · {cur.region ? regionList(cur.region).join("·") : "전국"} {res.matching_offering_count.toLocaleString()}개 중</small>}</>
+                ) : /* 서버가 전체 개수를 주지 않으면(null) 0으로 보이지 않는다(10-24 QA: 목록이 있는데 '0개 대학') */
+                !pro && res.matching_school_count == null && res.matching_offering_count != null ? <>{res.matching_offering_count}개 모집단위</> : res.matching_school_count == null || res.matching_offering_count == null ? (
                   <>검색 결과</>
                 ) : (
                   <>
@@ -724,7 +734,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
                 {/* 날짜만(YYYY-MM-DD)이든 시각까지(ISO)든 'YYYY.MM.DD'로 보인다(10-24 QA: 'T14:51:47Z'가 그대로 보였다) */}
                 {asOfDate(res.as_of) && <small> · {asOfDate(res.as_of)} 기준</small>}
                 {cur.st && scanned !== null && (scanDone ? (
-                  <small className="st-scan"> · 지원가능성 {cur.st.map((k) => statusLabel(k, csatFinalOnly(report))).join("·")}: 전국{cur.region ? `(${regionList(cur.region).join("·")})` : ""} 모집단위에서 찾았습니다{cur.st.every((k) => !["none", "ineligible"].includes(k)) && <>(모두 <b className="num">{scanned}</b>개)</>}</small>
+                  <small className="st-scan"> · 지원가능성 {cur.st.map((k) => statusLabel(k, csatFinalOnly(report))).join("·")}: 전국{cur.region ? `(${regionList(cur.region).join("·")})` : ""} 모집단위에서 찾았습니다</small>
                 ) : (
                   <small className="st-scan"> · 지원가능성 {cur.st.map((k) => statusLabel(k, csatFinalOnly(report))).join("·")}: 모집단위 <b className="num">{scanned}</b>개를 확인해 <b className="num">{shown.length}</b>개</small>
                 ))}
