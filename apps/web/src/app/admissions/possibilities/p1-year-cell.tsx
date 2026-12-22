@@ -8,6 +8,7 @@ import type { HistoricalMetricDto } from "@/lib/dto";
 import { noCmpReason, type CutoffLine } from "@/lib/year-cutoffs";
 import type { YearCutoffRefDto } from "@/lib/dto";
 import type { HistoryNote } from "@/lib/history-notes";
+import { isMeanColumn } from "@/lib/p1-adiga-fill";
 import { ALT_NO_POSITION, altForLine, dropAltDuplicates, sameMetric, type P1YearStat } from "@/lib/p1-published-stats";
 
 /** 펼친 모집단위의 1페이지 학년도별 성적. undefined = 받는 중, null = 받지 못함 */
@@ -159,6 +160,9 @@ export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note
   const rows = (all ?? []).filter((y) => y.year === year);
   const loading = all === undefined;
   // 대학 발표 값: 판정 근거 지표가 있으면 그것, 없으면 1페이지 ①②, 둘 다 없으면 분리·명칭 변경 전 공통 입결(history-notes)
+  // 2026-12-23 홍익33: 서버 판정 근거의 '50%컷'이 실제로는 평균인 행은 1페이지 ①②(평균·70%컷)를 쓴다. 1페이지 값이 아직 없으면 50%컷만 뺀다
+  const meanCol = isMeanColumn(pk, year);
+  if (meanCol) metrics = rows.some((y) => y.stats.length) ? [] : metrics.filter((m) => !sameMetric(m.metric_name, "50%컷"));
   let pubs: Pub[] = metrics.length
     ? metrics.map((m) => ({ label: m.metric_name, value: m.value === null ? null : String(m.value), unit: m.unit }))
     : rows.flatMap((y) => y.stats.map((s: P1YearStat) => ({ label: s.label, value: s.value, unit: s.unit, ...(s.h ? { h: s.h } : {}), ...(s.kind ? { kind: s.kind, basis: s.basis ?? null } : {}), ...(s.fs ? { fs: s.fs } : {}) })));

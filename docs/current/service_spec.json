@@ -363461,6 +363461,13 @@
         "REQ-12"
       ],
       "summary": "어디가 특수값 9999 숨김"
+    },
+    {
+      "date": "2026-12-21",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "홍익대 2026 50%컷→평균 33칸"
     }
   ],
   "p1_recruitment_score_review_verification": {

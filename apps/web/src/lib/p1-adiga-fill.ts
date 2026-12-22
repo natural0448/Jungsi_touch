@@ -235,9 +235,33 @@ function hideSpecial(r: Row): Row {
   return next ?? r;
 }
 
+/**
+ * 2026-12-23 담당자 v2 회신 03/02_홍익33: 홍익대 2026 정시 공시의 '50%' 열은 학교 추가 안내상 '정시 최종등록자 환산점수 평균'이다.
+ * 이 33개 모집행(2027 PK)의 2026 '50%컷'은 50%컷으로 쓰지 않는다(원본·채움 표 어느 쪽에서 왔든 화면에서 비움).
+ * 같은 행의 기존 평균 원문(예: 132.73)을 환산점수 평균으로 보고 ① 칸에 그대로 보인다. 70%컷·판정·위치는 그대로
+ */
+export const METRIC_IS_MEAN = "source_column_is_mean";
+const HONGIK_2026_MEAN = new Set([
+  "1000005716", "1000005717", "1000005718", "1000005719", "1000005720", "1000005721", "1000005722", "1000005723", "1000005724",
+  "1000005725", "1000005726", "1000005727", "1000005728", "1000005729", "1000005730", "1000005731", "1000005732", "1000005733",
+  "1000005734", "1000005735", "1000005736", "1000005737", "1000005738", "1000005739", "1000005740", "1000005741", "1000005742",
+  "1000005743", "1000005745", "1000005746", "1000005747", "1000005748", "1000005749",
+]);
+/** 4페이지 연도별 근거: 이 모집행·학년도의 '50%컷'이 실제로는 평균인지(offering_id '2027:PK' 또는 PK) */
+export const isMeanColumn = (pk: string, year: number) => year === 2026 && HONGIK_2026_MEAN.has(pk.slice(pk.lastIndexOf(":") + 1));
+function meanColumn(r: Row): Row {
+  if (r.y !== 2026 || r.pk === null || !HONGIK_2026_MEAN.has(r.pk)) return r;
+  const { h: _h, nd: _nd, fs: _fs, ...rest } = r.c50;
+  const c50: Cell = { ...rest, v: null, r: METRIC_IS_MEAN };
+  const e = r.alt.e.map((c) => (cutName(c.l) === null && (c.l ?? "").replace(/\s+/g, "") === "평균" && c.v !== null && c.v.trim() !== ""
+    ? { ...c, b: BASIS, co: "final_registrants", cc: "final_registrants", bc: "university_converted_score" }
+    : cutName(c.l) === "50%컷" ? { ...c, v: null, r: METRIC_IS_MEAN } : c));
+  return { ...r, c50, alt: { ...r.alt, e } };
+}
+
 /** 행을 바꾸지 않고, 채운 칸이 있는 행만 새 객체로 돌려준다. 특수값 칸은 채움표가 없어도 비운다 */
 export function applyAdigaFill(rows: Row[], fill: AdigaFill | null): Row[] {
-  return (!fill || fill.size === 0 ? rows : fillRows(rows, fill)).map(hideSpecial);
+  return (!fill || fill.size === 0 ? rows : fillRows(rows, fill)).map((r) => meanColumn(hideSpecial(r)));
 }
 
 function fillRows(rows: Row[], fill: AdigaFill): Row[] {
