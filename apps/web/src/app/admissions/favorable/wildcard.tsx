@@ -2,6 +2,7 @@ import { TERM } from "@/lib/terms";
 import { StarButton } from "@/components/star-button";
 import { FieldTag } from "@/components/field-tag";
 import { BAND, CategoryBadge, enrichedReasonTexts, PickButton, referenceBandLabel, scoreOf } from "@/components/offering-parts";
+import { pickMeta } from "@/lib/pick-meta";
 import { StatsSlot, type StatsPromise } from "@/components/stats-slot";
 import { pctText } from "@/lib/format";
 import { referencePercentText } from "@/lib/reference-percentile";
@@ -144,7 +145,7 @@ function WildCard({ w, on, fav, stats, statsKey, canPick, orderPending }: { w: C
         <StatsSlot p={stats} id={o.offering_id} k={statsKey} />
       </div>
 
-      {canPick && <PickButton id={o.offering_id} on={on} variant="wild" />}
+      {canPick && <PickButton id={o.offering_id} on={on} variant="wild" meta={pickMeta(o)} />}
     </article>
   );
 }

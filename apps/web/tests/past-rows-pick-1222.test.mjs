@@ -9,8 +9,14 @@ test("연결 없는 해는 같은 PK 미연결 행이 정확히 하나일 때만
   assert.match(snap, /r\.y === y && r\.pk === pk27 && unitKey\(r\) === own/);
   assert.match(snap, /if \(same\.length === 1\) linked\.push\(same\[0\]\)/);
 });
-test("담기 버튼은 누르는 즉시 바뀌고 보낼 값은 저장된 상태 기준", () => {
-  assert.match(pick, /useOptimistic\(saved\)/);
-  assert.match(pick, /name="selected" value=\{saved \? "0" : "1"\}/);
+test("담기는 누르는 즉시 버튼·띠에 반영하고, 성공 응답은 화면 전체를 다시 계산하지 않는다", () => {
+  assert.match(pick, /const on = delta \? delta\.on : saved;/);
+  assert.match(pick, /setPickDelta\(id, !on, meta\)/);
+  assert.match(pick, /if \(r\.error\) clearPickDelta/);
   assert.match(pick, /<form action=\{submit\}/);
+  const tray = readFileSync(new URL("../src/components/tray-live.tsx", import.meta.url), "utf8");
+  assert.match(tray, /usePickDeltas\(\)/);
+  const act = readFileSync(new URL("../src/app/shortlist-actions.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(act.split("return { error: null };\n}")[0].slice(-400), /revalidatePath\("\/", "layout"\);\n  return/);
+  assert.match(act, /kind: "jt_pick"/);
 });

@@ -10,6 +10,7 @@ import type { ReferenceBandDto } from "@/lib/dto";
 import { heldBand } from "@/lib/csat-held";
 import { finalDisplayPoint, personalCsatPoint, personalCsatScore } from "@/lib/personal-csat-point";
 import { AdvantageCell, CategoryLegend, PickButton, ScoreCell, StatusCell, type Cell } from "@/components/offering-parts";
+import type { PickMeta } from "@/lib/pick-store";
 import { ScoreBasis } from "@/components/score-basis";
 import { StreamTray } from "@/components/shortlist-tray-stream";
 import type { Caller, JungsiSource } from "@/lib/api";
@@ -66,7 +67,7 @@ function comboLine(band: ReferenceBandDto | null | undefined) {
 
 /** 한 줄의 내 환산점수·지원가능성·환산 유불리·담기 칸 */
 /** srBase: 전문가용 학생 ① 주소(2026-12-17 dep_pro_r117 — '내신 입력하기'가 그 학생 입력 영역으로) */
-export function MineCells({ policy, report, id, single = false, srBase }: { policy?: "axis"|"component"|"csat"|"open";  report: ReportDto | null; id: string; single?: boolean; srBase?: string }) {
+export function MineCells({ policy, report, id, single = false, srBase, meta }: { policy?: "axis"|"component"|"csat"|"open";  report: ReportDto | null; id: string; single?: boolean; srBase?: string; meta?: PickMeta }) {
   const a = cellOf(report, id);
   if (report && csatJudged(report)) {
     const final = csatFinalOnly(report);
@@ -87,18 +88,18 @@ export function MineCells({ policy, report, id, single = false, srBase }: { poli
     const ex = band || ineligible ? null : csatExceptionView(id, report.overall);
     const c1Base = band ? null : csatC1Score(id, report.overall);
     const c1 = single ? personalCsatScore(c1Base) : c1Base;
-    if (ex) return <><span className="c-score r">{c1 ? <span className="score" title={c1.label}><b className="num">{c1.central ?? `${c1.low}~${c1.high}`}</b>{c1.central !== null && c1.low !== c1.high && <small>{c1.low}~{c1.high}</small>}{c1.recordSupplement && <small className="sr-split" title={supplementNote(c1.recordSupplement)}>추정 총점 {c1.recordSupplement.total}</small>}</span> : DASH}</span><span className="c-st"><span className={`st ${exceptionCls(ex)}`} title={ex.desc}>{ex.label}</span>{heldGuide(id, !!conditions(id)) && <small className="hg">{heldGuide(id, !!conditions(id))}</small>}</span><span className="c-adv r">{DASH}</span><span className="c-pick"><PickButton id={id} on={pickedIds(report).has(id)} /></span></>;
-    return <><span className="c-score r">{band?.school_score ? <CsatScore band={band} final={final} /> : c1 ? <span className="score" title={c1.label}><b className="num">{c1.central ?? `${c1.low}~${c1.high}`}</b>{c1.central !== null && c1.low !== c1.high && <small>{c1.low}~{c1.high}</small>}{c1.recordSupplement && <small className="sr-split" title={supplementNote(c1.recordSupplement)}>추정 총점 {c1.recordSupplement.total}</small>}</span> : DASH}</span><span className="c-st">{ineligible ? noJudgmentBadge(INELIGIBLE_CANDIDATE_NOTICE) : band ? <>{denied ? <small>판정 보류</small> : <CsatBadge band={band} id={id} final={final} />}{hint && <small> · {hint}</small>}{denied && heldGuide(id, !!conditions(id)) && <small className="hg">{heldGuide(id, !!conditions(id))}</small>}{gap && <small> · {gap} 점수 없음</small>}</> : noJudgmentBadge(csatNoJudgmentView(id, report.overall, report.provisional_min?.[id]), final, policy || srBase ? id : undefined, srBase)}</span><span className="c-adv r">{csatGainView(band) ? <CsatAdvantage band={band} final={final} /> : DASH}</span><span className="c-pick"><PickButton id={id} on={pickedIds(report).has(id)} /></span>{comboLine(band)}</>;
+    if (ex) return <><span className="c-score r">{c1 ? <span className="score" title={c1.label}><b className="num">{c1.central ?? `${c1.low}~${c1.high}`}</b>{c1.central !== null && c1.low !== c1.high && <small>{c1.low}~{c1.high}</small>}{c1.recordSupplement && <small className="sr-split" title={supplementNote(c1.recordSupplement)}>추정 총점 {c1.recordSupplement.total}</small>}</span> : DASH}</span><span className="c-st"><span className={`st ${exceptionCls(ex)}`} title={ex.desc}>{ex.label}</span>{heldGuide(id, !!conditions(id)) && <small className="hg">{heldGuide(id, !!conditions(id))}</small>}</span><span className="c-adv r">{DASH}</span><span className="c-pick"><PickButton id={id} on={pickedIds(report).has(id)} meta={meta} /></span></>;
+    return <><span className="c-score r">{band?.school_score ? <CsatScore band={band} final={final} /> : c1 ? <span className="score" title={c1.label}><b className="num">{c1.central ?? `${c1.low}~${c1.high}`}</b>{c1.central !== null && c1.low !== c1.high && <small>{c1.low}~{c1.high}</small>}{c1.recordSupplement && <small className="sr-split" title={supplementNote(c1.recordSupplement)}>추정 총점 {c1.recordSupplement.total}</small>}</span> : DASH}</span><span className="c-st">{ineligible ? noJudgmentBadge(INELIGIBLE_CANDIDATE_NOTICE) : band ? <>{denied ? <small>판정 보류</small> : <CsatBadge band={band} id={id} final={final} />}{hint && <small> · {hint}</small>}{denied && heldGuide(id, !!conditions(id)) && <small className="hg">{heldGuide(id, !!conditions(id))}</small>}{gap && <small> · {gap} 점수 없음</small>}</> : noJudgmentBadge(csatNoJudgmentView(id, report.overall, report.provisional_min?.[id]), final, policy || srBase ? id : undefined, srBase)}</span><span className="c-adv r">{csatGainView(band) ? <CsatAdvantage band={band} final={final} /> : DASH}</span><span className="c-pick"><PickButton id={id} on={pickedIds(report).has(id)} meta={meta} /></span>{comboLine(band)}</>;
   }
   if (a === null) {
-    return <><span className="c-score r">{NO_DATA}</span><span className="c-st">{NO_DATA}</span><span className="c-adv r">{NO_DATA}</span><span className="c-pick">{report && <PickButton id={id} on={pickedIds(report).has(id)} />}</span></>;
+    return <><span className="c-score r">{NO_DATA}</span><span className="c-st">{NO_DATA}</span><span className="c-adv r">{NO_DATA}</span><span className="c-pick">{report && <PickButton id={id} on={pickedIds(report).has(id)} meta={meta} />}</span></>;
   }
   return (
     <>
       <span className="c-score r"><ScoreCell a={a} /></span>
       <span className="c-st"><StatusCell a={a} overall={report?.overall?.overall} /></span>
       <span className="c-adv r"><AdvantageCell a={a} overall={report?.overall?.overall} /></span>
-      <span className="c-pick">{report && <PickButton id={id} on={pickedIds(report).has(id)} />}</span>
+      <span className="c-pick">{report && <PickButton id={id} on={pickedIds(report).has(id)} meta={meta} />}</span>
     </>
   );
 }

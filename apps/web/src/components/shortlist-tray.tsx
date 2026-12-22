@@ -1,11 +1,10 @@
 import { REPORT_TAB } from "@/lib/routes";
 import { siteName } from "@/lib/teaching-site";
 import Link from "@/components/link";
-import { PickButton } from "@/components/pick-button";
-import { TrayFold } from "@/components/tray-fold";
+import { TrayLive, type TrayRow } from "@/components/tray-live";
 import type { PickedItem } from "@/lib/shortlist";
 import { page } from "@/lib/routes";
-import { groupPicked, PICK_GROUP_LIMIT, PICK_TOTAL_LIMIT } from "@/lib/picked-view";
+import { PICK_GROUP_LIMIT, PICK_TOTAL_LIMIT } from "@/lib/picked-view";
 
 /* 담기 한도(서버 판단): 같은 모집군 5개 · 전체 15개(대표님 요청 2026-11-21, 전에는 4·12) — lib/picked-view. 화면은 셈만 보이고 막는 것은 서버다 */
 
@@ -19,54 +18,19 @@ import { groupPicked, PICK_GROUP_LIMIT, PICK_TOTAL_LIMIT } from "@/lib/picked-vi
 /** links: 전문가용 학생 탭(2026-11-23)은 같은 띠를 그 학생의 ④ 탭 주소로 잇는다 */
 export function ShortlistTray({ items, other, links }: { items: PickedItem[]; other: "PAGE-03" | "PAGE-04"; links?: { other: string; report: string; reportLabel?: string } }) {
   const to = page(other);
-  const grouped = groupPicked(items);
-  const rows = [...grouped.groups.map((g) => ({ key: g.group, label: `${g.group}군`, n: g.items.length, items: g.items })), ...(grouped.other.length ? [{ key: "etc", label: "군 확인 중", n: grouped.other.length, items: grouped.other }] : [])];
   const nameOf = (s: PickedItem) => (s.offering ? `${siteName(s.offering)} ${s.offering.department}` : "지금 목록에서 찾을 수 없는 모집단위");
-  const head = (
-    <>
-      <span className="t">
-        핵심 지원 학교 <b className="num">{items.length}</b>
-      </span>
-      <span className="quota" aria-label="모집군별 담은 수">
-        {grouped.groups.map((g) => (
-          <span key={g.group} className={g.items.length >= PICK_GROUP_LIMIT ? "full" : undefined}>
-            {g.group}군 <b className="num">{g.items.length}</b>/{PICK_GROUP_LIMIT}
-          </span>
-        ))}
-        <span className={items.length >= PICK_TOTAL_LIMIT ? "full" : undefined}>
-          전체 <b className="num">{items.length}</b>/{PICK_TOTAL_LIMIT}
-        </span>
-      </span>
-    </>
-  );
+  // 2026-12-22: 셈·목록은 TrayLive(브라우저)가 그린다 — 방금 누른 담기·빼기를 저장 응답 전에 바로 보이게
+  const rows: TrayRow[] = items.map((s) => ({ id: s.offering_id, name: nameOf(s), group: s.offering?.group ?? null, stale: s.entry.assessment_status === "needs_revalidation" }));
   return (
     <div className="tray">
       <div className="wrap">
-        <div className="in">
-          {items.length ? (
-            <TrayFold head={head}>
-              {rows.filter((r) => r.n > 0).map((r) => (
-                <div key={r.key} className="grow">
-                  <span className="g">{r.label}</span>
-                  <span className="names">
-                    {r.items.map((s) => (
-                      <span key={s.offering_id} className={`pill${s.entry.assessment_status === "needs_revalidation" ? " stale" : ""}`}>
-                        <span className="nm">{nameOf(s)}</span>
-                        <PickButton id={s.offering_id} on variant="x" label={nameOf(s)} />
-                      </span>
-                    ))}
-                  </span>
-                </div>
-              ))}
-            </TrayFold>
-          ) : (
-            <div className="fold">
-              <div className="head">{head}</div>
-              <span className="none">{other === "PAGE-03" ? `담은 곳이 없습니다. ${to.label}에서 담기를 누르세요.` : "담은 곳이 없습니다. 담기를 누르세요."}</span>
-            </div>
-          )}
-          <Link className="btn p" href={links?.report ?? REPORT_TAB.path}>{links?.reportLabel ?? "리포트에서 정리"}</Link>
-        </div>
+        <TrayLive
+          rows={rows}
+          groupLimit={PICK_GROUP_LIMIT}
+          totalLimit={PICK_TOTAL_LIMIT}
+          empty={other === "PAGE-03" ? `담은 곳이 없습니다. ${to.label}에서 담기를 누르세요.` : "담은 곳이 없습니다. 담기를 누르세요."}
+          report={<Link className="btn p" href={links?.report ?? REPORT_TAB.path}>{links?.reportLabel ?? "리포트에서 정리"}</Link>}
+        />
       </div>
     </div>
   );

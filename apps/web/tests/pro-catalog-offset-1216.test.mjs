@@ -41,9 +41,10 @@ test("지역 보정: 학교 줄을 못 받아도 쪽 수가 열 때마다 같다
 });
 
 test("핵심 지원 학교 띠: 군별 줄·학교마다 x·접기, '…에서도 같은 목록' 버튼 없음", () => {
-  const t = readFileSync(new URL("../src/components/shortlist-tray.tsx", import.meta.url), "utf8");
+  // 2026-12-22: 셈·목록은 tray-live.tsx(브라우저)로 옮김
+  const t = readFileSync(new URL("../src/components/shortlist-tray.tsx", import.meta.url), "utf8") + readFileSync(new URL("../src/components/tray-live.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(t, /\}에서도 같은 목록<\/Link>/);
-  assert.match(t, /<PickButton id=\{s\.offering_id\} on variant="x" label=\{nameOf\(s\)\} \/>/);
+  assert.match(t, /<PickButton id=\{s\.id\} on=\{saved\.has\(s\.id\)\} variant="x" label=\{s\.name\} \/>/);
   assert.match(t, /className="grow"/);
   assert.match(t, /<TrayFold head=\{head\}>/);
   assert.match(t, /links\?\.reportLabel \?\? "리포트에서 정리"/);

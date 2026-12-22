@@ -4,6 +4,7 @@ import { CSAT_COMBO_HELP } from "@/lib/csat-combo";
 import Link from "@/components/link";
 import { ChevronIcon } from "@/components/icons";
 import { AdvantageCell, CATEGORY, CategoryBadge, EnrichedReasonList, PickButton, ScoreCell } from "@/components/offering-parts";
+import { pickMeta } from "@/lib/pick-meta";
 import { StatsSlot, type StatsPromise } from "@/components/stats-slot";
 import type { CandidatesDto, Category } from "@/lib/dto";
 import { page } from "@/lib/routes";
@@ -136,7 +137,7 @@ export function SchoolCard({ g, cur, picked, favs, stats, statsKey, canPick = tr
                   <span className="c-adv r"><AdvantageCell a={a} /></span>
                   <span className="c-pick">
                     {favs && <StarButton id={o.offering_id} on={favs.has(o.offering_id)} name={`${o.university_name} ${o.department}`} />}
-                    {canPick && <PickButton id={o.offering_id} on={picked.has(o.offering_id)} />}
+                    {canPick && <PickButton id={o.offering_id} on={picked.has(o.offering_id)} meta={pickMeta(o)} />}
                   </span>
                 </div>
                 <SchoolReflectedLine a={a} compact />

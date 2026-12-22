@@ -363440,6 +363440,13 @@
         "REQ-12"
       ],
       "summary": "4P 과거 인원·경쟁률·충원 연결, 담기 즉시 반영"
+    },
+    {
+      "date": "2026-12-21",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "담기 즉시 반영·저장 응답에서 4P 재계산 제외"
     }
   ],
   "p1_recruitment_score_review_verification": {

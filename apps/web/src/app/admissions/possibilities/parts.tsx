@@ -14,6 +14,7 @@ import { exceptionCls } from "@/lib/csat-exceptions";
 import Link from "@/components/link";
 import { RegionalReference } from "./regional-reference";
 import { ADVANTAGE_WORD, BAND, CATEGORY, CategoryBadge, decisionOf, referenceBandOf, EnrichedReasonList, PickButton, decisionReasonCode, isReferenceScore, reasonText, scoreOf, type Cell } from "@/components/offering-parts";
+import { pickMeta } from "@/lib/pick-meta";
 import { DATA_KIND, POPULATION, scoreBasisLabel } from "@/lib/analysis-labels";
 import type { ReactNode } from "react";
 import type { AssessmentDto, OfferingDto, OverallResultDto, ReferenceBandDto, SubjectResultDto } from "@/lib/dto";
@@ -90,7 +91,7 @@ export function Detail({ o, a, extras, picked, subjects, overall, examType, acts
       <Years a={a} overall={overall ?? null} />
       {acts && (
         <div className="acts">
-          <PickButton id={o.offering_id} on={picked} variant="wide" />
+          <PickButton id={o.offering_id} on={picked} variant="wide" meta={pickMeta(o)} />
           <Link className="btn" href={REPORT_TAB.path}>리포트에서 보기</Link>
         </div>
       )}
@@ -482,7 +483,7 @@ export function CsatDetail({ policy, o, band, exception = null, noJudgment = nul
       )}
       {acts && (
         <div className="acts">
-          <PickButton id={o.offering_id} on={picked} variant="wide" />
+          <PickButton id={o.offering_id} on={picked} variant="wide" meta={pickMeta(o)} />
           <Link className="btn" href={REPORT_TAB.path}>리포트에서 보기</Link>
         </div>
       )}

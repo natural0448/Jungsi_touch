@@ -27,9 +27,13 @@ export async function togglePick(_prev: PickResult, fd: FormData): Promise<PickR
   const caller = await getCaller();
   const src = source();
   try {
+    const t0 = Date.now();
     const report = await loadMine(src, caller);
+    const t1 = Date.now();
     if (!report) return { error: `${failed}. 내 성적 리포트를 먼저 열어 주세요.` };
     const st = await setPick(src, caller, report, id, selected);
+    // 2026-12-22 담기 시간 나누기(리포트 읽기·저장 API). 번호·계정은 적지 않는다
+    console.log(JSON.stringify({ kind: "jt_pick", load_ms: t1 - t0, save_ms: Date.now() - t1, ok: st.kind !== "failed" }));
     // 같은 모집군(가·나·다)에는 5개까지만 담는다(서버 판단, 2026-11-18 4개 → 2026-11-21 대표님 요청 5개). 다시 눌러도 같으므로 무엇을 하면 되는지 알린다
     if (st.kind === "failed" && (st.code === "shortlist_limit_exceeded" || st.code === "shortlist_group_limit_exceeded")) return { error: `같은 모집군에는 ${PICK_GROUP_LIMIT}개까지 담을 수 있습니다. 담은 곳 하나를 빼고 다시 담아 주세요.` };
     if (st.kind === "failed") return { error: `${failed}. 잠시 뒤 다시 눌러 주세요. (문의 번호 ${st.code})` };
@@ -51,6 +55,7 @@ export async function togglePick(_prev: PickResult, fd: FormData): Promise<PickR
     }
     throw e;
   }
-  revalidatePath("/", "layout");
+  // 2026-12-22 하태성 님 지적(담기 반영 4초): 성공하면 화면 전체를 다시 계산하지 않는다. 버튼·띠는 브라우저 기록(lib/pick-store)이
+  // 바로 바꿔 보이고, 다른 화면으로 옮기면 새로 읽는다. 저장됐는지 모르는 503 만 위에서 다시 읽게 둔다
   return { error: null };
 }

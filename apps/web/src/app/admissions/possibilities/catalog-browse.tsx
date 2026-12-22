@@ -1,4 +1,5 @@
 import { personalPage } from "./personal-page";
+import { pickMeta } from "@/lib/pick-meta";
 import { donggukCampusFix } from "@/lib/dongguk-campus";
 import { outsideSearch as outside } from "@/lib/personal-access";
 import { limited, limitedP4 } from "@/lib/personal-restrictions.server";
@@ -821,7 +822,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
                             cells={
                               <>
                                 <span className="c-grp"><span className="grp">{o.group}</span></span>
-                                <MineCells policy={!report || !csatFinalOnly(report) ? undefined : (lim(o.offering_id) ?? "open")} report={report} id={o.offering_id} single={pointBased} srBase={pro?.srBase} />
+                                <MineCells policy={!report || !csatFinalOnly(report) ? undefined : (lim(o.offering_id) ?? "open")} report={report} id={o.offering_id} single={pointBased} srBase={pro?.srBase} meta={pickMeta(o)} />
                                 {star(o)}
                               </>
                             }

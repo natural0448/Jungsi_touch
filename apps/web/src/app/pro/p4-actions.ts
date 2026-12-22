@@ -102,7 +102,7 @@ export async function proTogglePick(fd: FormData): Promise<Result> {
     if (t) return { error: t };
     throw e;
   }
-  revalidatePath("/pro", "layout");
+  // 2026-12-22: 개인용과 같이 성공하면 화면 전체를 다시 계산하지 않는다(버튼·띠는 브라우저 기록이 바로 바꿔 보임)
   return { error: null };
 }
 
