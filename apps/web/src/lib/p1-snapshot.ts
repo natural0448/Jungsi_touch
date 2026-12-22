@@ -630,7 +630,17 @@ export async function pastRowsFor2027(ready: Ready, university: string, pk27: st
     const anchor = rows.find(r => r.y === 2027 && r.pk === pk27);
     if (!anchor) continue;
     const key = unitKey(anchor);
-    return rows.filter(r => r.y < 2027 && unitKey(r) === key);
+    const linked = rows.filter(r => r.y < 2027 && unitKey(r) === key);
+    // 2026-12-22 하태성 님 지적(나사렛대 간호학과 2024·2025 인원·경쟁률·충원 '—'): 서버 연결(hl)이 없는 해는
+    // 같은 학교·같은 원래 PK의 미연결 과거 행이 그해 정확히 하나일 때만 그 행을 쓴다(1페이지에 보이는 같은 행·같은 값).
+    // 다른 2027 행에 연결된 행(gk)·후보가 둘 이상인 해는 짐작하지 않는다
+    const own = `pk:${pk27}`, have = new Set(linked.map(r => r.y));
+    for (const y of [2024, 2025, 2026]) {
+      if (have.has(y)) continue;
+      const same = rows.filter(r => r.y === y && r.pk === pk27 && unitKey(r) === own);
+      if (same.length === 1) linked.push(same[0]);
+    }
+    return linked.sort((a, b) => a.y - b.y);
   }
   return [];
 }

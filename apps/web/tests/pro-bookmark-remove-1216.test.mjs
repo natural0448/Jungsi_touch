@@ -14,7 +14,7 @@ test("빼기 요청은 /bookmarks + selected:false(옛 /bookmarks/remove 없음)
 test("스위치: 켜져 있고, 꺼지면 ×·빼기·담음 해제를 숨기거나 막는다", () => {
   assert.match(src("../wrangler.jsonc"), /"JUNGSI_PRO_BOOKMARK_REMOVE": "1"/);
   const pb = src("../src/components/pick-button.tsx");
-  assert.match(pb, /const locked = on && !!scope && scope\.can_remove === false;/);
+  assert.match(pb, /const locked = saved && !!scope && scope\.can_remove === false;/);
   assert.match(pb, /if \(locked && variant === "x"\) return null;/);
   for (const p of ["../src/app/pro/students/[studentId]/favorable/page.tsx", "../src/app/pro/students/[studentId]/possibilities/page.tsx"]) {
     assert.match(src(p), /can_remove: proBookmarkRemoveEnabled\(\)/);

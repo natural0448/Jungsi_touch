@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useOptimistic } from "react";
 import { togglePick, type PickResult } from "@/app/shortlist-actions";
 import { enqueue } from "@/lib/client-queue";
 import { ProScopeFields, useProScope } from "@/components/pro-scope";
@@ -11,11 +11,15 @@ const queuedPick = (prev: PickResult, fd: FormData) => enqueue(() => togglePick(
 
 /** 담기·빼기 버튼. 서버가 바꾸지 못했으면 버튼 옆에 이유를 보인다. 보내는 중에는 다시 누르지 못한다 */
 /** variant "x": 핵심 지원 학교 띠의 학교별 빼기(2026-12-16). label 은 읽어 주는 이름 */
-export function PickButton({ id, on, variant = "pill", label }: { id: string; on: boolean; variant?: "pill" | "wide" | "wild" | "x"; label?: string }) {
+export function PickButton({ id, on: saved, variant = "pill", label }: { id: string; on: boolean; variant?: "pill" | "wide" | "wild" | "x"; label?: string }) {
   const [state, action, pending] = useActionState(queuedPick, INITIAL);
+  // 2026-12-22 하태성 님 지적(담기 반영이 느림): 누르는 즉시 담음·빼기로 바꿔 보인다. 저장·화면 다시 읽기가 끝나면 서버 값으로 맞춰지고,
+  // 실패하면 원래대로 돌아가며 이유를 옆에 보인다
+  const [on, setOn] = useOptimistic(saved);
+  const submit = (fd: FormData) => { setOn(!saved); action(fd); };
   // 전문가용 빼기가 아직 없으면(서버 준비 전) 띠의 ×는 숨기고 '담음'은 누를 수 없게 둔다(오류 문구 대신, 2026-12-16)
   const scope = useProScope();
-  const locked = on && !!scope && scope.can_remove === false;
+  const locked = saved && !!scope && scope.can_remove === false;
   if (locked && variant === "x") return null;
   if (locked) {
     return (
@@ -27,9 +31,9 @@ export function PickButton({ id, on, variant = "pill", label }: { id: string; on
     );
   }
   return (
-    <form action={action} className={variant === "wild" ? "pick-wild" : variant === "x" ? "pick-xf" : undefined}>
+    <form action={submit} className={variant === "wild" ? "pick-wild" : variant === "x" ? "pick-xf" : undefined}>
       <input type="hidden" name="offering_id" value={id} />
-      <input type="hidden" name="selected" value={on ? "0" : "1"} />
+      <input type="hidden" name="selected" value={saved ? "0" : "1"} />
       <ProScopeFields />
       {variant === "x" ? (
         <button className="pick-x" aria-label={`${label ?? "이 모집단위"} 빼기`} title="핵심 지원 학교에서 빼기" disabled={pending}>×</button>
