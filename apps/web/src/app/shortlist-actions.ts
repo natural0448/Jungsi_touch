@@ -4,7 +4,7 @@ import { outside } from "@/lib/personal-access";
 import { revalidatePath } from "next/cache";
 import { AccessDenied, ConnectionError, getCaller, source } from "@/lib/api";
 import { MAYBE_SAVED, connectionText } from "@/lib/connection-text";
-import { loadMine } from "@/lib/report-ops";
+import { loadMineEager } from "@/lib/report-ops";
 import { setPick } from "@/lib/shortlist";
 import { PICK_GROUP_LIMIT } from "@/lib/picked-view";
 import { proTogglePick } from "@/app/pro/p4-actions";
@@ -28,7 +28,8 @@ export async function togglePick(_prev: PickResult, fd: FormData): Promise<PickR
   const src = source();
   try {
     const t0 = Date.now();
-    const report = await loadMine(src, caller);
+    // 2026-12-22: 성공 응답이 화면 전체를 다시 그리지 않아 이 요청만 나가므로, 입력 상태와 리포트를 같이 읽는다(동시 2건 안)
+    const report = await loadMineEager(src, caller);
     const t1 = Date.now();
     if (!report) return { error: `${failed}. 내 성적 리포트를 먼저 열어 주세요.` };
     const st = await setPick(src, caller, report, id, selected);

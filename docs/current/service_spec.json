@@ -363447,6 +363447,13 @@
         "REQ-12"
       ],
       "summary": "담기 즉시 반영·저장 응답에서 4P 재계산 제외"
+    },
+    {
+      "date": "2026-12-21",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "담기 리포트 읽기 병렬"
     }
   ],
   "p1_recruitment_score_review_verification": {
