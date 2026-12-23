@@ -38,7 +38,7 @@ export function InputStatus({ st }: { st: ScoreInputStatusDto }) {
   );
 }
 
-/** 입력할 수 없는 유료 회원 안내(이미 1회 사용 등). 정정은 이 화면의 정정 요청(성적표 사진, 2026-10-28) */
+/** 입력할 수 없는 유료 회원 안내(이미 1회 사용 등). 정정은 이 화면의 정정 요청(2026-10-28) */
 export function NoInput({ st, correctHref }: { st: ScoreInputStatusDto | null; correctHref?: string | null }) {
   return (
     <section className="rp-empty">
@@ -64,7 +64,7 @@ export function NoInput({ st, correctHref }: { st: ScoreInputStatusDto | null; c
               // 가채점 원점수 정정은 사진 없이 즉시 자동 승인(2026-11-22 대표님 결정)
               <>잘못 넣었다면 <Link href={correctHref}>정정을 요청</Link>해 주세요. 가채점 원점수 정정은 사진 없이 바로 승인되며 이 단계에서 한 번뿐입니다.</>
             ) : (
-              <>성적표와 다르게 저장했다면 성적표 사진과 함께 <Link href={correctHref}>정정을 요청</Link>해 주세요(이 단계에서 한 번).</>
+              <>성적표와 다르게 저장했다면 <Link href={correctHref}>정정을 요청</Link>해 주세요(이 단계에서 한 번).</>
             )
           ) : (
             <>궁금한 점은 <a href={SUPPORT_HREF}>고객센터</a>로 알려 주세요.</>

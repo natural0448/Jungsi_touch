@@ -39,13 +39,13 @@ export function CorrectionPanel({ st, latest, can, releaseOn = null, savedScores
       )}
       {latest?.status === "returned" && (
         <p className="rp-err">
-          지난 요청이 반려되었습니다{latest.admin_note ? `: ${latest.admin_note}` : "."} 성적표 사진을 확인해 다시 요청해 주세요.
+          지난 요청이 반려되었습니다{latest.admin_note ? `: ${latest.admin_note}` : "."} 고칠 점수를 확인해 다시 요청해 주세요.
         </p>
       )}
       {can ? (
         <>
           {provisional && releaseOn && until && <p className="rp-note">가채점 정정은 수능 성적표 배부 전, {until}까지 요청하고 다시 입력해야 합니다.</p>}
-          <CorrectionForm stageLabel={stage} savedScores={savedScores} />
+          <CorrectionForm savedScores={savedScores} />
         </>
       ) : (
         closedByRelease ? (

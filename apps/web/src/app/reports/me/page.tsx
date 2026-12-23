@@ -163,7 +163,7 @@ export default async function Page({ searchParams }: PageProps<"/reports/me">) {
   const inputOpen = canInput(status) && !correctionInputClosed(status, releaseOn);
   const corr = await corrP;
   const latestCorr = corr?.row ?? null;
-  // 가채점 원점수 정정은 사진 없이 즉시 자동 승인(2026-11-22 대표님 결정). 그 밖의 단계는 지금처럼 사진과 함께 요청한다
+  // 가채점 원점수 정정은 사진 없이 즉시 자동 승인(2026-11-22 대표님 결정). 그 밖의 단계는 고칠 점수를 적어 요청하고 관리자가 승인한다(사진은 2026-12-23 뺌)
   const provisionalStage = status.stage === "provisional";
   const selfCorrect = selfCorrectionOpen(status, releaseOn);
   const canCorrect = provisionalStage ? selfCorrect : !!corr && canRequestCorrection(status, latestCorr, releaseOn);

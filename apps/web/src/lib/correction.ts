@@ -5,12 +5,10 @@ import { supabaseServer } from "@/lib/supabase/server";
 
 /*
   성적 정정 요청(에듀터치 public.jeongsi_correction_requests, 본체 마이그레이션 75, 2026-10-28 사용자 결정).
-  회원은 시험 단계마다 기본 입력 1회 + 정정 1회. 2페이지에서 성적표 사진과 함께 요청하고, 에듀터치 관리자가
-  확인해 반려(사진 없음·불분명 → 다시 요청)하거나 승인한다. 승인하면 정시터치 서버가 정정권 1회를 주고 회원이 다시 입력한다.
+  회원은 시험 단계마다 기본 입력 1회 + 정정 1회. 2페이지에서 고칠 점수를 적어 요청하고(성적표 사진은 2026-12-23 뺌), 에듀터치 관리자가
+  확인해 반려(내용 불분명 → 다시 요청)하거나 승인한다. 승인하면 정시터치 서버가 정정권 1회를 주고 회원이 다시 입력한다.
   표는 회원 본인 세션으로 읽고 쓴다(RLS: 본인 것만, 처리 칸은 관리자만). 정정권 횟수의 최종 판단은 서버 상태(score-input-status)다.
 */
-
-export const CORRECTION_BUCKET = "jeongsi-correction-photos";
 
 export type CorrectionRow = {
   id: number;

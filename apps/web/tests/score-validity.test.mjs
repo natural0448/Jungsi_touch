@@ -95,7 +95,7 @@ test("가채점 정정 자동 승인: 사진·관리자 없이 바로 정정 입
   assert.equal(selfCorrectionOpen({ ...ST, correction_request_remaining: 0, correction_granted: 1, correction_used: 1 }, null, before), false, "정정을 이미 씀");
   assert.equal(selfCorrectionOpen({ ...ST, correction_granted: 1 }, null, before), false, "이미 정정권이 있으면 그 정정권으로(새로 만들지 않음)");
   assert.equal(selfCorrectionOpen(ST, "2026-12-01", before), false, "배부일 당일부터 닫힘");
-  assert.equal(selfCorrectionOpen({ ...ST, stage: "final" }, null, before), false, "실채점은 사진 요청 그대로");
+  assert.equal(selfCorrectionOpen({ ...ST, stage: "final" }, null, before), false, "실채점은 관리자 승인 요청 그대로");
   assert.equal(selfCorrectionOpen({ ...ST, stage_state: "closed" }, null, before), false);
 });
 
