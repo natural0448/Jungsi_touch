@@ -25,6 +25,8 @@ import { ComboScores, OverallCard, PositionChart, ProvisionalComboScores, Provis
 import { PastRecords, pastHref, pastKindOf } from "./past-records";
 import { InputStatus, NoInput, canInput } from "./rights";
 import { CorrectionPanel } from "./correction";
+import { CorrectionEntry } from "./correction-entry";
+import { correctionEntry } from "@/lib/correction-entry";
 import { canRequestCorrection, csatReleaseOn, myLatestCorrection } from "@/lib/correction";
 import { correctionInputClosed } from "@/lib/csat-release";
 import { ScoreForm, type ScoreDefaults } from "./score-form";
@@ -228,7 +230,7 @@ export default async function Page({ searchParams }: PageProps<"/reports/me">) {
         {head}
         <div className="wrap pg-body rp">
           <InputStatus st={status} />
-          <CorrectionPanel st={status} latest={latestCorr} can={canCorrect} releaseOn={releaseOn} savedScores={current ? JSON.stringify(isProvisionalReport(current) ? provisionalDefaults(current) : defaultsFrom(current)) : ""} />
+          <CorrectionPanel st={status} latest={latestCorr} can={canCorrect} preview={status.input_limit_mode === "preview_exempt"} releaseOn={releaseOn} savedScores={current ? JSON.stringify(isProvisionalReport(current) ? provisionalDefaults(current) : defaultsFrom(current)) : ""} />
           <Link className="btn" href={route.path}>내 성적 리포트로 돌아가기</Link>
         </div>
       </>
@@ -321,6 +323,11 @@ export default async function Page({ searchParams }: PageProps<"/reports/me">) {
   // 담은 곳의 수·분석 여부는 리포트로 바로 알고, 이름(offering.read)이 필요한 표만 뒤이어 그린다(2026-11-10 나눠 그리기)
   const pickedList = [...pickedIds(report)];
   const a = report.overall;
+  // 성적 정정 칸(2026-12-23 하태성 님 지적). 가채점은 지금처럼 위 줄의 버튼으로 연다
+  const fixKind = provisionalStage || !corr ? null : correctionEntry({
+    limitMode: status.input_limit_mode, stageOpen: status.stage_state === "open" && status.paid_input_allowed, can: canCorrect, latest: latestCorr?.status ?? null,
+    initialRemaining: status.initial_remaining, granted: status.correction_granted, used: status.correction_used, exhausted: correctionExhausted(status),
+  });
 
   return (
     <>
@@ -334,12 +341,13 @@ export default async function Page({ searchParams }: PageProps<"/reports/me">) {
           <span>{seoulDateTime(report.updated_at)} 리포트 갱신 <small>· 성적 입력 후 분석 갱신 시각 포함</small></span>
           {tag && <span className="rp-tag">{tag}</span>}
           {/* 저장한 성적은 고치지 않는다 — 입력권이 남은 유료 회원만 새 성적으로 리포트의 새 판을 만든다 */}
-          {inputOpen && <Link className="btn" href={`${route.path}?edit=1`}>새 성적 입력</Link>}
-          {!inputOpen && correctHref && <Link className="btn" href={correctHref}>{canCorrect ? "성적 정정 요청" : "정정 요청 상태"}</Link>}
+          {inputOpen && fixKind !== "granted" && <Link className="btn" href={`${route.path}?edit=1`}>새 성적 입력</Link>}
+          {!inputOpen && !fixKind && correctHref && <Link className="btn" href={correctHref}>{canCorrect ? "성적 정정 요청" : "정정 요청 상태"}</Link>}
           {!csat && <Link className="btn" href={`${route.path}?preview=csat`}>수능 가채점 예상 성적 보기</Link>}
           {pastCsat && <Link className="btn" href={pastHref(undefined, "csat")}>지난 기록 · 수능 가채점</Link>}
           {pastMock && <Link className="btn" href={pastHref()}>지난 기록 · 9월 모의평가</Link>}
         </div>
+        {fixKind && <CorrectionEntry kind={fixKind} path={route.path} />}
 
         {provisional ? (
           <>

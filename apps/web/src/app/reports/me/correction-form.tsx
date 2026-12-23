@@ -7,7 +7,7 @@ import { requestCorrection, type CorrectionFormState } from "./correction-action
  * 성적 정정 요청 양식(2026-10-28 사용자 결정): 바르게 고칠 점수. 성적표 사진은 받지 않는다(2026-12-23 하태성 님 결정).
  * 관리자가 승인하면 이 단계의 성적을 한 번 더 입력할 수 있다.
  */
-export function CorrectionForm({ savedScores }: { savedScores: string }) {
+export function CorrectionForm({ savedScores, preview = false }: { savedScores: string; preview?: boolean }) {
   const submitted=useRef(false);
   const [state, action, pending] = useActionState<CorrectionFormState, FormData>(requestCorrection, null);
 
@@ -25,7 +25,7 @@ export function CorrectionForm({ savedScores }: { savedScores: string }) {
     <form
       className="rp-correct"
       onSubmit={e=>{
-        if(submitted.current || pending){e.preventDefault();return;}
+        if(preview || submitted.current || pending){e.preventDefault();return;}
         submitted.current=true;
       }}
       action={action}
@@ -38,7 +38,7 @@ export function CorrectionForm({ savedScores }: { savedScores: string }) {
       </label>
       {state && !state.ok && <p className="rp-err" role="alert">{state.error}</p>}
       <p className="hint">정정은 이 시험 단계에서 한 번뿐입니다. 승인된 뒤 다시 입력한 성적은 더 고칠 수 없습니다.</p>
-      <button type="submit" className="btn p" disabled={pending}>
+      <button type="submit" className="btn p" disabled={pending || preview}>
         {pending ? "보내는 중…" : "정정 요청 보내기"}
       </button>
     </form>

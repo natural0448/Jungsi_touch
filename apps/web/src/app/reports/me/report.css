@@ -359,6 +359,11 @@
 .et .rp-correct textarea{width:100%;min-height:72px;padding:10px 12px;border:1px solid var(--jt-field);border-radius:var(--r-sm);font:inherit;font-size:14px}
 .et .rp-correct .hint{font-size:12px;color:var(--muted);margin:0}
 .et .rp-correct .btn{justify-self:start}
+/* 성적 정정 칸(2026-12-23): 과목별 결과 위 */
+.et .rp-fix{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap;padding:16px 20px;border:1px solid var(--brand);border-radius:var(--r-card);background:var(--brand-soft)}
+.et .rp-fix>div{flex:1 1 280px;min-width:0}
+.et .rp-fix h2{margin:0;font-size:16px}
+.et .rp-fix p{margin:4px 0 0;font-size:14px;line-height:1.6}
 .et .rp-err{margin:0;padding:10px 14px;border-radius:var(--r-sm);background:var(--risk-soft);color:var(--risk);font-size:13px}
 /* 리포트 표시: '현재 성적'·'정정 입력'(판 번호 대신, 2026-10-28) */
 .et .rp-tag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:10px;background:var(--brand-soft);color:var(--brand);font-size:12px;font-weight:700;vertical-align:middle}

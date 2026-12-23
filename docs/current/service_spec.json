@@ -363475,6 +363475,13 @@
         "REQ-12"
       ],
       "summary": "성적 정정 요청 사진 첨부 제외"
+    },
+    {
+      "date": "2026-12-21",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "성적 입력 화면 성적 정정 칸"
     }
   ],
   "p1_recruitment_score_review_verification": {

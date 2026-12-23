@@ -11,7 +11,7 @@ export const STAGE_LABEL: Record<string, string> = { mock: "9월 모의평가", 
  * 2페이지 성적 정정 영역(?correct=1). 내 마지막 요청 상태와, 요청할 수 있으면 양식을 보인다.
  * 승인되면 서버 입력권 상태에 '승인된 정정'이 생겨 기존 입력 양식이 열리므로 여기서는 안내만 한다.
  */
-export function CorrectionPanel({ st, latest, can, releaseOn = null, savedScores }: { st: ScoreInputStatusDto; latest: CorrectionRow | null; can: boolean; releaseOn?: string | null; savedScores: string }) {
+export function CorrectionPanel({ st, latest, can, preview = false, releaseOn = null, savedScores }: { st: ScoreInputStatusDto; latest: CorrectionRow | null; can: boolean; /** 횟수를 세지 않는 관리자·미리보기 계정: 양식만 보이고 보내지 못한다 */ preview?: boolean; releaseOn?: string | null; savedScores: string }) {
   const stage = STAGE_LABEL[st.stage] ?? st.stage;
   // 가채점 정정은 수능 성적표 배부일 전날까지(본체 관리자 설정). 날짜가 없으면 입력 기간 끝을 안내한다
   const provisional = st.stage === "provisional";
@@ -42,7 +42,12 @@ export function CorrectionPanel({ st, latest, can, releaseOn = null, savedScores
           지난 요청이 반려되었습니다{latest.admin_note ? `: ${latest.admin_note}` : "."} 고칠 점수를 확인해 다시 요청해 주세요.
         </p>
       )}
-      {can ? (
+      {preview ? (
+        <>
+          <p className="rp-note">회원에게 보이는 정정 요청 양식입니다. 이 계정은 입력 횟수 제한이 없어 요청을 보낼 수 없고, &lsquo;새 성적 입력&rsquo;으로 바로 고칩니다.</p>
+          <CorrectionForm savedScores="" preview />
+        </>
+      ) : can ? (
         <>
           {provisional && releaseOn && until && <p className="rp-note">가채점 정정은 수능 성적표 배부 전, {until}까지 요청하고 다시 입력해야 합니다.</p>}
           <CorrectionForm savedScores={savedScores} />
