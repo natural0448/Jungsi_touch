@@ -32,7 +32,7 @@ import { SrInputLink } from "@/components/sr-input";
 import { SCHOOL_RECORD_RANK_NOTE, schoolRecordAutoNote, assumptionDetail, isRecordEstimate, isSchoolRecordApplied, isTwoLanesDiffer, recordAssumptionOf, schoolRecordHref, schoolRecordSplit, splitText, supplementNote, TWO_LANES_NOTE } from "@/lib/school-record";
 import { SchoolReflectedLine } from "@/components/school-reflected";
 import { IssueItem } from "./recruit-parts";
-import { YearEvidence } from "./p1-year-cell";
+import { SplitFootnote, SplitNotice, YearEvidence } from "./p1-year-cell";
 import { historyNote } from "@/lib/history-notes";
 
 /**
@@ -897,6 +897,7 @@ function Years({ a, overall, personal=false, prior, final = false, schoolMine = 
           상위 %는 숫자가 작을수록 앞입니다. 내 위치: <b className="num">상위 {me.mine}%</b>{edgeEstimated && me.basis === "school" && " · 보수 추정"}({me.basis === "overall" ? TERM.overall : "이 대학 방식"})
         </p>
       )}
+      <SplitNotice pk={a.offering_id} />
       <table className="yt">
         {/* 2026-11-29 담당자 회신(관동대 905점): 이 표의 값은 과거 입결이라 2027 내 점수와 성격이 다르다는 것을 표 이름에 적는다 */}
         <caption>연도별 근거 · 과거 입시결과</caption>
@@ -937,6 +938,7 @@ function Years({ a, overall, personal=false, prior, final = false, schoolMine = 
           ? <>{POSITION_NOTE} 두 위치 모두 그해 전국 전체 응시자 기준입니다({TERM.school}는 {NATIONAL_RANK_NOTE}).</>
           : <>{POSITION_NOTE} {TERM.pastCut}는 {GROUP.pastCut}, {TERM.school}는 {GROUP.schoolShort} 위치입니다. 두 위치는 비교 집단이 달라 차이는 대략적인 값입니다.</>}
       </span>
+      <SplitFootnote pk={a.offering_id} />
       {a.year_cutoff_refs?.length ? <span className="note">모형 추정: 대학 발표 합격선을 그해 수능 모형으로 환산한 위치입니다. 대학이 공식 발표한 위치가 아닙니다.</span> : null}
     </div>
   );

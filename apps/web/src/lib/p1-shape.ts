@@ -35,6 +35,8 @@ export type Cell = {
 export type WkPublic = { quota: number; page: number; priorName:string; change:string; kind:"small"|"cut"|"zero";
   extra?: { applicants: number; ratio: string; rank: number; score:string|null; avg:string|null } };
 export type Row = {
+  /** 분리 전 옛 학과의 행을 빌려 온 해(lib/split-history). 연도별 근거·상담 표 전용 */
+  split?: { from_unit: string };
   wk?: WkPublic;
   y: number;
   pk: string | null; // 원래 PK(연결된 행만)

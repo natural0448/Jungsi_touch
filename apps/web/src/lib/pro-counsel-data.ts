@@ -22,6 +22,7 @@ export function counselYearOf(r: Row): CounselYear {
   const stat = (s: typeof first) => (s && s.cell.v && !s.schoolRecord ? { label: s.label, value: s.cell.v, unit: s.cell.u, ...(s.cell.h ? { h: s.cell.h } : {}), ...(s.cell.nd ? { nd: 1 as const } : {}) } : null);
   return {
     year: r.y,
+    ...(r.split ? { split: r.split.from_unit } : {}),
     quota: none ? null : q,
     ratio: none ? null : ratio,
     // 2026-12-10: 1페이지 충원인원 칸과 같은 값(충원 인원·최종 합격 예비번호는 같은 뜻, 숫자 하나). 전에는 검증된 인원만 읽어

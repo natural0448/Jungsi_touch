@@ -16,7 +16,7 @@ export type HistoryExtra = {
 };
 /** quota·ratio: 2026-12-14 연도별 근거 표에 모집인원·경쟁률(옛 상담 학년도 표 counselYearOf 와 같은 규칙) */
 /** rnote: 모집인원·경쟁률 꼬리 문구(채움 표 v15 rnote, 예: '원서접수 기준') */
-export type P1Year = { wk?: import("./p1-shape").WkPublic; year: number; sourcePk?: string; history?: HistoryExtra; stats: P1YearStat[]; fill?: number | null; quota?: number | null; ratio?: string | null; rnote?: string };
+export type P1Year = { wk?: import("./p1-shape").WkPublic; year: number; sourcePk?: string; history?: HistoryExtra; stats: P1YearStat[]; fill?: number | null; quota?: number | null; ratio?: string | null; rnote?: string; /** 분리 전 옛 학과 이름(그 학과의 결과를 빌린 해) */ split?: string };
 /**
  * 1페이지 정리본에서 이 2027 모집행의 과거 행을 찾아 1페이지와 같은 규칙(①②)으로 고른 성적.
  * 정리본이 준비되지 않았거나 읽지 못하면 null — 연도별 근거 칸은 '자료 없음'으로 남는다.
@@ -33,6 +33,7 @@ export async function p1Years(offeringId: string, university: string, readyOf: (
     const byYear = verifiedHistory(offeringId);
     const years: P1Year[] = rows.map((r) => ({
       year: r.y,
+      ...(r.split ? { split: r.split.from_unit } : {}),
       // ①② 가 빈 해는 1페이지와 같은 대체 발표값(kind:"alt", 표시 전용, 2026-12-15)
       stats: yearStats(r),
       fill: fillNumber(r),

@@ -7,6 +7,7 @@ import { BAND } from "@/components/offering-parts";
 import { CSAT_SCOPE_NOTE } from "@/components/csat-badge";
 import type { ShortlistEntryDto } from "@/lib/dto";
 import { ratioText } from "@/lib/format";
+import { splitFootnote } from "@/lib/split-history";
 import { BAND_ORDER, choiceGuide, counselCommon, schoolCounsel, shortTag, type ChoiceGuide, type CounselSchool, type CounselYear } from "@/lib/pro-counsel";
 import type { CsatRow } from "@/lib/pro-counsel-view";
 import { ActionButton } from "./action-button";
@@ -206,7 +207,9 @@ function fillCell(y: CounselYear): string {
 export function CounselYearsTable({ s }: { s: CounselSchool }) {
   const ys = [...(s.years ?? [])].sort((a, b) => a.year - b.year);
   if (ys.length === 0) return <p className="pro-note">1페이지 학년도별 자료가 없습니다.</p>;
+  const splits = ys.filter((y) => y.split);
   return (
+    <>
     <table className="tb pc-years">
       <thead>
         <tr>
@@ -221,7 +224,7 @@ export function CounselYearsTable({ s }: { s: CounselSchool }) {
       <tbody>
         {ys.map((y, i) => (
           <tr key={`${y.year}-${i}`}>
-            <th scope="row" className="num">{y.year}</th>
+            <th scope="row" className="num">{y.year}{y.split ? <small> · 분리 전</small> : null}</th>
             <td className="r num">{y.quota ?? "─"}</td>
             <td className="r num">{y.ratio ? `${ratioText(y.ratio)}:1` : "─"}</td>
             <td className="r num">{fillCell(y)}</td>
@@ -238,6 +241,8 @@ export function CounselYearsTable({ s }: { s: CounselSchool }) {
         )}
       </tbody>
     </table>
+    {splits.length > 0 && <p className="pro-note">{splitFootnote(splits.map((y) => y.year), splits[0].split!)}</p>}
+    </>
   );
 }
 

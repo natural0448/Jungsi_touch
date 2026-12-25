@@ -2,6 +2,7 @@ import { TERM, POSITION_GUIDE } from "./terms";
 import type { BandCode } from "./dto";
 import { BAND } from "./decision-labels";
 import { ratioText } from "./format";
+import { splitFootnote } from "./split-history";
 import { NEW_UNIT_NOTE, REFERENCE_NOTE_TEXT, REGIONAL_TALENT_NOTE, rangePercentText, referenceLabel, referenceNewUnitNote, referenceSourceHead, type ReferencePointDto } from "./reference-display";
 import { REGIONAL_SELF_LABEL, regionalSelfNote } from "./medical-general-basis";
 
@@ -32,6 +33,8 @@ export interface CounselPosition {
 /** 1페이지 학년도 한 행에서 상담에 쓰는 값. 없으면 null(빈칸을 채우지 않는다) */
 export interface CounselYear {
   year: number;
+  /** 분리 전 옛 학과의 결과를 빌린 해면 그 학과 이름 */
+  split?: string;
   quota: number | null;
   /** 경쟁률 원문(화면 표기 전) */
   ratio: string | null;
@@ -203,7 +206,13 @@ export function schoolCounsel(s: CounselSchool): SchoolCounsel {
   }
   // ── 지난 학년도 흐름
   const q26 = ys.find((y) => y.year === 2026)?.quota ?? null;
-  if (num(s.quota2027) && num(q26)) {
+  const split26 = Boolean(ys.find((y) => y.year === 2026)?.split);
+  const splits = ys.filter((y) => y.split);
+  // 분리 전 학과와 지금 학과가 섞인 해들은 오르내림·차이를 적지 않는다(값만 나열)
+  const mixed = (list: readonly { year: number }[]) => new Set(list.map((c) => ys.find((y) => y.year === c.year)?.split ?? "")).size > 1;
+  if (splits.length > 0) cautions.push(`${splitFootnote(splits.map((y) => y.year), splits[0].split!)} 지금 학과의 결과는 이와 다를 수 있습니다.`);
+  // 2026 이 분리 전 학과면 두 학과의 인원이라 늘고 줄었다고 견주지 않는다
+  if (num(s.quota2027) && num(q26) && !split26) {
     const d = s.quota2027 - q26;
     if (d === 0) history.push(`모집인원은 2026학년도와 같은 ${s.quota2027}명입니다.`);
     else {
@@ -214,7 +223,7 @@ export function schoolCounsel(s: CounselSchool): SchoolCounsel {
   const ratios = ys.filter((y) => y.ratio && /^\d+(\.\d+)?$/.test(y.ratio.trim()));
   if (ratios.length > 0) {
     let t = `경쟁률: ${ratios.map((y) => `${y.year} ${ratioText(y.ratio!.trim())}대 1`).join(" → ")}.`;
-    if (ratios.length >= 3) {
+    if (ratios.length >= 3 && !mixed(ratios)) {
       const v = ratios.map((y) => Number(ratioText(y.ratio!.trim())));
       if (v.every((x, i) => i === 0 || x > v[i - 1])) t += " 해마다 올랐습니다.";
       else if (v.every((x, i) => i === 0 || x < v[i - 1])) t += " 해마다 내렸습니다.";
@@ -233,7 +242,7 @@ export function schoolCounsel(s: CounselSchool): SchoolCounsel {
     for (const list of byName.values()) {
       let t = `대학 발표 ${list[0].label}: ${list.map((c) => `${c.year} ${c.h === "mask" ? "확인 중" : `${c.value}${c.unit ?? ""}`}`).join(" · ")}.`;
       // 보류 칸·학년도 차이 제외 칸(nodelta, 회신26 답신)이 낀 통계는 차이를 적지 않는다(값 나열만)
-      if (list.some((c) => c.h || c.nd)) {
+      if (list.some((c) => c.h || c.nd) || mixed(list)) {
         history.push(t);
         continue;
       }

@@ -11,8 +11,33 @@ import type { HistoryNote } from "@/lib/history-notes";
 import { isMeanColumn } from "@/lib/p1-adiga-fill";
 import { ALT_NO_POSITION, altForLine, dropAltDuplicates, sameMetric, type P1YearStat } from "@/lib/p1-published-stats";
 
+import { splitFootnote, splitNotice, splitUnit, splitYear } from "@/lib/split-history";
+
 /** 펼친 모집단위의 1페이지 학년도별 성적. undefined = 받는 중, null = 받지 못함 */
 export const P1YearsContext = createContext<P1Year[] | null | undefined>(undefined);
+
+/**
+ * 이 해가 분리 전 옛 학과의 결과인지(2026-12-26). 1페이지 행을 받았으면 그 행의 표시를 따르고(그해 자기 행이 있으면 아님),
+ * 받는 중이거나 못 받았으면 목록을 따른다. 서버의 지난 합격선 위치만 보일 때도 표시가 빠지지 않는다
+ */
+function isSplit(all: P1Year[] | null | undefined, pk: string, year: number): boolean {
+  const rows = (all ?? []).filter((y) => y.year === year);
+  return rows.length ? rows.some((y) => y.split) : splitYear(pk, year) !== null;
+}
+function useSplitYears(pk: string): number[] {
+  const all = useContext(P1YearsContext);
+  return (splitUnit(pk)?.years ?? []).map((y) => y.year).filter((y) => isSplit(all, pk, y));
+}
+/** 연도별 근거 표 위 안내 상자 */
+export function SplitNotice({ pk }: { pk: string }) {
+  const n = splitNotice(pk, useSplitYears(pk));
+  return n && <p className="yt-split"><b>분리 전 학과 결과</b> · {n.lead}<b>{n.fromUnit}</b>{n.tail}</p>;
+}
+/** 연도별 근거 표 아래 각주 */
+export function SplitFootnote({ pk }: { pk: string }) {
+  const years = useSplitYears(pk), from = splitNotice(pk, years)?.fromUnit;
+  return from ? <span className="note">{splitFootnote(years, from)}</span> : null;
+}
 
 /** 연도별 근거의 '대학 발표 입시결과' 칸: 1페이지와 같은 ①② 성적(2026-11-17 대표님 결정 1-가) */
 export function P1YearCell({ year, note = null }: { year: number; note?: HistoryNote | null }) {
@@ -278,7 +303,7 @@ export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note
   const span = Math.max(out.length, 1);
   const head = (
     <>
-      <th scope="row" className="num" rowSpan={span}>{year}</th>
+      <th scope="row" className="num" rowSpan={span}>{year}{isSplit(all, pk, year) ? <small className="yt-chip">분리 전</small> : null}</th>
       <td className="r num" rowSpan={span}>{loading ? <span className="na sk" aria-busy="true" /> : quota !== null ? <>{quota}{tail}</> : <span className="na">—</span>}</td>
       <td className="r num" rowSpan={span}>{loading ? <span className="na sk" aria-busy="true" /> : ratio ? <>{`${ratioText(ratio)}:1`}{tail}</> : <span className="na">—</span>}</td>
       <td className="r" rowSpan={span}>

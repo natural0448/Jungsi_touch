@@ -6,6 +6,7 @@ import type { SnapshotHeadDto, SnapshotPartPin } from "@/lib/dto";
 import { ConnectionError, SnapshotChanged, type Caller, type JungsiSource } from "@/lib/api/source";
 import { P1CoordinationCore, P1CoordinationError, localP1CoordinatorClient, p1CoordinatorClient, validatePublicHead,
   type CoordinatorState, type CoordinationStore, type CoordinationView, type PublicDocument } from "./p1-coordinator-core";
+import { splitUnit } from "./split-history";
 import { linkR27, unitKey, type Cell, type R27Coverage, type Row, type School } from "./p1-shape";
 import { projectBackendValidatedRank } from "./p1-field-qualification";
 import { ADIGA_FILL_KEY, parseAdigaFill, type AdigaFill } from "./p1-adiga-fill";
@@ -639,6 +640,13 @@ export async function pastRowsFor2027(ready: Ready, university: string, pk27: st
       if (have.has(y)) continue;
       const same = rows.filter(r => r.y === y && r.pk === pk27 && unitKey(r) === own);
       if (same.length === 1) linked.push(same[0]);
+    }
+    // 2026-12-26 하태성 님 A안: 옛 학과 하나가 나뉘어 생긴 학과는 목록(lib/split-history)의 학년도에만 옛 학과 행을 '분리 전'으로 빌린다.
+    // 그해 자기 행이 있으면 쓰지 않고, 옛 행이 전형·군·캠퍼스까지 맞는 것이 정확히 하나일 때만 쓴다
+    for (const s of splitUnit(pk27)?.years ?? []) {
+      if (linked.some(r => r.y === s.year)) continue;
+      const old = rows.filter(r => r.y === s.year && r.pk === s.from_pk && r.c === s.campus && r.t === s.track && r.g === s.group);
+      if (old.length === 1) linked.push({ ...old[0], split: { from_unit: s.from_unit } });
     }
     return linked.sort((a, b) => a.y - b.y);
   }
