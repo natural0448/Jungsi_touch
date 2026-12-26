@@ -1,3 +1,4 @@
+import { offeringsById, renameGroups } from "@/lib/offering-names";
 import { schoolDisplayOf, withYearCuts } from "@/lib/report-pure";
 import { blockedCandidateIds, confirmedIneligibleIds, holdIneligibleBand, withCandidateEligibility } from "@/lib/candidate-eligibility";
 import "server-only";
@@ -257,7 +258,8 @@ export async function proP4(caller: Caller, v: ProStudentView, req: { offering_i
           return guarded === b ? it : { ...it, reference_band: guarded };
         }),
       }));
-      out = { search: r.value.search ?? null, bands, groups, failed: null, min: minimumOf(r.value.candidates), display: schoolDisplayOf(r.value.candidates) };
+      // 2026-12-26: 판정 묶음의 학교 이름은 본교·분교가 한 이름이라 검색 응답의 이름·캠퍼스로 바로잡는다
+      out = { search: r.value.search ?? null, bands, groups: renameGroups(groups, offeringsById(r.value.search?.items)), failed: null, min: minimumOf(r.value.candidates), display: schoolDisplayOf(r.value.candidates) };
     }
   } catch (e) {
     if (e instanceof ConnectionError || e instanceof AccessDenied) out = { search: null, bands: {}, groups: [], failed: e.code, min: {}, display: {} };

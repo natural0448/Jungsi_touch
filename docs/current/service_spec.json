@@ -363503,6 +363503,13 @@
         "REQ-12"
       ],
       "summary": "내 점수를 계산하지 못한 학과에도 지난 합격선 위치"
+    },
+    {
+      "date": "2026-12-21",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "전문가용 리포트·인쇄본의 본교·분교 학교 이름 바로잡기"
     }
   ],
   "p1_recruitment_score_review_verification": {

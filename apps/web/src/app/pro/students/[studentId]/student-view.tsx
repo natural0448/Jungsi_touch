@@ -37,6 +37,7 @@ import { limitsOf } from "@/lib/personal-restrictions.server";
 import type { CsatMinimum, OfferingDto, ReferenceBandDto } from "@/lib/dto";
 import { ProfileView } from "../../profile-view";
 import { ChoiceGuideView, CounselPicked, guideOf } from "../../counsel-view";
+import { renameCandidates } from "@/lib/offering-names";
 import { counselSchools, offeringIndex, pickedIds } from "@/lib/pro-counsel-view";
 import { COUNSEL_LATE, counselYears } from "@/lib/pro-counsel-data";
 import { StudentForm } from "../../student-form";
@@ -152,6 +153,8 @@ export async function StudentView({ params, searchParams }: { params: Promise<{ 
       detailBands = extra.bands;
       detailMin = extra.min;
       for (const o of extra.search?.items ?? []) moreOfferings.set(o.offering_id, o);
+      // 저장된 추천 목록에 있던 학교도 같은 이름·캠퍼스로(2026-12-26)
+      pub = { ...pub, candidates: renameCandidates(pub.candidates, moreOfferings) };
       for (const g of extra.groups) for (const it of g.offerings ?? []) if (it.offering) moreOfferings.set(it.offering.offering_id, it.offering);
     }
     if (extra && missing.length) {

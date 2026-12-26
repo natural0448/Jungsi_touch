@@ -12,6 +12,7 @@ const ports = new Map([
   ["server-only", data("export {}")],
   ["@/lib/report-pure", data("export const schoolDisplayOf = () => ({}); export const yearCutoffsOf = () => undefined; export const withYearCuts = (b) => b;")],
   ["@/lib/candidate-eligibility", new URL("candidate-eligibility.ts", src).href],
+  ["@/lib/offering-names", new URL("offering-names.ts", src).href],
   ["@/lib/p4-campus-recommendation.dto", new URL("p4-campus-recommendation.dto.ts", src).href],
   ["@/lib/api", data("export class AccessDenied extends Error{}; export class ConnectionError extends Error{};")],
   ["@/lib/api/pro-source", data("export const proSource = () => globalThis.__proP4AttendanceSource; export const validId = () => true; export const proStudentGen = async () => \"g1\";")],

@@ -1,5 +1,6 @@
 "use client";
 
+import { offeringsById, renameCandidates } from "@/lib/offering-names";
 import { siteName } from "@/lib/teaching-site";
 import { outside } from "@/lib/personal-access";
 import { useActionState, useState } from "react";
@@ -46,7 +47,8 @@ async function exportWithDetails(prev: SheetState, fd: FormData): Promise<SheetS
   const csat = csatJudged && ids.length
     ? await loadProPrintBands(String(fd.get("org_id") ?? ""), String(fd.get("student_id") ?? ""), String(fd.get("report_id") ?? ""), ids).catch(() => null)
     : null;
-  for (const o of csat?.offerings ?? []) if (!known.has(o.offering_id)) known.set(o.offering_id, o);
+  // 2026-12-26: 저장된 목록의 이름보다 검색 응답의 이름·캠퍼스가 맞다(본교·분교)
+  for (const o of csat?.offerings ?? []) known.set(o.offering_id, o);
   for (const g of csat?.groups ?? []) for (const it of g.offerings ?? []) if (it.offering && !known.has(it.offering.offering_id)) known.set(it.offering.offering_id, it.offering);
   const items = ids.flatMap((id) => {
     const o = known.get(id);
@@ -99,11 +101,11 @@ export function PrintSheet({ fields, teacher = false, logoUrl = null }: { fields
   const shortlist = picked.filter((id) => !skip.has(id) && !outside(id));
   // 2026-12-10: ③에서 담아 저장된 추천 목록에 없는 학교의 판정 묶음(서버가 따로 준 것)을 합쳐 이름·판정·상담 팁을 채운다(학생 화면 ④와 같다)
   const extraGroups = state.csat?.groups ?? [];
-  const cands0 = snapshot.report.candidates;
+  const cands0 = renameCandidates(snapshot.report.candidates, offeringsById(state.csat?.offerings));
   const cands = extraGroups.length
     ? { ...(cands0 ?? { status: "pending" as const, reason_code: null, basic_university_groups: [], wildcards: [], pending_offerings: [], outside_offerings: [], ineligible_offerings: [], catalog_version: null }), reference_university_groups: [...(cands0?.reference_university_groups ?? []), ...extraGroups] }
     : cands0;
-  const report = cands === cands0 ? snapshot.report : { ...snapshot.report, candidates: cands };
+  const report = cands === snapshot.report.candidates ? snapshot.report : { ...snapshot.report, candidates: cands };
   const tips = tipsByOffering(state.data.counseling_reasons ?? []);
   const names = offeringNames(cands);
   // 담은 학교 중 참고 누백(추정)이 하나라도 있을 때만 칸을 더한다(저장 뒤 승인이 바뀌면 서버가 칸을 뺀다)
