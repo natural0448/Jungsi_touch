@@ -363524,6 +363524,13 @@
         "REQ-12"
       ],
       "summary": "학년도마다 컷 기준이 다른 학과에 기준 이름 표시"
+    },
+    {
+      "date": "2026-12-27",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "분석 결과 화면과 인쇄본에 이용 제한 안내(이용약관 제10조) 표시"
     }
   ],
   "p1_recruitment_score_review_verification": {

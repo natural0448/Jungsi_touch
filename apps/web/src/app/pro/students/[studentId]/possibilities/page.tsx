@@ -3,6 +3,7 @@ import { p34Updating } from "@/lib/p34-maintenance";
 import { P34MaintenanceNotice } from "@/components/p34-maintenance-notice";
 import type { OfferingDto } from "@/lib/dto";
 import type { Metadata } from "next";
+import { RESULT_ROBOTS } from "@/lib/crawl-policy";
 import { Suspense } from "react";
 import Link from "@/components/link";
 import { BookLoading } from "@/components/book-loading";
@@ -19,7 +20,7 @@ import { listKey } from "../../../../admissions/possibilities/query";
 import { StudentBar, StudentTabs } from "../student-frame";
 import "../../../pro.css";
 
-export const metadata: Metadata = { title: "전체 대학·학과 가능성 보기 · 정시터치 전문가용" };
+export const metadata: Metadata = { robots: RESULT_ROBOTS, title: "전체 대학·학과 가능성 보기 · 정시터치 전문가용" };
 export const dynamic = "force-dynamic";
 
 /* 전문가용 ③ — 개인용 4페이지(전체 대학·학과 가능성 보기)와 같은 화면, 자료는 지금 보는 학생 것(2026-11-23) */

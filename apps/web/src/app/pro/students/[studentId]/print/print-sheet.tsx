@@ -1,5 +1,6 @@
 "use client";
 
+import { USAGE_NOTICE_PRO_PRINT } from "@/lib/usage-notice";
 import { offeringsById, renameCandidates } from "@/lib/offering-names";
 import { siteName } from "@/lib/teaching-site";
 import { outside } from "@/lib/personal-access";
@@ -302,6 +303,7 @@ export function PrintSheet({ fields, teacher = false, logoUrl = null }: { fields
         })}
         <footer className="pr-foot">
           지원가능성은 합격 확률이 아닙니다. 대학마다 만점과 반영 방식이 달라 다른 대학의 환산점수와 크기를 비교할 수 없습니다. 모의지원 서비스에서 모집군·지원 조건·모집인원 변경을 다시 확인하세요. 교사 코드 {w.teacher_code}
+          <br />{USAGE_NOTICE_PRO_PRINT}
         </footer>
       </article>
     </>

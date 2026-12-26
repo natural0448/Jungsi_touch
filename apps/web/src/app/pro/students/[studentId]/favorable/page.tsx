@@ -2,6 +2,7 @@ import { proBookmarkRemoveEnabled } from "@/lib/exam";
 import { p34Updating } from "@/lib/p34-maintenance";
 import { P34MaintenanceNotice } from "@/components/p34-maintenance-notice";
 import type { Metadata } from "next";
+import { RESULT_ROBOTS } from "@/lib/crawl-policy";
 import { Suspense } from "react";
 import Link from "@/components/link";
 import { ConnectionNotice } from "@/components/connection-notice";
@@ -31,7 +32,7 @@ import { StudentBar, StudentTabs } from "../student-frame";
 import "../../../../admissions/favorable/favorable.css";
 import "../../../pro.css";
 
-export const metadata: Metadata = { title: "유리한 대학 찾기 · 정시터치 전문가용" };
+export const metadata: Metadata = { robots: RESULT_ROBOTS, title: "유리한 대학 찾기 · 정시터치 전문가용" };
 export const dynamic = "force-dynamic";
 
 /*

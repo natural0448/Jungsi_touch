@@ -12,6 +12,7 @@ import { SyntheticBar } from "@/components/synthetic-bar";
 import { LocalBar } from "@/components/local-bar";
 import { ConnectionNotice } from "@/components/connection-notice";
 import { NavPending } from "@/components/nav-pending";
+import { UsageNotice } from "@/components/usage-notice";
 import { Suspense } from "react";
 import { ConnectionError, getCaller, source } from "@/lib/api";
 import type { Session } from "@/lib/dto";
@@ -67,6 +68,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <div className="wrap">
               <p>지원가능성은 합격 확률이 아닙니다. 대학마다 만점과 반영 방식이 달라 다른 대학의 환산점수와 크기를 비교할 수 없습니다.</p>
               <p>검색 범위는 서비스 대상 정시 모집단위 전체이며 실기 반영 전형은 제외합니다. 미공개 인원·입시결과는 0이 아니라 미공개로 표시합니다.</p>
+              <UsageNotice />
             </div>
           </footer>
         </div>

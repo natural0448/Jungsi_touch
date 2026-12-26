@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { RESULT_ROBOTS } from "@/lib/crawl-policy";
 import Link from "@/components/link";
 import { validId } from "@/lib/api/pro-source";
 import { proAccess } from "@/lib/pro-access";
@@ -9,7 +10,7 @@ import "@/app/admissions/possibilities/possibilities.css";
 import "../../../../reports/me/report.css";
 import "../../../pro.css";
 
-export const metadata: Metadata = { title: "상담 리포트 인쇄 · 정시터치 전문가용" };
+export const metadata: Metadata = { robots: RESULT_ROBOTS, title: "상담 리포트 인쇄 · 정시터치 전문가용" };
 export const dynamic = "force-dynamic";
 
 /*

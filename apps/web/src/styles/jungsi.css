@@ -90,6 +90,7 @@ body{background:#fff;color:#15192a;font-family:var(--font-kr);font-size:14px;lin
 .et .jt-foot{border-top:1px solid var(--line);background:var(--sub);font-size:12px;color:var(--muted)}
 .et .jt-foot .wrap{padding-top:18px;padding-bottom:26px}
 .et .jt-foot p{margin:0 0 4px}
+.et .jt-foot .jt-terms{color:inherit;text-decoration:underline;text-underline-offset:2px}
 
 .et .jt-tabs .tab-short{display:none}
 @media (max-width:520px){

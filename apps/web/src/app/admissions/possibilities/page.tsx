@@ -2,6 +2,7 @@ import { p34Updating } from "@/lib/p34-maintenance";
 import { P34MaintenanceNotice } from "@/components/p34-maintenance-notice";
 import { ConnectionNotice } from "@/components/connection-notice";
 import type { Metadata } from "next";
+import { RESULT_ROBOTS } from "@/lib/crawl-policy";
 import { Suspense } from "react";
 import Link from "@/components/link";
 import { PaidGate } from "@/components/paid-gate";
@@ -16,7 +17,7 @@ import { listKey } from "./query";
 
 const route = page("PAGE-03");
 const FEATURES = ["추천에 없는 대학·학과까지 직접 검색", "모집단위별 내 환산점수와 지원가능성, 환산 유불리", "마음에 드는 곳을 핵심 지원 학교에 담아 리포트로 정리"];
-export const metadata: Metadata = { title: route.label };
+export const metadata: Metadata = { robots: RESULT_ROBOTS, title: route.label };
 
 export default async function Page({ searchParams }: PageProps<"/admissions/possibilities">) {
   const head = (

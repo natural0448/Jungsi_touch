@@ -1,3 +1,4 @@
+import { USAGE_NOTICE_PRINT } from "@/lib/usage-notice";
 import { limitsOf } from "@/lib/personal-restrictions.server";
 import { outside } from "@/lib/personal-access";
 import { ConnectionNotice } from "@/components/connection-notice";
@@ -5,6 +6,7 @@ import { examTypeLabel } from "@/lib/exam";
 import { MemberMark } from "@/components/member-mark";
 import { PASS_HREF } from "@/lib/links";
 import type { Metadata } from "next";
+import { RESULT_ROBOTS } from "@/lib/crawl-policy";
 import Link from "@/components/link";
 import { AccessDenied, ConnectionError, getCaller, sessionOrDown, source } from "@/lib/api";
 import { isCsatFinalOverall, isCsatJudgedOverall, isProvisionalOverall, type CsatMinimum, type OverallAnalysisDto, type SnapshotDto } from "@/lib/dto";
@@ -26,7 +28,7 @@ import { exportChargedText, exportUsedUp, quotaOf } from "@/lib/export-quota";
 import "@/app/admissions/possibilities/possibilities.css";
 import "../report.css";
 
-export const metadata: Metadata = { title: "상담 리포트" };
+export const metadata: Metadata = { robots: RESULT_ROBOTS, title: "상담 리포트" };
 
 /**
  * 상담 리포트 인쇄용 화면 — report.export(유료·본인·확인 성적)의 고정 revision 을 그대로 그린다.
@@ -205,6 +207,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
         )}
         <footer className="pr-foot">
           지원가능성은 합격 확률이 아닙니다. 대학마다 만점과 반영 방식이 달라 다른 대학의 환산점수와 크기를 비교할 수 없습니다. 모의지원 서비스에서 모집군·지원 조건·모집인원 변경을 다시 확인하세요.
+          <br />{USAGE_NOTICE_PRINT}
         </footer>
       </article>
     </div>

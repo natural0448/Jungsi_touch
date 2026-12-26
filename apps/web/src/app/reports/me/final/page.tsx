@@ -4,6 +4,7 @@ import { ConnectionNotice } from "@/components/connection-notice";
 import { isFreeProvisional } from "@/lib/free-provisional";
 import { MemberMark } from "@/components/member-mark";
 import type { Metadata } from "next";
+import { RESULT_ROBOTS } from "@/lib/crawl-policy";
 import { Suspense } from "react";
 import Link from "@/components/link";
 import { PageHead } from "@/components/page-head";
@@ -31,7 +32,7 @@ import { PrintConfirm } from "./print-confirm";
   5번째 탭 '리포트'(2026-11-23 대표님 결정). 2번째 탭은 '성적 입력'(성적 넣기·과목별 결과)으로 두고,
   담은 학교·성적 요약·리포트 출력은 여기에 모은다. 권한·리포트는 2페이지와 같다(계정의 현재 리포트, 유료 회원).
 */
-export const metadata: Metadata = { title: REPORT_TAB.label };
+export const metadata: Metadata = { robots: RESULT_ROBOTS, title: REPORT_TAB.label };
 const p2 = page("PAGE-02");
 
 export default async function Page() {

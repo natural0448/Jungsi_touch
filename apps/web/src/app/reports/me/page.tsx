@@ -3,6 +3,7 @@ import { ConnectionNotice } from "@/components/connection-notice";
 import { isFreeProvisional } from "@/lib/free-provisional";
 import { MemberMark } from "@/components/member-mark";
 import type { Metadata } from "next";
+import { RESULT_ROBOTS } from "@/lib/crawl-policy";
 import { Suspense } from "react";
 import Link from "@/components/link";
 import { LockIcon } from "@/components/icons";
@@ -53,7 +54,7 @@ const DESC = "수능(모의평가) 성적 입력 뒤 전체 성적 위치 확인
 const FINAL_FEATURES = ["성적표 표준점수를 넣으면 과목별 백분위와 등급, 전체 성적 위치", "담아 둔 학교마다 성적표 성적으로 계산한 내 환산점수", "저장한 9월 모의평가 리포트는 지난 기록으로 그대로"];
 const FINAL_DESC = "수능 성적표 표준점수 입력 뒤 과목별 백분위·등급과 학교별 내 환산점수 확인. 저장한 9월 모의평가 리포트는 지난 기록에서 볼 수 있습니다.";
 const CSAT_DESC = "수능 가채점 원점수 입력 뒤 예상 표준점수 합과 가채점 기준 전체 성적 위치 확인. 저장한 9월 모의평가 리포트는 지난 기록에서 볼 수 있습니다.";
-export const metadata: Metadata = { title: route.label };
+export const metadata: Metadata = { robots: RESULT_ROBOTS, title: route.label };
 
 /**
  * 2페이지 · 내 성적 리포트 (REQ-02, REQ-11)
