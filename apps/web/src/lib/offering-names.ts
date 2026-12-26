@@ -37,3 +37,7 @@ export function renameCandidates<C extends CandidatesDto | null | undefined>(c: 
     ...(c.reference_university_groups ? { reference_university_groups: renameGroups(c.reference_university_groups, right) } : {}),
   } as C;
 }
+
+/** 본교·분교 이름이 따로 있는 학교인데 캠퍼스가 빈 행. 판정 묶음에서 온 이름이면 분교 이름일 수 있어 다시 읽는다 */
+const SPLIT = /^(건국|고려|동국|연세|한양|강원|부산|영산)대학교/;
+export const nameUnsure = (o: OfferingDto): boolean => !o.campus && SPLIT.test(o.university_name ?? "");

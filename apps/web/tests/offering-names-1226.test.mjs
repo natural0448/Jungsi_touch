@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { offeringsById, renameCandidates, renameGroups, renameOffering } from "../src/lib/offering-names.ts";
+import { nameUnsure, offeringsById, renameCandidates, renameGroups, renameOffering } from "../src/lib/offering-names.ts";
 
 const row = (id, o = {}) => ({ offering_id: id, academic_year: 2027, university_id: "018", university_name: "건국대학교(글로컬)", campus: null, department: "경영학과", track: "수능(KU일반학생)-나군", group: "나", region: null, wildcard_group: null, ...o });
 const right = offeringsById([row("2027:1000001771", { university_id: "x", university_name: "건국대학교", campus: "서울", region: "서울", department: "다른 값" })]);
@@ -39,4 +39,16 @@ test("전문가용 판정·리포트·인쇄본에 적용", () => {
   assert.match(src("lib/pro-p4.ts"), /groups: renameGroups\(groups, offeringsById\(r\.value\.search\?\.items\)\)/);
   assert.match(src("app/pro/students/[studentId]/student-view.tsx"), /renameCandidates\(pub\.candidates, moreOfferings\)/);
   assert.match(src("app/pro/students/[studentId]/print/print-sheet.tsx"), /renameCandidates\(snapshot\.report\.candidates, offeringsById\(state\.csat\?\.offerings\)\)/);
+});
+
+test("유리한 대학 찾기 아래 목록: 판정 묶음 이름이 불확실한 학교만 다시 읽는다", () => {
+  assert.equal(nameUnsure(row("a")), true);
+  assert.equal(nameUnsure(row("a", { campus: "서울", university_name: "건국대학교" })), false);
+  assert.equal(nameUnsure(row("a", { university_name: "성신여자대학교" })), false);
+  const src = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), "utf8");
+  assert.equal(src("app/admissions/favorable/page.tsx").match(/<StreamTray judged /g).length, 2);
+  assert.match(src("app/pro/students/[studentId]/favorable/page.tsx"), /<StreamTray judged /);
+  const tray = src("components/shortlist-tray-stream.tsx");
+  assert.match(tray, /filter\(\(id\) => !settled\(id\)\)/);
+  assert.match(tray, /if \(hit && \(fetchMissing \|\| settled\(id\)\)\) return item\(id, e, hit\)/);
 });

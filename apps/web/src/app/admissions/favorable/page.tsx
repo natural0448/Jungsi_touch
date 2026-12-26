@@ -220,7 +220,7 @@ async function Body({ src, caller, sp }: { src: JungsiSource; caller: Caller; sp
           {csatFinalOnly(report) && !provisionalOnly(report) && <CsatComparison report={report} />}
         </div>
         <Suspense key={hrefWith(cur, {})} fallback={null}>
-          <StreamTray report={report} known={known} src={src} caller={caller} other="PAGE-03" />
+          <StreamTray judged report={report} known={known} src={src} caller={caller} other="PAGE-03" />
         </Suspense>
       </>
     );
@@ -486,7 +486,7 @@ async function ReportBody({ src, caller, sp, cur, report, past }: { src: JungsiS
       {/* 담은 학교 띠(담기·빼기)는 지금의 리포트용이다. 9월 기준 보기에서는 두지 않는다 */}
       {!past && (
         <Suspense key={qk} fallback={null}>
-          <StreamTray report={report} known={known} src={src} caller={caller} other="PAGE-03" />
+          <StreamTray judged report={report} known={known} src={src} caller={caller} other="PAGE-03" />
         </Suspense>
       )}
     </>

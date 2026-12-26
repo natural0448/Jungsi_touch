@@ -179,7 +179,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           )}
         </div>
         <Suspense fallback={null}>
-          <StreamTray report={report} known={known} src={source()} caller={caller} other="PAGE-03" links={tray} fetchMissing={(ids) => proP4(caller, v, { offering_ids: ids.slice(0, 30) }).then((r) => r.search?.items ?? [])} />
+          <StreamTray judged report={report} known={known} src={source()} caller={caller} other="PAGE-03" links={tray} fetchMissing={(ids) => proP4(caller, v, { offering_ids: ids.slice(0, 30) }).then((r) => r.search?.items ?? [])} />
         </Suspense>
       </ProScopeProvider>
     </>
