@@ -363496,6 +363496,13 @@
         "REQ-12"
       ],
       "summary": "분리 학과 19곳 연도별 근거에 분리 전 학과 결과"
+    },
+    {
+      "date": "2026-12-21",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "내 점수를 계산하지 못한 학과에도 지난 합격선 위치"
     }
   ],
   "p1_recruitment_score_review_verification": {

@@ -2,7 +2,7 @@ import "server-only";
 import { AccessDenied, ConnectionError, type Caller, type JungsiSource, type StatusScanRequest } from "@/lib/api";
 import type { AssessmentDto, CandidatesDto, CsatMinimum, OfferingDto, OverallAnalysisDto, ReferenceBandDto, ReportDto, ShortlistEntryDto } from "@/lib/dto";
 import { currentReportId, screenReport } from "@/lib/report-ref";
-import { withYearCuts, csatBandsIncomplete, csatJudged, pickedIds, provisionalOnly } from "@/lib/report-pure";
+import { hasJudgedDisplay, withYearCuts, csatBandsIncomplete, csatJudged, pickedIds, provisionalOnly } from "@/lib/report-pure";
 import { confirmedIneligibleIds, holdIneligibleBand, withCandidateEligibility } from "@/lib/candidate-eligibility";
 import { CAMPUS_RULES, currentCampusRecommendation } from "@/lib/p4-campus-recommendation.dto";
 // 실채점 판별(lib/dto 의 isCsatFinalOverall 과 같은 규칙). 시험이 이 모듈을 고정된 의존성으로 읽어 여기 둔다
@@ -497,7 +497,7 @@ export async function provisionalBands(src: JungsiSource, caller: Caller, report
   logSettle("p4_csat", { asked: targets.length, judged: Object.keys(bands).length });
   const display = schoolDisplayOf(state.report.candidates);
   // 덜 찬 결과(곡선 미완)는 다시 쓰지 않는다
-  if (mk !== null && !csatBandsIncomplete(bands) && (Object.keys(bands).length || Object.keys(display).length)) {
+  if (mk !== null && !csatBandsIncomplete(bands) && (Object.keys(bands).length || hasJudgedDisplay(display))) {
     const v = { bands, min, display };
     p4Memo.delete(mk);
     p4Memo.set(mk, { v, at: Date.now() });

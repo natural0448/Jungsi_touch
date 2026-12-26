@@ -122,8 +122,17 @@ export function schoolDisplayOf(c: CandidatesDto | null | undefined): SchoolDisp
     const sup = recordSupplementOf(x.record_supplement);
     out[x.offering_id] = { ...(sup ? { record_supplement: sup } : {}), ...(refs ? { year_cutoff_refs: refs } : {}), reason: x.reason, score_kind: scoreKind, central_score: score, ...(verifiedRank ? { central_rank: verifiedRank } : {}), ...(point ? { reference_point: point } : {}), ...(hist ? { historical_refs: hist } : {}), ...(cuts ? { year_cutoffs: cuts } : {}) };
   }
+  // 2026-12-26 하태성 님 결정: 내 점수를 계산하지 못한 행(반영 과목 불일치·지원 조건 미충족 등)도 지난 합격선 위치는 보인다. 판정 행은 withYearCuts 가 옮긴다
+  const banded = new Set((c?.reference_university_groups ?? []).flatMap((g) => (g.offerings ?? []).filter((it) => it.reference_band).map((it) => it.offering?.offering_id)));
+  for (const id of new Set([...Object.keys(c?.csat_year_cutoffs ?? {}), ...Object.keys(c?.csat_year_cutoff_references ?? {})])) {
+    if (out[id] || banded.has(id)) continue;
+    const cuts = yearCutoffsOf(c, id), refs = yearCutoffRefsOf(c, id);
+    if (cuts || refs) out[id] = { reason: "years_only", score_kind: "university_score", central_score: null, ...(cuts ? { year_cutoffs: cuts } : {}), ...(refs ? { year_cutoff_refs: refs } : {}) };
+  }
   return out;
 }
+/** 서버가 판단을 마친 행이 있는가. 지난 합격선 위치만 담은 행(years_only)은 판단이 아니라 세지 않는다 */
+export const hasJudgedDisplay = (d: SchoolDisplay | null | undefined): boolean => Object.values(d ?? {}).some((x) => x.reason !== "years_only");
 /** 리포트 전체 분석(overall)에 보류 표시를 더한 사본. 더할 것이 없으면 그대로 */
 export function withSchoolDisplay<T extends OverallAnalysisDto | null | undefined>(a: T, d: SchoolDisplay | null | undefined): T {
   if (!a || !d || Object.keys(d).length === 0) return a;

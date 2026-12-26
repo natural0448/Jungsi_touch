@@ -29,6 +29,7 @@ const noBandSplit = (st: readonly string[]) => { const n = NO_BAND_KEYS.filter((
 import { Suspense } from "react";
 import { asOfDate } from "@/lib/format";
 import { REGIONS } from "@/lib/regions";
+import { hasJudgedDisplay } from "@/lib/report-pure";
 import { csatJudged, provisionalBands, provisionalScan, settleAnalyses, startMine, withSchoolDisplay } from "@/lib/report-ops";
 import { csatNoJudgmentView } from "@/lib/csat-conditions";
 import type { CsatMinimum } from "@/lib/dto";
@@ -291,10 +292,10 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
   // (강원대처럼 보이는 행이 모두 보류인 학교에서 '표준점수 확정 전이라 판정 안 함'으로 잘못 보였다)
   const provisionalJudged = provisional && (
     Object.keys(report?.provisional_bands ?? {}).length > 0 ||
-    Object.keys(report?.overall?.provisional_school_display ?? {}).length > 0 ||
+    hasJudgedDisplay(report?.overall?.provisional_school_display) ||
     Object.keys(report?.provisional_min ?? {}).length > 0 ||
     // 전문가용 ③은 검색과 판정을 함께 받는다(리포트에는 판정이 없다)
-    (pro !== null && pro !== undefined && (Object.keys((proBands as Record<string, unknown> | null) ?? {}).length > 0 || Object.keys(proDisplay).length > 0 || Object.keys(proMin).length > 0))
+    (pro !== null && pro !== undefined && (Object.keys((proBands as Record<string, unknown> | null) ?? {}).length > 0 || hasJudgedDisplay(proDisplay) || Object.keys(proMin).length > 0))
   );
   // 판정 없는 곳의 수능 최저 사유(서버 2026-11-24) — 최저 미충족·갈림도 '지원 조건 미충족' 필터에 넣는다
   const minAll: Record<string, CsatMinimum> = { ...(report?.provisional_min ?? {}) };
@@ -406,7 +407,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
         const missing = got.offerings.map((o) => o.offering_id).filter((id) =>
           // 2026-11-27 속도: 무료 공개 판정이 이미 온 학과는 다시 받지 않는다(그 응답은 점수 칸이 원래 없어 30곳을 매번 다시 받았다).
           // 보류 행(R22)·점수 없는 판정은 예전처럼 채운다
-          !bandsAll[id]?.school_score && !freeBand(bandsAll[id]) && !dispAll[id]?.central_score && keyOf(bandsAll, id) !== "ineligible");
+          !bandsAll[id]?.school_score && !freeBand(bandsAll[id]) && !dispAll[id]?.central_score && (keyOf(bandsAll, id) !== "ineligible" || !(dispAll[id]?.year_cutoffs ?? bandsAll[id]?.year_cutoffs)));
         let revision = base.report_version;
         if (missing.length) {
           const m = await provisionalBands(src, caller, base, missing);
@@ -462,7 +463,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
         const missing = picked.map((o) => o.offering_id).filter((id) =>
           // 2026-11-27 속도: 무료 공개 판정이 이미 온 학과는 다시 받지 않는다(그 응답은 점수 칸이 원래 없어 30곳을 매번 다시 받았다).
           // 보류 행(R22)·점수 없는 판정은 예전처럼 채운다
-          !bandsAll[id]?.school_score && !freeBand(bandsAll[id]) && !dispAll[id]?.central_score && keyOf(bandsAll, id) !== "ineligible");
+          !bandsAll[id]?.school_score && !freeBand(bandsAll[id]) && !dispAll[id]?.central_score && (keyOf(bandsAll, id) !== "ineligible" || !(dispAll[id]?.year_cutoffs ?? bandsAll[id]?.year_cutoffs)));
         let revision = base.report_version;
         if (missing.length) {
           const m = pro ? await pro.byIds(missing) : await provisionalBands(src, caller, base, missing);
@@ -652,7 +653,7 @@ export async function CatalogBrowse({ src, caller, sp, route, features, catalogV
   // 2026-11-27: 필터(scan)로 찾으면 위 provisionalJudged 계산 때는 판정을 아직 받지 않았다(ship146 scanWillRun) → 판정을 받은 뒤 값으로 다시 본다.
   // 이것이 없으면 소신 필터 결과 215개 위에 '판정 가능한 모집단위가 없습니다'가 함께 떴다
   const provisionalShown = provisionalJudged || (provisional && (
-    Object.keys(report?.provisional_bands ?? {}).length > 0 || Object.keys(minAll).length > 0 || Object.keys(dispAll).length > 0
+    Object.keys(report?.provisional_bands ?? {}).length > 0 || Object.keys(minAll).length > 0 || hasJudgedDisplay(dispAll)
   ));
   // 즐겨찾기만 보기도 조건이다 — 0건을 '올해 모집 정보 미연결'로 안내하지 않는다
   const filtered = Boolean(cur.university_q || cur.department_q || cur.region || cur.group || cur.fav || cur.st);

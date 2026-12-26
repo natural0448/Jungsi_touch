@@ -124,7 +124,7 @@ export function csatDetailOf(it: PickedItem, bands: Record<string, ReferenceBand
   const cuts = raw?.year_cutoffs ?? a.provisional_school_display?.[it.offering_id]?.year_cutoffs;
   const refs = raw?.year_cutoff_refs ?? a.provisional_school_display?.[it.offering_id]?.year_cutoff_refs;
   const yearsA = cuts || refs?.length ? ({ offering_id: it.offering_id, ...(cuts ? { year_cutoffs: cuts } : {}), ...(refs?.length ? { year_cutoff_refs: refs } : {}) } as AssessmentDto) : null;
-  return <CsatDetail srBase={srBase} policy={restrict && isCsatFinalOverall(a)?(limits[it.offering_id]??"open"):undefined} years={final ? { a: yearsA, overall: a.overall ?? null } : null} o={it.offering} band={band} exception={ineligible ? null : csatExceptionView(it.offering_id, a)} noJudgment={ineligible ? INELIGIBLE_CANDIDATE_NOTICE : csatNoJudgmentView(it.offering_id, a, min[it.offering_id])} c1={point ? personalCsatScore(c1) : c1} extras={null} picked acts={false} final={isCsatFinalOverall(a)} />;
+  return <CsatDetail srBase={srBase} policy={restrict && isCsatFinalOverall(a)?(limits[it.offering_id]??"open"):undefined} years={final ? { a: yearsA, overall: a.provisional_school_display?.[it.offering_id]?.reason === "years_only" ? null : a.overall ?? null } : null} o={it.offering} band={band} exception={ineligible ? null : csatExceptionView(it.offering_id, a)} noJudgment={ineligible ? INELIGIBLE_CANDIDATE_NOTICE : csatNoJudgmentView(it.offering_id, a, min[it.offering_id])} c1={point ? personalCsatScore(c1) : c1} extras={null} picked acts={false} final={isCsatFinalOverall(a)} />;
 }
 
 /**

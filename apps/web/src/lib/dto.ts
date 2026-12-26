@@ -261,7 +261,8 @@ export interface OverallAnalysisDto {
   provisional_school_display?: Record<string, {
     /** final_cutoffs_pending: 실채점 성적인데 실채점 판정 자료가 아직 없음(2026-11-25 실채점 전환 준비) */
     /** school_record_input_required: 2026-12-17 서버 dep_r146 — 학생부 정량(교과·출결·봉사) 반영 631행, 내신 입력 전에는 판정 없음 */
-    reason: "non_csat_components_missing" | "comparison_axis_unverified" | "final_cutoffs_pending" | "school_record_input_required";
+    /** years_only: 화면이 붙이는 값(2026-12-26) — 판정도 보류 사유도 없는 행(반영 과목 불일치 등)의 지난 합격선 위치만 담는다. 점수·판정에는 쓰지 않는다 */
+    reason: "non_csat_components_missing" | "comparison_axis_unverified" | "final_cutoffs_pending" | "school_record_input_required" | "years_only";
     score_kind: "csat_component" | "university_score";
     central_score: string | null;
     central_rank?: WithheldSchoolRankDto;
