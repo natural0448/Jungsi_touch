@@ -174,6 +174,12 @@ function refText(r: YearCutoffRefDto): string {
   return `모형 추정 · 상위 ${Number.isFinite(n) ? n.toFixed(2) : r.reference_top_percent}%`;
 }
 
+/** 학년도마다 기준이 다른 학과의 기준 이름(2026-12-26). 이름과 값이 모두 같은 1페이지 성적에서만 가져오고, 이미 기준이 적힌 이름에는 붙이지 않는다 */
+function basisOf(rows: P1Year[], label: string, value: string | number | null | undefined): string | null {
+  if (/환산|백분위|등급|총점/.test(label)) return null;
+  return rows.flatMap((y) => y.stats).find((s) => s.kind !== "alt" && s.basis && sameMetric(s.label, label) && equalStat(value, s.value))?.basis ?? null;
+}
+
 export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note, refs = [], personal, catholic }: {
   personal?:boolean; catholic?:{label:string;score:string}[];
   pk: string; year: number; metrics: HistoricalMetricDto[]; fillMetric: HistoricalMetricDto | null; lines: CutoffLine[]; final: boolean; note?: HistoryNote | null;
@@ -189,8 +195,8 @@ export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note
   const meanCol = isMeanColumn(pk, year);
   if (meanCol) metrics = rows.some((y) => y.stats.length) ? [] : metrics.filter((m) => !sameMetric(m.metric_name, "50%컷"));
   let pubs: Pub[] = metrics.length
-    ? metrics.map((m) => ({ label: m.metric_name, value: m.value === null ? null : String(m.value), unit: m.unit }))
-    : rows.flatMap((y) => y.stats.map((s: P1YearStat) => ({ label: s.label, value: s.value, unit: s.unit, ...(s.h ? { h: s.h } : {}), ...(s.kind ? { kind: s.kind, basis: s.basis ?? null } : {}), ...(s.fs ? { fs: s.fs } : {}) })));
+    ? metrics.map((m) => ({ label: m.metric_name, value: m.value === null ? null : String(m.value), unit: m.unit, basis: basisOf(rows, m.metric_name, m.value) }))
+    : rows.flatMap((y) => y.stats.map((s: P1YearStat) => ({ label: s.label, value: s.value, unit: s.unit, ...(s.h ? { h: s.h } : {}), ...(s.kind ? { kind: s.kind } : {}), basis: s.basis ?? null, ...(s.fs ? { fs: s.fs } : {}) })));
   // 2026-12-15: 대체 발표값은 같은 해 지난 합격선 줄에 같은 이름이 있으면 뺀다(그 줄을 둔다).
   // 그 줄에 발표 값이 없으면 같은 이름의 대체 값을 짧은 기준과 함께 붙인다(우송대 간호 2026 평균 191.4 백분위, ship298 전과 같은 값)
   const lineNames = lines.map((l) => l.publishedMetric ?? l.metric);
@@ -214,7 +220,7 @@ export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note
     if (s.h === "mask") return <>{s.label} <span className="na">확인 중</span></>;
     const full = s.fs ? <small> {s.fs}점 만점</small> : null;
     if (s.kind === "alt") return <>{s.label} <b className="num">{s.value}{s.unit ?? ""}</b>{s.basis ? <small> {s.basis}</small> : null}{full}</>;
-    return <>{avg ? "과목평균 백분위 70%컷" : s.label} {s.value === null ? <span className="na">미발표</span> : <><b className="num">{avg && conv ? conv.average : s.value}{s.unit ?? ""}</b>{full}</>}</>;
+    return <>{avg ? "과목평균 백분위 70%컷" : s.label} {s.value === null ? <span className="na">미발표</span> : <><b className="num">{avg && conv ? conv.average : s.value}{s.unit ?? ""}</b>{s.basis && !avg ? <small> {s.basis}</small> : null}{full}</>}</>;
   };
   const used = new Set<number>();
   const out: Line[] = [];
@@ -227,7 +233,7 @@ export function YearEvidence({ pk, year, metrics, fillMetric, lines, final, note
     const pub = special && conv
       ? <>최종등록자 수능 70%컷 · 대학 환산 <b className="num">{conv.converted}</b>점 기준</>
       : at >= 0 ? pubText(pubs[at])
-      : <>{l.metric}{l.publishedValue ? <> <b className="num">{l.publishedValue}</b></> : (() => { const alt = altOfLine.get(name); return alt ? <> <b className="num">{alt.value}{alt.unit ?? ""}</b>{alt.basis ? <small> {alt.basis}</small> : null}</> : null; })()}</>;
+      : <>{l.metric}{l.publishedValue ? <> <b className="num">{l.publishedValue}</b>{basisOf(rows, l.metric, l.publishedValue) ? <small> {basisOf(rows, l.metric, l.publishedValue)}</small> : null}</> : (() => { const alt = altOfLine.get(name); return alt ? <> <b className="num">{alt.value}{alt.unit ?? ""}</b>{alt.basis ? <small> {alt.basis}</small> : null}</> : null; })()}</>;
     // 2026-12-15 담당자 회신24·25: 보류 칸(mask·nodiff)은 값만 두고 위치·내 위치를 붙이지 않는다
     if (at >= 0 && !special && pubs[at].h) {
       out.push({ pub: <>{pub}{l.scope && <span className="cl-s"> · {l.scope}</span>}{l.sourceNote && <small className="cl-sn"> · {l.sourceNote}</small>}</>, cut: null, mine: null, reason: HOLD_REASON });

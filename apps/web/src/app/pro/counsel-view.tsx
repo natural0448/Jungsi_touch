@@ -228,8 +228,8 @@ export function CounselYearsTable({ s }: { s: CounselSchool }) {
             <td className="r num">{y.quota ?? "─"}</td>
             <td className="r num">{y.ratio ? `${ratioText(y.ratio)}:1` : "─"}</td>
             <td className="r num">{fillCell(y)}</td>
-            <td className="r num">{y.first ? `${y.first.label} ${y.first.h === "mask" ? "확인 중" : `${y.first.value}${y.first.unit ?? ""}`}` : "─"}</td>
-            <td className="r num">{y.second ? `${y.second.label} ${y.second.h === "mask" ? "확인 중" : `${y.second.value}${y.second.unit ?? ""}`}` : "─"}</td>
+            <td className="r num">{y.first ? `${y.first.label} ${y.first.h === "mask" ? "확인 중" : `${y.first.value}${y.first.unit ?? ""}`}` : "─"}{y.first?.basis && y.first.h !== "mask" ? <small> {y.first.basis}</small> : null}</td>
+            <td className="r num">{y.second ? `${y.second.label} ${y.second.h === "mask" ? "확인 중" : `${y.second.value}${y.second.unit ?? ""}`}` : "─"}{y.second?.basis && y.second.h !== "mask" ? <small> {y.second.basis}</small> : null}</td>
           </tr>
         ))}
         {typeof s.quota2027 === "number" && (

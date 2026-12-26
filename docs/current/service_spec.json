@@ -363517,6 +363517,13 @@
         "REQ-12"
       ],
       "summary": "유리한 대학 찾기 핵심 지원 학교 목록의 본교·분교 이름 바로잡기"
+    },
+    {
+      "date": "2026-12-21",
+      "requirements": [
+        "REQ-12"
+      ],
+      "summary": "학년도마다 컷 기준이 다른 학과에 기준 이름 표시"
     }
   ],
   "p1_recruitment_score_review_verification": {

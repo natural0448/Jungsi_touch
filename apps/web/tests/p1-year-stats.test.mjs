@@ -38,3 +38,24 @@ test("지난 합격선 줄에 값이 없으면 같은 이름의 대체 값을 �
   assert.equal(altForLine(pubs, "85%컷"), undefined);
   assert.equal(altForLine(pubs, "최고"), undefined);
 });
+
+// 2026-12-26 학년도마다 컷 기준이 다른 학과(서울과기대 건축학부 70%컷 881.79 · 911.16 환산점수, 85.17 백분위 평균)
+const { basisMixed } = await import("../src/lib/p1-published-stats.ts");
+test("기준이 다른 학과만 컷에 기준 이름을 붙인다", () => {
+  const rows = [row(null, cell("70%컷", "881.79"), []), row(null, cell("70%컷", "911.16"), []), row(null, cell("70%컷", "85.17", "발표 영역 백분위 평균"), [])];
+  assert.equal(basisMixed(rows), true);
+  assert.deepEqual(rows.map((r) => yearStats(r, true)[0].basis), ["환산점수", "환산점수", "백분위 평균"]);
+  assert.equal(basisMixed(rows.slice(0, 2)), false);
+  assert.ok(!("basis" in yearStats(rows[0])[0]));
+});
+test("보류 칸과 기준 확인 중은 기준이 다르다고 보지 않고, 이름이 다른 통계끼리도 견주지 않는다", () => {
+  const a = row(null, cell("70%컷", "900"), []);
+  assert.equal(basisMixed([a, row(null, { ...cell("70%컷", "85", "발표 영역 백분위 평균"), h: "mask" }, [])]), false);
+  assert.equal(basisMixed([a, row(null, cell("70%컷", "85", "대학 발표 성적 · 기준 확인 중"), [])]), false);
+  assert.equal(basisMixed([a, row(cell("50%컷", "85", "발표 영역 백분위 평균"), null, [])]), false);
+});
+test("대체 값도 같은 이름이면 견주고, 환산점수 대체 값에 이름을 붙인다", () => {
+  const a = row(null, null, [cell("평균", "700")]), b = row(null, null, [cell("평균", "3.2", "발표 수능 평균등급")]);
+  assert.equal(basisMixed([a, b]), true);
+  assert.deepEqual([a, b].map((r) => yearStats(r, true)[0].basis), ["환산점수", "등급"]);
+});

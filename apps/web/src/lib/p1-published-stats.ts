@@ -147,6 +147,35 @@ export function basisShort(b: string | null | undefined): string | null {
   return s;
 }
 
+/*
+  학년도마다 컷 기준이 다른 학과의 기준 이름(2026-12-26 하태성 님 결정).
+  서울과기대 건축학부 70%컷 2025 911.16(환산점수) · 2026 85.17(백분위 평균)처럼 같은 이름인데 기준이 달라 값이 뚝 떨어진 것처럼 보이던 것.
+  같은 이름의 통계에 기준이 둘 이상인 학과만 값 옆에 기준을 적는다. 기준이 한 가지인 학과는 그대로. 값·위치·판정은 바꾸지 않는다.
+*/
+const BASIS_NAME: Record<string, string> = {
+  "대학 환산점수": "환산점수", "대학 반영 백분위": "반영 백분위", "대학 가중 백분위": "가중 백분위",
+  "발표 영역 백분위 평균": "백분위 평균", "발표 선택영역 백분위 평균": "선택영역 백분위 평균",
+  "대학 수능 성분 점수": "수능 점수", "대학 전형 총점": "전형 총점", "대학 발표 총점": "발표 총점",
+  "발표 영역 평균등급": "평균등급", "발표 수능 평균등급": "수능 평균등급",
+};
+export function basisName(b: string | null | undefined): string | null {
+  const s = (b ?? "").trim();
+  return s ? BASIS_NAME[s] ?? basisShort(s) : null;
+}
+/** 한 학과의 학년도 행들에서 같은 이름의 통계가 서로 다른 기준으로 발표됐는지 */
+export function basisMixed(rows: readonly Row[]): boolean {
+  const by = new Map<string, Set<string>>();
+  for (const r of rows) {
+    const alts = altStats(r);
+    const shown = alts?.length ? alts : publishedStats(r).filter((s): s is PublishedStat => !!s);
+    for (const s of shown) {
+      const name = s.cell.b === UNKNOWN_BASIS || s.cell.h === "mask" ? null : basisName(s.cell.b);
+      if (name) by.set(s.label, (by.get(s.label) ?? new Set()).add(name));
+    }
+  }
+  return [...by.values()].some((v) => v.size > 1);
+}
+
 const hasValue = (c: Cell) => c.v !== null && c.v.trim() !== "";
 
 /** 컷 없는 줄이면 대체 발표값 0~2개, 대상 줄이 아니면 null */
@@ -179,13 +208,14 @@ export function altStats(r: Row): AltStat[] | null {
 /** fs: 그해 만점(채움 표 scale), nd: 학년도 간 차이 계산에서 뺌(채움 표 nodelta) */
 export type P1YearStat = { label: string; value: string; unit: string | null; h?: "mask" | "nodiff"; kind?: "alt"; basis?: string | null; fs?: string; nd?: 1 };
 
-export function yearStats(r: Row): P1YearStat[] {
+/** mixed: 학년도마다 기준이 다른 학과(basisMixed)면 컷에도 기준 이름을 붙인다 */
+export function yearStats(r: Row, mixed = false): P1YearStat[] {
   // 컷 없는 해(mask 칸은 값 있는 것으로 봄)는 1페이지와 같은 대체 값만 쓴다. 1페이지와 4페이지가 같은 값을 보이도록
   const alts = altStats(r);
   if (alts === null || alts.length === 0)
-    return publishedStats(r).flatMap((s) => (s && s.cell.v ? [{ label: s.label, value: s.cell.v, unit: s.cell.u, ...(s.cell.h ? { h: s.cell.h } : {}), ...(s.cell.fs ? { fs: s.cell.fs } : {}), ...(s.cell.nd ? { nd: 1 as const } : {}) }] : []));
+    return publishedStats(r).flatMap((s) => (s && s.cell.v ? [{ label: s.label, value: s.cell.v, unit: s.cell.u, ...(s.cell.h ? { h: s.cell.h } : {}), ...(s.cell.fs ? { fs: s.cell.fs } : {}), ...(s.cell.nd ? { nd: 1 as const } : {}), ...(mixed && basisName(s.cell.b) ? { basis: basisName(s.cell.b) } : {}) }] : []));
   return alts.map((s) => ({
-    label: s.label, value: s.cell.v!, unit: s.cell.u, kind: "alt" as const, basis: s.basis,
+    label: s.label, value: s.cell.v!, unit: s.cell.u, kind: "alt" as const, basis: s.basis ?? (mixed ? basisName(s.cell.b) : null),
     ...(s.cell.h === "mask" ? { h: "mask" as const } : {}),
     ...(s.cell.fs ? { fs: s.cell.fs } : {}),
   }));

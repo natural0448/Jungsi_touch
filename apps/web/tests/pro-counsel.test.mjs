@@ -265,3 +265,11 @@ test("published cut history: nodelta cells (극동대 항공정비 600·1000점 
   const t = all(schoolCounsel(school({ band: { code: "upward" }, years })));
   assert.ok(t.includes("2024 309.00 · 2025 661.00.") && !t.includes("해마다 최대") && !t.includes("척도가 달라"));
 });
+
+test("published cut history: different bases are named and get no spread even when numbers are close (2026-12-26)", () => {
+  const mk = (b) => [2025, 2026].map((year, i) => ({ year, quota: 20, ratio: null, fill: null, first: null, second: { label: "70%컷", value: ["88.10", "85.17"][i], unit: "", basis: b[i] } }));
+  const t = all(schoolCounsel(school({ band: { code: "upward" }, years: mk(["환산점수", "백분위 평균"]) })));
+  assert.ok(t.includes("2025 88.10(환산점수) · 2026 85.17(백분위 평균). 학년도마다 점수 기준이 달라 차이는 적지 않습니다."));
+  assert.ok(!t.includes("해마다 최대"));
+  assert.ok(all(schoolCounsel(school({ band: { code: "upward" }, years: mk(["환산점수", "환산점수"]) }))).includes("해마다 최대"));
+});

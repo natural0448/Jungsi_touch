@@ -3,7 +3,7 @@ import { TERM } from "@/lib/terms";
 import { asOfDate, ratioText } from "@/lib/format";
 import { FILL_UNDISCLOSED, noRecruit, OFFICIAL_NOT_PUBLISHED, RECRUIT_UNDISCLOSED, SPECIAL_VALUE, STATS_CODE_TEXT, STATS_LE3 } from "@/lib/p1-adiga-fill";
 import { derived, fillNumber } from "@/lib/p1-derived";
-import { altStats, publishedStats, type AltStat, type PublishedStat } from "@/lib/p1-published-stats";
+import { altStats, basisMixed, basisName, publishedStats, type AltStat, type PublishedStat } from "@/lib/p1-published-stats";
 import { historicalConditionLabel, unitKey, type Cell, type Row } from "@/lib/p1-shape";
 import { ScrollHint } from "./scroll-hint";
 
@@ -58,8 +58,8 @@ function Value({ c, unitOverride }: { c: Cell; unitOverride?: string }) {
   );
 }
 
-/** 발표 성적 한 칸: 통계 이름 + 값. 대상 집단은 쓰지 않고, 학생부 등급일 때만 기준을 붙인다(2026-10-28 사용자 결정) */
-function Stat({ s }: { s: PublishedStat | undefined }) {
+/** 발표 성적 한 칸: 통계 이름 + 값. 대상 집단은 쓰지 않고, 기준은 학생부 등급일 때(2026-10-28 사용자 결정)와 학년도마다 기준이 다른 학과(mixed, 2026-12-26)에만 붙인다 */
+function Stat({ s, mixed }: { s: PublishedStat | undefined; mixed: boolean }) {
   // 값이 없으면 사유는 자료에 보존하고 화면 셀은 비운다.
   if (!s) return null;
   // 2026-12-15 담당자 회신24·25: 대학은 발표했으나 값이 의심스러운 칸(모집 0·1 표기, 0의 뜻 불명, 척도 불일치)은 숫자를 숨긴다
@@ -69,7 +69,7 @@ function Stat({ s }: { s: PublishedStat | undefined }) {
     <>
       <small className="rs-stat">{s.label}</small> <Value c={s.cell} />
       {s.cell.fs && <small className="rs-bs">{s.cell.fs}점 만점</small>}
-      {s.schoolRecord && <small className="rs-bs">학생부 등급</small>}
+      {s.schoolRecord ? <small className="rs-bs">학생부 등급</small> : mixed && basisName(s.cell.b) ? <small className="rs-bs">{basisName(s.cell.b)}</small> : null}
       {asOf && <small className="rs-bs">자료 기준 {asOf}</small>}
     </>
   );
@@ -110,6 +110,7 @@ export function YearTable({ rows: all, schoolName }: { rows: Row[]; schoolName: 
   // 2026-12-15 하태성 님 지적: 한쪽(모집·경쟁률 / 입시결과)만 있는 줄. 대학 미발표가 원문 대조로 확인된 학년도만 표 아래에 한 줄로 적는다
   const statsCode = (r: Row) => ((r.c50.r ?? "").startsWith(`${STATS_LE3}:`) ? (r.c50.r ?? "").slice(STATS_LE3.length + 1) : null);
   const has = (c: Row["rc"]) => c.v !== null && c.v.trim() !== "";
+  const mixed = basisMixed(rows);
   const noResultYears = [...new Set(rows.filter((r) => !r.wk && !noRecruit(r) && !altStats(r)?.length && (statsCode(r) === "undisclosed" || statsCode(r) === "le3") && !publishedStats(r)[0] && !publishedStats(r)[1] && (has(r.rc) || has(r.cr))).map((r) => r.y))].sort((a, b) => b - a);
   const noRecruitYears = [...new Set(rows.filter((r) => (r.rc.r === RECRUIT_UNDISCLOSED || r.cr.r === RECRUIT_UNDISCLOSED) && (publishedStats(r)[0] || publishedStats(r)[1])).map((r) => r.y))].sort((a, b) => b - a);
   // 과거 입결 참고 관측: 서버가 이 모집단위에 실제로 붙인 행이 있을 때만 열을 보인다. 대학 발표값·합격 판정이 아니다
@@ -172,11 +173,11 @@ export function YearTable({ rows: all, schoolName }: { rows: Row[]; schoolName: 
                       {dv.dropped === null ? null : <><b className="num">{dv.dropped}</b><small> 명</small></>}
                     </td>
                     {alts && alts.length > 0 ? (
-                      <td className="r rs-alt" colSpan={2}><AltStats list={alts} /></td>
+                      <td className="r rs-alt" colSpan={2}><AltStats list={mixed ? alts.map((x) => ({ ...x, basis: x.basis ?? basisName(x.cell.b) })) : alts} /></td>
                     ) : (
                       <>
-                        <td className="r">{(r.c50.r ?? "").startsWith(`${STATS_LE3}:`) && !ps[0] && !ps[1] ? <small className="rs-bs">{STATS_CODE_TEXT[(r.c50.r ?? "").slice(STATS_LE3.length + 1)] ?? "미발표"}</small> : !ps[0] && r.c50.r === SPECIAL_VALUE ? "—" : <Stat s={ps[0]} />}</td>
-                        <td className="r">{!ps[1] && r.c70.r === SPECIAL_VALUE ? "—" : <Stat s={ps[1]} />}</td>
+                        <td className="r">{(r.c50.r ?? "").startsWith(`${STATS_LE3}:`) && !ps[0] && !ps[1] ? <small className="rs-bs">{STATS_CODE_TEXT[(r.c50.r ?? "").slice(STATS_LE3.length + 1)] ?? "미발표"}</small> : !ps[0] && r.c50.r === SPECIAL_VALUE ? "—" : <Stat s={ps[0]} mixed={mixed} />}</td>
+                        <td className="r">{!ps[1] && r.c70.r === SPECIAL_VALUE ? "—" : <Stat s={ps[1]} mixed={mixed} />}</td>
                       </>
                     )}
                   </tr>

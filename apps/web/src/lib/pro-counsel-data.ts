@@ -1,7 +1,7 @@
 import "server-only";
 import { applyAdigaFill, FILL_UNDISCLOSED, noRecruit, OFFICIAL_NOT_PUBLISHED } from "@/lib/p1-adiga-fill";
 import { fillNumber } from "@/lib/p1-derived";
-import { publishedStats } from "@/lib/p1-published-stats";
+import { basisMixed, basisName, publishedStats } from "@/lib/p1-published-stats";
 import { displayReady, loadAdigaFill, pastRowsFor2027, type Ready, type Row } from "@/lib/p1-snapshot";
 import type { CounselYear } from "@/lib/pro-counsel";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
@@ -14,12 +14,13 @@ const MAX = 30;
 const ID = /^2027:([0-9]{1,12})$/;
 
 /** 1페이지 행 하나 → 상담에 쓰는 값. 단위·문법이 맞지 않는 값은 null(문장을 만들지 않는다) */
-export function counselYearOf(r: Row): CounselYear {
+/** mixed: 학년도마다 컷 기준이 다른 학과면 기준 이름을 함께 넘긴다(2026-12-26) */
+export function counselYearOf(r: Row, mixed = false): CounselYear {
   const none = noRecruit(r);
   const q = r.rc.v !== null && r.rc.u === "명" && /^\d{1,9}$/.test(r.rc.v.trim()) ? Number(r.rc.v.trim()) : null;
   const ratio = r.cr.v !== null && (r.cr.u === null || r.cr.u.includes("대")) && /^\d+(\.\d+)?$/.test(r.cr.v.trim()) ? r.cr.v.trim() : null;
   const [first, second] = publishedStats(r);
-  const stat = (s: typeof first) => (s && s.cell.v && !s.schoolRecord ? { label: s.label, value: s.cell.v, unit: s.cell.u, ...(s.cell.h ? { h: s.cell.h } : {}), ...(s.cell.nd ? { nd: 1 as const } : {}) } : null);
+  const stat = (s: typeof first) => (s && s.cell.v && !s.schoolRecord ? { label: s.label, value: s.cell.v, unit: s.cell.u, ...(s.cell.h ? { h: s.cell.h } : {}), ...(s.cell.nd ? { nd: 1 as const } : {}), ...(mixed && basisName(s.cell.b) ? { basis: basisName(s.cell.b)! } : {}) } : null);
   return {
     year: r.y,
     ...(r.split ? { split: r.split.from_unit } : {}),
@@ -95,7 +96,8 @@ async function readYears(
     }
     try {
       const rows = applyAdigaFill(await pastRowsFor2027(ready, i.university_name, ID.exec(i.offering_id)![1]), fill);
-      out[i.offering_id] = rows.map(counselYearOf);
+      const mixed = basisMixed(rows);
+      out[i.offering_id] = rows.map((r) => counselYearOf(r, mixed));
     } catch {
       out[i.offering_id] = null;
     }

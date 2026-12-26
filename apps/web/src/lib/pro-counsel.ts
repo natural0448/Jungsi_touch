@@ -44,8 +44,9 @@ export interface CounselYear {
   fillUndisclosed?: boolean;
   /** 대학 발표 성적 ① 칸(50%컷 자리)·② 칸(70%컷 자리) */
   /** h: 1페이지 이상값 보류(mask 는 숫자 대신 '확인 중', 둘 다 학년도 차이 계산에서 뺀다, 2026-12-15 담당자 회신24·25) */
-  first: { label: string; value: string; unit: string | null; h?: "mask" | "nodiff"; nd?: 1 } | null;
-  second: { label: string; value: string; unit: string | null; h?: "mask" | "nodiff"; nd?: 1 } | null;
+  /** basis: 학년도마다 컷 기준이 다른 학과에만 있는 기준 이름(환산점수·백분위 평균 등) */
+  first: { label: string; value: string; unit: string | null; h?: "mask" | "nodiff"; nd?: 1; basis?: string } | null;
+  second: { label: string; value: string; unit: string | null; h?: "mask" | "nodiff"; nd?: 1; basis?: string } | null;
 }
 export interface CounselSchool {
   offering_id: string;
@@ -240,10 +241,15 @@ export function schoolCounsel(s: CounselSchool): SchoolCounsel {
       byName.set(k, [...(byName.get(k) ?? []), c]);
     }
     for (const list of byName.values()) {
-      let t = `대학 발표 ${list[0].label}: ${list.map((c) => `${c.year} ${c.h === "mask" ? "확인 중" : `${c.value}${c.unit ?? ""}`}`).join(" · ")}.`;
+      let t = `대학 발표 ${list[0].label}: ${list.map((c) => `${c.year} ${c.h === "mask" ? "확인 중" : `${c.value}${c.unit ?? ""}${c.basis ? `(${c.basis})` : ""}`}`).join(" · ")}.`;
       // 보류 칸·학년도 차이 제외 칸(nodelta, 회신26 답신)이 낀 통계는 차이를 적지 않는다(값 나열만)
       if (list.some((c) => c.h || c.nd) || mixed(list)) {
         history.push(t);
+        continue;
+      }
+      // 2026-12-26: 기준이 다른 해끼리는 숫자가 비슷해도 차이를 적지 않는다
+      if (new Set(list.flatMap((c) => c.basis ?? [])).size > 1) {
+        history.push(`${t} 학년도마다 점수 기준이 달라 차이는 적지 않습니다.`);
         continue;
       }
       const vals = list.map((c) => Number(c.value)).filter((x) => Number.isFinite(x));

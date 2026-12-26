@@ -3,7 +3,7 @@ import { wkCandidate, wkMatch } from "./wk-result.server";
 import { verifiedHistory } from "./history-publication.server";
 import { applyAdigaFill, noRecruit } from "@/lib/p1-adiga-fill";
 import { fillNumber } from "@/lib/p1-derived";
-import { yearStats, type P1YearStat } from "@/lib/p1-published-stats";
+import { basisMixed, yearStats, type P1YearStat } from "@/lib/p1-published-stats";
 import { quota27Count } from "@/lib/p1-shape";
 import { displayReady, loadAdigaFill, pastRowsFor2027, row2027For, type Ready } from "@/lib/p1-snapshot";
 
@@ -31,11 +31,12 @@ export async function p1Years(offeringId: string, university: string, readyOf: (
     if (personal && outside(offeringId)) return null;
     const rows = applyAdigaFill(await pastRowsFor2027(ready, university, m[1]), fill);
     const byYear = verifiedHistory(offeringId);
+    const mixed = basisMixed(rows);
     const years: P1Year[] = rows.map((r) => ({
       year: r.y,
       ...(r.split ? { split: r.split.from_unit } : {}),
       // ①② 가 빈 해는 1페이지와 같은 대체 발표값(kind:"alt", 표시 전용, 2026-12-15)
-      stats: yearStats(r),
+      stats: yearStats(r, mixed),
       fill: fillNumber(r),
       quota: noRecruit(r) ? null : r.rc.v !== null && r.rc.u === "명" && /^\d{1,9}$/.test(r.rc.v.trim()) ? Number(r.rc.v.trim()) : null,
       ...(r.rn && !noRecruit(r) ? { rnote: r.rn } : {}),
